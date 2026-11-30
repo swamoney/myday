@@ -8,6 +8,12 @@ Written August 2026.
 
 ---
 
+## G-2 · Why Pillars index: more room between pillar boxes (30 Nov 2026)
+- The vertical gap between one pillar box and the next goes from about 40px to **about 90px on desktop** and **72px on phone**. The boxes themselves are unchanged.
+- Desktop: `.snode.y2.y2 { padding-bottom:90px }`. The doubled class is needed to beat an older `!important` padding rule. The last pillar keeps 26px.
+- Phone: `margin-bottom:54px`, and the dashed hop (`::after`) is stretched to 54px so the chain still connects.
+- **Trap:** the page is about 10% longer.
+
 ## K-2 · Why Pillars cards: the small line shows only the P code (30 Nov 2026)
 - The small coloured line above each card's title now reads just **P1, P2…**. It no longer shows "P1 · HEALTH", because the Heading is already the big title right below it.
 - `renderSpine` leaves `.y2-pl` empty; `pHeadFill_` still sets its `data-w` (P code), and CSS `.y2-pl::before { content:attr(data-w) }` shows it.
