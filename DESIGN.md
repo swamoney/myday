@@ -8,6 +8,11 @@ Written August 2026.
 
 ---
 
+## K-2 · Why Pillars cards: the small line shows only the P code (30 Nov 2026)
+- The small coloured line above each card's title now reads just **P1, P2…**. It no longer shows "P1 · HEALTH", because the Heading is already the big title right below it.
+- `renderSpine` leaves `.y2-pl` empty; `pHeadFill_` still sets its `data-w` (P code), and CSS `.y2-pl::before { content:attr(data-w) }` shows it.
+- **Trap (accepted):** the P code now appears three times on a card: the seal, this line and the faint watermark.
+
 ## L-3 · Why Pillars index cards show focus, not status (30 Nov 2026)
 - **Locked after mock rounds PX → AC → W → T → A → D → U → L.** Rahul kept the live design and today's Leonardo background; only the card content changed.
 - **Tinted wash (top of each card):** P-code kicker, the **Heading** (`num`) as the title, then the **In a line** (`label`) in italic Newsreader (`.y2-why`). A pillar with no Heading falls back to its In a line as the title, with no italic line.
