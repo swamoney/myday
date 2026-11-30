@@ -8,6 +8,14 @@ Written August 2026.
 
 ---
 
+## L-3 · Why Pillars index cards show focus, not status (30 Nov 2026)
+- **Locked after mock rounds PX → AC → W → T → A → D → U → L.** Rahul kept the live design and today's Leonardo background; only the card content changed.
+- **Tinted wash (top of each card):** P-code kicker, the **Heading** (`num`) as the title, then the **In a line** (`label`) in italic Newsreader (`.y2-why`). A pillar with no Heading falls back to its In a line as the title, with no italic line.
+- **White part:** a small mono "IN FOCUS" label (`.y2-fk`), then the pillar's Current focus items (`roadmap.pp.now[].t`) handwritten in Caveat with a dot in the pillar colour (`.y2-fi`). When nothing is in focus, it shows a faint "nothing in focus yet".
+- **Status row removed** from the index (`.y2-ft` is no longer rendered), including the "N in focus" count. Status still lives on each pillar's own page.
+- `pHeadFill_()` now ends the wash 2px above `.y2-fx` (falls back to `.y2-ft`), so the band always stops above the focus list on desktop and phone.
+- **Trap:** a very long focus line wraps under the faint P watermark. The text sits above it (z-index 1), so it stays readable.
+
 ## EN-A2 (30 Nov 2026): English articles - English and indigo throughout (favourites.html)
 - **Marathi wording removed from the English path:**
   - "Type it myself": AUTHOR / SOURCE labels with "who wrote it?" and "The Atlantic, a blog…" placeholders, and a https://… link hint.

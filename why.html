@@ -5039,6 +5039,16 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   #secPillars .ms-bg i { -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%); mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%); }
   #secPillars .ms-nb g { stroke:#5b78a8; }
 
+
+  /* L-3 (30 Nov 2026): the Why Pillars index cards - Heading and In a line on the tinted wash, Current focus handwritten in the white part below; the status row is gone */
+  #secPillars #spine .y2-why { position:relative; z-index:1; font-family:'Newsreader',Georgia,serif; font-style:italic; font-size:.92rem; line-height:1.35; color:#55617a; margin:2px 0 12px; }
+  #secPillars #spine .y2-ans + .y2-fx { margin-top:8px; }
+  #secPillars #spine .y2-fx { position:relative; z-index:1; padding-top:10px; }
+  #secPillars #spine .y2-fk { font-family:var(--mono); font-size:.5rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#8a94a8; margin:0 0 4px; }
+  #secPillars #spine .y2-fi { display:flex; gap:8px; align-items:center; font-family:'Caveat',cursive; font-weight:600; font-size:1.1rem; line-height:1.25; color:#26324e; }
+  #secPillars #spine .y2-fi + .y2-fi { margin-top:2px; }
+  #secPillars #spine .y2-fi::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--hd); flex:none; }
+  #secPillars #spine .y2-fi.none { color:#a3abbb; } #secPillars #spine .y2-fi.none::before { background:#cfd5df; }
   /* DU-1..4 (20 Nov 2026): design-only upgrades to the Why Pillars index */
   @media (min-width:641px) { #secPillars #spine .scontent { width:330px !important; max-width:330px !important; } }   /* DU-1 even cards */
   #secPillars #spine::before { background:linear-gradient(var(--spg, #f1c75b, #c9a6d6)) !important; }   /* DU-2 rainbow spine */
@@ -6928,7 +6938,7 @@ function pFocusN_(p) {
 }
 // HF-2 (20 Nov 2026): each index card's head (name and line) on a soft wash of its pillar colour - the wash stops above the status
 function pHeadFill_() { document.querySelectorAll('#secPillars #spine .snode.y2').forEach((n, i) => { const w = 'P' + (i + 1), pl = n.querySelector('.y2-pl'), sc = n.querySelector('.scontent'); if (pl) pl.dataset.w = w; if (sc) sc.dataset.w = w; });   // WS-3
-  document.querySelectorAll('#secPillars #spine .scontent').forEach(c => { const f = c.querySelector('.y2-ft'); if (f) c.style.setProperty('--hbh', (f.offsetTop - 4) + 'px'); }); }
+  document.querySelectorAll('#secPillars #spine .scontent').forEach(c => { const f = c.querySelector('.y2-fx') || c.querySelector('.y2-ft'); if (f) c.style.setProperty('--hbh', (f.offsetTop - 2) + 'px'); }); }   // L-3: the wash stops above the focus list
 window.addEventListener('resize', () => { clearTimeout(pHeadFill_.t); pHeadFill_.t = setTimeout(pHeadFill_, 120); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => pHeadFill_());
 function renderSpine() {
@@ -6943,7 +6953,8 @@ function renderSpine() {
     // the Heading filled in the pillar's colour, the In a line as the answer after an arrow,
     // and one quiet footer: the status as a dot with its words, and how many are in focus.
     const pillC = hue.deep === '#D3AC2C' ? '#B8921F' : hue.deep;
-    let nIn = 0; try { const r = rmParse(p.roadmap); nIn = (r && r.pp && Array.isArray(r.pp.now)) ? r.pp.now.length : 0; } catch (e) {}   // ZD-2: how many in Current focus
+    let fx = []; try { const r = rmParse(p.roadmap); fx = (r && r.pp && Array.isArray(r.pp.now)) ? r.pp.now.map(x => (x && (x.t || x.text)) || '').filter(Boolean) : []; } catch (e) {}   // L-3: the Current focus items themselves
+    const hd = p.num || p.label || '', ln = (p.num && p.label) ? p.label : '';
     return '<div class="snode y2" data-id="' + p.id + '" data-open="' + p.id + '" style="--hd:' + pillC + '">' +
       '<div class="node-tools">' +
         '<button class="nt" data-edit="' + p.id + '" title="Edit">&#9998;</button>' +
@@ -6954,8 +6965,9 @@ function renderSpine() {
       '<div class="scontent">' +
         '<div class="y2-hd"><span class="y2-pl" style="background:' + pillC + '">' + escHtml(p.num || p.label || 'Untitled') + '</span>' +
           (p.brk ? '<span class="y2-brk" style="color:' + hue.deep + ';border-color:' + hue.deep + '">' + escHtml(p.brk) + '</span>' : '') + '</div>' +
-        (p.label ? '<div class="y2-ans"><b style="color:' + hue.deep + '">\u2192</b><span>' + label + '</span></div>' : '<div class="y2-ans empty">No line yet</div>') +
-        '<div class="y2-ft"><i style="background:' + stColor + '"></i><span>' + (p.current_status ? stTxt : 'No status yet') + '</span>' + (nIn ? '<em class="y2-in">' + nIn + ' in focus</em>' : '') + '</div>' +   // I1: status only
+        (hd ? '<div class="y2-ans"><span>' + escHtml(hd) + '</span></div>' : '<div class="y2-ans empty">No line yet</div>') +   // L-3: the Heading as the title
+        (ln ? '<div class="y2-why">' + escHtml(ln) + '</div>' : '') +                                                              // L-3: the In a line, in italics, inside the wash
+        '<div class="y2-fx"><div class="y2-fk">In focus</div>' + (fx.length ? fx.map(t => '<div class="y2-fi">' + escHtml(t) + '</div>').join('') : '<div class="y2-fi none">nothing in focus yet</div>') + '</div>' +   // L-3: focus in the white part; no status row
       '</div>' +
     '</div>';
   }).join('');
