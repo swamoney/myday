@@ -8,6 +8,13 @@ Written August 2026.
 
 ---
 
+## H-2 · Why Pillars index cards head like the pillar page (30 Nov 2026)
+- Each index card now opens like the pillar page's first box: a **near-white card** (faint pillar-colour gradient) with a **5px coloured left edge**, the **Heading in a filled chip** (mono, uppercase, white on the pillar colour), the **In a line big and bold** (Fraunces 1.32rem, 1.18rem on phone) and a **short 44×4px underline** in the pillar colour. A dashed rule follows, then IN FOCUS.
+- **Replaces:** the HF-2 tinted wash, the K-2 "P2" line and the L-3 italic In a line.
+- **Fallback:** a pillar with no Heading shows no chip, and its In a line is the title. A pillar with a Heading but no In a line shows the Heading as the big title.
+- The folded corner, the faint P watermark, the seal and the G-2 spacing are unchanged.
+- **Trap (accepted):** without the tinted head, pillars are told apart by the edge, chip and underline colour only.
+
 ## G-2 · Why Pillars index: more room between pillar boxes (30 Nov 2026)
 - The vertical gap between one pillar box and the next goes from about 40px to **about 90px on desktop** and **72px on phone**. The boxes themselves are unchanged.
 - Desktop: `.snode.y2.y2 { padding-bottom:90px }`. The doubled class is needed to beat an older `!important` padding rule. The last pillar keeps 26px.

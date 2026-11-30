@@ -5050,7 +5050,16 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   #secPillars #spine .y2-fi::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--hd); flex:none; }
   #secPillars #spine .y2-fi.none { color:#a3abbb; } #secPillars #spine .y2-fi.none::before { background:#cfd5df; }
   /* K-2 (30 Nov 2026): the small line above the title keeps only the P code - the Heading is no longer repeated there */
-  #secPillars #spine .y2-pl::before { content:attr(data-w) !important; opacity:1 !important; }
+  /* H-2 (30 Nov 2026): each index card's head in the pillar page's voice - near-white card with a coloured left edge, the Heading in a filled chip,
+     the In a line big and bold, a short underline, a dashed rule, then IN FOCUS. Replaces the tinted wash (HF-2) and the K-2 P-code line. */
+  #secPillars #spine .snode.y2 .scontent { background:linear-gradient(160deg, color-mix(in srgb, var(--hd) 6%, #fff), #fff 60%) !important; border:1px solid color-mix(in srgb, var(--hd) 22%, #e6eaf1) !important; border-left:5px solid var(--hd) !important; }
+  #secPillars #spine .snode.y2 .y2-pl::before { content:none !important; }
+  #secPillars #spine .snode.y2 .y2-chip { display:inline-block; background:var(--hd) !important; color:#fff !important; font-family:var(--mono); font-weight:700; font-size:.62rem !important; letter-spacing:.16em !important; text-transform:uppercase; padding:5px 11px !important; border-radius:8px !important; box-shadow:0 2px 6px color-mix(in srgb, var(--hd) 30%, transparent); }
+  #secPillars #spine .snode.y2 .y2-ans { font-family:'Fraunces', Georgia, serif; font-weight:700; font-size:1.32rem !important; line-height:1.22; letter-spacing:-.01em; color:#0A1325; margin:12px 0 0 !important; }
+  #secPillars #spine .snode.y2 .y2-hd:empty + .y2-ans { margin-top:2px !important; }
+  #secPillars #spine .snode.y2 .y2-ul { position:relative; z-index:1; width:44px; height:4px; border-radius:3px; background:var(--hd); margin:12px 0 14px; }
+  #secPillars #spine .snode.y2 .y2-fx { border-top:1px dashed color-mix(in srgb, var(--hd) 30%, #e6eaf1); }
+  @media (max-width:640px) { #secPillars #spine .snode.y2 .y2-ans { font-size:1.18rem !important; } }
   /* G-2 (30 Nov 2026): more room between one pillar box and the next - about 90px on desktop, 72px on phone */
   @media (min-width:641px) { #secPillars #spine .snode.y2.y2 { padding-bottom:90px !important; } #secPillars #spine .snode.y2.y2:last-child { padding-bottom:26px !important; } }
   @media (max-width:640px) { #secPillars #spine .snode.y2 { margin-bottom:54px !important; } #secPillars #spine .snode.y2:last-child { margin-bottom:22px !important; } #secPillars #spine .snode.y2:not(:last-child)::after { bottom:-54px !important; height:54px !important; } }
@@ -6959,7 +6968,6 @@ function renderSpine() {
     // and one quiet footer: the status as a dot with its words, and how many are in focus.
     const pillC = hue.deep === '#D3AC2C' ? '#B8921F' : hue.deep;
     let fx = []; try { const r = rmParse(p.roadmap); fx = (r && r.pp && Array.isArray(r.pp.now)) ? r.pp.now.map(x => (x && (x.t || x.text)) || '').filter(Boolean) : []; } catch (e) {}   // L-3: the Current focus items themselves
-    const hd = p.num || p.label || '', ln = (p.num && p.label) ? p.label : '';
     return '<div class="snode y2" data-id="' + p.id + '" data-open="' + p.id + '" style="--hd:' + pillC + '">' +
       '<div class="node-tools">' +
         '<button class="nt" data-edit="' + p.id + '" title="Edit">&#9998;</button>' +
@@ -6968,10 +6976,10 @@ function renderSpine() {
       '</div>' +
       '<div class="smark pc is3" style="--hd:' + pillC + '">' + pStampSvg_(p) + '</div>' +   // IS-3: the pillar page's ink stamp, ringed in the pillar's colour
       '<div class="scontent">' +
-        '<div class="y2-hd"><span class="y2-pl" style="background:' + pillC + '"></span>' +   // K-2: only the P code here (filled in by pHeadFill_); the Heading is the title below
+        '<div class="y2-hd">' + (p.num ? '<span class="y2-pl y2-chip" style="background:' + pillC + '">' + escHtml(p.num) + '</span>' : '') +   // H-2: the Heading in a filled chip, as on the pillar page
           (p.brk ? '<span class="y2-brk" style="color:' + hue.deep + ';border-color:' + hue.deep + '">' + escHtml(p.brk) + '</span>' : '') + '</div>' +
-        (hd ? '<div class="y2-ans"><span>' + escHtml(hd) + '</span></div>' : '<div class="y2-ans empty">No line yet</div>') +   // L-3: the Heading as the title
-        (ln ? '<div class="y2-why">' + escHtml(ln) + '</div>' : '') +                                                              // L-3: the In a line, in italics, inside the wash
+        ((p.label || p.num) ? '<div class="y2-ans"><span>' + escHtml(p.label || p.num) + '</span></div>' : '<div class="y2-ans empty">No line yet</div>') +   // H-2: the In a line big and bold
+        '<div class="y2-ul"></div>' +                                                                                                                     // H-2: the short underline in the pillar colour
         '<div class="y2-fx"><div class="y2-fk">In focus</div>' + (fx.length ? fx.map(t => '<div class="y2-fi">' + escHtml(t) + '</div>').join('') : '<div class="y2-fi none">nothing in focus yet</div>') + '</div>' +   // L-3: focus in the white part; no status row
       '</div>' +
     '</div>';
