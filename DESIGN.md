@@ -8,6 +8,18 @@ Written August 2026.
 
 ---
 
+## EN-A (30 Nov 2026): My Library - English articles, "The Long Read" (favourites.html)
+- **A new section 'english'** (bookmarks.section; no SQL), placed after मराठी. Its chip is "Aa English" in indigo #4a52a3 on #e5e7f6. It is built on the Marathi article machinery: `isMr_()` is now true for both sections, and `isEn_()` / `body.fr-en` carry the English differences. Same fields: type = author, category = source, source_url = link, learned_on = date, note = the article, essence = my take.
+- **Shelf** (`renderMr_`, EN branch): "N LONG READS · ARTICLES", author chips ("All N"), and magazine cards. Each card has an indigo "Aa" cover tile with cover lines and the month, a "LONG READ · N MIN" kicker (230 words a minute), a bold serif headline, author · source · month, and my take (or the first sentence) as an italic quote.
+- **The + menu** is the same as मराठी: From a link (the r.jina.ai reader), Type it myself, From a PDF, Import articles (.json).
+  - From a PDF: a page with 120+ Latin letters is read directly, otherwise OCR in **English** (Tesseract 'eng').
+  - All forms are in English and in indigo (`.en-ov` on #mrAddOv). Saves go to section 'english', and the import checks duplicates against English titles.
+- **Page** (`mrRender_`, EN branch): a centred cover-story head with "MY LIBRARY · ENGLISH · SOURCE", a large serif headline, and "BY AUTHOR · SEP 2026 · N MIN READ · ↗ ORIGINAL". My take sits in a soft indigo box, then a rule.
+  - The article is a 700px Newsreader column: an indigo drop cap, centred pull-quotes between indigo rules, ■ ■ ■ breaks, and a footer "SOURCE · … / COPY KEPT ON …".
+  - Edit is the Marathi edit with English labels (Author / Source / Date / Link, THE ARTICLE). Focus and Print work as on Marathi.
+- The Newsreader font is added to the page's Google Fonts link.
+- Trap: the English chip makes row 2 of the chips one longer; on a phone it wraps as before.
+
 ## SN-C + PK-A+ + LG-1 (27 Nov 2026): Pillar page - focus notes pinned with P#, Park as a parking lot, the long game the same in Edit
 - **SN-C:** each Current focus sticky note (#ppS_toward .pp-notes > .pp-itrow; the ids are swapped by SW-1) loses its tape. Instead it gets a pin in the pillar's colour (--pp-sol) with a tag "P2 · 1" (`pNo` = P + pillar index + 1, then the note's place), and a big faint Caveat 1, 2… in its lower right. In Edit too.
 - **PK-A+:** Park · not as of now is a parking lot.
