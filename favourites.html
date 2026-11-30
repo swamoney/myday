@@ -989,6 +989,22 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   body.fr-en .mr-end { max-width:700px; }
   body.fr-en .bkp .bk1.en1::after { display:none !important; }
   body.fr-en .mr-edl { color:#4a52a3; }
+  /* EN-A2 (30 Nov 2026): English type everywhere in the English section - no Devanagari fonts or sage */
+  body.fr-en .bkp .bk1.mr1 h1 { font-family:var(--serif) !important; letter-spacing:-.01em; line-height:1.15; }
+  body.fr-en .bkp .bk1.mr1 .by, body.fr-en .bkp .bk1.mr1 .take .v { font-family:var(--serif); }
+  body.fr-en .bkp .bk1.mr1 .bkeb { color:#4a52a3; }
+  body.fr-en.fr-editing .bkp .bk1.mr1 { --bc:#4a52a3; }
+  body.fr-en .bkp .bkef input { font-family:'Newsreader', var(--serif); border-bottom-color:#cdd0ee; }
+  body.fr-en .bkp .bkeh { color:#4a52a3; }
+  body.fr-en .eb.hot { background:#eceefa; border-color:#4a52a3; color:#4a52a3; }   /* the Done button in indigo here */
+  .en-ov .pd-bar button.sv { background:#4a52a3 !important; border-color:#4a52a3 !important; color:#fff !important; }
+  body.fr-en .mr-empty { font-family:var(--serif); }
+  .en-ov .bk-form input, .en-ov .bk-form textarea { font-family:'Newsreader', var(--serif); }
+  .en-ov .mr-prev .mb.cut { font-family:var(--sans); }
+  .en-ov .mr-or { color:#7a80b8; } .en-ov .mr-pbar i { background:#4a52a3; }
+  .en-ov .bk-fs { color:#7a80b8; }
+  .en-ov .mr-prev .mb:hover { background:#f3f4fb; } .en-ov .mr-prev .orn { color:#a6abd8; } .en-ov .mr-pg.ok { border-color:#4a52a3; } .en-ov .mr-imi input { accent-color:#4a52a3; } .en-ov .mr-pg.pic { outline-color:#4a52a3; }
+  .mrc.en .bk-tag { border-color:#e3e6f2; }
   body.fr-en.fr-editing #frBodyInp blockquote { border-left-color:#4a52a3 !important; color:#4a52a3; }
   body.fr-en.fr-editing #frBodyInp { font-family:'Newsreader', var(--serif); font-size:1.1rem; line-height:1.8; }
   @media (max-width:640px) { body.fr-en .bkp .bk1.en1 h1 { font-size:1.8rem; } .mrc.en .t { font-size:1.1rem; } .mr-art.en-art { font-size:1.05rem; } .mr-art.en-art blockquote { font-size:1.2rem; } }
@@ -6200,7 +6216,7 @@ function mrOcrParas_(data) {   // the reader's paragraphs → clean paragraphs (
       if (L.length > 1 && L.every(l => l.length < 45) && p.text.length < 90) L.forEach(l => P.push(l)); else P.push(p.text); });   // a title over an author: two short lines, kept apart
   else P.push(...String((data && data.text) || '').split(/\n\s*\n/));
   return P.map(t => String(t).replace(/-\s*\n\s*(?=\S)/g, '-').replace(/\s*\n\s*/g, ' ').replace(/[|_]{1,}\s*/g, ' ').replace(/\s+/g, ' ').trim())
-    .filter(t => t && (t.match(MR_DEV_) || []).length >= 3 && !/^[\d०-९\s.,:;\-–—|]+$/.test(t));
+    .filter(t => t && (t.match(activeSection === 'english' ? /[A-Za-z]/g : MR_DEV_) || []).length >= 3 && !/^[\d०-९\s.,:;\-–—|]+$/.test(t));   // EN-A: English OCR keeps Latin lines
 }
 function mrTextParas_(tc) {   // a PDF with real text: lines from the text items, a new paragraph after a short line or a bigger gap
   const L = []; let cur = '', lastY = null, gaps = [];
@@ -6379,8 +6395,8 @@ function mrAddOpen_(mode, pre) {
   const hand = () => {
     ov.innerHTML = '<div class="bk-form mr-form"><div class="bk-fh">Type it myself</div><div class="bk-fs mono">THE PAGE OPENS READY FOR THE TEXT</div>' +
       '<label class="mono">' + (EN ? 'TITLE' : 'TITLE · शीर्षक') + ' <span style="color:#b03a2e">· REQUIRED</span></label><input type="text" id="mrHT" maxlength="300">' +
-      '<div class="bk-r2"><div style="flex:1"><label class="mono">AUTHOR · लेखक</label><input type="text" id="mrHA" maxlength="120"></div><div style="flex:1"><label class="mono">SOURCE · स्रोत</label><input type="text" id="mrHS" maxlength="120" placeholder="लोकसत्ता, ब्लॉग…"></div></div>' +
-      '<label class="mono">LINK (OPTIONAL)</label><input type="text" inputmode="url" id="mrHL" maxlength="500" value="' + escHtml(S.url) + '">' +
+      '<div class="bk-r2"><div style="flex:1"><label class="mono">' + (EN ? 'AUTHOR' : 'AUTHOR · लेखक') + '</label><input type="text" id="mrHA" maxlength="120" placeholder="' + (EN ? 'who wrote it?' : '') + '"></div><div style="flex:1"><label class="mono">' + (EN ? 'SOURCE' : 'SOURCE · स्रोत') + '</label><input type="text" id="mrHS" maxlength="120" placeholder="' + (EN ? 'The Atlantic, a blog…' : 'लोकसत्ता, ब्लॉग…') + '"></div></div>' +
+      '<label class="mono">LINK (OPTIONAL)</label><input type="text" inputmode="url" id="mrHL" maxlength="500" placeholder="https://…" value="' + escHtml(S.url) + '">' +
       '<div class="bk-acts"><button type="button" id="mrHB">‹ Back</button><span style="flex:1"></span><button type="button" class="sv" id="mrHOk" disabled>Save → write the article</button></div></div>';
     el('mrHT').focus(); el('mrHT').addEventListener('input', () => { el('mrHOk').disabled = !el('mrHT').value.trim(); });
     el('mrHB').onclick = () => step1();
@@ -7181,7 +7197,7 @@ openReader = (function (o) { return function () {
     if (book) ['frDel', 'frEdit', 'frStar'].forEach(id => box.appendChild(el(id)));
     else if (el('frDel').parentNode === box) { hb.insertBefore(el('frDel'), el('frHist')); hb.appendChild(el('frEdit')); hb.appendChild(el('frStar')); }
   } catch (e) { console.error(e); }
-  try { const r0 = rows.find(z => String(z.id) === String(frId)); el('frBodyInp').setAttribute('data-placeholder', r0 && secOf(r0) === 'books' ? 'What this book meant to me. Where I read it. What I\u2019d tell a friend\u2026' : r0 && isPod_(r0) ? 'What this episode left me with. Where I was when I heard it\u2026' : r0 && isMv_(r0) ? 'A longer note \u2014 anything else worth keeping\u2026' : r0 && isMr_(r0) ? '\u0932\u0947\u0916 \u0907\u0925\u0947 \u0932\u093f\u0939\u093e \u0915\u093f\u0902\u0935\u093e \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e\u2026' : 'Your highlight or note\u2026'); } catch (e) {} try { bkRender_(); } catch (e) { console.error(e); } return x; }; })(openReader);
+  try { const r0 = rows.find(z => String(z.id) === String(frId)); el('frBodyInp').setAttribute('data-placeholder', r0 && secOf(r0) === 'books' ? 'What this book meant to me. Where I read it. What I\u2019d tell a friend\u2026' : r0 && isPod_(r0) ? 'What this episode left me with. Where I was when I heard it\u2026' : r0 && isMv_(r0) ? 'A longer note \u2014 anything else worth keeping\u2026' : r0 && isEn_(r0) ? 'Write or paste the article here\u2026' : r0 && isMr_(r0) ? '\u0932\u0947\u0916 \u0907\u0925\u0947 \u0932\u093f\u0939\u093e \u0915\u093f\u0902\u0935\u093e \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e\u2026' : 'Your highlight or note\u2026'); } catch (e) {} try { bkRender_(); } catch (e) { console.error(e); } return x; }; })(openReader);
 setFrEditing = (function (o) { return function (on) {
   if (!on && bkEd_) { el('frBodyInp').innerHTML = bkCompose_(NoteEditor.sanitize(el('frBodyInp').innerHTML)); bkEd_ = null; }   // BP-E1: sections back into the one note
   const x = o.apply(this, arguments);

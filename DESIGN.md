@@ -8,6 +8,18 @@ Written August 2026.
 
 ---
 
+## EN-A2 (30 Nov 2026): English articles - English and indigo throughout (favourites.html)
+- **Marathi wording removed from the English path:**
+  - "Type it myself": AUTHOR / SOURCE labels with "who wrote it?" and "The Atlantic, a blog…" placeholders, and a https://… link hint.
+  - The article editor placeholder reads "Write or paste the article here…".
+  - English OCR keeps Latin lines; before, it dropped every line without Devanagari.
+- **Type:** the English page and its Edit use Fraunces and Newsreader, not Noto Serif Devanagari (title, byline, take, the facts inputs, the empty-page line). The add, paste, review, PDF and import windows use Newsreader.
+- **Colour (indigo #4a52a3 instead of sage or gold) on English only:**
+  - the Edit header line, the facts underlines, the editor's quote line and the THE ARTICLE label;
+  - the Done button (.eb.hot);
+  - the review window's Save pill and line hover, the PDF progress bar, kept pages and the picture outline, and the import ticks.
+- Marathi and the rest of the library are unchanged.
+
 ## EN-A (30 Nov 2026): My Library - English articles, "The Long Read" (favourites.html)
 - **A new section 'english'** (bookmarks.section; no SQL), placed after मराठी. Its chip is "Aa English" in indigo #4a52a3 on #e5e7f6. It is built on the Marathi article machinery: `isMr_()` is now true for both sections, and `isEn_()` / `body.fr-en` carry the English differences. Same fields: type = author, category = source, source_url = link, learned_on = date, note = the article, essence = my take.
 - **Shelf** (`renderMr_`, EN branch): "N LONG READS · ARTICLES", author chips ("All N"), and magazine cards. Each card has an indigo "Aa" cover tile with cover lines and the month, a "LONG READ · N MIN" kicker (230 words a minute), a bold serif headline, author · source · month, and my take (or the first sentence) as an italic quote.
