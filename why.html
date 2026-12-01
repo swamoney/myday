@@ -5138,6 +5138,11 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   #roadmapWin #ppS_park .pk-lot > .pp-rows { display:grid !important; grid-template-columns:repeat(3, 1fr) !important; gap:0 !important; max-width:none !important; margin:0 !important; padding:0 !important; justify-content:stretch !important; }
   #roadmapWin #ppS_park .pk-lot .pp-itrow { position:relative; display:block !important; width:auto !important; background:transparent !important; border:0 !important; border-left:3px solid rgba(255,255,255,.92) !important; border-radius:0 !important; padding:16px 14px 40px !important; box-shadow:none !important; text-align:left; }
   #roadmapWin #ppS_park .pk-lot .pp-itrow:nth-child(3n), #roadmapWin #ppS_park .pk-lot .pp-itrow:last-child { border-right:3px solid rgba(255,255,255,.92) !important; }
+  /* PK-FIT (1 Dec 2026): desktop - the lot has only as many bays as parked goals (1, 2 or 3 across), no empty bay */
+  /* 4 parked sit 2 + 2; 5 or more fill rows of 3 and the last row's bays widen to close the gap (a 6-track grid, each bay spans --pk-sp) */
+  @media (min-width:641px) { #roadmapWin #ppS_park .pk-lot > .pp-rows { grid-template-columns:repeat(6, 1fr) !important; } #roadmapWin #ppS_park .pk-lot .pp-itrow { grid-column:span var(--pk-sp, 2); }
+    #roadmapWin #ppS_park .pk-lot .pp-itrow:nth-child(n) { border-right:0 !important; } #roadmapWin #ppS_park .pk-lot .pp-itrow.pk-end { border-right:3px solid rgba(255,255,255,.92) !important; }
+    #roadmapWin #ppS_park .pk-lot { max-width:calc(var(--pk-n, 3) * 280px + 40px); } }
   #roadmapWin #ppS_park .pk-lot .pp-ittxt { display:block; width:100%; text-align:left !important; background:#fbfcfe; border:0; border-radius:10px; box-shadow:0 10px 20px rgba(30,40,60,.10); overflow:hidden; padding:0 !important; cursor:pointer; }
   #roadmapWin #ppS_park .pk-hd { display:flex; justify-content:space-between; align-items:center; background:#eef2f8; padding:7px 12px; font:700 .5rem var(--mono); letter-spacing:.18em; color:#4f6a8f; border-bottom:2px dashed #d5dce8; }
   #roadmapWin #ppS_park .pk-hd i { font-style:normal; width:18px; height:18px; border-radius:5px; background:#3f5f8c; color:#fff; font:800 .7rem 'IBM Plex Sans', sans-serif; display:flex; align-items:center; justify-content:center; }
@@ -8060,7 +8065,7 @@ function renderPp() {
   if (pp.toward.length) parts.push('<div class="pp-sec pp-part pp-nowsec" id="ppS_now">' + partH('toward', pp.toLbl, nW(pp.toward.length, 'goal', 'goals') + ' · next', false) + '<div class="pp-rows">' + items(pp.toward, 'toward') + '</div></div>');   // SW-1: the long game as coloured cards
   else if (ed) parts.push(sxNone('toward', 'ppS_now', pp.toLbl));
   if (pp.park.length) parts.push('<div class="pp-sec pp-part pp-parksec' + (ppFoldOpen_.park ? ' open' : '') + '" id="ppS_park">' + partH('park', pp.parkLbl, nW(pp.park.length, 'parked', 'parked') + ' \u00B7 no rush', true)
-    + '<div class="pp-fbody pk-wrap"><div class="pk-strip">Not urgent. They wait here, safe, until you bring one back.</div><div class="pk-lot"><div class="pk-post"><span class="pk-sq">P</span><span class="pk-pl">PARKED \u00B7 ' + pp.park.length + '<small>no rush, no meter running</small></span></div>'
+    + '<div class="pp-fbody pk-wrap"><div class="pk-strip">Not urgent. They wait here, safe, until you bring one back.</div><div class="pk-lot" style="--pk-n:' + pkCols_(pp.park.length) + '"><div class="pk-post"><span class="pk-sq">P</span><span class="pk-pl">PARKED \u00B7 ' + pp.park.length + '<small>no rush, no meter running</small></span></div>'
     + '<div class="pp-rows">' + items(pp.park, 'park') + '</div></div></div></div>');
   else if (ed) parts.push(sxNone('park', 'ppS_park', pp.parkLbl));
   { const tr = el('rmxArchT'); if (tr) tr.dataset.part = 'PART ' + ROM[pn]; }
@@ -8073,7 +8078,7 @@ function renderPp() {
   box.classList.toggle('hidden', !parts.length);
   box.classList.remove('n1', 'n2', 'n3');
   box.innerHTML = parts.join('');
-  ppStackInit_(); ppAlign_(); requestAnimationFrame(ppAlign_); setTimeout(ppAlign_, 400);   // again once fonts settle
+  pkSpans_(); ppStackInit_(); ppAlign_(); requestAnimationFrame(ppAlign_); setTimeout(ppAlign_, 400);   // again once fonts settle
   const aj = el('ppJourney');
   if (aj) {   // A1 ghost: hairline in the pillar's solid, text in its ink
     aj.style.setProperty('--aj-sol', hue.solid);
@@ -8120,6 +8125,12 @@ document.addEventListener('click', e => {
   if (j.dataset.rmj === 'ppS_park' && !ppFoldOpen_.park) { ppFoldOpen_.park = true; renderPp(); }
   const t = el(j.dataset.rmj); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
+// PK-FIT (1 Dec 2026): bays across on desktop - 1, 2, 3, then 2 for four, else 3; each bay's span in a 6-track grid, the last row widened so no bay is left empty
+const pkCols_ = n => n <= 3 ? Math.max(n, 1) : n === 4 ? 2 : 3;
+function pkSpans_() {
+  const rows = [...document.querySelectorAll('#ppS_park .pk-lot > .pp-rows > .pp-itrow')], n = rows.length, c = pkCols_(n), r = n % c;
+  let acc = 0; rows.forEach((x, i) => { const sp = (r && i >= n - r) ? 6 / r : 6 / c; x.style.setProperty('--pk-sp', sp); acc += sp; x.classList.toggle('pk-end', acc % 6 === 0); });   // pk-end: the last bay of its row
+}
 // AB-1 (1 Dec 2026): each section's own add button - its words, the empty line, the nudge
 const SX_ADD = { now:['Add a focus', 'Nothing in focus yet', 'Pick one habit to start'], toward:['Add a goal', 'No long-game goals yet', 'What are you building?'],
   park:['Park one', 'Nothing parked', 'Ideas for later wait here'], trail:['Add to trail', 'The trail is empty', 'Log the first step you took'] };

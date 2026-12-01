@@ -8,6 +8,11 @@ Written August 2026.
 
 ---
 
+## PK-FIT · Park lot on desktop never shows an empty bay (1 Dec 2026)
+- **Bug:** on desktop the parking lot always drew 3 bays, so 1 or 2 parked goals left blank bays.
+- **Fix (desktop only; phone was already one bay per row):** the lot has exactly as many bays as goals. 1 → one bay, 2 → two, 3 → three, 4 → 2 + 2. For 5 or more, rows of 3, and the last row's bays widen to fill the row. The lot narrows to fit (`max-width: cols × 280px + 40px`).
+- **How:** a 6-track grid. `pkSpans_()` (run in `renderPp`) gives each bay `--pk-sp` and marks the last bay of each row `.pk-end` for its right-hand white line. `pkCols_(n)` sets `--pk-n` on `.pk-lot`.
+
 ## AB-1 · Pillar page: an add button on every section, empty sections keep their heading (1 Dec 2026)
 - **In Edit only**, like + Add Journey (which stays): each section has its own outline button at its right corner. They read **+ ADD A FOCUS**, **+ ADD A GOAL**, **+ PARK ONE** and **+ ADD TO TRAIL** (`.sx-add[data-ppadd]`, styled like `.pp-aj`).
 - A section button opens the same Add Journey door (`ppOpenLog`), preset to that section. The "Where" picker is hidden, and the title reads "Add to <section name>". The trail also shows its When month.
