@@ -5112,6 +5112,19 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   #roadmapWin .sn-num { position:absolute; right:36px; bottom:6px; font:700 2.2rem 'Caveat', cursive; color:color-mix(in srgb, var(--pp-sol) 70%, #333); opacity:.55; z-index:2; pointer-events:none; }
   /* HB-2 (1 Dec 2026): Current focus notes wear the heading box's own shade - a faint pillar tint fading to white, a soft tinted border; underlines in the pillar colour. No more yellow / peach. */
   #roadmapWin #ppS_toward .pp-notes > .pp-itrow, #roadmapWin #ppS_toward .pp-notes > .pp-itrow:nth-child(n) { background:linear-gradient(160deg, color-mix(in srgb, var(--rm-deep,#95a4bb) 8%, #fff), #fff 65%) !important; border:1px solid color-mix(in srgb, var(--rm-deep,#95a4bb) 22%, #fff) !important; --nd:var(--rm-deep,#95a4bb) !important; }
+  /* AB-1 (1 Dec 2026): in Edit each section gets its own add button at its right corner, and an empty section keeps its heading with a dashed box */
+  #roadmapWin .pp-part, #roadmapWin #ppS_trail { position:relative; }
+  #roadmapWin .sx-add { display:none; position:absolute; right:4px; top:0; z-index:4; font-family:var(--mono); font-size:.5625rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--aj-ink, var(--rm-dp,#28324B)); background:#fff; border:1px solid var(--aj-sol, var(--rm-dp,#8189a0)); border-radius:8px; padding:5px 10px; cursor:pointer; }
+  #roadmapWin .sx-add:hover { background:#f6f8fb; }
+  body.rm-editing #roadmapWin .sx-add { display:block; }
+  #roadmapWin .sx-emp { max-width:560px; margin:0 auto 26px; border:1.5px dashed color-mix(in srgb, var(--rm-dp,#95a4bb) 40%, #fff); border-radius:14px; padding:18px; text-align:center;
+    font-family:'Newsreader', Georgia, serif; font-style:italic; font-size:.95rem; color:#8a94a8; background:color-mix(in srgb, var(--rm-dp,#95a4bb) 4%, #fff); }
+  #roadmapWin .sx-emp b { display:block; margin-top:6px; font-family:var(--mono); font-style:normal; font-weight:600; font-size:.55rem; letter-spacing:.16em; text-transform:uppercase; color:var(--rm-dp,#5a6478); }
+  body.rm-editing .rmx .pr-arch.tr-none { display:block; }
+  body.rm-editing #roadmapWin .rmx .pr-arch.tr-none #ppLedger { display:block !important; }
+  #roadmapWin #ppLedger .sx-emp { margin-top:4px; }
+  body.rm-editing .rmx .pr-arch.tr-none .pp-trtg { display:none !important; }
   /* PK-A+ (27 Nov 2026): Park as a parking lot - a P sign, painted bays numbered 01 02 03, a kerb stone, each goal a parking permit with a months-parked meter */
   #roadmapWin #ppS_park .pk-wrap { display:block; }
   #roadmapWin #ppS_park .pk-strip { max-width:640px; margin:4px auto 18px; font:italic .95rem/1.5 'Newsreader', Georgia, serif; color:#4e5a6e; background:#f0f2f5; border-left:3px solid #4f6a8f; border-radius:0 10px 10px 0; padding:9px 14px; }
@@ -6488,6 +6501,7 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
           <div class="pp-top"><button class="pp-aj" id="ppJourney" type="button">+ Add Journey</button></div>
           <div class="pp-standing" id="ppStanding"></div>
           <div class="pr-arch" id="ppS_trail">
+            <button class="sx-add" type="button" data-ppadd="trail">+ Add to trail</button>
             <div class="dcl-dv rm-trdv">
               <span class="lb" id="rmxArchT">The trail</span><i></i>
               <span class="ct" id="rmxArchCount"></span>
@@ -8035,14 +8049,20 @@ function renderPp() {
     + '<span class="pp-pk">PART ' + ROM[pn++] + '</span><span class="pp-ph"><span class="pp-lbl">' + escHtml(lbl) + '</span>'
     + '<button class="pp-pen" type="button" data-pprename="' + sec + '" aria-label="Rename heading">✎</button></span>'
     + '<span class="pp-ps">' + sub + '</span>'
-    + (foldable ? '<span class="pp-ptg">' + (ppFoldOpen_[sec] ? '▾ HIDE' : '▸ OPEN') + '</span>' : '') + '</div>';
+    + (foldable ? '<span class="pp-ptg">' + (ppFoldOpen_[sec] ? '▾ HIDE' : '▸ OPEN') + '</span>' : '') + '</div>'
+    + '<button class="sx-add" type="button" data-ppadd="' + sec + '">+ ' + SX_ADD[sec][0] + '</button>';   // AB-1: this section's own add button (Edit only)
+  const ed = document.body.classList.contains('rm-editing');   // AB-1: in Edit an empty section still shows its heading
+  const sxNone = (sec, id, lbl) => '<div class="pp-sec pp-part sx-none" id="' + id + '">' + partH(sec, lbl, '', false) + '<div class="sx-emp">' + SX_ADD[sec][1] + '<b>+ ' + SX_ADD[sec][2] + '</b></div></div>';
   const nW = (n, one, many) => n + ' ' + (n === 1 ? one : many);
   const parts = [];
   if (pp.now.length) parts.push('<div class="pp-sec pp-part pp-tosec" id="ppS_toward">' + partH('now', pp.nowLbl, nW(pp.now.length, 'habit', 'habits') + (pp.since ? ' · since ' + ppMonth_(pp.since) : ''), false) + '<div class="pp-notes">' + items(pp.now, 'now') + '</div></div>');   // SW-1: Current focus as sticky notes
+  else if (ed) parts.push(sxNone('now', 'ppS_toward', pp.nowLbl));
   if (pp.toward.length) parts.push('<div class="pp-sec pp-part pp-nowsec" id="ppS_now">' + partH('toward', pp.toLbl, nW(pp.toward.length, 'goal', 'goals') + ' · next', false) + '<div class="pp-rows">' + items(pp.toward, 'toward') + '</div></div>');   // SW-1: the long game as coloured cards
+  else if (ed) parts.push(sxNone('toward', 'ppS_now', pp.toLbl));
   if (pp.park.length) parts.push('<div class="pp-sec pp-part pp-parksec' + (ppFoldOpen_.park ? ' open' : '') + '" id="ppS_park">' + partH('park', pp.parkLbl, nW(pp.park.length, 'parked', 'parked') + ' \u00B7 no rush', true)
     + '<div class="pp-fbody pk-wrap"><div class="pk-strip">Not urgent. They wait here, safe, until you bring one back.</div><div class="pk-lot"><div class="pk-post"><span class="pk-sq">P</span><span class="pk-pl">PARKED \u00B7 ' + pp.park.length + '<small>no rush, no meter running</small></span></div>'
     + '<div class="pp-rows">' + items(pp.park, 'park') + '</div></div></div></div>');
+  else if (ed) parts.push(sxNone('park', 'ppS_park', pp.parkLbl));
   { const tr = el('rmxArchT'); if (tr) tr.dataset.part = 'PART ' + ROM[pn]; }
   { const lg = pp.log || [], ess = !!NoteEditor.toPlain(rmData.essay || '').trim();
     const J = [['ppS_toward', '● ' + pp.nowLbl, pp.now.length], ['ppS_now', '➔ ' + pp.toLbl, pp.toward.length], ['ppS_park', '⏸ ' + pp.parkLbl, pp.park.length],
@@ -8100,6 +8120,9 @@ document.addEventListener('click', e => {
   if (j.dataset.rmj === 'ppS_park' && !ppFoldOpen_.park) { ppFoldOpen_.park = true; renderPp(); }
   const t = el(j.dataset.rmj); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
+// AB-1 (1 Dec 2026): each section's own add button - its words, the empty line, the nudge
+const SX_ADD = { now:['Add a focus', 'Nothing in focus yet', 'Pick one habit to start'], toward:['Add a goal', 'No long-game goals yet', 'What are you building?'],
+  park:['Park one', 'Nothing parked', 'Ideas for later wait here'], trail:['Add to trail', 'The trail is empty', 'Log the first step you took'] };
 function renderPpLedger() {
   const wrap = el('ppLedger'); if (!wrap) return;
   const pp = rmData.pp; const cnt = el('rmxArchCount');
@@ -8108,7 +8131,7 @@ function renderPpLedger() {
   if (cnt) cnt.textContent = log.length
     ? (log.length + (log.length === 1 ? ' ENTRY' : ' ENTRIES') + (done ? ' \u00B7 ' + done + ' \u2713' : '')) : '';
   const arch = wrap.closest('.pr-arch'); if (arch) arch.classList.toggle('tr-none', !log.length);   // Q1: no entries, no trail at all
-  if (!log.length) { wrap.innerHTML = ''; return; }
+  if (!log.length) { wrap.innerHTML = '<div class="sx-emp">' + SX_ADD.trail[1] + '<b>+ ' + SX_ADD.trail[2] + '</b></div>'; return; }   // AB-1: seen only in Edit
   // TR-1 (20 Nov 2026): each entry a card on the line - month, the words, a FOCUS / LONG GAME tag; its steps fold under "▾ N steps"
   const row = e => { const st = Array.isArray(e.steps) ? e.steps : [], op = ppTrSteps_.has(String(e.id));
     return '<div class="pp-trc' + (e.k === 'done' ? '' : ' pp-trnote') + '"><button class="pp-row" type="button" data-pplog="' + e.id + '">'
@@ -8556,6 +8579,17 @@ el('fPpWhere').addEventListener('change', () => {
   el('ppLogMonthWrap').classList.toggle('hidden', el('fPpWhere').value !== 'trail');
 });
 el('ppJourney').addEventListener('click', () => ppOpenLog(null));
+// AB-1: a section's own add button opens the same door, already set to that section - no "Where" to choose
+el('roadmapWin').addEventListener('click', e => {
+  const b = e.target.closest('[data-ppadd]'); if (!b) return;
+  e.stopPropagation(); const sec = b.dataset.ppadd;
+  ppOpenLog(null);
+  el('fPpWhere').value = sec;
+  el('ppLogWhereWrap').classList.add('hidden');
+  el('ppLogMonthWrap').classList.toggle('hidden', sec !== 'trail');
+  const lb = { now: rmData.pp.nowLbl, toward: rmData.pp.toLbl, park: rmData.pp.parkLbl, trail: 'The trail' }[sec];
+  el('ppLogTitle').textContent = 'Add to ' + (lb || 'this section');
+}, true);
 el('ppStanding').addEventListener('click', e => {
   const fd = e.target.closest('[data-ppfold]');
   if (fd && !e.target.closest('[data-pprename]')) {
@@ -8725,6 +8759,7 @@ function setRoadmapEditing(on) {
   if (window.MyAlbum && userId && rmId !== null && el('rmAlbum')) MyAlbum.setEditing(el('rmAlbum'), !!on);
   const b = el('rmEdit'); if (b) b.classList.toggle('hot', !!on);
   const l = el('rmEditLabel'); if (l) l.textContent = on ? 'Done' : 'Edit';
+  if (typeof rmData !== 'undefined' && rmData && rmData.pp && rmId !== null) renderPp();   // AB-1: empty sections come and go with Edit
   if (!on) renderRoadmapRead();
 }
 function closeRoadmap() {

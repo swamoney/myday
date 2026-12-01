@@ -8,6 +8,13 @@ Written August 2026.
 
 ---
 
+## AB-1 · Pillar page: an add button on every section, empty sections keep their heading (1 Dec 2026)
+- **In Edit only**, like + Add Journey (which stays): each section has its own outline button at its right corner. They read **+ ADD A FOCUS**, **+ ADD A GOAL**, **+ PARK ONE** and **+ ADD TO TRAIL** (`.sx-add[data-ppadd]`, styled like `.pp-aj`).
+- A section button opens the same Add Journey door (`ppOpenLog`), preset to that section. The "Where" picker is hidden, and the title reads "Add to <section name>". The trail also shows its When month.
+- **Empty sections in Edit:** `renderPp` still renders the PART heading (`.sx-none`) with a dashed box, e.g. "Nothing in focus yet · + PICK ONE HABIT TO START". The trail (`.pr-arch.tr-none`) shows too, with its own empty box. Wording lives in `SX_ADD`.
+- `setRoadmapEditing()` now re-runs `renderPp()`, so empty sections appear on Edit and vanish on Done. The reading view is unchanged.
+- **Trap:** on phone the button sits close to the PART label, though it doesn't cover the title.
+
 ## HB-2 · Pillar page: Current focus notes in the heading box's shade (1 Dec 2026)
 - The Current focus sticky notes drop the yellow and peach. Every note now wears the **heading box's own background**: `linear-gradient(160deg, 8% --rm-deep tint, #fff 65%)` with a soft 22%-tint border. Its double underline (`--nd`) is in the pillar colour.
 - No coloured left edge, so they still read as paper notes. The pin, the "P2 · 1" tag and the big handwritten number are unchanged (SN-C).
