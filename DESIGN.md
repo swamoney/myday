@@ -8,6 +8,11 @@ Written August 2026.
 
 ---
 
+## HB-2 · Pillar page: Current focus notes in the heading box's shade (1 Dec 2026)
+- The Current focus sticky notes drop the yellow and peach. Every note now wears the **heading box's own background**: `linear-gradient(160deg, 8% --rm-deep tint, #fff 65%)` with a soft 22%-tint border. Its double underline (`--nd`) is in the pillar colour.
+- No coloured left edge, so they still read as paper notes. The pin, the "P2 · 1" tag and the big handwritten number are unchanged (SN-C).
+- **Trap (accepted):** very pale notes stand out by their shadow and tilt only.
+
 ## H-2 · Why Pillars index cards head like the pillar page (30 Nov 2026)
 - Each index card now opens like the pillar page's first box: a **near-white card** (faint pillar-colour gradient) with a **5px coloured left edge**, the **Heading in a filled chip** (mono, uppercase, white on the pillar colour), the **In a line big and bold** (Fraunces 1.32rem, 1.18rem on phone) and a **short 44×4px underline** in the pillar colour. A dashed rule follows, then IN FOCUS.
 - **Replaces:** the HF-2 tinted wash, the K-2 "P2" line and the L-3 italic In a line.
