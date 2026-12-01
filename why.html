@@ -5253,6 +5253,15 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   body #roadmapWin .rm-hero #rmStatusTxt { text-align:left; font-family:'Newsreader', Georgia, serif; font-style:italic; font-size:.95rem; color:#2c3550; }
   body #roadmapWin .rm-hero #rmStatus.st-none { display:none !important; }
   #rmStatus.st-notxt .st-sep, #rmStatus.st-notxt #rmStatusTxt { display:none; }
+  /* PX-1 + PC-1 (2 Dec 2026): delete a why from the index, in Edit */
+  #secPillars .px-dx { display:none; }
+  body.editing #secPillars .px-dx { display:flex; position:absolute; bottom:10px; right:12px; z-index:6; gap:5px; align-items:center; border:1px solid #d5dbe5; background:#fff; color:#5a6478;
+    font-family:var(--mono); font-size:.5rem; font-weight:600; letter-spacing:.14em; border-radius:999px; padding:4px 9px; box-shadow:0 2px 5px rgba(20,30,50,.12); cursor:pointer; }
+  body.editing #secPillars .px-dx:hover { border-color:#5a6478; color:#14203a; }
+  .pxd-it { border-left:5px solid var(--c) !important; }
+  .pxd-chip { display:inline-block; background:var(--c); color:#fff; font-family:var(--mono); font-size:.55rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; padding:4px 9px; border-radius:7px; margin-bottom:8px; }
+  .pxd-it b { display:block; }
+  .pxd-ls { margin:12px 0 0; padding:0; list-style:none; font-size:.85rem; color:#5a6478; } .pxd-ls li { padding:2px 0; } .pxd-ls li::before { content:'\2014  '; }
   /* PK-A+ (27 Nov 2026): Park as a parking lot - a P sign, painted bays numbered 01 02 03, a kerb stone, each goal a parking permit with a months-parked meter */
   #roadmapWin #ppS_park .pk-wrap { display:block; }
   #roadmapWin #ppS_park .pk-strip { max-width:640px; margin:4px auto 18px; font:italic .95rem/1.5 'Newsreader', Georgia, serif; color:#4e5a6e; background:#f0f2f5; border-left:3px solid #4f6a8f; border-radius:0 10px 10px 0; padding:9px 14px; }
@@ -5999,6 +6008,18 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
       <div class="dcf-it" id="dcfItem"></div>
       <p class="dcf-w" id="dcfWarn"></p>
       <div class="sxa-acts"><button class="dcf-keep" id="dcfKeep" type="button">Keep it</button><button class="dcf-del" id="dcfDel" type="button">Delete</button></div>
+    </div>
+  </div>
+</div>
+<!-- PX-1 + PC-1 (2 Dec 2026): delete a whole why, confirmed -->
+<div class="sxa-ov hidden" id="pxdPop" role="dialog" aria-modal="true">
+  <div class="sxa dcf">
+    <div class="sxa-hd"><span class="sxa-ico dcf-ico">&#10005;</span><div><small id="pxdKick"></small><b>Delete this whole pillar?</b></div></div>
+    <div class="sxa-b">
+      <div class="dcf-it pxd-it" id="pxdItem"></div>
+      <ul class="pxd-ls" id="pxdList"></ul>
+      <p class="dcf-w" id="pxdWarn"></p>
+      <div class="sxa-acts"><button class="dcf-keep" id="pxdKeep" type="button">Keep it</button><button class="dcf-del" id="pxdDel" type="button">Delete</button></div>
     </div>
   </div>
 </div>
@@ -7158,6 +7179,7 @@ function renderSpine() {
       '</div>' +
       '<div class="smark pc is3" style="--hd:' + pillC + '">' + pStampSvg_(p) + '</div>' +   // IS-3: the pillar page's ink stamp, ringed in the pillar's colour
       '<div class="scontent">' +
+        '<button class="px-dx" type="button" data-pxdel="' + p.id + '">\u2715 DELETE</button>' +   // PX-1: Edit's delete chip
         '<div class="y2-hd">' + (p.num ? '<span class="y2-pl y2-chip" style="background:' + pillC + '">' + escHtml(p.num) + '</span>' : '') +   // H-2: the Heading in a filled chip, as on the pillar page
           (p.brk ? '<span class="y2-brk" style="color:' + hue.deep + ';border-color:' + hue.deep + '">' + escHtml(p.brk) + '</span>' : '') + '</div>' +
         ((p.label || p.num) ? '<div class="y2-ans"><span>' + escHtml(p.label || p.num) + '</span></div>' : '<div class="y2-ans empty">No line yet</div>') +   // H-2: the In a line big and bold
@@ -7898,6 +7920,42 @@ el('editToggle').addEventListener('click', toggleEdit);
 // AW-1 (1 Dec 2026): the index's own Edit + Add a why, top right like My Circle; Add works without Edit
 el('pxAddBtn').addEventListener('click', () => openModal(null));
 el('pxEditBtn').addEventListener('click', toggleEdit);
+// PX-1 + PC-1 (2 Dec 2026): in Edit each pillar card has a "✕ DELETE" chip; a calm pop-up says exactly what goes, then Keep it / Delete
+let pxd_ = null;
+el('spine').addEventListener('click', e => {
+  const b = e.target.closest('[data-pxdel]'); if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  const i = pillars.findIndex(x => String(x.id) === b.dataset.pxdel), p = pillars[i]; if (!p) return;
+  pxd_ = p.id;
+  const hue = hueFor(i, pillars.length), pp = (rmParse(p.roadmap) || {}).pp || {};
+  const n = k => Array.isArray(pp[k]) ? pp[k].length : 0, pl = (c, w) => c + ' ' + w + (c === 1 ? '' : 's');
+  el('pxdKick').textContent = 'Delete a why \u00B7 ' + pCode_(p);
+  const it = el('pxdItem'); it.style.setProperty('--c', hue.deep);
+  it.innerHTML = (p.num ? '<span class="pxd-chip">' + escHtml(p.num) + '</span>' : '') + '<b>' + escHtml(p.label || p.num || 'This why') + '</b>';
+  const L = [];
+  if (n('now') + n('toward') + n('park')) L.push(pl(n('now'), 'focus note') + ' \u00B7 ' + pl(n('toward'), 'long-game goal') + ' \u00B7 ' + n('park') + ' parked');
+  if (n('log')) L.push(pl(n('log'), 'trail entry').replace('entrys', 'entries') + ' and their story pages');
+  L.push('its long note and picture');
+  el('pxdList').innerHTML = L.map(x => '<li>' + escHtml(x) + '</li>').join('');
+  const below = pillars.length - i - 1;
+  el('pxdWarn').textContent = 'All of it goes for good.' + (below > 0 ? ' ' + (below === 1 ? pCode_(pillars[i + 1]) + ' moves' : pCode_(pillars[i + 1]) + ' to ' + pCode_(pillars[pillars.length - 1]) + ' move') + ' up one place.' : '');
+  el('pxdPop').classList.remove('hidden');
+}, true);
+function pxdClose_() { el('pxdPop').classList.add('hidden'); pxd_ = null; }
+el('pxdKeep').addEventListener('click', pxdClose_);
+el('pxdPop').addEventListener('click', e => { if (e.target.id === 'pxdPop') pxdClose_(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && pxd_) { e.stopPropagation(); pxdClose_(); } }, true);
+el('pxdDel').addEventListener('click', async () => {
+  if (!pxd_) return; const id = pxd_, p = pillars.find(x => String(x.id) === String(id)); pxdClose_();
+  const pp = (p && (rmParse(p.roadmap) || {}).pp) || {};
+  const ids = ['now', 'toward', 'park', 'log'].flatMap(k => Array.isArray(pp[k]) ? pp[k].map(x => String(x.id)) : []);
+  try {
+    const { error } = await supa.from('why_pillars').delete().eq('id', id).eq('user_id', userId); if (error) throw error;
+    if (window.MyAlbum) MyAlbum.deleteAll('roadmap', id);
+    if (ids.length) { try { await supa.from('why_journeys').delete().eq('user_id', userId).in('entry_id', ids); if (window.MyAlbum) ids.forEach(j => MyAlbum.deleteAll('journey', j)); } catch (er) { console.error(er); } }
+    await loadPillars(); toast('Deleted');
+  } catch (er) { console.error(er); toast('Delete failed'); }
+});
 el('addBtn').addEventListener('click', () => openModal(null));
 el('mSave').addEventListener('click', savePillar);
 el('mStPills').addEventListener('click', e => { const b = e.target.closest('[data-hxst]'); if (!b) return; el('mState').value = b.dataset.hxst; hxPills_(el('mStPills'), b.dataset.hxst); });

@@ -8,6 +8,16 @@ Written August 2026.
 
 ---
 
+## PX-1 + PC-1 · Delete a why from the Why Pillars index (2 Dec 2026)
+- **PX-1:** in Edit (`body.editing`), every index card has a small **✕ DELETE** chip at its bottom right (`.px-dx[data-pxdel]`), the same chip as on the pillar page (D-2). It is hidden outside Edit.
+- **PC-1:** the chip opens `#pxdPop` (the calm `.sxa.dcf` sheet). It reads "Delete a why · P2 · Delete this whole pillar?", shows the pillar's chip and line with its colour edge, and lists what goes:
+  - focus / long-game / parked counts;
+  - trail entries and their story pages;
+  - the long note and picture.
+- It then says "All of it goes for good. P3 to P7 move up one place." The buttons are **KEEP IT** and **DELETE** (navy). Esc or a tap outside counts as Keep it.
+- **Delete** removes the `why_pillars` row, its roadmap album, and the `why_journeys` story pages (and their albums) for every entry, then reloads the index. Codes renumber from the order.
+- The ✎ pop-up keeps its own Delete for now.
+
 ## AW-1 + ST-1 · Index gets Edit + Add a why at top right; the pillar's status state shows as a word (1 Dec 2026)
 - **AW-1:** above the Why Pillars heading, `.ci-tools.px-tools` holds an outlined **Edit** (`#pxEditBtn` → `toggleEdit`, shows Done while editing) and a filled navy **+ Add a why** (`#pxAddBtn` → `openModal(null)`), matching My Circle. Add works without Edit. The old bottom `.add-row` is hidden.
 - **Status bug:** the state saved correctly, but the page showed it only as a 7px dot, with no word, so a change looked like nothing happened.
