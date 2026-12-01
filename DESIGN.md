@@ -8,6 +8,12 @@ Written August 2026.
 
 ---
 
+## J-1 + D-2 + DC-1 · Pillar page: Add Journey in two steps, a delete chip in Edit, a calm delete confirm (1 Dec 2026)
+- **J-1:** **+ Add Journey** now opens `#jxPick`, "Add journey · step 1 of 2 · Where does it belong?". It shows four tiles in the section colours (✓ focus, ➔ long game, P park in permit blue, ✦ trail). A tile opens that section's own P-B pop-up (`sxaOpen_`). The old `#ppLogModal` is now used only to edit trail entries.
+- **D-2:** in Edit, every item carries a small **✕ DELETE** chip (`.dx[data-ppdel="sec:id"]`): focus notes, goal cards and parked permits (bottom centre), and trail entries (top right). It is hidden outside Edit.
+- **DC-1:** the chip opens `#dcfPop`. Its head reads "Delete from <section> · Delete this?". It shows the item in its pillar shade with its steps, then a plain line ("It goes for good, with its N steps[ and its story page]. Nothing is moved to the trail."). The buttons are **KEEP IT** and **DELETE** (navy, no red). Esc or a tap outside counts as Keep it.
+- Deleting removes the item from its list or the trail, clears its story page (`why_journeys` row + album) and saves. It replaces the browser's plain `confirm()` for these chips. The older item and trail edit windows keep their own Delete.
+
 ## P-B · Pillar page: each section's add button opens its own pop-up, with steps (1 Dec 2026)
 - The section buttons (+ ADD A FOCUS / + ADD A GOAL / + PARK ONE / + ADD TO TRAIL) now open **`#sxAdd`**, a calm white pop-up with a section-coloured head: an icon (✓ ➔ P ✦), the kicker, and the section's name. The colour is the pillar's heading-chip colour (`hue.deep`); Park uses permit blue `#3f5a85`.
 - **No example text.** "What is it?" starts empty, and Current focus titles are written in Caveat. Enter in the title jumps to the steps.
