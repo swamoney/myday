@@ -8,6 +8,12 @@ Written August 2026.
 
 ---
 
+## AW-1 + ST-1 · Index gets Edit + Add a why at top right; the pillar's status state shows as a word (1 Dec 2026)
+- **AW-1:** above the Why Pillars heading, `.ci-tools.px-tools` holds an outlined **Edit** (`#pxEditBtn` → `toggleEdit`, shows Done while editing) and a filled navy **+ Add a why** (`#pxAddBtn` → `openModal(null)`), matching My Circle. Add works without Edit. The old bottom `.add-row` is hidden.
+- **Status bug:** the state saved correctly, but the page showed it only as a 7px dot, with no word, so a change looked like nothing happened.
+- **ST-1:** `#rmStatus` is now a soft pill in the state colour (`--sd`): ● **ON TRACK / WATCH / SLIPPING / NOT SET** · status text. `stPaint_(p)` runs from `openRoadmap` and `heRepaint_`. The pill is hidden when there is neither state nor text, and the "·" and text are dropped when there is no text.
+- **Fix:** Done now clears the In-a-line's edit outline (`heInline_(false)`).
+
 ## S-1 + HE-B · New-why pop-up, the heading typed in place, status colours without amber or red (1 Dec 2026)
 - **S-1:** **+ Add a why** (and the index's ✎) now open `#modalOverlay` as the calm sheet (`.sxa.nwy`). The head is the code seal (P8) with "New why · P8" / "Edit why · P2" and "A reason worth building for". Then come Heading and In a line as underlined fields, a dashed rule, Current status, and Status state as four tap pills (`hxPills_`, which keep the hidden `#mState` select in step). Field ids are unchanged, so `savePillar` still reads them.
 - Its colour is the pillar's own (for a new why, the next one in the order). The button reads **Create & open →** for a new why and Save when editing.
