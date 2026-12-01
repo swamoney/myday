@@ -8,6 +8,14 @@ Written August 2026.
 
 ---
 
+## P-B · Pillar page: each section's add button opens its own pop-up, with steps (1 Dec 2026)
+- The section buttons (+ ADD A FOCUS / + ADD A GOAL / + PARK ONE / + ADD TO TRAIL) now open **`#sxAdd`**, a calm white pop-up with a section-coloured head: an icon (✓ ➔ P ✦), the kicker, and the section's name. The colour is the pillar's heading-chip colour (`hue.deep`); Park uses permit blue `#3f5a85`.
+- **No example text.** "What is it?" starts empty, and Current focus titles are written in Caveat. Enter in the title jumps to the steps.
+- **Steps:** type and press Enter to add, ✕ removes. A step still being typed counts when you tap Add. Steps are saved as `{t, done:false}` on the new item, the same shape as SS-1.
+- **Trail:** a month picker (defaults to this month). Saved as `k:'done'` in `pp.log`.
+- **Park:** steps are kept on the parked goal, but show only once it moves back to focus or the long game.
+- + Add Journey still opens the old one-door window (`#ppLogModal`), unchanged. Esc or a tap outside closes the pop-up.
+
 ## RO-2 · Pillar page: add from the reading view, quietly (1 Dec 2026)
 - **+ Add Journey** and the four section buttons (AB-1) now show in the **reading view** too. Adding works there and saves at once. Editing, moving and deleting stay in Edit.
 - In the reading view they are **quiet text buttons**: no outline, 75% opacity, with the outline and white fill on hover. Edit keeps the outlined look.
