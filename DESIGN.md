@@ -8,6 +8,11 @@ Written August 2026.
 
 ---
 
+## SD-1 + EB-1 · Pillar status as one quiet line; a faint Edit on the index (2 Dec 2026)
+- **SD-1** replaces the ST-1 pill, which mixed tiny mono caps, a dot and big italic on different baselines. `#rmStatus` is now a plain inline italic line in Newsreader (1.2rem, 1.05rem on phone) under the ❦: a 9px dot in the state colour, the state word in italic 600 and its colour, an em dash, then the status text.
+- **"Not set" is never shown** (`.st-nostate` hides the word and dash). With no text, only the dot and word show (`.st-notxt`). With neither, the line is hidden.
+- **EB-1:** the index's `#pxEditBtn` has no outline. It is pale grey (#8a94a8 at 80%) and darkens on hover; while editing it reads **Done** in bold navy. + Add a why is unchanged.
+
 ## PX-1 + PC-1 · Delete a why from the Why Pillars index (2 Dec 2026)
 - **PX-1:** in Edit (`body.editing`), every index card has a small **✕ DELETE** chip at its bottom right (`.px-dx[data-pxdel]`), the same chip as on the pillar page (D-2). It is hidden outside Edit.
 - **PC-1:** the chip opens `#pxdPop` (the calm `.sxa.dcf` sheet). It reads "Delete a why · P2 · Delete this whole pillar?", shows the pillar's chip and line with its colour edge, and lists what goes:
