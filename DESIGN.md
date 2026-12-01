@@ -8,6 +8,25 @@ Written August 2026.
 
 ---
 
+## S-1 + HE-B · New-why pop-up, the heading typed in place, status colours without amber or red (1 Dec 2026)
+- **S-1:** **+ Add a why** (and the index's ✎) now open `#modalOverlay` as the calm sheet (`.sxa.nwy`). The head is the code seal (P8) with "New why · P8" / "Edit why · P2" and "A reason worth building for". Then come Heading and In a line as underlined fields, a dashed rule, Current status, and Status state as four tap pills (`hxPills_`, which keep the hidden `#mState` select in step). Field ids are unchanged, so `savePillar` still reads them.
+- Its colour is the pillar's own (for a new why, the next one in the order). The button reads **Create & open →** for a new why and Save when editing.
+- **Create & open:** the insert now returns its id (`.select('id').single()`); after `loadPillars()`, `openRoadmap(newId)` opens the new pillar page straight away.
+- **HE-B:** on the pillar page, **Edit** makes the heading chip (`#rmEyebrow .pl-n`) and the In a line (`#rmStands`) typeable in place, with a soft outline. Placeholders show when they are empty, Enter finishes, and paste is plain text. Each one saves on tap-away (`heSave_` → `why_pillars.update`, then `renderSpine`).
+- Clearing both the heading and the line is refused ("Keep a heading or a line").
+- Under them, a hint and the status editor (Current status textarea + the four pills) replace the status row while in Edit. **Done** repaints the hero (`heRepaint_`), the bar title and the index.
+- **Status colours** (index dot and pillar status pill): Watch `#c08a1f` → blue `#4C7BB5`, Slipping `#a8443e` → plum `#8C61A0`; On track stays green.
+- **Left alone:** the red used by Delete buttons and danger text elsewhere in the app.
+
+## PR-2 · Pillar page prints as it looks on screen, ink-friendly (1 Dec 2026)
+- **Print** (`#rmPrint`) no longer builds a plain text document. It adds `body.rm-printing` and calls `window.print()`. The class comes off on `afterprint`.
+- Print CSS shows only `#roadmapWin`, static and full height, on a named page `@page rmp { A4, 12mm }` so other prints keep their margins. The inner page is zoomed to .72 so the desktop layout fits A4.
+- **Ink-friendly:** white page, no shadows, text-shadows, filters or tilts, a light border on notes, and a lighter parking-lot fill. Colours print exactly (`print-color-adjust:exact`).
+- **Left out:** the top bar, pillar dots, jump bar, + Add Journey and the section add buttons, empty sections, ✕ DELETE chips, step inputs, fold toggles, "back to the stack", the note toolbar and the footer.
+- **Always shown:** the trail entries (even when folded on screen) and the long note in read form. Each section is kept whole (`break-inside:avoid`).
+- The old text-print builder (`ppPrintHtml_`) is left in place but no longer called from here.
+- **Trap:** a very long section (many goals) that can't fit one A4 page still breaks, because the browser has no choice.
+
 ## J-1 + D-2 + DC-1 · Pillar page: Add Journey in two steps, a delete chip in Edit, a calm delete confirm (1 Dec 2026)
 - **J-1:** **+ Add Journey** now opens `#jxPick`, "Add journey · step 1 of 2 · Where does it belong?". It shows four tiles in the section colours (✓ focus, ➔ long game, P park in permit blue, ✦ trail). A tile opens that section's own P-B pop-up (`sxaOpen_`). The old `#ppLogModal` is now used only to edit trail entries.
 - **D-2:** in Edit, every item carries a small **✕ DELETE** chip (`.dx[data-ppdel="sec:id"]`): focus notes, goal cards and parked permits (bottom centre), and trail entries (top right). It is hidden outside Edit.
