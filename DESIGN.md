@@ -8,6 +8,12 @@ Written August 2026.
 
 ---
 
+## RO-2 · Pillar page: add from the reading view, quietly (1 Dec 2026)
+- **+ Add Journey** and the four section buttons (AB-1) now show in the **reading view** too. Adding works there and saves at once. Editing, moving and deleting stay in Edit.
+- In the reading view they are **quiet text buttons**: no outline, 75% opacity, with the outline and white fill on hover. Edit keeps the outlined look.
+- **Empty sections always show** their PART heading and box (`renderPp` no longer checks for Edit), and so does the empty trail. In the reading view the boxes are lighter, with a dotted edge and no fill.
+- **Trap:** quiet buttons are easier to miss on a phone, and every pillar page now always shows all four PART headings.
+
 ## PK-FIT · Park lot on desktop never shows an empty bay (1 Dec 2026)
 - **Bug:** on desktop the parking lot always drew 3 bays, so 1 or 2 parked goals left blank bays.
 - **Fix (desktop only; phone was already one bay per row):** the lot has exactly as many bays as goals. 1 → one bay, 2 → two, 3 → three, 4 → 2 + 2. For 5 or more, rows of 3, and the last row's bays widen to fill the row. The lot narrows to fit (`max-width: cols × 280px + 40px`).

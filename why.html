@@ -3675,7 +3675,7 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
              text-transform:uppercase; border:1px solid #dfe5ee; background:#fff; color:#5A6478;
              border-radius:999px; padding:6px 12px; cursor:pointer; }
   .pp-chip.sel { border-color:#8189a0; color:#0A1325; background:#f1f4f9; }
-  .pp-top { display:none; justify-content:flex-end; margin-bottom:12px; }   /* a door for editing only */
+  .pp-top { display:none; justify-content:flex-end; margin-bottom:12px; }   /* RO-2: now shown in both views (see RO-2 below) */
   body.rm-editing .pp-top { display:flex; }
   .pp-aj { font-family:var(--mono); font-size:0.5625rem; font-weight:600; letter-spacing:0.1em;
            text-transform:uppercase; color:var(--aj-ink,#28324B); background:none;
@@ -5117,14 +5117,20 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   #roadmapWin .sx-add { display:none; position:absolute; right:4px; top:0; z-index:4; font-family:var(--mono); font-size:.5625rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
     color:var(--aj-ink, var(--rm-dp,#28324B)); background:#fff; border:1px solid var(--aj-sol, var(--rm-dp,#8189a0)); border-radius:8px; padding:5px 10px; cursor:pointer; }
   #roadmapWin .sx-add:hover { background:#f6f8fb; }
-  body.rm-editing #roadmapWin .sx-add { display:block; }
+  #roadmapWin .sx-add { display:block; }
+  /* RO-2 (1 Dec 2026): adding works in the reading view too - quiet text buttons there (outlined on hover), lighter dotted empty boxes; Edit keeps the outlined look */
+  .pp-top { display:flex; }
+  body:not(.rm-editing) .pp-aj, body:not(.rm-editing) #roadmapWin .sx-add { border-color:transparent; background:transparent; opacity:.75; }
+  body:not(.rm-editing) #roadmapWin .sx-add { color:var(--rm-dp,#28324B); padding:4px 6px; }
+  body:not(.rm-editing) .pp-aj:hover, body:not(.rm-editing) #roadmapWin .sx-add:hover { opacity:1; background:#fff; border-color:var(--aj-sol, var(--rm-dp,#8189a0)); }
+  body:not(.rm-editing) #roadmapWin .sx-emp { padding:12px; border-style:dotted; background:transparent; }
   #roadmapWin .sx-emp { max-width:560px; margin:0 auto 26px; border:1.5px dashed color-mix(in srgb, var(--rm-dp,#95a4bb) 40%, #fff); border-radius:14px; padding:18px; text-align:center;
     font-family:'Newsreader', Georgia, serif; font-style:italic; font-size:.95rem; color:#8a94a8; background:color-mix(in srgb, var(--rm-dp,#95a4bb) 4%, #fff); }
   #roadmapWin .sx-emp b { display:block; margin-top:6px; font-family:var(--mono); font-style:normal; font-weight:600; font-size:.55rem; letter-spacing:.16em; text-transform:uppercase; color:var(--rm-dp,#5a6478); }
-  body.rm-editing .rmx .pr-arch.tr-none { display:block; }
-  body.rm-editing #roadmapWin .rmx .pr-arch.tr-none #ppLedger { display:block !important; }
+  #roadmapWin .rmx .pr-arch.tr-none { display:block; }
+  #roadmapWin .rmx .pr-arch.tr-none #ppLedger { display:block !important; }
   #roadmapWin #ppLedger .sx-emp { margin-top:4px; }
-  body.rm-editing .rmx .pr-arch.tr-none .pp-trtg { display:none !important; }
+  #roadmapWin .rmx .pr-arch.tr-none .pp-trtg { display:none !important; }
   /* PK-A+ (27 Nov 2026): Park as a parking lot - a P sign, painted bays numbered 01 02 03, a kerb stone, each goal a parking permit with a months-parked meter */
   #roadmapWin #ppS_park .pk-wrap { display:block; }
   #roadmapWin #ppS_park .pk-strip { max-width:640px; margin:4px auto 18px; font:italic .95rem/1.5 'Newsreader', Georgia, serif; color:#4e5a6e; background:#f0f2f5; border-left:3px solid #4f6a8f; border-radius:0 10px 10px 0; padding:9px 14px; }
@@ -8056,7 +8062,7 @@ function renderPp() {
     + '<span class="pp-ps">' + sub + '</span>'
     + (foldable ? '<span class="pp-ptg">' + (ppFoldOpen_[sec] ? '▾ HIDE' : '▸ OPEN') + '</span>' : '') + '</div>'
     + '<button class="sx-add" type="button" data-ppadd="' + sec + '">+ ' + SX_ADD[sec][0] + '</button>';   // AB-1: this section's own add button (Edit only)
-  const ed = document.body.classList.contains('rm-editing');   // AB-1: in Edit an empty section still shows its heading
+  const ed = true;   // RO-2: an empty section always shows its heading, so you can add to it from the reading view too
   const sxNone = (sec, id, lbl) => '<div class="pp-sec pp-part sx-none" id="' + id + '">' + partH(sec, lbl, '', false) + '<div class="sx-emp">' + SX_ADD[sec][1] + '<b>+ ' + SX_ADD[sec][2] + '</b></div></div>';
   const nW = (n, one, many) => n + ' ' + (n === 1 ? one : many);
   const parts = [];
@@ -8142,7 +8148,7 @@ function renderPpLedger() {
   if (cnt) cnt.textContent = log.length
     ? (log.length + (log.length === 1 ? ' ENTRY' : ' ENTRIES') + (done ? ' \u00B7 ' + done + ' \u2713' : '')) : '';
   const arch = wrap.closest('.pr-arch'); if (arch) arch.classList.toggle('tr-none', !log.length);   // Q1: no entries, no trail at all
-  if (!log.length) { wrap.innerHTML = '<div class="sx-emp">' + SX_ADD.trail[1] + '<b>+ ' + SX_ADD.trail[2] + '</b></div>'; return; }   // AB-1: seen only in Edit
+  if (!log.length) { wrap.innerHTML = '<div class="sx-emp">' + SX_ADD.trail[1] + '<b>+ ' + SX_ADD.trail[2] + '</b></div>'; return; }   // AB-1 / RO-2: the empty trail, in both views
   // TR-1 (20 Nov 2026): each entry a card on the line - month, the words, a FOCUS / LONG GAME tag; its steps fold under "▾ N steps"
   const row = e => { const st = Array.isArray(e.steps) ? e.steps : [], op = ppTrSteps_.has(String(e.id));
     return '<div class="pp-trc' + (e.k === 'done' ? '' : ' pp-trnote') + '"><button class="pp-row" type="button" data-pplog="' + e.id + '">'
