@@ -2071,6 +2071,13 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .mb-pinb { display:inline-flex; align-items:center; gap:5px; }
   .mb-pinb.on { background:rgba(53,98,77,.14) !important; color:#35624d; }
   .mb-rd[data-theme='night'] .mb-pinb.on { color:#9fd0b2; }
+  /* ===== MB-5 (3 Dec 2026, R-3): Pin + Continue reading on their own row, right corner ===== */
+  .mb-acts-r { display:flex; justify-content:flex-end; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 14px; }
+  .mb-acts-r .mb-pin, .mb-acts-r .mb-cont { display:inline-flex; align-items:center; gap:8px; margin:0 !important; font:600 .62rem var(--mono); letter-spacing:.12em; padding:9px 16px; border-radius:999px; cursor:pointer; }
+  .mb-acts-r .mb-cont { border:0; background:#35624d; color:#fff; }
+  .mb-acts-r .mb-cont i { font-style:normal; opacity:.8; }
+  .mb-pin .mb-l2 { display:none; }
+  @media (max-width:640px) { .mb-pin .mb-l1 { display:none; } .mb-pin .mb-l2 { display:inline; } .mb-acts-r { gap:8px; } .mb-acts-r .mb-pin, .mb-acts-r .mb-cont { padding:8px 11px; letter-spacing:.05em; gap:6px; } }
 </style>
 </head>
 <body>
@@ -3673,7 +3680,7 @@ function bkRender_() {
   // BK-J1 (17 Nov 2026): the jump bar shows whenever the page has two or more sections - Chapters (added when they arrive) and the Margin quiz count too
   const S = [['hl','✍ HIGHLIGHTS',P.hl.length + RH.length],['ch','📖 CHAPTERS',isPod_(r) ? 0 : ((chCache_[r.id] || []).length || 0)],['tk','💡 MY TAKEAWAYS',isPod_(r) ? P.tk.length : 0],['lv','✓ LIVED IT',P.lv.length],['nt','📝 LONG NOTE',(P.any && P.notes) ? '' : 0],
     ['rc', isPod_(r) ? '↻ REPLAY' : '🃏 MARGIN QUIZ', (!frHasDoc && PQ.hl.length >= 2) ? '' : 0]].filter(x => x[2] !== 0);
-  h += '<div class="sb' + (S.length > 1 || secOf(r) === 'books' ? '' : ' few') + '" id="bkSb">' + S.map(x => '<button type="button" data-go="' + x[0] + '">' + x[1] + (x[2] ? ' <b>' + x[2] + '</b>' : '') + '</button>').join('') + (isPod_(r) ? '' : mbPinBtn_(r) + mbContBtn_(r)) + '</div>';   // MB-2: ▶ Continue reading
+  h += '<div class="sb' + (S.length > 1 ? '' : ' few') + '" id="bkSb">' + S.map(x => '<button type="button" data-go="' + x[0] + '">' + x[1] + (x[2] ? ' <b>' + x[2] + '</b>' : '') + '</button>').join('') + '</div>' + (isPod_(r) ? '' : mbActsRow_(r));   // MB-2: ▶ Continue reading
   const F = isPod_(r) ? pdFacts_(r) : [['AUTHOR', auth], ['KIND', kind ? (kind === 'f' ? 'Fiction' : 'Non-fiction') : ''], ['CAME FROM', from]].filter(x => x[1]);   // only what's filled in
   if (F.length) h += '<div class="facts" style="grid-template-columns:repeat(' + F.length + ',1fr)">' + F.map(x => '<div><div class="l mono">' + x[0] + '</div><div class="v">' + escHtml(x[1]) + '</div></div>').join('') + '</div>';
   const roman = ['I','II','III','IV','V','VI']; let n = 0;
@@ -7899,8 +7906,10 @@ function mbReadingNow_(list) {
 }
 function mbPinBtn_(r) {
   if (secOf(r) !== 'books') return ''; const on = mbPinned_(r);
-  return '<button type="button" class="mb-pin' + (on ? ' on' : '') + '" id="mbPin" aria-pressed="' + on + '">' + MB_PIN_ + (on ? 'Reading now \u2713' : 'Pin to Reading now') + '</button>';
+  return '<button type="button" class="mb-pin' + (on ? ' on' : '') + '" id="mbPin" aria-pressed="' + on + '">' + MB_PIN_ + '<span class="mb-l1">' + (on ? 'Reading now \u2713' : 'Pin to Reading now') + '</span><span class="mb-l2">' + (on ? 'Pinned \u2713' : 'Pin') + '</span></button>';
 }
+// MB-5 (R-3): the book's two actions get their own row under the jump bar, at the right corner - Pin, then the green Continue
+function mbActsRow_(r) { const h = mbPinBtn_(r) + mbContBtn_(r); return h ? '<div class="mb-acts-r">' + h + '</div>' : ''; }
 async function mbPin_(r, on) {
   await mbSave_(r, { pin: on ? new Date().toISOString() : null }, true);
   toast(on ? 'Pinned to Reading now' : 'Unpinned');

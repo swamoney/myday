@@ -8,6 +8,11 @@ Written August 2026.
 
 ---
 
+## MB-5 · Pin and Continue reading get their own row, right corner (R-3) (3 Dec 2026)
+- favourites.html only. On a book page, the jump bar (`#bkSb`) holds only the section chips again (Highlights, Chapters, Long note, Margin quiz), and it is hidden as before when there's only one.
+- **New row:** `.mb-acts-r` (`mbActsRow_`) sits under the bar, right-aligned: **Pin to Reading now**, then the green **▶ Continue reading · EPUB · 61%**. A paper book shows the pin alone.
+- **Phone:** the pin reads **Pin** / **Pinned ✓** (`.mb-l1` / `.mb-l2`), with tighter padding and spacing, so both buttons fit on one line at 390px.
+
 ## MB-4 · Reading now shows only the books you pin (P-3) (3 Dec 2026)
 - favourites.html only. **No SQL.** A pin is `lens.pin` = the time it was pinned. A book with only notes gets a `lens` holding just `{ pin }`, which doesn't count as having a file. This replaces MB-2b's automatic rule (every unfinished uploaded book).
 - **Row:** shows only pinned books, newest pin first, under "READING NOW · PINNED BY YOU".
