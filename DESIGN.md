@@ -8,6 +8,16 @@ Written August 2026.
 
 ---
 
+## R-2 + DY-A · More room between boxes; Diary's tonight box becomes a pill (2 Dec 2026)
+- **R-2 spacing:**
+  - Priority's four squares: `.pr-mx` gap 11 → **34px**.
+  - Bucket List tickets: `#dcDeskList.bkj .bp-card` margin-bottom 18 → **52px**.
+  - Trips (in its own page): `.trB-row` margin-bottom 30 → **70px**.
+  - Boxes are unchanged.
+- **DY-A:** the Diary's "TONIGHT · Write a page…" dashed box (`.dy4-tn`) is now a small white pill (1px border, 999px radius, inline) on the timeline. It still opens tonight's page. The other children of `.dy4-road` stay left-aligned.
+- **Cancelled:** the background-unification idea (option Y). All backgrounds stay as they are.
+- **Trap (accepted):** Bucket List and Trips scroll noticeably longer on phone.
+
 ## SD-1 + EB-1 · Pillar status as one quiet line; a faint Edit on the index (2 Dec 2026)
 - **SD-1** replaces the ST-1 pill, which mixed tiny mono caps, a dot and big italic on different baselines. `#rmStatus` is now a plain inline italic line in Newsreader (1.2rem, 1.05rem on phone) under the ❦: a 9px dot in the state colour, the state word in italic 600 and its colour, an em dash, then the status text.
 - **"Not set" is never shown** (`.st-nostate` hides the word and dash). With no text, only the dot and word show (`.st-notxt`). With neither, the line is hidden.
