@@ -2045,6 +2045,16 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .mb-pw .textLayer span, .mb-pw .textLayer br { color:transparent; position:absolute; white-space:pre; cursor:text; transform-origin:0% 0%; }
   .mb-pw .textLayer ::selection { background:rgba(53,98,77,.28); }
   .mb-pw .textLayer .endOfContent { display:block; position:absolute; inset:100% 0 0; z-index:-1; cursor:default; user-select:none; }
+  /* ===== MB-3 (3 Dec 2026, C-2): a book with an uploaded file shows its real cover on its card and its page, dressed as a book ===== */
+  .mb-cvr.has-img { position:relative; overflow:visible !important; padding:0 !important; background:#e4e1da !important; border-radius:2px 6px 6px 2px !important; box-shadow:0 14px 22px -10px rgba(20,30,60,.55) !important; }
+  .mb-cvr.has-img::before, .mb-cvr.has-img::after { display:none !important; }
+  .mb-cvr.has-img > :not(img):not(.mb-edge):not(.mb-pgs) { display:none !important; }
+  .mb-cvr img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:inherit; display:block; }
+  .mb-cvr .mb-edge { position:absolute; inset:0; z-index:1; pointer-events:none; border-radius:inherit; background:linear-gradient(90deg, rgba(0,0,0,.3) 0, rgba(0,0,0,.06) 5px, rgba(255,255,255,.2) 7px, transparent 11px, transparent 95%, rgba(0,0,0,.1)); }
+  .mb-cvr .mb-pgs { position:absolute; top:4px; bottom:4px; right:-6px; width:6px; border-radius:0 2px 2px 0; background:repeating-linear-gradient(180deg, #fff 0 1px, #e3ded4 1px 2px); box-shadow:1px 1px 2px rgba(0,0,0,.12); }
+  .bb-cv.mb-cvr.has-img { transform:rotate(-2deg); }
+  .bkp .cv.mb-cvr.has-img { transform:rotate(4deg) translateY(-2px); }
+  @media (max-width:640px) { .mb-cvr .mb-pgs { width:4px; right:-4px; } }
 </style>
 </head>
 <body>
@@ -3470,7 +3480,7 @@ function renderBooks_(list, wrap) {
   wrap.innerHTML = mbBooksHead_(list) + mbReadingNow_(list) + '<div class="rows bb-list">' + list.map(r => {   // MB-2: count + Reading now, then the books
     const q = bkShelfLine_(r);
     return '<div class="bb" data-open="' + escHtml(r.id) + '" style="--bw:' + bkColFor_(r) + '">' +
-      '<div class="bb-cv" style="--bc:' + bkColFor_(r) + '" data-i="' + escHtml(bkIni_(r.title)) + '"><div class="bb-cvt">' + escHtml(r.title) + '</div><div class="bb-cva">' + escHtml(r.type || '') + '</div></div>' +
+      '<div class="bb-cv' + mbCovCls_(r) + '"' + mbCovData_(r) + ' style="--bc:' + bkColFor_(r) + '" data-i="' + escHtml(bkIni_(r.title)) + '"><div class="bb-cvt">' + escHtml(r.title) + '</div><div class="bb-cva">' + escHtml(r.type || '') + '</div></div>' +
       '<div class="bb-m"><div class="bb-k">' + (bkKind_(r) === 'f' ? 'FICTION' : bkKind_(r) === 'n' ? 'NON-FICTION' : 'BOOK') + mbKick_(r) + '</div><div class="bb-t">' + escHtml(r.title) + (r.favourite ? ' ' + star : '') + '</div>' + (r.type ? '<div class="bb-a">' + escHtml(r.type) + '</div>' : '') +
       (q ? '<div class="bb-q">“' + escHtml(q.length > 220 ? q.slice(0, 219).replace(/\s+\S*$/, '') + '…' : q) + '”</div>' : mbNoQ_(r)) +
       (bkTagsShown_(r).length ? '<div class="bk-tags">' + bkTagsShown_(r).map(t => '<span class="bk-tag">' + escHtml(t) + '</span>').join('') + '</div>' : '') + mbCardFoot_(r) + '</div>' +
@@ -3641,7 +3651,7 @@ function bkRender_() {
   const tags = bkTagsShown_(r).map(t => '<span class="chip"><i></i>' + escHtml(t) + '</span>').join('');
   let h = isPod_(r) ? pdHead_(r, P) : '<div class="bk1"><div class="row1"><div class="mm"><div class="bkeb mono">MY LIBRARY · BOOKS' + (kind ? ' · ' + (kind === 'f' ? 'FICTION' : 'NON-FICTION') : '') + '</div>' +
     '<h1>' + escHtml(r.title || '') + '</h1>' + (tags ? '<div>' + tags + '</div>' : '') + '<div class="ul"></div>' + (auth ? '<div class="by">' + escHtml(auth) + '</div>' : '') + '</div>' +
-    '<div class="cv"><div class="t">' + escHtml(r.title || '') + '</div><div class="a">' + escHtml(auth) + '</div></div></div>' +
+    '<div class="cv' + mbCovCls_(r) + '"' + mbCovData_(r) + '><div class="t">' + escHtml(r.title || '') + '</div><div class="a">' + escHtml(auth) + '</div></div></div>' +
     (heroT ? '<div class="hero ep"><div class="orn">❦</div><div class="q">' + escHtml(heroT) + '</div>' + ((auth || heroRef) ? '<div class="by">— ' + escHtml([auth, heroRef].filter(Boolean).join(', ')) + '</div>' : '') + '</div>' : '') +   // BK-P1: the ★ line as an epigraph
     (take ? '<div class="take"><div class="l mono">MY TAKE IN ONE LINE</div><div class="v">' + escHtml(take) + '</div></div>' : '') + '</div>';
   // BK-J1 (17 Nov 2026): the jump bar shows whenever the page has two or more sections - Chapters (added when they arrive) and the Margin quiz count too
@@ -3668,7 +3678,7 @@ function bkRender_() {
   if (solo) h += '<div class="bklong rd" id="bkLongRd" role="button" tabindex="0"><h3>The long note</h3><span class="m">' + solo + (solo === 1 ? ' WORD' : ' WORDS') + '</span><span class="tg">▾ OPEN</span></div>';
   if (!frHasDoc && PQ.hl.length >= 2) h += '<div class="sec rcs' + (isPod_(r) ? ' rc-pod' : '') + '" id="bkS_rc"><div class="sh"><span class="n">' + roman[n++] + '</span><h3>' + (isPod_(r) ? 'Replay' : 'Margin quiz') + '</h3><span class="m mono">' + PQ.hl.length + (isPod_(r) ? ' SNIPS' : ' CARDS') + ' · FROM YOUR HIGHLIGHTS</span></div><div class="rcb"></div></div>';   // BR1 + PR9
   document.body.classList.toggle('bk-rdfold', !!solo);
-  pg.innerHTML = h; mbPageWire_(r, pg);   // MB-2
+  pg.innerHTML = h; mbPageWire_(r, pg); mbCovers_([r]);   // MB-2 / MB-3: the real cover
   if (el('bkS_rc')) rcInit_(r, PQ);
   if (el('bkS_ch')) chLoad_(r);   // BK-CH
   if (!isPod_(r) && P.tk.length) bkTkMigrate_(r).then(ok => { if (ok && String(frId) === String(r.id) && !document.body.classList.contains('fr-editing')) bkRender_(); });   // BK-X1
@@ -4098,7 +4108,7 @@ function bkRenderEdit_(r, pg) {
     '<div>' + bkTagsShown_(r).map(t => '<span class="chip"><i></i>' + e(t) + '<button type="button" data-rmt="' + e(t) + '" aria-label="Remove">×</button></span>').join('') +
       '<button type="button" class="addt" id="bkeTagAdd">+ tag</button></div>' +
     '<div class="ul"></div>' + (auth ? '<div class="by">' + e(auth) + '</div>' : '') + '</div>' +
-    '<div class="cv"><div class="t">' + e(r.title || '') + '</div><div class="a">' + e(auth) + '</div></div></div>' +
+    '<div class="cv' + mbCovCls_(r) + '"' + mbCovData_(r) + '><div class="t">' + e(r.title || '') + '</div><div class="a">' + e(auth) + '</div></div></div>' +
     '<div class="hero ep"><div class="orn">❦</div><div class="q">' + (heroT ? e(heroT) : '<span class="ph">📌 a highlight to show it here</span>') + '</div><div class="by">— your 📌 heading line</div></div>' +   // BK-P1
     '<div class="take"><div class="l mono">MY TAKE IN ONE LINE</div><div class="v" contenteditable="true" id="bkeK" data-ph="your verdict on the book, in one line">' + e(r.essence || '') + '</div></div></div>';
   h += '<div class="facts bkef" style="grid-template-columns:repeat(3,1fr);margin-top:14px"><div><div class="l mono">AUTHOR</div><input type="text" id="bkeA" placeholder="who wrote it" value="' + e(auth) + '" maxlength="120"></div>' +
@@ -4115,6 +4125,7 @@ function bkRenderEdit_(r, pg) {
   h += '<div class="bklong" id="bkLong" role="button" tabindex="0"><h3>The long note</h3><span class="m"></span><span class="tg"></span></div>';
   pg.innerHTML = h; bkHlMarks_(pg, r);   // HL-P1
   mbFileEd_(r, pg);   // MB-2: the book file - attach, replace, remove
+  mbCovers_([r]);   // MB-3
   bkWireEdit_(r, pg); bkLongSet_(); chLoad_(r);
   const L = el('bkLong'), tog = () => { bkLnOpen_ = !bkLnOpen_; bkLongSet_(); if (bkLnOpen_) { try { el('frBodyInp').focus(); } catch (e) {} } };
   L.addEventListener('click', tog); L.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tog(); } });
@@ -7293,16 +7304,24 @@ function mbCv_(title, author, fmt, cover, url) {
 async function mbCovers_(list) {
   const old = Date.now() - 5 * 3600e3;
   const need = [...new Set(list.map(r => mbOf_(r).cover).filter(p => p && !(mbCov_[p] && mbCov_[p].t > old)))];
-  if (!need.length) return;
-  try {
-    const { data } = await supa.storage.from('myday-album').createSignedUrls(need, 6 * 3600);
-    (data || []).forEach(d => { if (d && d.signedUrl && d.path) mbCov_[d.path] = { u: d.signedUrl, t: Date.now() }; });
-  } catch (e) { return; }
-  document.querySelectorAll('.mb-cv[data-cov]').forEach(cv => {
+  if (need.length) {
+    try {
+      const { data } = await supa.storage.from('myday-album').createSignedUrls(need, 6 * 3600);
+      (data || []).forEach(d => { if (d && d.signedUrl && d.path) mbCov_[d.path] = { u: d.signedUrl, t: Date.now() }; });
+    } catch (e) { return; }
+  }
+  document.querySelectorAll('[data-cov]').forEach(cv => {
     const c = mbCov_[cv.dataset.cov]; if (!c || cv.querySelector('img')) return;
-    cv.querySelector('.mb-fmt').insertAdjacentHTML('beforebegin', '<img src="' + escHtml(c.u) + '" alt="" onerror="this.remove()">');
+    const f = cv.querySelector('.mb-fmt');
+    if (f) { f.insertAdjacentHTML('beforebegin', '<img src="' + escHtml(c.u) + '" alt="" onerror="this.remove()">'); return; }
+    // MB-3 (C-2): the card's and the book page's cover become the real one, dressed as a book - spine shadow, a sliver of pages
+    cv.insertAdjacentHTML('beforeend', '<img src="' + escHtml(c.u) + '" alt="" onerror="this.parentNode.classList.remove(\'has-img\');this.remove()"><span class="mb-edge"></span><span class="mb-pgs"></span>');
+    cv.classList.add('has-img');
   });
 }
+// MB-3: a book with an uploaded cover marks its card / page cover so mbCovers_ can fill it
+function mbCovCls_(r) { return mbHas_(r) && mbOf_(r).cover ? ' mb-cvr' : ''; }
+function mbCovData_(r) { return mbHas_(r) && mbOf_(r).cover ? ' data-cov="' + escHtml(mbOf_(r).cover) + '"' : ''; }
 
 /* ---- the sheet: add (U-1 one book / U-2 several) and edit ---- */
 function mbSheet_(kick, title, body) {

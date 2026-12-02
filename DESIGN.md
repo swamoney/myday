@@ -8,6 +8,19 @@ Written August 2026.
 
 ---
 
+## MB-3 · Books show their real cover on the card and the book page, dressed as a book (C-2) (3 Dec 2026)
+- favourites.html only. **No SQL.** It uses the cover already saved on upload (`lens.cover`: the EPUB's cover, or page 1 of a PDF, at `userId/mybooks/<t>_c.webp`).
+- **Which covers change:** a book with a file and a cover marks its list cover (`.bb-cv`) and its book-page cover (`.bkp .cv`, read and Edit views) with `.mb-cvr` + `data-cov`. Books with only notes keep their cloth cover.
+- **`mbCovers_` changes:**
+  - It now fills every `[data-cov]` from cached signed URLs, fetching only the missing ones (before, it skipped filling when nothing was missing).
+  - On a C-2 cover it adds the image, a spine shadow (`.mb-edge`) and a sliver of page edges on the right (`.mb-pgs`), then marks the cover `.has-img`. That hides the cloth title, author and gold line.
+  - If the image fails to load, the cloth cover comes back.
+- **Look:**
+  - The card cover tilts −2°; the book-page cover tilts 4°.
+  - Corners are 2px/6px, with a deeper drop shadow.
+  - On a phone, the page edges are 4px and the letter cover gives way to the image.
+- **Trap:** a PDF's "cover" is its first page, which may be a plain title page.
+
 ## HS-2 + LF-1 · Priority and Bucket List headings match the Why Pillars index; the page no longer jumps when Priority opens (3 Dec 2026)
 - **HS-2 replaces HS-1.** HS-1 only pushed the headings down, so they still looked smaller and tighter than Why Pillars. Now `#prHead` and `#bkHead` (Bucket List) copy `#duHead` exactly:
   - same space above (42px desktop / 38px phone);
