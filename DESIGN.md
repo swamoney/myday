@@ -8,6 +8,16 @@ Written August 2026.
 
 ---
 
+## MI-2 + IL-3 · My Mind index laid out like its siblings, on an untangling thread (2 Dec 2026)
+- **Why:** Mind looked like a card on the page. Its add button and count sat inside a grey framed box (`.mm2-room`), unlike Mantras & Musings and Decisions.
+- **Layout:**
+  - **+ Something's on my mind** (`#mmAddBtn`) moves to the top right (`.mx-tools`).
+  - The heading gets the short underline (`.mx-ul`).
+  - A stats line follows (`#mxStats`: N OPEN · [N LIVING WITH IT ·] N SETTLED), filled where `#mmCount` is set.
+  - The grey frame, its shadow and the white sentence card are gone. "Right now I…" is a section heading (Fraunces 1.15rem, hairline under it), and the chips sit straight on the page.
+- **IL-3:** the neuron web is replaced by `.mx-il`, one faint thread (55% opacity) that starts as a tangle on the right and runs out straight and calm to the left: a knotted mind becoming clear. It sits behind the content.
+- **Unchanged:** the nine sentences, their colours, open/closed loops, the knot pop-up and the safety line. The closed-loops panel keeps its own small web.
+
 ## R-2 + DY-A · More room between boxes; Diary's tonight box becomes a pill (2 Dec 2026)
 - **R-2 spacing:**
   - Priority's four squares: `.pr-mx` gap 11 → **34px**.
