@@ -8,6 +8,37 @@ Written August 2026.
 
 ---
 
+## MB-2 · Books and My Books are one shelf (M-2), and you can highlight while reading (H-2) (3 Dec 2026)
+- favourites.html only. **No SQL.**
+- **One Books chip.** The My Books chip is gone, and a book is one card: its notes and, when uploaded, its file. A book with a file is an ordinary `books` row: `type` = author, as on every book. Its `lens` holds the file (`{ mb:1, fmt, path, cover, bytes, pages, pos, pct, done, at, hl }`). The note is never touched.
+- **One-time merge (`mbMerge_`, runs after each load while any `mybooks` row is left).**
+  - An old My Books file whose title matches a book with notes joins it. The match ignores "The/A/An", case and punctuation; if both sides have an author, the surnames must also match. The file moves onto the notes row and the old row is deleted.
+  - Any other file becomes its own Books row (`essence` → `type`; `category` is cleared, because on Books that field is "came from").
+  - A toast says "My Books is now part of Books · N joined to your notes".
+- **Shelf (`renderBooks_`).**
+  - The head reads "N BOOKS · N READING" with the +.
+  - **Reading now** sits in a white box: covers of books with a file that are started but not finished, last opened first, each with "NN% READ" and a bar. Tapping a cover opens the reader straight away.
+  - The list below is today's cards. A book with a file adds "· ▤ IN YOUR LIBRARY · EPUB" to its kicker. If there is no note line, the card shows the first line kept while reading, else "No notes yet · highlights you make while reading land here". A green foot shows NOT STARTED / FINISHED and "✎ N HIGHLIGHTS WHILE READING". Tapping a card opens the book page, as before.
+- **+ and the shelf door ("Add a book")** ask once: **Upload the book** (the MB-1 upload sheet) or **Write notes on a book** (the old new-book-note form).
+- **Uploading joins your notes.** If the checked title matches a book with notes but no file, a green note says the file joins that book and the button reads "Join to my notes". A multi-file upload joins automatically ("✓ JOINED TO NOTES"). New books are saved as `books` rows.
+- **Book page.**
+  - The jump bar gains **▶ Continue reading · EPUB · 61%** (or Start reading / Read again), and the bar now shows whenever the book has a file.
+  - **Part I · Highlights:** the note's own lines stay as the stack. Under them is "N MARKED WHILE READING": cards edged in the highlight's colour, with the line, your note, its % (or PAGE n), and **Open in book →**, which opens the reader at that line with a brief flash. A book with only reading lines gets a Part I of its own.
+  - Reading lines join the **Margin quiz** (`PQ`) and the HIGHLIGHTS count.
+  - **Edit mode:** under Author / Kind / Came from there is a BOOK FILE row: **⇪ Attach EPUB or PDF** (it opens the upload sheet aimed at this book), or **Replace** / **Remove**. Remove asks first; your notes and kept lines stay, only their places in the old file go. Deleting a book also deletes its file and cover.
+- **Reader highlights.**
+  - **Selecting words** opens a navy bar with three colours (mint, sky, lilac; no yellow, no red), **✎ Note** and **Copy**. **Tapping a highlight** offers recolour / ✎ Note / Remove. A note is written in a small sheet: "Why it matters to you".
+  - **✎ N** in the top bar opens "My highlights · In this book". Tap a line to jump to it, or tap **See all on the book page →**.
+  - **Back** reads "← Book page" when you came from the page, and closing refreshes that page.
+  - **EPUB:** each highlight is stored as a CFI range and drawn with epub.js annotations, so it stays on the same words at any size or font.
+  - **PDF:** pdf.js lays the words over the page as an invisible text layer (`renderTextLayer`). A highlight is stored as page + rectangles (as parts of the page) and drawn under the text layer. Taps on the outer quarters still turn the page; finishing a selection never does.
+  - Stored in `lens.hl` as `{ id, c, text, note, pct, at, cfi | pg + rects }`.
+- **Traps:**
+  - Scanned PDFs have no words, so nothing can be selected.
+  - A PDF highlight is tied to its page shape: it stays right through zoom, but replacing the file keeps the lines and loses their places.
+  - The merge trusts title + surname. A different edition with a subtitle (e.g. "Atomic Habits: An Easy…") won't match; attach it by hand from Edit.
+  - Lines kept while reading show on the page and in the quiz, but are not written into the note text, so a search inside notes won't find them.
+
 ## MB-1 · My Library gets "My Books": your own EPUB and PDF books, read on a calm page (2 Dec 2026)
 - favourites.html only. **No SQL**: a book is a `bookmarks` row with section `mybooks` (title, essence = author, category = EPUB | PDF). Its details sit in the `lens` jsonb column that My Lenses added: `{ mb:1, fmt, path, cover, bytes, pages, pos, pct, done, at }`. `pos` is the EPUB place (a CFI) or the PDF page; `pct` runs 0..1; `at` is when it was last opened.
 - Files go in `myday-album` at `userId/mybooks/<t>.epub|.pdf`, and the cover at `<t>_c.webp`. The limit is 50 MB, the same as the rest of the Library (allow_media.sql already allows any type).
