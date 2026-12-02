@@ -8,6 +8,18 @@ Written August 2026.
 
 ---
 
+## HS-2 + LF-1 · Priority and Bucket List headings match the Why Pillars index; the page no longer jumps when Priority opens (3 Dec 2026)
+- **HS-2 replaces HS-1.** HS-1 only pushed the headings down, so they still looked smaller and tighter than Why Pillars. Now `#prHead` and `#bkHead` (Bucket List) copy `#duHead` exactly:
+  - same space above (42px desktop / 38px phone);
+  - same title size (2.1rem desktop / 1.7rem phone) and line height (1.5);
+  - same kicker, sub-line, rule and gap to the tools row.
+  - **Measured from the coloured dots** (desktop / phone, all three the same): kicker 43 / 39, title 58 / 54, sub-line 113 / 100, tools 161 / 148 px.
+- **LF-1, the jump.** Opening Priority from the My Why home jumped the page down to Today's to-do, then straight back to the top.
+  - **Cause:** RP-3 writes `?sec=priority` into the address *before* `showSection` read it to see which room you had landed on (IW-S5). Every first visit was taken for a landing, so the morning-band scroll fired, and the new page's own scroll-to-top (60ms) then undid it.
+  - **Fix:** `window.__whyLand` is now read in a tiny script before any other, straight from the address the page was opened with.
+  - The landing scroll waits 140ms, so a real landing on `why.html?sec=priority` (the Hub's morning link) moves once to Today's to-do and stays there.
+  - **Tested:** opening Priority from home gives no scroll; landing on `?sec=priority` gives one scroll (0 → Today).
+
 ## MB-2b · Fix: ▶ Start reading was hidden, and new books now show in Reading now (3 Dec 2026)
 - **Found:** once the chapter list loaded, it hid the book page's jump bar whenever the bar had fewer than two buttons ('few'). With no notes there was nothing in the bar except ▶ Start reading, so the bar and the button disappeared. That check now leaves out `.mb-cont`, and a bar holding it always shows.
 - **Reading now:** books with a file that are not finished now appear here even before you start them. Books you are reading come first (last opened first), then unstarted books (newest first) labelled NOT STARTED. The header reads "TAP TO START" when none are started yet. The head's "N READING" still counts only started books.
