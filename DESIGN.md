@@ -8,6 +8,10 @@ Written August 2026.
 
 ---
 
+## MB-2b · Fix: ▶ Start reading was hidden, and new books now show in Reading now (3 Dec 2026)
+- **Found:** once the chapter list loaded, it hid the book page's jump bar whenever the bar had fewer than two buttons ('few'). With no notes there was nothing in the bar except ▶ Start reading, so the bar and the button disappeared. That check now leaves out `.mb-cont`, and a bar holding it always shows.
+- **Reading now:** books with a file that are not finished now appear here even before you start them. Books you are reading come first (last opened first), then unstarted books (newest first) labelled NOT STARTED. The header reads "TAP TO START" when none are started yet. The head's "N READING" still counts only started books.
+
 ## MB-2 · Books and My Books are one shelf (M-2), and you can highlight while reading (H-2) (3 Dec 2026)
 - favourites.html only. **No SQL.**
 - **One Books chip.** The My Books chip is gone, and a book is one card: its notes and, when uploaded, its file. A book with a file is an ordinary `books` row: `type` = author, as on every book. Its `lens` holds the file (`{ mb:1, fmt, path, cover, bytes, pages, pos, pct, done, at, hl }`). The note is never touched.

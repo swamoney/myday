@@ -3736,7 +3736,7 @@ function chSbSet_(n) {   // BK-J1: keep the jump bar's Chapters button in step w
     if (!b) { b = document.createElement('button'); b.type = 'button'; b.dataset.go = 'ch'; const hl = sb.querySelector('[data-go="hl"]'); if (hl) hl.after(b); else sb.prepend(b);
       b.addEventListener('click', () => { const t = el('bkS_ch'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }
     b.innerHTML = '📖 CHAPTERS <b>' + n + '</b>'; }
-  sb.classList.toggle('few', sb.querySelectorAll('button').length < 2);
+  sb.classList.toggle('few', sb.querySelectorAll('button:not(.mb-cont)').length < 2 && !sb.querySelector('.mb-cont'));   // MB-2b: ▶ Continue reading keeps the bar showing
 }
 function chRenumber_(box) {   // reading page: a hidden Chapters section must not leave a gap in I, II, III…
   const pg = box && box.closest('.bkp'); if (!pg || box.dataset.ed) return; const R = ['I','II','III','IV','V','VI','VII']; let i = 0;
@@ -7847,11 +7847,14 @@ function mbBooksHead_(list) {
     + '<button type="button" class="sh-plus" id="shelfPlus" title="Add a book" aria-label="Add a book">+</button></div>';
 }
 function mbReadingNow_(list) {
-  const R = list.filter(r => { const L = mbOf_(r); return mbHas_(r) && !L.done && (L.pct || 0) > 0; })
-    .sort((a, b) => String(mbOf_(b).at || '').localeCompare(String(mbOf_(a).at || '')));
+  // MB-2b: books you are reading (last opened first), then books uploaded but not started yet (newest first)
+  const on = r => { const L = mbOf_(r); return mbHas_(r) && !L.done; }, st = r => (mbOf_(r).pct || 0) > 0;
+  const R = list.filter(r => on(r) && st(r)).sort((a, b) => String(mbOf_(b).at || '').localeCompare(String(mbOf_(a).at || '')))
+    .concat(list.filter(r => on(r) && !st(r)).sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))));
   if (!R.length) return '';
-  return '<div class="mb-rn"><div class="mb-rnh">READING NOW · TAP TO CONTINUE</div><div class="mb-rnr">' + R.map(r => { const L = mbOf_(r), p = Math.max(1, Math.round((L.pct || 0) * 100));
-    return '<button type="button" class="mb-bk" data-mbr="' + escHtml(r.id) + '" title="' + escHtml(r.title || '') + '">' + mbCv_(r.title, r.type, L.fmt, L.cover) + '<span class="mb-t">' + escHtml(r.title || 'Untitled') + '</span><span class="mb-m rd">' + p + '% READ</span><span class="mb-pr"><i style="width:' + p + '%"></i></span></button>'; }).join('') + '</div></div>';
+  return '<div class="mb-rn"><div class="mb-rnh">READING NOW \u00B7 TAP TO ' + (R.some(st) ? 'CONTINUE' : 'START') + '</div><div class="mb-rnr">' + R.map(r => { const L = mbOf_(r), p = Math.max(1, Math.round((L.pct || 0) * 100)), s0 = st(r);
+    return '<button type="button" class="mb-bk" data-mbr="' + escHtml(r.id) + '" title="' + escHtml(r.title || '') + '">' + mbCv_(r.title, r.type, L.fmt, L.cover) + '<span class="mb-t">' + escHtml(r.title || 'Untitled') + '</span>'
+      + (s0 ? '<span class="mb-m rd">' + p + '% READ</span><span class="mb-pr"><i style="width:' + p + '%"></i></span>' : '<span class="mb-m">NOT STARTED</span>') + '</button>'; }).join('') + '</div></div>';
 }
 function mbKick_(r) { if (!mbHas_(r)) return ''; return ' <em class="mb-kk">· ▤ IN YOUR LIBRARY · ' + escHtml(String(mbOf_(r).fmt || '').toUpperCase()) + '</em>'; }
 function mbNoQ_(r) {
