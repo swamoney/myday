@@ -8,6 +8,20 @@ Written August 2026.
 
 ---
 
+## MB-4 · Reading now shows only the books you pin (P-3) (3 Dec 2026)
+- favourites.html only. **No SQL.** A pin is `lens.pin` = the time it was pinned. A book with only notes gets a `lens` holding just `{ pin }`, which doesn't count as having a file. This replaces MB-2b's automatic rule (every unfinished uploaded book).
+- **Row:** shows only pinned books, newest pin first, under "READING NOW · PINNED BY YOU".
+  - **A book with a file:** shows its real cover. It reads NN% READ with a bar, or NOT STARTED. A tap opens the reader.
+  - **A book on paper (no file):** shows a PAPER cover in its cloth colour, labelled "ON PAPER · OPENS ITS PAGE". A tap opens its book page.
+  - **Nothing pinned:** a dashed line reads "Nothing pinned. Open a book and tap “Pin to Reading now” to keep it here".
+  - The shelf head reads "N BOOKS · N READING NOW". A pinned card's kicker adds "· ◆ READING NOW".
+- **Pin and unpin:**
+  - **Book page:** a "Pin to Reading now" pill in the jump bar before Continue reading. Pinned, it turns green and reads "Reading now ✓". Every Books page now keeps its jump bar, the pill included.
+  - **Reader:** a Pin / Pinned button in the top bar, before ✎ N.
+  - **Shelf, in Edit:** a navy ✕ on each cover in the row, and the header shows "✕ UNPINS".
+- **Tidies itself:** reaching the last page (EPUB end, PDF last page) marks the book finished and unpins it.
+- **Tested** on desktop and phone: pin from the page, pin a paper book, unpin and re-pin from the reader, paper book opens its page, ✕ in Edit unpins. No errors.
+
 ## MB-3 · Books show their real cover on the card and the book page, dressed as a book (C-2) (3 Dec 2026)
 - favourites.html only. **No SQL.** It uses the cover already saved on upload (`lens.cover`: the EPUB's cover, or page 1 of a PDF, at `userId/mybooks/<t>_c.webp`).
 - **Which covers change:** a book with a file and a cover marks its list cover (`.bb-cv`) and its book-page cover (`.bkp .cv`, read and Edit views) with `.mb-cvr` + `data-cov`. Books with only notes keep their cloth cover.
