@@ -8,29 +8,6 @@ Written August 2026.
 
 ---
 
-## MB-1 · My Library gets "My Books": your own EPUB and PDF books, read on a calm page (2 Dec 2026)
-- favourites.html only. **No SQL**: a book is a `bookmarks` row with section `mybooks` (title, essence = author, category = EPUB | PDF). Its details sit in the `lens` jsonb column that My Lenses added: `{ mb:1, fmt, path, cover, bytes, pages, pos, pct, done, at }`. `pos` is the EPUB place (a CFI) or the PDF page; `pct` runs 0..1; `at` is when it was last opened.
-- Files go in `myday-album` at `userId/mybooks/<t>.epub|.pdf`, and the cover at `<t>_c.webp`. The limit is 50 MB, the same as the rest of the Library (allow_media.sql already allows any type).
-- **Chip:** "My Books" (open-book icon, forest green `#35624d` / `#e0ebe4`) sits right after Books (Books = notes about books; My Books = the books themselves).
-- **Shelf:** covers in a grid (3 across on phone) with an EPUB/PDF badge, title, author, and "NN% READ" with a bar, "NOT STARTED" or "FINISHED". Order is reading (last opened first), then not started, then finished. The head reads "N BOOKS · N READING · N FINISHED" with a +, plus a dashed "⇪ Add a book · EPUB or PDF" door at the foot. A book without a cover gets a coloured one with its title (palette has no red or yellow).
-- **Adding (U-1 + U-2 in one sheet):** choose or drop files.
-  - **One file (U-1):** title, author, page count and cover are read from the file (epub.js metadata and cover; pdf.js metadata plus page 1 as the cover). You check or fix them, then "Add to shelf" with a progress bar. Junk PDF titles and authors ("Microsoft Word - …", "anonymous") fall back to the file name or a blank.
-  - **Several (U-2):** a list where each file goes WAITING → READING → UPLOADING % → ✓ ADDED, or ✕ NOT ADDED with the reason in a toast.
-- **Reader (R-B):** full screen on paper `#f4efe4`. "← Shelf", the format badge, the title and **Aa** fade after 2.4 s; a tap in the middle brings them back. Tap the outer edges or swipe, or use the arrow keys / PageUp / PageDown, to turn the page. Esc closes. A 3px progress line sits at the foot.
-  - **EPUB** (epub.js 0.3.93 from jsDelivr; JSZip already on the page): paginated, one column, max 640px wide. Aa has size 80–170%, font Book (Newsreader) or Clean (IBM Plex Sans), and page paper / sepia / night. The foot reads "42% · 3 pages left in this chapter". The whole-book % needs the book measured once, which is kept per device in localStorage `mbLoc:<id>`.
-  - **PDF** (pdf.js 3.11.174 via `pdLoadLib_`): the printed page on a canvas. A desktop shows the whole page; a phone fits the width and scrolls. Aa has zoom − / Fit / + (60–300%) and the same three page colours (sepia and night are CSS filters). The outer quarters of the page turn it, so scrolling a zoomed page never turns it by mistake. The foot reads "PAGE n OF N".
-  - Where you stopped saves 1.5 s after each turn and straight away on close or when the tab is hidden, so it follows you to another device. Reaching the last page marks the book finished. Reading settings are per device (localStorage `mbPrefs`).
-  - A book opened or added on a device is kept in that browser's cache (`mybooks-v1`), so it opens next time without downloading again.
-- **Edit mode:** each cover shows "✎ EDIT". Tapping it opens a sheet to change the title and author, Mark as finished / not finished, and Delete. Delete asks first ("The book file, its cover and where you stopped all go"), then removes the row, both storage files, the cached copy and the saved measurements.
-- Search finds books by title and author. Print lists them; Export carries `lens`.
-- **Traps:**
-  - The first open on each device downloads the whole file, and books then take browser space on that device.
-  - The EPUB % shows only after the book is measured, which takes a few seconds on the first open.
-  - Reopening an EPUB can land one page before where you stopped (an epub.js quirk).
-  - A scanned PDF is pictures of pages: it reads, but zoom is the only help.
-  - DRM-locked EPUBs (Kindle, Google Play) will not open; only DRM-free files work.
-  - There is no table of contents or highlights yet.
-
 ## HS-1 · Space above the heading on Priority and Bucket List (2 Dec 2026)
 - After BT-1 moved the add row under the heading, these two headings sat about 30px higher than in every other section. `#prHead` now has a 40px top margin and `#bkHead` 39px (36px on phone), so the kicker line starts at the same height everywhere (about 200px on desktop).
 
