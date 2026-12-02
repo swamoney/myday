@@ -8,6 +8,15 @@ Written August 2026.
 
 ---
 
+## BT-1 + CE-2 · Add buttons sit under the heading in every Why section; Circle's Edit is a small pencil (2 Dec 2026)
+- **BT-1:** in all 11 Why sections other than Mantras & Musings (which already worked this way), the tool row moves from the top corner to just under the heading. Where a section has a stats line, the row goes under that. The row is right-aligned and keeps its own buttons, search and Edit.
+- **How:** a small observer script (added to the main page and to the `iwSrc` frame page as `<@script>`) moves each tool row after its heading on every render. It marks the row `.bt1-row` (flex, right-aligned, static, 12px/18px margins).
+  - Pairs: `.px-tools`/#duHead, `.pr-tb`/#prHead, `.dc-toolrow`/#bkHead|#dcHead, #mxTools/#mnHead+#mxStats, #ciTools/.ci-head, `.tr-tools`/.tr-head+.tr-sum, `.ex-tools`/.ex-head+.ex-sum, `.lt-tools`/.lt-head+.lt-sum, `.dy4-tools`/.dy4-hd+.dy4-sum, `.wr2-tools`/.wr2-hd+.wr2-sum.
+  - Circle's list re-renders, so `renderCircle` is wrapped to park #ciTools outside #circleList before each render.
+- **CE-2:** `#ciEditBtn` is a 30px pale pencil in a faint circle, with no label. It turns navy while editing.
+- **Circle search on phone:** it now sits on the same row, before Edit and Add someone; before, it wrapped onto its own line.
+- **Trap (accepted):** content starts one row lower on each section.
+
 ## MI-2 + IL-3 · My Mind index laid out like its siblings, on an untangling thread (2 Dec 2026)
 - **Why:** Mind looked like a card on the page. Its add button and count sat inside a grey framed box (`.mm2-room`), unlike Mantras & Musings and Decisions.
 - **Layout:**
