@@ -2318,6 +2318,26 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .mb-bml .rb { flex:0 0 12px; height:20px; background:#3c7259; clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%); }
   .mb-bml .tx { flex:1; min-width:0; } .mb-bml .t { font:500 .92rem 'Fraunces',Georgia,serif; color:#1c2331; } .mb-bml .m { font:600 .55rem var(--mono); letter-spacing:.12em; color:#8a94a8; margin-top:2px; }
   .mb-bml .mb-hlx { position:static; }
+  /* ===== MB-25 (3 Dec 2026): Books list print (B) ===== */
+  #bbPrint { display:none; }
+  @media print {
+    body.bbpr > *:not(#bbPrint) { display:none !important; }
+    html:has(body.bbpr), body.bbpr { background:#fff !important; height:auto !important; overflow:visible !important; }
+    body.bbpr::before, body.bbpr::after { display:none !important; content:none !important; }
+    body.bbpr * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+    body.bbpr #bbPrint { display:block !important; max-width:760px; margin:0 auto; padding:6px 4px; font-family:var(--serif); }
+    #bbPrint .bbp-h { text-align:center; margin:0 0 18px; } #bbPrint .bbp-h .k { font:600 .6rem var(--mono); letter-spacing:.3em; color:#8a94a8; }
+    #bbPrint .bbp-h h1 { font:600 1.9rem var(--serif); margin:2px 0; color:#1c2331; } #bbPrint .bbp-h .s { font:600 .58rem var(--mono); letter-spacing:.2em; color:#8a94a8; }
+    #bbPrint .bb { break-inside:avoid; box-shadow:none !important; }
+    #bbPrint .bb-ed, #bbPrint .mb-kk, #bbPrint .mb-cf2, #bbPrint .mb-nn { display:none !important; }
+    #bbPrint .bbp-l { margin:6px 0 8px; padding-left:12px; border-left:2px solid color-mix(in srgb, var(--bw) 40%, #fff); }
+    #bbPrint .bbp-l p { font:italic .86rem/1.5 var(--serif); color:#3d4a63; margin:0 0 5px; }
+    #bbPrint .bbp-l .mr { font:600 .5rem var(--mono); letter-spacing:.16em; color:#8a94a8; }
+  }
+  @page { margin:10mm 8mm; }
+  /* ===== MB-26 (3 Dec 2026): ⤓ BOOK FILES on the Books shelf head ===== */
+  .shelf-head .sh-files { border:1px solid #dfe3ea; background:#fff; color:#5b6478; font:600 .56rem var(--mono); letter-spacing:.14em; padding:6px 10px; border-radius:99px; cursor:pointer; }
+  .shelf-head .sh-files:hover { color:#1d2b4a; border-color:#b9c2d2; } .shelf-head .sh-files:disabled { opacity:.6; cursor:wait; }
 </style>
 </head>
 <body>
@@ -2404,7 +2424,10 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase || document.write('<script src="lib/supabase.min.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>window.JSZip || document.write('<script src="lib/jszip.min.js"><\/script>');</script>
+<!-- MB-26: if the outside library sites ever go, the app uses its own copies in lib/ -->
 <div class="fr-page ln-page" id="lnPage" aria-hidden="true">
   <div class="fr-bar">
     <button class="fr-back" id="lnBack" type="button">&larr; Back</button>
@@ -2616,7 +2639,9 @@ function _rowInlineEdit(rowEl, id) {
   rowEl.querySelector('#rieDel').addEventListener('click', async () => {
     if (!confirm('Delete this entry? This cannot be undone.')) return;
     try {
+      const mbGone = rows.find(x => String(x.id) === String(id));
       const { error } = await supa.from('bookmarks').delete().eq('id', id).eq('user_id', userId);
+      if (!error && mbGone && mbHas_(mbGone)) mbFilesGone_(mbGone);   // MB-26: the book file and cover go too
       if (!error && window.MyAlbum) { MyAlbum.deleteAll('library', id); MyAlbum.deleteAll('library-hl', id); MyAlbum.deleteAll('library-rec', id); }
       if (!error) chDeleteAllFor_(id);   // BK-CH
       if (error) throw error;
@@ -3437,6 +3462,7 @@ async function loadRows() {
       data.push(...(d || [])); if (!d || d.length < PG) break;
     }
     rows = data.map(r => ({ ...r, tags: parseTags(r.tags) }));
+    try { mbPendRetry_(); } catch (e) {}   // MB-26: anything this device could not save last time
     render(); mbMerge_();   // MB-2: the old My Books shelf joins Books, once
   if (ldOpenAfterLoad_) { const id = ldOpenAfterLoad_; ldOpenAfterLoad_ = null; const r0 = rows.find(x => String(x.id) === String(id)); if (r0) { activeSection = secOf(r0); render(); openReader(r0.id); } }
   } catch (e) {
@@ -5193,6 +5219,7 @@ async function exportAll() {
       favourite: !!r.favourite, created_at: r.created_at, updated_at: r.updated_at
     }));
     zip.file('bookmarks.json', JSON.stringify(data, null, 2));
+    try { await mbExportBooks_(zip); } catch (e) { console.error(e); toast('Books part of the export failed'); throw e; }   // MB-26: chapters + a readable Books page
     // A saved page is a whole HTML file. Written out as one, so it opens in any
     // browser in thirty years without this app or its database.
     const used = {};
@@ -5496,6 +5523,7 @@ function printLibrary_() {
   const list = filteredRows();
   if (!list.length) { toast('Nothing to print here yet'); return; }
   if (activeSection === 'lenses') { const ord = LN_FAM.map(f => f.k); lnPrint_(list.slice().sort((a, b) => ord.indexOf(a.category) - ord.indexOf(b.category) || lnSort_(a, b)), 'My Lenses'); return; }
+  if (activeSection === 'books' && document.querySelector('#rowsWrap .bb-list')) { bbPrint_(list); return; }   // MB-25 (B): the shelf as on screen, with a few lines each
   const s = SECTIONS[activeSection] || SECTIONS['all-time'];
   let body = '<h1>My Library \u00B7 ' + escHtml(s.lbl) + '</h1><div class="sub">' + list.length
     + (list.length === 1 ? ' entry' : ' entries') + '</div>';
@@ -5510,6 +5538,30 @@ function printLibrary_() {
     + '<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">' + '<style>body{font-family:Fraunces,Georgia,serif;color:#1a2238;max-width:640px;margin:40px auto;padding:0 20px}h1{font-size:22px;margin:0 0 2px}.sub{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a94a8;margin-bottom:26px}.it{margin:0 0 22px;page-break-inside:avoid}.t{font-size:15px;font-weight:600;margin:0 0 3px}.m{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#8a94a8;margin-bottom:5px}.e{font-style:italic;color:#3a445c;font-size:13px;margin:4px 0 0}.b{font-size:13.5px;line-height:1.7;white-space:pre-wrap;margin-top:6px}</style>' + '</head><body>' + body + '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},500);};</scr' + 'ipt></body></html>');
 }
 el('printBtn').addEventListener('click', printLibrary_);
+// ===== MB-25 (3 Dec 2026): the Books list prints as on screen (B) - cards with covers and heading line, plus up to 3 more lines each; no reading shelf =====
+function bbPrint_(list) {
+  const src = document.querySelector('#rowsWrap .bb-list'); if (!src) return;
+  const old = el('bbPrint'); if (old) old.remove();
+  const byId = {}; list.forEach(r => { byId[String(r.id)] = r; });
+  const box = document.createElement('div'); box.id = 'bbPrint';
+  const c = src.cloneNode(true), n = c.querySelectorAll('.bb').length;
+  box.innerHTML = '<div class="bbp-h"><div class="k">MY LIBRARY</div><h1>Books</h1><div class="s">' + n + (n === 1 ? ' BOOK' : ' BOOKS') + '</div></div>';
+  const pl = t => String(t || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/[★⭐📌]/g, '').replace(/\s+/g, ' ').trim();
+  c.querySelectorAll('.bb').forEach(card => {
+    const r = byId[card.dataset.open]; if (!r) return;
+    const head = pl((card.querySelector('.bb-q') || {}).textContent || '').replace(/^[“"]|[”"…]+$/g, '').slice(0, 40);
+    const P = bkParse_(r.note || ''), seen = new Set();
+    const L = P.hl.map(t => { const sn = pdSnip_(t); return sn ? sn.title : pl(t).replace(/\s+[—–-]\s*p\.?\s*\d+\S*\s*$/i, ''); }).concat(mbHlOf_(r).map(h => pl(h.text)))
+      .filter(t => { if (!t || (head && t.startsWith(head)) || seen.has(t)) return false; seen.add(t); return true; });
+    if (!L.length) return;
+    const h = '<div class="bbp-l">' + L.slice(0, 3).map(t => '<p>“' + escHtml(t.length > 240 ? t.slice(0, 239).replace(/\s+\S*$/, '') + '…' : t) + '”</p>').join('') + (L.length > 3 ? '<div class="mr">+ ' + (L.length - 3) + ' MORE IN THE BOOK</div>' : '') + '</div>';
+    const tg = card.querySelector('.bk-tags'); if (tg) tg.insertAdjacentHTML('beforebegin', h); else card.querySelector('.bb-m').insertAdjacentHTML('beforeend', h);
+  });
+  box.appendChild(c); document.body.appendChild(box); document.body.classList.add('bbpr');
+  const done = () => { document.body.classList.remove('bbpr'); const x = el('bbPrint'); if (x) x.remove(); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => { window.print(); setTimeout(() => { if (document.body.classList.contains('bbpr') && !matchMedia('print').matches) done(); }, 1500); }, 80);
+}
 const SOUL_RAINBOW = [
   { lt:'#F9A79F', mid:'#F2867C', deep:'#C9564A', ink:'#5E1810', solid:'#c05247' },   // red
   { lt:'#F8C894', mid:'#F0A85F', deep:'#C87B25', ink:'#5C3205', solid:'#a3641e' },   // orange
@@ -5548,6 +5600,62 @@ async function renderSoulDots() {
 }
 
 el('exportBtn').addEventListener('click', exportAll);
+// ===== MB-26 (3 Dec 2026): export keeps everything a book needs =====
+// The main export now also holds every chapter (chapters.json) and books.html - each book with its notes, the lines kept while
+// reading, bookmarks and chapters, readable in any browser without this app. The book files themselves are a separate download
+// (⤓ BOOK FILES on the Books shelf) so the everyday export stays small; books.html names the file each book has in that download.
+function mbFileName_(r, used) {
+  const L = mbOf_(r); let n = (String(r.title || 'Book') + (r.type ? ' - ' + r.type : '')).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) || 'Book';
+  used[n] = (used[n] || 0) + 1; if (used[n] > 1) n += ' (' + used[n] + ')'; return n + '.' + (L.fmt || 'epub');
+}
+async function mbChAll_() {
+  const out = [], PG = 1000;
+  for (let from = 0; ; from += PG) { const { data, error } = await supa.from('bookmarks').select('*').eq('user_id', userId).eq('section', CH_SEC).order('sort_order', { ascending: true }).range(from, from + PG - 1);
+    if (error) throw error; out.push(...(data || [])); if (!data || data.length < PG) break; }
+  return out;
+}
+async function mbExportBooks_(zip) {
+  const books = rows.filter(r => secOf(r) === 'books'), ch = await mbChAll_();
+  zip.file('chapters.json', JSON.stringify(ch.map(c => ({ id: c.id, book_id: c.category, no: c.sort_order, title: c.title, note: c.note, created_at: c.created_at, updated_at: c.updated_at })), null, 2));
+  if (!books.length) return;
+  const used = {}, d = t => { try { return new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
+  let body = '';
+  books.forEach(r => {
+    const L = mbOf_(r), f = mbHas_(r) ? mbFileName_(r, used) : '', hl = mbHlOf_(r), bm = (L.bm || []).slice().sort((a, b) => (a.pct || 0) - (b.pct || 0));
+    const cs = ch.filter(c => String(c.category) === String(r.id)).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+    body += '<section><h2>' + escHtml(r.title || 'Untitled') + '</h2><div class="by">' + escHtml(r.type || '') + '</div><div class="meta">'
+      + [f ? 'File: <b>' + escHtml(f) + '</b> (in the book-files download)' : 'No book file', mbHas_(r) ? (L.done ? 'Finished' : Math.round((L.pct || 0) * 100) + '% read') : '', L.pin ? 'On my reading shelf' : '', (r.tags || []).length ? 'Tags: ' + escHtml(r.tags.join(', ')) : ''].filter(Boolean).join(' &middot; ') + '</div>';
+    if (r.note) body += '<div class="note">' + r.note + '</div>';
+    if (hl.length) body += '<h3>Marked while reading</h3><ul>' + hl.map(h => '<li><span class="dot" style="background:' + escHtml(MB_HC_[h.c] || '#ccc') + '"></span>&ldquo;' + escHtml(h.text || '') + '&rdquo;' + (h.note ? '<div class="hn">' + escHtml(h.note) + '</div>' : '') + '</li>').join('') + '</ul>';
+    if (bm.length) body += '<h3>Bookmarks</h3><ul>' + bm.map(b => '<li>' + escHtml(b.ch || (b.pg ? 'Page ' + b.pg : 'Bookmark')) + ' &middot; ' + (b.pg ? 'page ' + b.pg + ' &middot; ' : '') + Math.round((b.pct || 0) * 100) + '% &middot; ' + d(b.at) + '</li>').join('') + '</ul>';
+    if (cs.length) body += '<h3>Chapters</h3>' + cs.map(c => '<div class="ch"><h4>' + escHtml(c.title || 'Chapter') + '</h4>' + (c.note || '') + '</div>').join('');
+    body += '</section>';
+  });
+  zip.file('books.html', '<!doctype html><html><head><meta charset="utf-8"><title>My Books</title><style>body{font-family:Georgia,serif;max-width:760px;margin:40px auto;padding:0 20px;color:#1c2331;line-height:1.6}h1{font-size:1.9rem}section{border-top:1px solid #ddd;padding:18px 0 8px}h2{margin:0;font-size:1.4rem}.by{color:#666;font-style:italic}.meta{font:13px system-ui;color:#666;margin:6px 0 10px}h3{font:600 12px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#456;margin:18px 0 6px}h4{margin:12px 0 4px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.hn{color:#666;font-size:.9em;margin-left:18px}.note img,.ch img{max-width:100%}</style></head><body><h1>My Books</h1><p style="color:#666;font:13px system-ui">Exported ' + new Date().toISOString().slice(0, 10) + ' &middot; ' + books.length + ' books &middot; ' + ch.length + ' chapters</p>' + body + '</body></html>');
+}
+async function mbExportFiles_() {
+  if (typeof JSZip === 'undefined') { toast('Export library not loaded'); return; }
+  const books = rows.filter(r => secOf(r) === 'books' && mbHas_(r)); if (!books.length) { toast('No book files yet'); return; }
+  const tot = books.reduce((a, r) => a + (mbOf_(r).bytes || 0), 0);
+  if (!confirm('Download all ' + books.length + ' book files (about ' + mbMB_(tot) + ') with their covers as one zip?\n\nKeep this page open until it finishes.')) return;
+  const btn = el('shelfFiles'); if (btn) { btn.disabled = true; btn.textContent = 'PREPARING…'; }
+  const zip = new JSZip(), used = {}, list = []; let bad = 0, i = 0;
+  try {
+    for (const r of books) { i++; if (btn) btn.textContent = i + ' / ' + books.length + '…';
+      const L = mbOf_(r), name = mbFileName_(r, used);
+      try { const { data, error } = await supa.storage.from('myday-album').download(L.path); if (error || !data) throw error || new Error('no file');
+        zip.file('books/' + name, data); list.push({ id: r.id, title: r.title, author: r.type, file: 'books/' + name, bytes: L.bytes || data.size });
+        if (L.cover) { const c = await supa.storage.from('myday-album').download(L.cover); if (!c.error && c.data) zip.file('covers/' + name.replace(/\.[a-z]+$/, '') + '.webp', c.data); }
+      } catch (e) { bad++; list.push({ id: r.id, title: r.title, author: r.type, file: null, error: 'could not download' }); }
+    }
+    zip.file('book-files.json', JSON.stringify(list, null, 2));
+    const blob = await zip.generateAsync({ type: 'blob' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'book-files-' + new Date().toISOString().slice(0, 10) + '.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000);
+    toast(bad ? (books.length - bad) + ' of ' + books.length + ' book files downloaded - ' + bad + ' could not be fetched' : books.length + ' book files downloaded');
+  } catch (e) { console.error(e); toast('Book files download failed'); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = '⤓ BOOK FILES'; } }
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#shelfFiles')) { e.preventDefault(); e.stopPropagation(); mbExportFiles_(); } });
 el('frFile').addEventListener('change', () => {
   const file = el('frFile').files && el('frFile').files[0];
   el('frFile').value = '';
@@ -5693,6 +5801,7 @@ function pdDelConfirm_(L) {
       const { data, error } = await supa.from('bookmarks').delete().eq('id', r.id).eq('user_id', userId).select('id');
       if (error || !data || !data.length) { bad++; if (!msg) msg = error ? (error.message || String(error)) : 'the database deleted nothing (permission?)'; continue; }
       if (window.MyAlbum) { MyAlbum.deleteAll('library', r.id); MyAlbum.deleteAll('library-hl', r.id); MyAlbum.deleteAll('library-rec', r.id); }
+      if (mbHas_(r)) mbFilesGone_(r);   // MB-26
       chDeleteAllFor_(r.id);   // BK-CH
       pdSel_.delete(String(r.id));
     }
@@ -5819,9 +5928,11 @@ function pdLoadLib_() {
   if (pdLib_) return pdLib_;
   pdLib_ = new Promise((ok, no) => {
     if (window.pdfjsLib) return ok(window.pdfjsLib);
-    const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-    s.onload = () => { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(window.pdfjsLib); } catch (e) { no(e); } };
-    s.onerror = () => { pdLib_ = null; no(new Error('pdf reader did not load')); }; document.head.appendChild(s);
+    const C = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    const load = (base, next) => { const s = document.createElement('script'); s.src = base + 'pdf.min.js';
+      s.onload = () => { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js'; ok(window.pdfjsLib); } catch (e) { if (next) next(); else no(e); } };
+      s.onerror = () => { if (next) next(); else { pdLib_ = null; no(new Error('pdf reader did not load')); } }; document.head.appendChild(s); };
+    load(C, () => load('lib/'));   // MB-26: own copy if the site fails
   });
   return pdLib_;
 }
@@ -7673,14 +7784,14 @@ async function mbUpload_(f, fmt, info, st, join) {
     if (info.cover) { st(88, 'KEEPING THE COVER'); up = await supa.storage.from('myday-album').upload(base + '_c.webp', info.cover, { contentType: 'image/webp' }); if (!up.error) cover = base + '_c.webp'; }
     st(95, join ? 'JOINING YOUR NOTES' : 'PUTTING IT ON THE SHELF');
     const old = join ? mbOf_(join) : {};
-    const lens = { mb: 1, fmt, path, cover, bytes: f.size, pages: info.pages || 0, pos: null, pct: 0, done: false, hl: (old.hl || []).filter(h => h && h.text).map(h => { const x = Object.assign({}, h); delete x.cfi; delete x.pg; delete x.rects; return x; }) };   // a new file keeps old lines, not their places
+    const lens = { mb: 1, fmt, path, cover, bytes: f.size, pages: info.pages || 0, pos: null, pct: 0, done: false, ...(old.pin ? { pin: old.pin } : {}), ...(old.hdh ? { hdh: old.hdh } : {}), ...(old.gone ? { gone: old.gone } : {}), ...(old.rev ? { rev: old.rev } : {}), hl: (old.hl || []).filter(h => h && h.text).map(h => { const x = Object.assign({}, h); delete x.cfi; delete x.pg; delete x.rects; return x; }) };   // a new file keeps old lines, not their places
     let data;
     if (join) {
       const { error } = await supa.from('bookmarks').update({ lens }).eq('id', join.id).eq('user_id', userId);
       if (error) { await supa.storage.from('myday-album').remove([path, cover].filter(Boolean)); throw error; }
       if (old.path) mbFilesGone_({ lens: old });   // replacing a file: the old one goes
       try { localStorage.removeItem('mbLoc:' + join.id); } catch (e) {}   // a new file is measured afresh
-      join.lens = lens; data = join;
+      join.lens = lens; delete mbDirty_[join.id]; mbPendDel_(join); data = join;
     } else {
       const rec = { user_id: userId, section: 'books', title: String(info.title || 'Untitled').slice(0, 200), type: info.author || '', essence: '', category: '',
         note: '', url: '', source_url: '', tags: [], updated_at: new Date().toISOString(), lens };
@@ -7760,14 +7871,84 @@ function mbMany_(files) {
 }
 
 /* ---- saving where you are ---- */
-function mbSave_(r, patch, now) {
-  r.lens = Object.assign({}, mbOf_(r), patch);
-  clearTimeout(mbT_[r.id]); delete mbT_[r.id];
-  const go = () => { delete mbT_[r.id]; return supa.from('bookmarks').update({ lens: r.lens }).eq('id', r.id).then(({ error }) => { if (error) console.warn('My Books: place not saved', error); }); };
-  if (now) return go();
-  mbT_[r.id] = setTimeout(go, 1500);
+// MB-26 (3 Dec 2026): every save first reads what is stored and joins the two, so a phone and a laptop never wipe each other's lines.
+// Highlights and bookmarks are joined by id; a removal is remembered (gone: id → time) and an undo (rev: id → time) - the later one wins.
+// Other fields (place, shelf pin, heading line…) are taken from this device only if this device changed them since its last save.
+// Until a save lands, a copy waits on this device (mbPend:<id>) and is sent again when the connection is back.
+const mbDirty_ = {}, mbPushS_ = {}; let mbFailing_ = false;
+function mbCap_(o) { const e = Object.entries(o || {}); if (e.length <= 400) return o || {}; return Object.fromEntries(e.sort((a, b) => b[1] - a[1]).slice(0, 400)); }
+function mbMax_(a, b) { const o = Object.assign({}, a || {}); Object.entries(b || {}).forEach(([k, v]) => { if (!(o[k] >= v)) o[k] = v; }); return o; }
+function mbMergeLens_(srv, loc, dirty) {
+  srv = srv || {}; loc = loc || {}; const out = Object.assign({}, srv), same = (srv.path || '') === (loc.path || '');
+  (dirty || []).forEach(k => { if (['hl', 'bm', 'gone', 'rev'].includes(k)) return; if (!same && !['pin', 'hdh'].includes(k)) return;   // a place in an old file means nothing in a new one
+    if (k in loc) out[k] = loc[k]; else delete out[k]; });
+  const G0 = {}, V0 = {};
+  ['hl', 'bm'].forEach(k => {
+    const G = mbMax_((srv.gone || {})[k], (loc.gone || {})[k]), V = mbMax_((srv.rev || {})[k], (loc.rev || {})[k]);
+    const m = new Map(); (srv[k] || []).forEach(x => { if (x && x.id) m.set(x.id, x); });
+    (loc[k] || []).forEach(x => { if (!x || !x.id) return; if (m.has(x.id) && !same) return;   // the stored copy belongs to the new file
+      if (!m.has(x.id) && !same) { x = Object.assign({}, x); delete x.cfi; delete x.pg; delete x.rects; } m.set(x.id, x); });
+    const L = [...m.values()].filter(x => !(G[x.id] && G[x.id] > (V[x.id] || 0)));
+    if (L.length || k in srv || k in loc) out[k] = L;
+    G0[k] = mbCap_(G); V0[k] = mbCap_(V);
+  });
+  out.gone = G0; out.rev = V0; return out;
 }
-function mbFlush_(r) { if (r && mbT_[r.id]) return mbSave_(r, {}, true); }
+function mbPendSet_(r) { try { localStorage.setItem('mbPend:' + r.id, JSON.stringify({ lens: r.lens, dirty: [...(mbDirty_[r.id] || [])] })); } catch (e) {} }
+function mbPendDel_(r) { try { localStorage.removeItem('mbPend:' + r.id); } catch (e) {} }
+function mbFailNote_(bad) {
+  if (bad && !mbFailing_) { mbFailing_ = true; toast('Not saved yet - no connection. It saves by itself when you are back online.'); }
+  else if (!bad && mbFailing_) { mbFailing_ = false; toast('Saved'); }
+}
+function mbSave_(r, patch, now) {
+  const old = mbOf_(r), t = Date.now(), lens = Object.assign({}, old, patch);
+  ['hl', 'bm'].forEach(k => { if (!(k in patch)) return;
+    const before = new Set((old[k] || []).map(x => x && x.id)), after = new Set((patch[k] || []).map(x => x && x.id));
+    const G = Object.assign({}, (old.gone || {})[k]), V = Object.assign({}, (old.rev || {})[k]);
+    before.forEach(id => { if (id && !after.has(id)) G[id] = t; });
+    after.forEach(id => { if (id && G[id] && !before.has(id)) V[id] = t; });   // an undo brings it back
+    lens.gone = Object.assign({}, old.gone, lens.gone, { [k]: mbCap_(G) }); lens.rev = Object.assign({}, old.rev, lens.rev, { [k]: mbCap_(V) }); });
+  r.lens = lens;
+  const d = mbDirty_[r.id] = mbDirty_[r.id] || new Set(); Object.keys(patch).forEach(k => d.add(k));
+  mbPendSet_(r);
+  clearTimeout(mbT_[r.id]); delete mbT_[r.id];
+  if (now) return mbPush_(r);
+  mbT_[r.id] = setTimeout(() => mbPush_(r), 1500);
+}
+function mbPush_(r) {
+  clearTimeout(mbT_[r.id]); delete mbT_[r.id];
+  const busy = mbPushS_[r.id]; if (busy) { busy.again = true; return busy.p; }
+  const st = mbPushS_[r.id] = { again: false };
+  st.p = (async () => {
+    const dirty = [...(mbDirty_[r.id] || [])]; mbDirty_[r.id] = new Set();
+    try {
+      const q = await supa.from('bookmarks').select('lens').eq('id', r.id).eq('user_id', userId).single();
+      if (q.error || !q.data) { if (q.error && /0 rows|no rows|PGRST116/i.test(String(q.error.message || q.error.code || ''))) { mbPendDel_(r); return; } throw (q.error || new Error('not read')); }
+      const merged = mbMergeLens_(q.data.lens, r.lens, dirty);
+      const u = await supa.from('bookmarks').update({ lens: merged }).eq('id', r.id).eq('user_id', userId);
+      if (u.error) throw u.error;
+      const nd = [...mbDirty_[r.id]];
+      r.lens = nd.length ? mbMergeLens_(merged, r.lens, nd) : merged;
+      if (nd.length) { st.again = true; mbPendSet_(r); } else mbPendDel_(r);
+      mbFailNote_(false);
+      if (mbR_ && mbR_.r === r) { try { mbBmPaint_(); } catch (e) {} }
+    } catch (e) {
+      console.warn('My Books: not saved yet', e); dirty.forEach(k => mbDirty_[r.id].add(k)); mbPendSet_(r); mbFailNote_(true);
+    } finally { delete mbPushS_[r.id]; if (st.again) setTimeout(() => mbPush_(r), 50); }
+  })();
+  return st.p;
+}
+function mbPendRetry_() {   // after loading, when back online, and now and then: send what is still waiting
+  let keys = []; try { keys = Object.keys(localStorage).filter(k => k.startsWith('mbPend:')); } catch (e) { return; }
+  keys.forEach(k => { const id = k.slice(7), r = rows.find(x => String(x.id) === id); if (!r) return;
+    if (mbPushS_[r.id] || mbT_[r.id]) return;
+    if (!mbDirty_[r.id] || !mbDirty_[r.id].size) { let p = null; try { p = JSON.parse(localStorage.getItem(k)); } catch (e) {} if (!p) { localStorage.removeItem(k); return; }
+      mbDirty_[r.id] = new Set(p.dirty || []); r.lens = mbMergeLens_(r.lens, p.lens, p.dirty || []); }
+    mbPush_(r); });
+}
+window.addEventListener('online', () => { try { mbPendRetry_(); } catch (e) {} });
+setInterval(() => { try { if (navigator.onLine !== false) mbPendRetry_(); } catch (e) {} }, 60000);
+function mbFlush_(r) { if (r && mbT_[r.id]) return mbPush_(r); }
 window.addEventListener('pagehide', () => { if (mbR_) mbFlush_(mbR_.r); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && mbR_) mbFlush_(mbR_.r); });
 
@@ -7776,9 +7957,10 @@ function mbEpubLib_() {
   if (mbLib_) return mbLib_;
   mbLib_ = new Promise((ok, no) => {
     if (window.ePub) return ok(window.ePub);
-    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js';
-    s.onload = () => window.ePub ? ok(window.ePub) : no(new Error('the EPUB reader did not load'));
-    s.onerror = () => { mbLib_ = null; no(new Error('the EPUB reader did not load')); }; document.head.appendChild(s);
+    const load = (src, next) => { const s = document.createElement('script'); s.src = src;
+      s.onload = () => window.ePub ? ok(window.ePub) : (next ? next() : no(new Error('the EPUB reader did not load')));
+      s.onerror = () => { if (next) next(); else { mbLib_ = null; no(new Error('the EPUB reader did not load')); } }; document.head.appendChild(s); };
+    load('https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js', () => load('lib/epub.min.js'));   // MB-26: own copy if the site fails
   });
   return mbLib_;
 }
@@ -8045,13 +8227,13 @@ function mbHlSel_(id) {
 // MB-7: fetch one book's lens again (under a second), so a highlight or place saved on another device shows when you open the book
 const mbFreshT_ = {};
 async function mbFresh_(r) {
-  if (!r || mbT_[r.id] || Date.now() - (mbFreshT_[r.id] || 0) < 5000) return false; mbFreshT_[r.id] = Date.now();
+  if (!r || mbT_[r.id] || mbPushS_[r.id] || Date.now() - (mbFreshT_[r.id] || 0) < 5000) return false; mbFreshT_[r.id] = Date.now();
   try {
     const q = supa.from('bookmarks').select('lens').eq('id', r.id).eq('user_id', userId).single();
     const res = await Promise.race([q, new Promise(ok => setTimeout(() => ok(null), 2500))]);
     if (!res || res.error || !res.data || mbT_[r.id]) return false;
     const a = JSON.stringify(r.lens || null), b = JSON.stringify(res.data.lens || null); if (a === b) return false;
-    r.lens = res.data.lens; return true;
+    const d = mbDirty_[r.id]; r.lens = d && d.size ? mbMergeLens_(res.data.lens, r.lens, [...d]) : res.data.lens; return true;   // MB-26: never drop what this device has not saved yet
   } catch (e) { return false; }
 }
 function mbRedraw_() { const R = mbR_; if (!R || !R.rend) return; try { (R.rend.views() || []).forEach(v => { try { if (v.pane) v.pane.render(); } catch (e) {} }); } catch (e) {} }
@@ -8148,7 +8330,8 @@ function mbBmToggle_() {
   mbBmPaint_(); if (el('mbSide').classList.contains('on')) mbSidePaint_();
 }
 function mbBmList_(box) {
-  const R = mbR_, L = mbBmOf_(R.r).sort((a, b) => (a.pct || 0) - (b.pct || 0));
+  const R = mbR_, lp = b => { try { if (b.cfi && R.book && R.book.locations && R.book.locations.length()) return R.book.locations.percentageFromCfi(b.cfi); } catch (e) {} return b.pct || 0; };   // MB-26: worked out from the book when it can be
+  const L = mbBmOf_(R.r).map(b => Object.assign({}, b, { pct: lp(b) })).sort((a, b) => (a.pct || 0) - (b.pct || 0));
   const when = t => { try { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? 'TODAY' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }).toUpperCase(); } catch (e) { return ''; } };
   box.innerHTML = L.length ? L.map(b => '<div class="mb-bml" data-bj="' + escHtml(b.id) + '" role="button" tabindex="0"><span class="rb" aria-hidden="true"></span><div class="tx"><div class="t">' + escHtml(b.ch || (b.pg ? 'Page ' + b.pg : 'Bookmark')) + '</div><div class="m">' + (b.pg ? 'PAGE ' + b.pg + ' · ' : '') + Math.round((b.pct || 0) * 100) + '% · ' + when(b.at) + '</div></div><button type="button" class="mb-hlx" data-bx="' + escHtml(b.id) + '" aria-label="Remove this bookmark">✕</button></div>').join('')
     : '<div class="mb-sd-e">No bookmarks yet. Tap the ribbon at the top corner of a page to keep it.</div>';
@@ -8252,6 +8435,7 @@ function mbFilesGone_(r) {
 function mbBooksHead_(list) {
   const all = rows.filter(r => secOf(r) === 'books'), np = all.filter(mbPinned_).length;
   return '<div class="shelf-head"><span class="sh-count">' + all.length + (all.length === 1 ? ' BOOK' : ' BOOKS') + (np ? ' \u00B7 ' + np + ' ON MY SHELF' : '') + '</span>'
+    + (all.some(mbHas_) ? '<button type="button" class="sh-files" id="shelfFiles" title="Download every book file (EPUB / PDF) with its cover">\u2913 BOOK FILES</button>' : '')   // MB-26
     + '<button type="button" class="sh-plus" id="shelfPlus" title="Add a book" aria-label="Add a book">+</button></div>';
 }
 // MB-4 (3 Dec 2026, P-3): Reading now shows only the books you pinned (lens.pin = when), newest pin first. A book with a file opens
@@ -8346,16 +8530,17 @@ function mbFileRow_(r) {
     : '<small>NO BOOK FILE</small><div class="mb-frow"><button type="button" id="mbFAdd">⇪ Attach EPUB or PDF</button></div>') + '<input type="file" id="mbFIn" accept=".epub,.pdf,application/epub+zip,application/pdf" hidden>';
   const pick = () => el('mbFIn').click();
   if (el('mbFAdd')) el('mbFAdd').addEventListener('click', pick);
-  if (el('mbFRep')) el('mbFRep').addEventListener('click', pick);
+  if (el('mbFRep')) el('mbFRep').addEventListener('click', () => { if (!confirm('Replace the book file?\n\nYour highlights, notes and shelf place stay. Your bookmarks and where you had read to start again, because pages differ between files.')) return; pick(); });   // MB-26
   el('mbFIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
     const k = mbFmt_(f); if (!k) { toast('Choose an EPUB or a PDF'); return; } if (f.size > MB_MAX_) { toast('That file is over the 50 MB limit'); return; }
     mbOne_(f, r); });
   if (el('mbFDel')) el('mbFDel').addEventListener('click', async () => {
     if (!confirm('Remove the book file? Your notes stay, and so do the lines you kept while reading.')) return;
     const keep = { hl: mbHlOf_(r).map(h => { const x = Object.assign({}, h); delete x.cfi; delete x.pg; delete x.rects; return x; }) }; if (mbOf_(r).pin) keep.pin = mbOf_(r).pin;   // MB-11: the shelf pin stays
+    if (mbOf_(r).hdh) keep.hdh = mbOf_(r).hdh; if (mbOf_(r).gone) keep.gone = mbOf_(r).gone;   // MB-26: and the heading line
     const { error } = await supa.from('bookmarks').update({ lens: keep }).eq('id', r.id).eq('user_id', userId);
     if (error) { toast('Could not remove the file'); return; }
-    mbFilesGone_(r); r.lens = keep; if (mbE2On_(r)) bkRender_(); else mbFileRow_(r); toast('File removed');
+    mbFilesGone_(r); r.lens = keep; delete mbDirty_[r.id]; mbPendDel_(r); if (mbE2On_(r)) bkRender_(); else mbFileRow_(r); toast('File removed');
   });
 }
 

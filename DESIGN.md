@@ -13,6 +13,20 @@ Written August 2026.
 
 
 
+
+
+## MB-26 — Books audit fixes: safe saving across devices, offline, full export, own library copies (3 Dec 2026)
+- **Saving (was: last device to save wiped the other's lines).** Every save now reads what is stored first and joins: highlights and bookmarks by id; a removal is remembered as lens.gone.{hl,bm}[id] = time and an undo as lens.rev = time (later wins; capped 400 each). Other lens fields (pos, pct, done, pin, hdh…) come from this device only if it changed them since its last save. A place saved for an old file is ignored once the file is replaced. Tested: a phone's highlight + bookmark survive a laptop page turn; a removal on one device stays removed; undo works.
+- **Offline (was: silent loss).** Until a save lands, a copy waits on the device (localStorage mbPend:<id>). It is sent again when back online, every minute, and on the next app load. One toast: "Not saved yet - no connection…", then "Saved".
+- **Export.** The main export now also has chapters.json (every chapter - they were never exported) and books.html (each book: notes, lines marked while reading with colour, bookmarks, chapters, progress; opens in any browser). Book files are a separate download: ⤓ BOOK FILES on the Books shelf head → book-files-<date>.zip (books/, covers/, book-files.json); books.html names each book's file.
+- **Own library copies.** lib/ holds supabase.min.js (+ 591.supabase.js), jszip.min.js, epub.min.js, pdf.min.js, pdf.worker.min.js - the same pinned versions. The outside sites load first; if they fail the app uses lib/. Upload the lib folder next to favourites.html. (Other MyDay pages still use the outside sites only.)
+- **Replacing a book file** now asks first, and keeps the shelf place and heading line (bookmarks and reading place restart - pages differ). Removing a file keeps the heading line too.
+- **Delete from the quick row editor and bulk delete** now also remove the book file and cover from storage.
+- Bookmark % in the ✎ list is worked out from the book when it can be (no more 0% for an early bookmark).
+## MB-25 — Books list prints as on screen, with a few lines each (pick B, 3 Dec 2026)
+- Library → Books → Print: no longer a plain text list. Prints the book cards as on screen (cover, kind, title, author, heading line, tags) under a small centred "MY LIBRARY · Books · N BOOKS".
+- Under each heading line: up to 3 more highlights (typed + marked while reading, no repeats of the heading line) in small italic with a thin line in the book's colour; "+ N MORE IN THE BOOK" when there are more.
+- Left out: hero, search, tabs, My Reading Shelf, Add a book, ✎, shelf tags (· IN YOUR LIBRARY), "✎ n highlights while reading", "No notes yet…". Follows the active filter. Other sections' print unchanged.
 ## MB-24 — Page bookmarks (A); shelf mark is now an open book (S2); phone reader bar fixed (3 Dec 2026)
 - Reader: a ribbon on the top-right corner of the page (on the printed page itself for a PDF). Faint outline = not kept; tap → it drops in green ("Page bookmarked"); tap again to remove. Several bookmarks per book.
 - Saved in the book's lens as bm[] - {id, cfi (EPUB) or pg (PDF), pct, ch (chapter name / "Page N"), at} - so phone and desktop share them. An EPUB page shows the ribbon if any bookmark falls inside it.
