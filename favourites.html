@@ -2152,6 +2152,21 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .mb-sht i { color:#8a94a8; font-size:.8rem; }
   .mb-q.mb-shq { background:#fff; border:1px solid #cfd8e6; color:#3d4a63; }
   @media (max-width:640px) { .mb-sht { grid-template-columns:1fr; } .mb-sh.mb-shs .mb-acts { justify-content:stretch; } .mb-sh.mb-shs .mb-acts .mb-ok { flex:1 0 100%; order:-1; } }
+  /* ===== MB-10 (3 Dec 2026, H-1 + W-6): Continue reading + Keep on my shelf under the cover in the heading ===== */
+  .mb-hcol { display:flex; flex-direction:column; align-items:center; flex:none; }
+  .mb-hb { display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:14px; }
+  .mb-hb .mb-cont, .mb-hb .mb-pin { display:inline-flex; align-items:center; gap:6px; margin:0 !important; font:600 .56rem var(--mono); letter-spacing:.1em; text-transform:uppercase; white-space:nowrap; border-radius:999px; cursor:pointer; }
+  .mb-hb .mb-cont { border:0; background:#35624d; color:#fff; padding:7px 13px; }
+  .mb-hb .mb-cont i { font-style:normal; opacity:.8; }
+  .mb-hb .mb-pin { background:#fff; border:1px solid #b9d0c1; color:#35624d; padding:6px 12px; }
+  .mb-hb .mb-pin.on { background:#35624d; color:#fff; border-color:#35624d; }
+  .mb-hb .mb-pin svg { width:11px; height:11px; }
+  .mb-acts-r { display:none !important; }
+  @media (max-width:640px) {
+    .bk1 .row1 { flex-wrap:wrap; }
+    .mb-hcol { display:contents; }
+    .mb-hb { flex-basis:100%; align-items:flex-end; margin-top:0; }
+  }
 </style>
 </head>
 <body>
@@ -3748,7 +3763,7 @@ function bkRender_() {
   const tags = bkTagsShown_(r).map(t => '<span class="chip"><i></i>' + escHtml(t) + '</span>').join('');
   let h = isPod_(r) ? pdHead_(r, P) : '<div class="bk1"><div class="row1"><div class="mm"><div class="bkeb mono">MY LIBRARY · BOOKS' + (kind ? ' · ' + (kind === 'f' ? 'FICTION' : 'NON-FICTION') : '') + '</div>' +
     '<h1>' + escHtml(r.title || '') + '</h1>' + (tags ? '<div>' + tags + '</div>' : '') + '<div class="ul"></div>' + (auth ? '<div class="by">' + escHtml(auth) + '</div>' : '') + '</div>' +
-    '<div class="cv' + mbCovCls_(r) + '"' + mbCovData_(r) + '><div class="t">' + escHtml(r.title || '') + '</div><div class="a">' + escHtml(auth) + '</div></div></div>' +
+    mbHcol_(r, '<div class="cv' + mbCovCls_(r) + '"' + mbCovData_(r) + '><div class="t">' + escHtml(r.title || '') + '</div><div class="a">' + escHtml(auth) + '</div></div>') + '</div>' +   // MB-10: Continue + shelf under the cover
     (heroT ? '<div class="hero ep"><div class="orn">❦</div><div class="q">' + escHtml(heroT) + '</div>' + ((auth || heroRef) ? '<div class="by">— ' + escHtml([auth, heroRef].filter(Boolean).join(', ')) + '</div>' : '') + '</div>' : '') +   // BK-P1: the ★ line as an epigraph
     (take ? '<div class="take"><div class="l mono">MY TAKE IN ONE LINE</div><div class="v">' + escHtml(take) + '</div></div>' : '') + '</div>';
   // BK-J1 (17 Nov 2026): the jump bar shows whenever the page has two or more sections - Chapters (added when they arrive) and the Margin quiz count too
@@ -7609,7 +7624,7 @@ async function mbFile_(path, say) {
 function mbRdBuild_() {
   if (el('mbRd')) return;
   document.body.insertAdjacentHTML('beforeend', '<div class="mb-rd" id="mbRd" aria-hidden="true">'
-    + '<div class="mb-top"><button type="button" class="mb-rx" id="mbBack">← Shelf</button><span class="mb-badge" id="mbBadge"></span><div class="mb-tt" id="mbTt"></div><button type="button" class="mb-rx mb-pinb" id="mbPinB" aria-label="Pin to Reading now"></button><button type="button" class="mb-rx" id="mbHlB" aria-label="My highlights">✎ 0</button><button type="button" class="mb-rx" id="mbAa" aria-label="Reading settings">Aa</button></div>'
+    + '<div class="mb-top"><button type="button" class="mb-rx" id="mbBack">← Shelf</button><span class="mb-badge" id="mbBadge"></span><div class="mb-tt" id="mbTt"></div><button type="button" class="mb-rx mb-pinb" id="mbPinB" aria-label="Keep on my reading shelf"></button><button type="button" class="mb-rx" id="mbHlB" aria-label="My highlights">✎ 0</button><button type="button" class="mb-rx" id="mbAa" aria-label="Reading settings">Aa</button></div>'
     + '<div class="mb-aa" id="mbAaP"></div>'
     + '<div class="mb-stage" id="mbStage"><div class="mb-sheet" id="mbSheet"><div class="mb-page" id="mbPage"></div></div><div class="mb-load" id="mbLoad"></div></div>'
     + '<div class="mb-bot"><span class="mb-left" id="mbLeft"></span></div><div class="mb-line"><i id="mbLine"></i></div>'
@@ -8019,7 +8034,7 @@ function mbFilesGone_(r) {
 // the shelf: head with the count, then Reading now
 function mbBooksHead_(list) {
   const all = rows.filter(r => secOf(r) === 'books'), np = all.filter(mbPinned_).length;
-  return '<div class="shelf-head"><span class="sh-count">' + all.length + (all.length === 1 ? ' BOOK' : ' BOOKS') + (np ? ' \u00B7 ' + np + ' READING NOW' : '') + '</span>'
+  return '<div class="shelf-head"><span class="sh-count">' + all.length + (all.length === 1 ? ' BOOK' : ' BOOKS') + (np ? ' \u00B7 ' + np + ' ON MY SHELF' : '') + '</span>'
     + '<button type="button" class="sh-plus" id="shelfPlus" title="Add a book" aria-label="Add a book">+</button></div>';
 }
 // MB-4 (3 Dec 2026, P-3): Reading now shows only the books you pinned (lens.pin = when), newest pin first. A book with a file opens
@@ -8029,30 +8044,31 @@ function mbPinned_(r) { return !!(secOf(r) === 'books' && mbOf_(r).pin); }
 function mbReadingNow_(list) {
   if (!rows.some(r => secOf(r) === 'books')) return '';
   const R = list.filter(mbPinned_).sort((a, b) => String(mbOf_(b).pin).localeCompare(String(mbOf_(a).pin)));
-  if (!R.length) return rows.some(mbPinned_) ? '' : '<div class="mb-rn-e"><b>READING NOW</b>Nothing pinned. Open a book and tap \u201CPin to Reading now\u201D to keep it here.</div>';
-  return '<div class="mb-rn"><div class="mb-rnh"><span>READING NOW \u00B7 PINNED BY YOU</span><small class="mb-rnx-h">\u2715 UNPINS</small></div><div class="mb-rnr">' + R.map(r => {
+  if (!R.length) return rows.some(mbPinned_) ? '' : '<div class="mb-rn-e"><b>MY READING SHELF</b>Your reading shelf is empty. Open a book and tap \u201CKeep on my shelf\u201D to keep it here.</div>';
+  return '<div class="mb-rn"><div class="mb-rnh"><span>MY READING SHELF</span><small class="mb-rnx-h">\u2715 UNPINS</small></div><div class="mb-rnr">' + R.map(r => {
     const L = mbOf_(r), f = mbHas_(r), p = Math.max(1, Math.round((L.pct || 0) * 100)), st = f && (L.pct || 0) > 0;
     return '<button type="button" class="mb-bk" data-mbr="' + escHtml(r.id) + '" data-paper="' + (f ? '' : '1') + '" title="' + escHtml(r.title || '') + '"><span class="mb-rnx" data-unpin="' + escHtml(r.id) + '" role="button" aria-label="Unpin">\u2715</span>'
       + (f ? mbCv_(r.title, r.type, L.fmt, L.cover) : mbCv_(r.title, r.type, 'PAPER', '').replace(/--c1:[^;]+;--c2:[^"]+/, '--c1:' + bkColFor_(r) + ';--c2:color-mix(in srgb,' + bkColFor_(r) + ' 55%,#000)')) +   // a paper book wears its cloth colour
        '<span class="mb-t">' + escHtml(r.title || 'Untitled') + '</span>'
       + (!f ? '<span class="mb-m">ON PAPER \u00B7 OPENS ITS PAGE</span>' : st ? '<span class="mb-m rd">' + p + '% READ</span><span class="mb-pr"><i style="width:' + p + '%"></i></span>' : '<span class="mb-m">NOT STARTED</span>') + '</button>'; }).join('') + '</div></div>';
 }
-function mbPinBtn_(r) {
+function mbPinBtn_(r) {   // MB-10 (W-6): "Keep on my shelf" / "On my reading shelf ✓"
   if (secOf(r) !== 'books') return ''; const on = mbPinned_(r);
-  return '<button type="button" class="mb-pin' + (on ? ' on' : '') + '" id="mbPin" aria-pressed="' + on + '">' + MB_PIN_ + '<span class="mb-l1">' + (on ? 'Reading now \u2713' : 'Pin to Reading now') + '</span><span class="mb-l2">' + (on ? 'Pinned \u2713' : 'Pin') + '</span></button>';
+  return '<button type="button" class="mb-pin' + (on ? ' on' : '') + '" id="mbPin" aria-pressed="' + on + '">' + MB_PIN_ + '<span>' + (on ? 'On my reading shelf \u2713' : 'Keep on my shelf') + '</span></button>';
 }
 // MB-5 (R-3): the book's two actions get their own row under the jump bar, at the right corner - Pin, then the green Continue
-function mbActsRow_(r) { const h = mbPinBtn_(r) + mbContBtn_(r); return h ? '<div class="mb-acts-r">' + h + '</div>' : ''; }
+function mbActsRow_(r) { return ''; }   // MB-10: the buttons moved into the heading (mbHcol_)
+function mbHcol_(r, cv) { const b = mbContBtn_(r) + mbPinBtn_(r); return b ? '<div class="mb-hcol">' + cv + '<div class="mb-hb">' + b + '</div></div>' : cv; }
 async function mbPin_(r, on) {
   await mbSave_(r, { pin: on ? new Date().toISOString() : null }, true);
-  toast(on ? 'Pinned to Reading now' : 'Unpinned');
+  toast(on ? 'On your reading shelf' : 'Off your reading shelf');
   const b = el('mbPin'); if (b && String(frId) === String(r.id)) { b.outerHTML = mbPinBtn_(r); mbPinWire_(r); }
   mbPinPaint_();
   if (activeSection === 'books') render();
 }
 function mbPinWire_(r) { const b = el('mbPin'); if (b) b.addEventListener('click', () => mbPin_(r, !mbPinned_(r))); }
-function mbPinPaint_() { const R = mbR_, b = el('mbPinB'); if (!b || !R) return; const on = mbPinned_(R.r); b.classList.toggle('on', on); b.innerHTML = MB_PIN_ + (on ? ' Pinned' : ' Pin'); b.setAttribute('aria-pressed', on); }
-function mbKick_(r) { return (mbHas_(r) ? ' <em class="mb-kk">· ▤ IN YOUR LIBRARY · ' + escHtml(String(mbOf_(r).fmt || '').toUpperCase()) + '</em>' : '') + (mbPinned_(r) ? ' <em class="mb-kk">· ◆ READING NOW</em>' : ''); }   // MB-4: pinned mark
+function mbPinPaint_() { const R = mbR_, b = el('mbPinB'); if (!b || !R) return; const on = mbPinned_(R.r); b.classList.toggle('on', on); b.innerHTML = MB_PIN_ + (on ? ' On shelf \u2713' : ' Keep'); b.setAttribute('aria-pressed', on); }
+function mbKick_(r) { return (mbHas_(r) ? ' <em class="mb-kk">· ▤ IN YOUR LIBRARY · ' + escHtml(String(mbOf_(r).fmt || '').toUpperCase()) + '</em>' : '') + (mbPinned_(r) ? ' <em class="mb-kk">· ◆ ON MY READING SHELF</em>' : ''); }   // MB-4: pinned mark
 function mbNoQ_(r) {
   const h = mbHlOf_(r)[0];
   if (h) return '<div class="bb-q">“' + escHtml(h.text.length > 220 ? h.text.slice(0, 219).replace(/\s+\S*$/, '') + '…' : h.text) + '”</div>';
@@ -8083,7 +8099,7 @@ function mbChoice_() {
 /* the book page: Continue reading, the file in Edit, and Part I's kept lines */
 function mbContBtn_(r) {
   if (!mbHas_(r)) return ''; const L = mbOf_(r), p = Math.round((L.pct || 0) * 100);
-  return '<button type="button" class="mb-cont" id="mbCont">▶ ' + (L.done ? 'Read again' : p ? 'Continue reading' : 'Start reading') + ' <i>· ' + escHtml(String(L.fmt || '').toUpperCase()) + (p && !L.done ? ' · ' + p + '%' : '') + '</i></button>';
+  return '<button type="button" class="mb-cont" id="mbCont">\u25B6 ' + (L.done ? 'Read again' : p ? 'Continue reading' : 'Start reading') + (p && !L.done ? ' <i>\u00B7 ' + p + '%</i>' : '') + '</button>';
 }
 function mbRhHtml_(r, RH) {
   const f = mbHas_(r);

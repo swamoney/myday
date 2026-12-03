@@ -8,6 +8,21 @@ Written August 2026.
 
 ---
 
+## MB-10 · Continue reading + "Keep on my shelf" move into the book heading (H-1, W-6) (3 Dec 2026)
+- favourites.html only. MB-5's separate row under the heading is gone (`mbActsRow_` returns '').
+- **Placement** (`mbHcol_`): in the book page's read view, the cover sits in a column (`.mb-hcol`), and `.mb-hb` under it holds:
+  - **▶ CONTINUE READING · 61%** (or START READING / READ AGAIN; the format is no longer shown);
+  - the shelf button below it.
+  - Small mono pills: .56rem, uppercase.
+  - A paper book (no file) shows only the shelf button.
+- **Phone:** `.mb-hcol` is `display:contents` and `.row1` wraps, so the title keeps its full width and the buttons sit on their own line, right-aligned under the cover.
+- **Wording (W-6)**, the same idea everywhere:
+  - **Book page:** button "Keep on my shelf" → "On my reading shelf ✓".
+  - **Reader top bar:** Keep / On shelf ✓.
+  - **Toasts:** "On your reading shelf" / "Off your reading shelf".
+  - **Shelf:** the row heading is **MY READING SHELF**; the head count reads "· N ON MY SHELF"; a card's kicker reads "· ◆ ON MY READING SHELF". The empty line says to tap "Keep on my shelf".
+  - Data is unchanged (`lens.pin`).
+
 ## MB-9 · Share a highlight as a picture (3 Dec 2026)
 - favourites.html only. **No SQL.**
 - **Where:**
