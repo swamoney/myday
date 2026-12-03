@@ -8,6 +8,31 @@ Written August 2026.
 
 ---
 
+## MB-11 · A book's Edit is its reading page with ✎ on each part (E-2); the book file sits under the cover (F-1) (3 Dec 2026)
+- favourites.html only, for section **books** (podcasts, Marathi articles, movies and doc pages keep their own editors). **No SQL.**
+- **Tap Edit** (`mbE2On_`): `bkRender_` draws the **reading page**, built from the live, unsaved edit (`frNoteHtml_()`), then `mbE2_` adds:
+  - an "✎ EDITING · TAP ✎ ON ANY PART" pill on top;
+  - under the heading: **✎ Edit heading**, plus **✎ My take in one line** when it is empty and **📌 Pick a heading line** (which opens Highlights) when there is none;
+  - **✎ Edit** under Author / Kind;
+  - **✎ Edit this part** under Highlights and Lived it, and **✎ Edit the long note** on the long note;
+  - Chapters show their own ＋ Chapter (`data-ed`);
+  - empty parts become dashed placeholders ("Nothing here yet" + one ✎ button): Highlights ("· or select words while reading" when there is a file), Lived it, The long note. A blank book is a checklist.
+- **F-1:** where Continue reading + Keep on my shelf sit, Edit shows a soft green **BOOK FILE · EPUB · 1.7 MB** box with ⇪ Replace / 🗑 Remove.
+  - With no file, a dashed **NO BOOK FILE · ⇪ Attach EPUB or PDF**.
+  - The same box sits under the cover in the heading editor.
+  - On a phone it becomes one line under the title block.
+  - Removing a file now keeps its shelf pin.
+- **One part opens at a time** (`bkPart_` = head | hl | lv | long; `mbE2Open_`):
+  - That part's block in the reading page is swapped for a slot (`.mb-e2slot`, a pale-gold outline). `bkRenderEdit_(r, slot)` draws the full old editor inside it, and `mbE2Post_` hides everything but that part (it runs after every editor redraw, so adding and reordering keep working).
+  - The rest of the page fades (`.mb-e2dim`).
+  - **✓ Done with …** closes it. Closing the heading saves a changed title at once.
+  - Highlights also lists the lines marked while reading, each with ✕ Remove.
+  - The long note opens the note editor (`bk-lnfold` off).
+  - Read-view ids that the editor reuses (`bkS_ch`, `bkLong`) are renamed while a part is open.
+- **Highlights fix:** "marked while reading" cards show **✕ Remove only in Edit**; reading mode shows ↗ Share and Open in book. Before this, Edit did not show them at all.
+- Edit on/off and opening a page reset to no part open; top-bar Done works as before (the note is composed back into one).
+- **Tested** on desktop and phone: pencils on a full book; heading open → title edited → Done → new title shows and stays after Edit closes; Highlights open (2 marked lines, Remove → 1, slot stays open); Lived it open; long note open with the note editor showing; Edit off → no pencils, Continue back; blank book shows the Highlights / Lived it / Long note placeholders and NO BOOK FILE; its Highlights placeholder opens the editor. No errors.
+
 ## MB-10 · Continue reading + "Keep on my shelf" move into the book heading (H-1, W-6) (3 Dec 2026)
 - favourites.html only. MB-5's separate row under the heading is gone (`mbActsRow_` returns '').
 - **Placement** (`mbHcol_`): in the book page's read view, the cover sits in a column (`.mb-hcol`), and `.mb-hb` under it holds:
