@@ -8,6 +8,23 @@ Written August 2026.
 
 ---
 
+## MB-16 · Book Edit polish: centred sub-line, ＋ Add on the right after the last item, quiet "my take", confirm before deleting, delete chapters on the page (3 Dec 2026)
+- favourites.html only, scoped to a book's Edit.
+- Part sub-lines ("in the book's words") are centred.
+- **＋ Add …** lines sit on the right (`display:block; margin-left:auto; text-align:right`) after the last item: Highlights, Lived it, Chapters.
+  - In Highlights, "＋ Add a highlight" now comes right after your note's highlights; the "marked while reading" cards follow it.
+- **Chapters:**
+  - The header "＋ Chapter" is hidden in Edit; "＋ Add a chapter" sits on the right after the Contents list (`.ch-add2` → `chMenu_`). An empty list stays the thin line (MB-15).
+  - In Edit, each chapter row has a small ✕ (`.ch-x`); `chDelAsk_` asks, then deletes the chapter and its pictures.
+- **My take in one line:** no label, no dashed box; a small grey placeholder that shows a dashed underline only on hover / focus.
+- **Ask before deleting** (`mbAsk_`, a small sheet: "Keep it" / "Delete"):
+  - a note highlight (Delete in its dialog, `bkHlD`);
+  - a Lived it line (`bkItDel`);
+  - a line marked while reading (✕ Remove on the page, `mbHlAskRm_`);
+  - a chapter.
+  - The reader's own ✎ list keeps Undo instead.
+- **Tested** on desktop and phone: chapter ✕ → ask → Keep leaves 2, Delete leaves 1; reading-line Remove asks and removes; note-highlight Delete asks and removes; add lines right-aligned in order; my take quiet. No errors.
+
 ## MB-15 · A book's Edit is the whole page at once again, clean, with empty parts as thin lines (W-3) (3 Dec 2026)
 - favourites.html only. Replaces MB-11 / MB-14's part-by-part Edit: `mbE2On_` now returns false (the E-2 code stays but is unused).
 - **Tap Edit** and the full editor (`bkRenderEdit_`) opens with everything editable together:

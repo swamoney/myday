@@ -2242,6 +2242,18 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-thin b { color:#3d4a63; font-weight:600; }
   body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-thin i { margin-left:auto; font:600 .56rem var(--mono); letter-spacing:.12em; color:#35624d; font-style:normal; }
   body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-thin:hover b, body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-thin:hover i { color:#1d2b4a; }
+  /* ===== MB-16 (3 Dec 2026): centred sub-line, right-side ＋ Add after the last item, quiet "my take", chapter ✕ ===== */
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bkfr .sub { text-align:center; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bkfr .bkadd { display:block !important; margin-left:auto !important; text-align:right !important; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .ch-sec .sh .ch-add { display:none !important; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-addr { display:flex; justify-content:flex-end; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .ch-ln { position:relative; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .ch-x { flex:none; margin-left:8px; width:24px; height:24px; border:0; border-radius:50%; background:#f1f3f7; color:#6a7690; font-size:11px; cursor:pointer; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .ch-x:hover { background:#e3e7ee; color:#1d2b4a; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bk1 .take { border-top:0 !important; padding-top:4px !important; margin-top:8px !important; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bk1 .take .l { display:none !important; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bk1 .take .v, body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bk1 .take #bkeK { outline:0 !important; border:0 !important; border-bottom:1px dashed transparent !important; background:none !important; font-size:.95rem !important; color:#9aa4b6; box-shadow:none !important; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bk1 .take #bkeK:hover, body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bk1 .take #bkeK:focus { border-bottom:1px dashed #cfd6e2 !important; color:#3d4a63; outline:none; }
 </style>
 </head>
 <body>
@@ -3803,7 +3815,7 @@ function bkHlOpen_(i, r, pg) {   // the highlight editor: a small rich box (B, I
   });
   const close = () => ov.classList.add('hidden');
   el('bkHlN').onclick = close;
-  if (!isNew) el('bkHlD').onclick = () => { E.hl.splice(i, 1); scheduleFrSave(); close(); bkRenderEdit_(r, pg); };
+  if (!isNew) el('bkHlD').onclick = async () => { if (!(await mbAsk_('Delete this highlight?', 'It goes from your note. This can\u2019t be undone.', 'Delete'))) return; E.hl.splice(i, 1); scheduleFrSave(); close(); bkRenderEdit_(r, pg); };   // MB-16: asks first
   el('bkHlK').onclick = () => {
     const html = NoteEditor.sanitize(box.innerHTML).replace(/​/g, '').replace(/<p>\s*(<br>)?\s*<\/p>/g, '').replace(/<li>\s*(<br>)?\s*<\/li>/g, '').trim();
     const d = document.createElement('div'); d.innerHTML = html;
@@ -3930,6 +3942,12 @@ async function chLoad_(r) {
       : '<div class="ch-empty">No chapters yet \u2014 type one, or bring them in from your Notion PDFs.</div>');
   box.querySelectorAll('[data-ch]').forEach(c => { const go = () => chOpen_(r, c.dataset.ch); c.onclick = go; c.onkeydown = ev => { if (ev.key === 'Enter') go(); }; });
   const ad = box.querySelector('#chAdd'); if (ad) ad.onclick = ev => { ev.stopPropagation(); chMenu_(r, ev.currentTarget); };
+  if (ed && box.dataset.edq && L.length) {   // MB-16: in a book's Edit - ✕ on each chapter (asks first), and ＋ Add a chapter after the list, on the right
+    box.querySelectorAll('.ch-ln[data-ch]').forEach(c => { c.insertAdjacentHTML('beforeend', '<button type="button" class="ch-x" aria-label="Delete this chapter">\u2715</button>');
+      c.querySelector('.ch-x').addEventListener('click', ev => { ev.stopPropagation(); const ch = L.find(x => String(x.id) === String(c.dataset.ch)); if (ch) chDelAsk_(r, ch); }); });
+    box.insertAdjacentHTML('beforeend', '<div class="mb-addr"><button type="button" class="bkadd ch-add2">\uFF0B Add a chapter</button></div>');
+    box.querySelector('.ch-add2').addEventListener('click', ev => { ev.stopPropagation(); chMenu_(r, ev.currentTarget); });
+  }
   chRenumber_(box);
 }
 function chSbSet_(n) {   // BK-J1: keep the jump bar's Chapters button in step with what loaded
@@ -4374,7 +4392,7 @@ function bkItemOpen_(K, i, r, pg) {
   const close = () => ov.classList.add('hidden');
   el('bkItNo').addEventListener('click', close);
   ov.addEventListener('click', ev => { if (ev.target === ov) close(); });
-  if (!isNew) el('bkItDel').addEventListener('click', () => { E[K].splice(i, 1); scheduleFrSave(); close(); bkRenderEdit_(r, pg); });
+  if (!isNew) el('bkItDel').addEventListener('click', async () => { if (!(await mbAsk_(K === 'hl' ? 'Delete this highlight?' : 'Delete this line?', 'It goes from your note. This can\u2019t be undone.', 'Delete'))) return; E[K].splice(i, 1); scheduleFrSave(); close(); bkRenderEdit_(r, pg); });   // MB-16: asks first
   el('bkItOk').addEventListener('click', () => {
     const lines = ta.value.split(/\r?\n/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
     if (!lines.length) { if (!isNew) { E[K].splice(i, 1); scheduleFrSave(); } close(); bkRenderEdit_(r, pg); return; }
@@ -8194,7 +8212,7 @@ function mbPageWire_(r, pg) {
   pg.querySelectorAll('[data-mbm]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); mbRcMenu_(r, b); }));   // MB-12
   const c = pg.querySelector('#mbCont'); if (c) c.addEventListener('click', () => mbOpen_(r.id, 'page'));
   pg.querySelectorAll('[data-mbj]').forEach(b => b.addEventListener('click', () => mbOpen_(r.id, 'page', b.dataset.mbj)));
-  pg.querySelectorAll('[data-mbx2]').forEach(b => b.addEventListener('click', () => mbHlRemove_(r, [b.dataset.mbx2], 'page')));   // MB-7
+  pg.querySelectorAll('[data-mbx2]').forEach(b => b.addEventListener('click', () => mbHlAskRm_(r, b.dataset.mbx2)));   // MB-7 / MB-16: asks first
   pg.querySelectorAll('[data-mbs]').forEach(b => b.addEventListener('click', () => mbShareOpen_(r, b.dataset.mbs)));   // MB-9
   mbFresh_(r).then(ch => { if (ch && String(frId) === String(r.id) && !document.body.classList.contains('fr-editing')) bkRender_(); });   // MB-7: the latest lines from your other device
 }
@@ -8383,8 +8401,8 @@ function mbW3_(r, pg, E) {
   const frs = [...pg.children].filter(c => c.classList.contains('bkfr') && !c.classList.contains('ch-sec')), hlP = frs[0], lvP = frs[1];
   if (hlP) hlP.classList.add('mb-p-hl'); if (lvP) lvP.classList.add('mb-p-lv');
   const RH = mbHlOf_(r);
-  if (RH.length && hlP) { const add = hlP.querySelector('.bkadd'); if (add) add.insertAdjacentHTML('beforebegin', mbRhHtml_(r, RH));
-    hlP.querySelectorAll('[data-mbx2]').forEach(b => b.addEventListener('click', () => mbHlRemove_(r, [b.dataset.mbx2], 'page')));
+  if (RH.length && hlP) { const add = hlP.querySelector('.bkadd'); if (add) add.insertAdjacentHTML('afterend', mbRhHtml_(r, RH)); else hlP.insertAdjacentHTML('beforeend', mbRhHtml_(r, RH));   // MB-16: ＋ Add sits right after your last highlight
+    hlP.querySelectorAll('[data-mbx2]').forEach(b => b.addEventListener('click', () => mbHlAskRm_(r, b.dataset.mbx2)));
     hlP.querySelectorAll('[data-mbs]').forEach(b => b.addEventListener('click', () => mbShareOpen_(r, b.dataset.mbs))); }
   const thin = (k, name) => '<div class="mb-thin" data-k="' + k + '" role="button" tabindex="0"><b>' + name + '</b><span>· nothing yet</span><i>＋ ADD</i></div>';
   if (hlP && !(E.hl || []).length && !RH.length) { hlP.classList.add('mb-empty'); hlP.insertAdjacentHTML('beforebegin', thin('hl', 'Highlights')); }
@@ -8397,6 +8415,29 @@ function mbW3_(r, pg, E) {
       if (k === 'long') { t.remove(); L.classList.remove('mb-empty'); bkLnOpen_ = true; bkLongSet_(); try { el('frBodyInp').focus(); } catch (e) {} return; }
       const P = k === 'hl' ? hlP : lvP, a = P && P.querySelector('.bkadd'); if (a) a.click(); };
     t.addEventListener('click', go); t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+}
+
+/* ---- MB-16 (3 Dec 2026): ask before deleting; delete chapters from the book page ---- */
+function mbAsk_(title, body, ok) {
+  return new Promise(res => {
+    const sh = mbSheet_('PLEASE CONFIRM', escHtml(title), '<div class="mb-nq" style="font-style:normal">' + escHtml(body) + '</div><div class="mb-acts"><button type="button" class="mb-x" id="mbAskNo">Keep it</button><button type="button" class="mb-ok mb-del" id="mbAskOk">' + escHtml(ok || 'Delete') + '</button></div>');
+    const ic = sh.querySelector('.mb-ic'); if (ic) ic.textContent = '!';
+    let done = false; const fin = v => { if (done) return; done = true; mbSheetClose_(); res(v); };
+    el('mbAskNo').addEventListener('click', () => fin(false)); el('mbAskOk').addEventListener('click', () => fin(true));
+    const ov = el('mbOv'); const off = e => { if (e.target === ov) { ov.removeEventListener('click', off); fin(false); } }; ov.addEventListener('click', off);
+    setTimeout(() => el('mbAskOk').focus(), 30);
+  });
+}
+async function mbHlAskRm_(r, id) {
+  const h = mbHlOf_(r).find(x => x.id === id); if (!h) return;
+  if (await mbAsk_('Remove this highlight?', '“' + (h.text.length > 120 ? h.text.slice(0, 118) + '…' : h.text) + '” — it goes from the book too.', 'Remove')) mbHlRemove_(r, [id], 'page');
+}
+async function chDelAsk_(r, c) {
+  if (!(await mbAsk_('Delete the chapter “' + (c.title || 'Untitled') + '”?', 'The chapter and its pictures go. This can’t be undone.', 'Delete chapter'))) return;
+  const { data, error } = await supa.from('bookmarks').delete().eq('id', c.id).eq('user_id', userId).select('id');
+  if (error || !data || !data.length) { toast('Could not delete' + (error && error.message ? ': ' + error.message : '')); return; }
+  if (window.MyAlbum) MyAlbum.deleteAll('library-ch', c.id);
+  chCache_[r.id] = (chCache_[r.id] || []).filter(x => String(x.id) !== String(c.id)); chLoad_(r); toast('Chapter deleted');
 }
 
 // ===== MU-1 (13 Nov 2026): Music - songs on a music staff, playlists as ribbon programmes (D3 + N1), Raspberry =====
