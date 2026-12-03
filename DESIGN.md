@@ -8,6 +8,9 @@ Written August 2026.
 
 ---
 
+## MB-19 — The long note heading matches the other parts (3 Dec 2026)
+- Book page (read + edit): "The long note" is no longer a white card with a coloured top bar. It now uses the same heading as Highlights / Chapters / Lived it — centred Fraunces 600, 1.45rem (1.3rem on phone), thin side rules in the book colour.
+- Word count and ▾ OPEN sit as one small centred line under it. Tap-to-open/fold unchanged. Podcasts untouched.
 ## MB-18 · A quieter book heading: a round bookmark before the cover (S-1) and a thin ▶ ── % line under it (Q-3b) (3 Dec 2026)
 - favourites.html only. Replaces MB-10's two green pills under the cover.
 - `mbHcol_` now builds `.mb-hwrap`: the bookmark (`mbPinBtn_`), then `.mb-hcol2` holding the cover and the reading line (`mbContBtn_`). The ids `#mbPin` / `#mbCont` and their wiring are unchanged.
