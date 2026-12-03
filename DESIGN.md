@@ -8,6 +8,15 @@ Written August 2026.
 
 ---
 
+## MB-17 · ＋ Add after the very last line; reading lines line up with your note's lines in Edit (3 Dec 2026)
+- favourites.html only, in a book's Edit.
+- **Chapters:** "＋ Add a chapter" moved inside the Contents card, right under the last chapter row, small and on the right (before "N CHAPTERS · N MIN").
+- **Highlights:** "＋ Add a highlight" comes after the last line, below the "marked while reading" cards when there are any (reverses MB-16's order); still on the right.
+- **Alignment in Edit:** the "marked while reading" cards line up exactly with your note's highlight cards (same left and right edge, measured equal on desktop and phone).
+  - Same padding: 16 / 76 / 14 / 18, or 14 / 40 / 12 / 14 on phone.
+  - Text in the same size (Fraunces 400, 1.15rem; 1.04rem on phone).
+  - The ⋯ menu is hidden in Edit.
+
 ## MB-16 · Book Edit polish: centred sub-line, ＋ Add on the right after the last item, quiet "my take", confirm before deleting, delete chapters on the page (3 Dec 2026)
 - favourites.html only, scoped to a book's Edit.
 - Part sub-lines ("in the book's words") are centred.

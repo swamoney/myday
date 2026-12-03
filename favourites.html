@@ -2254,6 +2254,15 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bk1 .take .l { display:none !important; }
   body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bk1 .take .v, body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bk1 .take #bkeK { outline:0 !important; border:0 !important; border-bottom:1px dashed transparent !important; background:none !important; font-size:.95rem !important; color:#9aa4b6; box-shadow:none !important; }
   body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bk1 .take #bkeK:hover, body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .bk1 .take #bkeK:focus { border-bottom:1px dashed #cfd6e2 !important; color:#3d4a63; outline:none; }
+  /* ===== MB-17 (3 Dec 2026): ＋ Add after the last line; reading lines line up with your note's lines in Edit ===== */
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .ch-toc .mb-addr { margin:2px 0 4px; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .ch-toc .ch-add2 { font-size:.82rem !important; padding:4px 2px !important; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rh { padding-left:32px; margin-top:14px; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rhh { margin-bottom:10px; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rc { max-width:none; margin:0 0 12px; padding:16px 76px 14px 18px; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rc q { font-weight:400; font-size:1.15rem; }
+  body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rc .mb-rcm { display:none; }
+  @media (max-width:640px) { body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rh { padding-left:22px; } body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rc { padding:14px 40px 12px 14px; } body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rc q { font-size:1.04rem; } }
 </style>
 </head>
 <body>
@@ -3945,7 +3954,8 @@ async function chLoad_(r) {
   if (ed && box.dataset.edq && L.length) {   // MB-16: in a book's Edit - ✕ on each chapter (asks first), and ＋ Add a chapter after the list, on the right
     box.querySelectorAll('.ch-ln[data-ch]').forEach(c => { c.insertAdjacentHTML('beforeend', '<button type="button" class="ch-x" aria-label="Delete this chapter">\u2715</button>');
       c.querySelector('.ch-x').addEventListener('click', ev => { ev.stopPropagation(); const ch = L.find(x => String(x.id) === String(c.dataset.ch)); if (ch) chDelAsk_(r, ch); }); });
-    box.insertAdjacentHTML('beforeend', '<div class="mb-addr"><button type="button" class="bkadd ch-add2">\uFF0B Add a chapter</button></div>');
+    const lastLn = [...box.querySelectorAll('.ch-ln')].pop(), addH = '<div class="mb-addr"><button type="button" class="bkadd ch-add2">\uFF0B Add a chapter</button></div>';   // MB-17: inside Contents, under the last chapter
+    if (lastLn) lastLn.insertAdjacentHTML('afterend', addH); else box.insertAdjacentHTML('beforeend', addH);
     box.querySelector('.ch-add2').addEventListener('click', ev => { ev.stopPropagation(); chMenu_(r, ev.currentTarget); });
   }
   chRenumber_(box);
@@ -8401,7 +8411,7 @@ function mbW3_(r, pg, E) {
   const frs = [...pg.children].filter(c => c.classList.contains('bkfr') && !c.classList.contains('ch-sec')), hlP = frs[0], lvP = frs[1];
   if (hlP) hlP.classList.add('mb-p-hl'); if (lvP) lvP.classList.add('mb-p-lv');
   const RH = mbHlOf_(r);
-  if (RH.length && hlP) { const add = hlP.querySelector('.bkadd'); if (add) add.insertAdjacentHTML('afterend', mbRhHtml_(r, RH)); else hlP.insertAdjacentHTML('beforeend', mbRhHtml_(r, RH));   // MB-16: ＋ Add sits right after your last highlight
+  if (RH.length && hlP) { const add = hlP.querySelector('.bkadd'); if (add) add.insertAdjacentHTML('beforebegin', mbRhHtml_(r, RH)); else hlP.insertAdjacentHTML('beforeend', mbRhHtml_(r, RH));   // MB-17: ＋ Add comes after the last line, marked-while-reading included
     hlP.querySelectorAll('[data-mbx2]').forEach(b => b.addEventListener('click', () => mbHlAskRm_(r, b.dataset.mbx2)));
     hlP.querySelectorAll('[data-mbs]').forEach(b => b.addEventListener('click', () => mbShareOpen_(r, b.dataset.mbs))); }
   const thin = (k, name) => '<div class="mb-thin" data-k="' + k + '" role="button" tabindex="0"><b>' + name + '</b><span>· nothing yet</span><i>＋ ADD</i></div>';
