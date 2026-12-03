@@ -2218,6 +2218,15 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .mb-rcmenu button:hover { background:#f3f5f9; }
   .mb-rcmenu svg { width:13px; height:13px; }
   .mb-hdtag { display:inline-flex; align-items:center; gap:4px; font:600 .5rem var(--mono); letter-spacing:.14em; color:#1d2b4a; background:#eef1f6; border-radius:999px; padding:3px 8px; margin-right:4px; }
+  /* ===== MB-14 (3 Dec 2026, C-1): a clean Edit - grey ✎ by each title, one ＋ ADD line, no empty boxes ===== */
+  .mb-e2ban span { background:none; border:0; color:#8a94a8; padding:0; font:600 .52rem var(--mono); letter-spacing:.18em; }
+  .mb-e2p { display:inline-grid; place-items:center; width:28px; height:28px; margin-left:8px; vertical-align:middle; border-radius:50%; border:1px solid #e3e7ee; background:#fff; color:#9aa4b6; cursor:pointer; padding:0; }
+  .mb-e2p:hover { color:#1d2b4a; border-color:#cfd6e2; }
+  .bkp .sec > .sh h3 .mb-e2p, .bkp .bklong h3 .mb-e2p { width:24px; height:24px; }
+  .mb-e2add { display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; margin:18px 0 6px; }
+  .mb-e2add b { font:600 .56rem var(--mono); letter-spacing:.14em; color:#8a94a8; margin-right:4px; }
+  .mb-e2add button { border:1px dashed #cfd6e2; border-radius:999px; padding:6px 12px; background:#fff; color:#3d4a63; font:600 .6rem var(--mono); letter-spacing:.08em; cursor:pointer; }
+  .mb-e2add button:hover { border-style:solid; color:#1d2b4a; }
 </style>
 </head>
 <body>
@@ -3896,7 +3905,7 @@ async function chLoad_(r) {
   const box = el('bkS_ch'); if (!box || String(frId) !== String(r.id)) return; const n = box.dataset.n || '';   // the page may have re-drawn while we waited
   const ed = !!box.dataset.ed;   // BK-E1: reading shows chapters only when there are some (no ＋); the book's Edit always shows them, with ＋
   chSbSet_(L.length);   // BK-J1
-  if (!ed && !L.length) { box.classList.add('hidden'); box.innerHTML = ''; chRenumber_(box); return; }
+  if ((!ed || box.dataset.edq) && !L.length) { box.classList.add('hidden'); box.innerHTML = ''; chRenumber_(box); return; }   // MB-14: the book's clean Edit hides an empty list too
   box.classList.remove('hidden');
   box.innerHTML = '<div class="sh"><span class="n">' + n + '</span><h3>Chapters</h3><span class="m mono">' + (L.length ? L.length + (L.length === 1 ? ' CHAPTER' : ' CHAPTERS') : 'TYPE OR FROM A PDF') + '</span>' + (ed ? '<button type="button" class="ch-add" id="chAdd">＋ Chapter</button>' : '') + '</div>' +
     (L.length ? (() => { const tot = L.reduce((a, c) => a + chMeta_(c).min, 0);   // BK-K1: the index is a book's Contents page
@@ -8282,25 +8291,29 @@ function mbE2Go_(part) {
   const t = bkPart_ ? document.querySelector('.mb-e2slot') : null;
   if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
 }
-function mbE2_(r, pg) {
+function mbE2_(r, pg) {   // MB-14 (C-1): Edit = the reading page, a small grey ✎ beside each title, and one "＋ ADD" line
   document.body.classList.add('mb-e2'); document.body.classList.toggle('bk-lnfold', bkPart_ !== 'long');
-  pg.insertAdjacentHTML('afterbegin', '<div class="mb-e2ban"><span>✎ EDITING · TAP ✎ ON ANY PART</span></div>');
+  pg.insertAdjacentHTML('afterbegin', '<div class="mb-e2ban"><span>EDITING</span></div>');
   const hb = pg.querySelector('.bk1 .mb-hb'); if (hb) { hb.innerHTML = '<div class="mb-fbox" id="mbFileRow"></div>'; mbFileRow_(r); }   // F-1
   if (bkPart_) { mbE2Open_(r, pg); return; }
-  const bk1 = pg.querySelector('.bk1'), hasHero = !!pg.querySelector('.bk1 .hero'), hasTake = !!String(r.essence || '').trim();
-  if (bk1) bk1.insertAdjacentHTML('beforeend', '<div class="mb-e2row">' + (hasHero ? '' : mbE2Chip_('hl', MB_PINS_ + 'Pick a heading line')) + (hasTake ? '' : mbE2Chip_('head', '✎ My take in one line')) + mbE2Chip_('head', '✎ Edit heading') + '</div>');
-  const facts = [...pg.children].find(c => c.classList.contains('facts')); if (facts) facts.insertAdjacentHTML('beforeend', mbE2Chip_('head', '✎ Edit'));
-  const chip = (sec, part) => { const sh = sec && sec.querySelector(':scope > .sh'); if (sh) sh.insertAdjacentHTML('beforeend', mbE2Chip_(part, '✎ Edit this part')); };
+  const pen = (part, label) => '<button type="button" class="mb-e2p" data-e2="' + part + '" aria-label="' + label + '" title="' + label + '">' + MB_PEN_ + '</button>';
+  const h1 = pg.querySelector('.bk1 h1'); if (h1) h1.insertAdjacentHTML('beforeend', pen('head', 'Edit the heading, author and my take'));
   const hl = el('bkS_hl'), lv = el('bkS_lv'), ch = el('bkS_ch');
-  if (hl) chip(hl, 'hl'); else { const ph = mbE2Ph_('hl', 'Highlights', 'lines in the book’s words', '✎ Add a highlight' + (mbHas_(r) ? ' · or select words while reading' : '')); if (ch) ch.insertAdjacentHTML('beforebegin', ph); else pg.insertAdjacentHTML('beforeend', ph); }
-  if (ch) { ch.dataset.ed = '1'; chLoad_(r); }   // chapters keep their own ＋ in Edit
-  if (lv) chip(lv, 'lv'); else { const ph = mbE2Ph_('lv', 'Lived it', 'what I changed because of it', '✎ Add something I changed'); if (ch) ch.insertAdjacentHTML('afterend', ph); else pg.insertAdjacentHTML('beforeend', ph); }
+  [[hl, 'hl', 'Edit highlights'], [lv, 'lv', 'Edit lived it']].forEach(([sec, part, lb]) => { const h = sec && sec.querySelector(':scope > .sh h3'); if (h) h.insertAdjacentHTML('beforeend', pen(part, lb)); });
+  if (ch) { ch.dataset.ed = '1'; ch.dataset.edq = '1'; chLoad_(r); }   // chapters keep their ＋; an empty list stays out of sight
   const longs = ['bkS_tk', 'bkS_nt', 'bkLongRd'].map(el).filter(Boolean);
-  longs.forEach(n => { const c = n.cloneNode(true); n.replaceWith(c); c.classList.remove('fold'); const h = c.matches('.bklong') ? c : (c.querySelector('.bklong') || c.querySelector('.sh'));
-    if (h) { h.insertAdjacentHTML('beforeend', mbE2Chip_('long', '✎ Edit the long note')); h.addEventListener('click', e => { if (!e.target.closest('[data-e2]')) mbE2Go_('long'); }); } });
-  if (!longs.length) pg.insertAdjacentHTML('beforeend', mbE2Ph_('long', 'The long note', 'anything else, as long as you like', '✎ Write the long note'));
+  longs.forEach(n => { const c = n.cloneNode(true); n.replaceWith(c); c.classList.remove('fold'); const h = c.querySelector('.bklong h3') || c.querySelector('h3');
+    if (h) h.insertAdjacentHTML('beforeend', pen('long', 'Edit the long note'));
+    const bl = c.matches('.bklong') ? c : c.querySelector('.bklong'); if (bl) bl.addEventListener('click', e => { if (!e.target.closest('[data-e2]')) mbE2Go_('long'); }); });
+  const facts = [...pg.children].find(c => c.classList.contains('facts')), at = facts || pg.querySelector('.bk1');
+  const add = [['hl', 'Highlight'], ['ch', 'Chapter'], ['lv', 'Lived it'], ['long', 'Long note']];
+  if (at) at.insertAdjacentHTML('afterend', '<div class="mb-e2add"><b>＋ ADD</b>' + add.map(x => '<button type="button" data-e2a="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>');
   pg.querySelectorAll('[data-e2]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); mbE2Go_(b.dataset.e2); }));
+  pg.querySelectorAll('[data-e2a]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const k = b.dataset.e2a;
+    if (k === 'ch') { chMenu_(r, b); return; }
+    mbE2Go_(k); if (k === 'hl' || k === 'lv') setTimeout(() => { const a = document.querySelector('.mb-e2slot .mb-p-' + k + ' .bkadd'); if (a) a.click(); }, 80); }));   // straight to a new line
 }
+const MB_PEN_ = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 function mbE2Open_(r, pg) {   // one part opens in place; the rest of the page stays the reading page, faded
   const part = bkPart_;
   ['bkS_ch', 'bkLong'].forEach(id => { const x = pg.querySelector('#' + id); if (x) x.id = id + '__rd'; });   // the editor brings its own

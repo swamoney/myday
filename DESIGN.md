@@ -8,6 +8,19 @@ Written August 2026.
 
 ---
 
+## MB-14 · A clean book Edit (C-1): grey ✎ by each title, one "＋ ADD" line, no empty boxes (3 Dec 2026)
+- favourites.html only. Replaces MB-11's yellow chips and dashed "Nothing here yet" placeholders (`mbE2_` rewritten). Opening a part in place, ✓ Done, and F-1's file box are unchanged.
+- **Page:**
+  - A quiet grey "EDITING" label on top.
+  - A small grey ✎ circle (`.mb-e2p`) beside the book title (opens the heading: title, tags, author, heading line, my take, author / kind / came from), beside Highlights, Lived it and The long note.
+  - Chapters keep their own ＋ Chapter.
+- **One add line** (`.mb-e2add`) under Author / Kind: **＋ ADD · Highlight · Chapter · Lived it · Long note** (dashed pills).
+  - Highlight / Lived it open that part and go straight to its "add" dialog.
+  - Chapter opens the chapter menu (type / from PDFs).
+  - Long note opens the note editor.
+- **Empty parts are not shown in Edit.** An empty chapter list hides too (`data-edq` in `chLoad_`). A blank book is just the heading, the file box, Author and the add line.
+- **Tested** on desktop and phone: pencils on the title / Highlights / Lived it; no placeholders; blank-book Highlight → the Add a highlight dialog; Chapter → its menu; Long note → editor; Lived it → open. No errors.
+
 ## MB-13 · Fix: the pinned reading line shows on the Books card; "Open in book" leaves the card footer (3 Dec 2026)
 - favourites.html only.
 - **Shelf card:** `bkShelfLine_` now returns the line pinned as heading while reading (`mbHdOf_`) first. Before, the card kept showing the note's old 📌 / first ★ line even after a reading line was pinned (MB-12 only changed the book page).
