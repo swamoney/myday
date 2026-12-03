@@ -2136,6 +2136,22 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .mb-rc q { font:500 1.12rem/1.45 'Fraunces',Georgia,serif; font-style:normal; letter-spacing:-.005em; color:#1d2b4a; }
   .mb-rc q::before { content:'\201C'; display:block; font:600 2.2rem/1 'Fraunces',Georgia,serif; color:var(--hc); height:18px; margin-bottom:6px; }
   @media (max-width:640px) { .mb-rc q { font-size:1.04rem; } }
+  /* ===== MB-9 (3 Dec 2026): share a highlight as a picture ===== */
+  .mb-pb.mb-psh { background:#35624d; }
+  .mb-hl { padding-right:62px; }
+  .mb-hlx.mb-hls { right:32px; background:#e6f0ea; color:#35624d; }
+  .mb-rf .mb-rfs { background:#35624d; color:#fff; }
+  .mb-sh.mb-shs { max-width:620px; }
+  .mb-shv { background:#eef1f5; border-radius:12px; padding:12px; }
+  .mb-shv canvas { display:block; width:100%; height:auto; border-radius:4px; box-shadow:0 10px 24px rgba(20,30,60,.18); }
+  .mb-shc { display:flex; gap:8px; }
+  .mb-shc .mb-dot { border-color:#fff; box-shadow:0 0 0 1px #cfd8e6; }
+  .mb-shc .mb-dot.cur { box-shadow:0 0 0 2px #fff, 0 0 0 4px #1d2b4a; }
+  .mb-sht { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:.88rem; color:#14203a; }
+  .mb-sht label { display:flex; align-items:center; gap:7px; }
+  .mb-sht i { color:#8a94a8; font-size:.8rem; }
+  .mb-q.mb-shq { background:#fff; border:1px solid #cfd8e6; color:#3d4a63; }
+  @media (max-width:640px) { .mb-sht { grid-template-columns:1fr; } .mb-sh.mb-shs .mb-acts { justify-content:stretch; } .mb-sh.mb-shs .mb-acts .mb-ok { flex:1 0 100%; order:-1; } }
 </style>
 </head>
 <body>
@@ -7832,7 +7848,7 @@ function mbSelPop_(x, y, sel) {
 function mbHlTap_(id, x, y) {   // MB-7 (U-3): a tapped highlight - outlined, with its own colours, note and Remove
   const R = mbR_; if (!R) return; const h = mbHlOf_(R.r).find(q => q.id === id); if (!h) return;
   R.sel = null; R.tap = id; mbHlUnsel_(); mbHlSel_(id);
-  mbPopAt_(x, y, '<div class="mb-plbl">THIS HIGHLIGHT</div><div class="mb-prow">' + mbDots_('re:', h.c) + '<span class="mb-psep"></span><button type="button" class="mb-pb" data-hp="note">\u270E Note</button><button type="button" class="mb-pb mb-prm" data-hp="del">\uD83D\uDDD1 Remove</button></div>');
+  mbPopAt_(x, y, '<div class="mb-plbl">THIS HIGHLIGHT</div><div class="mb-prow">' + mbDots_('re:', h.c) + '<span class="mb-psep"></span><button type="button" class="mb-pb" data-hp="note">\u270E Note</button><button type="button" class="mb-pb mb-psh" data-hp="share">\u2197 Share</button><button type="button" class="mb-pb mb-prm" data-hp="del" aria-label="Remove highlight" title="Remove">\uD83D\uDDD1</button></div>');   // MB-9: Share; Remove shrinks to its bin
 }
 function mbHlSel_(id) {
   const R = mbR_; if (!R) return;
@@ -7895,6 +7911,7 @@ function mbPopDo_(a) {
   const h = list.find(x => x.id === R.tap); if (!h) return;
   if (a.startsWith('re:')) { h.c = a.slice(3); mbHlSave_(R.r, list); if (R.fmt === 'pdf') mbPdfMarks_(); else { mbEpUnmark_(h); mbEpMark_(h); } return; }
   if (a === 'note') { mbNote_(h.id); return; }
+  if (a === 'share') { mbShareOpen_(R.r, h.id); return; }   // MB-9
   if (a === 'del') mbHlRemove_(R.r, [h.id]);
 }
 function mbClearSel_() {
@@ -7913,9 +7930,10 @@ function mbNote_(id) {
 function mbSideOn_(on) { const s = el('mbSide'); if (!s) return; s.classList.toggle('on', !!on); if (on) mbSidePaint_(); mbCalm_(); }
 function mbSidePaint_() {
   const R = mbR_, b = el('mbSdB'); if (!b || !R) return; const list = mbHlOf_(R.r);
-  b.innerHTML = list.length ? list.map(h => '<div class="mb-hl" data-hj="' + escHtml(h.id) + '"><button type="button" class="mb-hlx" data-hx="' + escHtml(h.id) + '" aria-label="Remove this highlight">\u2715</button><q class="' + escHtml(h.c) + '">' + escHtml(h.text) + '</q>' + (h.note ? '<i>' + escHtml(h.note) + '</i>' : '') + '<small>' + (h.pg ? 'PAGE ' + h.pg : (h.pct || 0) + '%') + '</small></div>').join('')
+  b.innerHTML = list.length ? list.map(h => '<div class="mb-hl" data-hj="' + escHtml(h.id) + '"><button type="button" class="mb-hlx" data-hx="' + escHtml(h.id) + '" aria-label="Remove this highlight">\u2715</button><button type="button" class="mb-hlx mb-hls" data-hs="' + escHtml(h.id) + '" aria-label="Share this highlight">\u2197</button><q class="' + escHtml(h.c) + '">' + escHtml(h.text) + '</q>' + (h.note ? '<i>' + escHtml(h.note) + '</i>' : '') + '<small>' + (h.pg ? 'PAGE ' + h.pg : (h.pct || 0) + '%') + '</small></div>').join('')
     : '<div class="mb-sd-e">Nothing kept yet. Select words in the book to keep them.</div>';
   b.querySelectorAll('[data-hx]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); mbHlRemove_(R.r, [x.dataset.hx], 'list'); }));   // MB-7
+  b.querySelectorAll('[data-hs]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); mbShareOpen_(R.r, x.dataset.hs); }));   // MB-9
   b.querySelectorAll('[data-hj]').forEach(d => d.addEventListener('click', () => { mbSideOn_(false); mbJump_(d.dataset.hj); }));
 }
 async function mbJump_(id) {
@@ -8070,13 +8088,14 @@ function mbContBtn_(r) {
 function mbRhHtml_(r, RH) {
   const f = mbHas_(r);
   return '<div class="mb-rh"><div class="mb-rhh">' + RH.length + ' MARKED WHILE READING</div>' + RH.map(h => '<div class="mb-rc ' + escHtml(h.c || 'mint') + '"><q>' + escHtml(h.text) + '</q>' + (h.note ? '<div class="mb-rn2">' + escHtml(h.note) + '</div>' : '')
-    + '<div class="mb-rf">' + (h.pg ? 'PAGE ' + h.pg : (h.pct || 0) + '%') + (f && (h.cfi || h.pg) ? '<button type="button" data-mbj="' + escHtml(h.id) + '">Open in book →</button>' : '') + '<button type="button" class="mb-rfx" data-mbx2="' + escHtml(h.id) + '">✕ Remove</button></div></div>').join('') + '</div>';
+    + '<div class="mb-rf">' + (h.pg ? 'PAGE ' + h.pg : (h.pct || 0) + '%') + (f && (h.cfi || h.pg) ? '<button type="button" data-mbj="' + escHtml(h.id) + '">Open in book →</button>' : '') + '<button type="button" class="mb-rfs" data-mbs="' + escHtml(h.id) + '">↗ Share</button><button type="button" class="mb-rfx" data-mbx2="' + escHtml(h.id) + '">✕ Remove</button></div></div>').join('') + '</div>';
 }
 function mbPageWire_(r, pg) {
   mbPinWire_(r);   // MB-4
   const c = pg.querySelector('#mbCont'); if (c) c.addEventListener('click', () => mbOpen_(r.id, 'page'));
   pg.querySelectorAll('[data-mbj]').forEach(b => b.addEventListener('click', () => mbOpen_(r.id, 'page', b.dataset.mbj)));
   pg.querySelectorAll('[data-mbx2]').forEach(b => b.addEventListener('click', () => mbHlRemove_(r, [b.dataset.mbx2], 'page')));   // MB-7
+  pg.querySelectorAll('[data-mbs]').forEach(b => b.addEventListener('click', () => mbShareOpen_(r, b.dataset.mbs)));   // MB-9
   mbFresh_(r).then(ch => { if (ch && String(frId) === String(r.id) && !document.body.classList.contains('fr-editing')) bkRender_(); });   // MB-7: the latest lines from your other device
 }
 function mbFileEd_(r, pg) {
@@ -8101,6 +8120,75 @@ function mbFileRow_(r) {
     const { error } = await supa.from('bookmarks').update({ lens: keep }).eq('id', r.id).eq('user_id', userId);
     if (error) { toast('Could not remove the file'); return; }
     mbFilesGone_(r); r.lens = keep; mbFileRow_(r); toast('File removed');
+  });
+}
+
+/* ---- MB-9 (3 Dec 2026): share a highlight as a picture - Clean white, 16:9, Book font, left; colour + what to show ---- */
+// Made on the device (canvas), never uploaded. Show/hide ticks are remembered per device (localStorage mbShare).
+let mbShP_ = (() => { const d = { note: 1, cover: 1, title: 1, where: 1, qm: 1, mark: 0 }; try { return Object.assign(d, JSON.parse(localStorage.getItem('mbShare') || '{}')); } catch (e) { return d; } })();
+const mbCovImg_ = {};   // cover path -> loaded Image (from a blob, so the canvas stays shareable)
+const MB_SHC_ = { yellow: '#ffd43b', red: '#ff8787', green: '#69db7c', blue: '#74c0fc', purple: '#b197fc' };
+function mbShKey_(c) { return ({ mint: 'green', sky: 'blue', lilac: 'purple' })[c] || (MB_SHC_[c] ? c : 'yellow'); }
+async function mbCovLoad_(path) {
+  if (!path) return null; if (mbCovImg_[path]) return mbCovImg_[path];
+  try { const { data } = await supa.storage.from('myday-album').download(path); if (!data) return null;
+    const im = new Image(); im.src = URL.createObjectURL(data); await im.decode(); mbCovImg_[path] = im; return im; } catch (e) { return null; }
+}
+function mbShWrap_(ctx, t, max) { const w = String(t).split(/\s+/), L = []; let l = ''; for (const x of w) { const tr = l ? l + ' ' + x : x; if (ctx.measureText(tr).width > max && l) { L.push(l); l = x; } else l = tr; } if (l) L.push(l); return L; }
+function mbShDraw_(cv, r, h, o, img) {
+  const W = 1080, H = 608, ctx = cv.getContext('2d'), A = MB_SHC_[o.c] || MB_SHC_.yellow, sh = o.show, pad = 97, lx = pad, maxw = W - pad * 2;
+  cv.width = W; cv.height = H;
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = A; ctx.fillRect(0, 0, 16, H);
+  const L0 = mbOf_(r), where = h.pg ? 'PAGE ' + h.pg : (h.pct || 0) + '%', author = String(r.type || r.essence || '').trim(), title = String(r.title || '').trim();
+  const foot = (sh.title || sh.cover || sh.where) ? (sh.cover ? 100 : 60) : 0, avail = H - pad * 2 + 40 - foot - (sh.mark ? 18 : 0);
+  let fs = 38, L, lh, qmH, blk;
+  for (;;) { ctx.font = '400 ' + fs + 'px Newsreader, Georgia, serif'; L = mbShWrap_(ctx, h.text, maxw); lh = fs * 1.42; qmH = sh.qm ? fs * 1.9 : 0; blk = qmH + L.length * lh + (sh.note && h.note ? fs * 1.9 : 0); if (blk <= avail * 0.94 || fs <= 18) break; fs -= 1; }
+  if (L.length * lh > avail) { const keep = Math.max(1, Math.floor((avail - qmH) / lh)); L = L.slice(0, keep); L[L.length - 1] = L[L.length - 1].replace(/\s*\S*$/, '') + '…'; }
+  let y = pad - 20 + Math.max(0, (avail - blk) / 2) + qmH + fs * 0.9; ctx.textAlign = 'left';
+  if (qmH) { ctx.font = '600 ' + Math.round(fs * 3) + 'px Fraunces, Georgia, serif'; ctx.fillStyle = A; ctx.fillText('“', lx - 6, y - fs * 0.95); }
+  ctx.font = '400 ' + fs + 'px Newsreader, Georgia, serif'; ctx.fillStyle = '#1d2b4a'; L.forEach(l => { ctx.fillText(l, lx, y); y += lh; });
+  if (sh.note && h.note) { y += fs * 0.55; ctx.font = 'italic 400 ' + Math.round(fs * 0.62) + 'px Newsreader, Georgia, serif'; ctx.fillStyle = '#6a7690'; mbShWrap_(ctx, h.note, maxw - 30).slice(0, 2).forEach((l, i) => ctx.fillText((i ? '' : '— ') + l, lx, y + i * fs * 0.8)); }
+  if (foot) {
+    const fy = H - pad + 40 - (sh.mark ? 22 : 0), cw = sh.cover ? 50 : 0, ch = cw * 1.5;
+    if (sh.cover) {
+      if (img) { const ir = img.naturalWidth / img.naturalHeight, tr = cw / ch; let sx = 0, sy = 0, sw = img.naturalWidth, shh = img.naturalHeight; if (ir > tr) { sw = shh * tr; sx = (img.naturalWidth - sw) / 2; } else { shh = sw / tr; sy = (img.naturalHeight - shh) / 2; } ctx.drawImage(img, sx, sy, sw, shh, lx, fy - ch, cw, ch); }
+      else { const col = typeof bkColFor_ === 'function' ? bkColFor_(r) : '#2f5b6b'; ctx.fillStyle = col; ctx.fillRect(lx, fy - ch, cw, ch); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '600 22px Fraunces, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText((title.replace(/^(the|a|an)\s+/i, '')[0] || '').toUpperCase(), lx + cw / 2, fy - ch / 2 + 8); ctx.textAlign = 'left'; }
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(lx, fy - ch, 3, ch);
+    }
+    const x2 = lx + (sh.cover ? cw + 22 : 0), mid = sh.cover ? fy - ch / 2 : fy - 18;
+    const line2 = (sh.title && author ? author.toUpperCase() : '') + (sh.where ? (sh.title && author ? '  ·  ' : '') + where : '');
+    if (sh.title) { ctx.font = '600 26px Fraunces, Georgia, serif'; ctx.fillStyle = '#1d2b4a'; ctx.fillText(title.length > 60 ? title.slice(0, 58) + '…' : title, x2, mid - 4); }
+    if (line2) { ctx.font = '500 15px "IBM Plex Mono", monospace'; ctx.fillStyle = '#6a7690'; ctx.fillText(line2, x2, mid + (sh.title ? 22 : 6)); }
+  }
+  if (sh.mark) { ctx.textAlign = 'right'; ctx.font = '600 14px "IBM Plex Mono", monospace'; ctx.fillStyle = 'rgba(30,30,30,.35)'; ctx.fillText('MY LIBRARY', W - pad, H - 24); ctx.textAlign = 'left'; }
+}
+async function mbShareOpen_(r, id) {
+  const h = mbHlOf_(r).find(x => x.id === id); if (!h) return;
+  const o = { c: mbShKey_(h.c), show: Object.assign({}, mbShP_) };
+  const T = [['note', 'My note'], ['cover', 'Book cover'], ['title', 'Title & author'], ['where', 'Where in the book'], ['qm', 'Big quote mark'], ['mark', '“My Library” mark']];
+  const sh = mbSheet_('SHARE THIS LINE', 'From ' + escHtml(r.title || 'this book'),
+    '<div class="mb-shv"><canvas id="mbShCv"></canvas></div>'
+    + '<div class="mb-lbl" style="margin-top:12px">COLOUR</div><div class="mb-shc" id="mbShC">' + Object.keys(MB_SHC_).map(k => '<button type="button" class="mb-dot ' + k + (o.c === k ? ' cur' : '') + '" data-shc="' + k + '" aria-label="' + k + '"></button>').join('') + '</div>'
+    + '<div class="mb-lbl" style="margin-top:12px">SHOW</div><div class="mb-sht">' + T.map(t => '<label><input type="checkbox" data-sht="' + t[0] + '"' + (o.show[t[0]] && !(t[0] === 'note' && !h.note) ? ' checked' : '') + (t[0] === 'note' && !h.note ? ' disabled' : '') + '> ' + t[1] + (t[0] === 'note' && !h.note ? ' <i>(none yet)</i>' : '') + '</label>').join('') + '</div>'
+    + '<div class="mb-acts"><button type="button" class="mb-x" data-mbx>Close</button><button type="button" class="mb-q mb-shq" id="mbShCp">Copy image</button><button type="button" class="mb-q mb-shq" id="mbShDl">Save image</button><button type="button" class="mb-ok" id="mbShGo">↗ Share</button></div>');
+  sh.classList.add('mb-shs'); const ic = sh.querySelector('.mb-ic'); if (ic) ic.textContent = '\u2197';
+  sh.querySelector('[data-mbx]').addEventListener('click', mbSheetClose_);
+  const cv = el('mbShCv'); let img = null;
+  const draw = () => mbShDraw_(cv, r, h, o, img);
+  try { await Promise.all(['400 38px Newsreader', 'italic 400 24px Newsreader', '600 60px Fraunces', '500 15px "IBM Plex Mono"'].map(f => document.fonts.load(f))); } catch (e) {}
+  draw();
+  mbCovLoad_(mbOf_(r).cover).then(im => { if (im) { img = im; draw(); } });
+  sh.querySelectorAll('[data-shc]').forEach(b => b.addEventListener('click', () => { o.c = b.dataset.shc; sh.querySelectorAll('[data-shc]').forEach(x => x.classList.toggle('cur', x === b)); draw(); }));
+  sh.querySelectorAll('[data-sht]').forEach(i => i.addEventListener('change', () => { o.show[i.dataset.sht] = i.checked ? 1 : 0; mbShP_[i.dataset.sht] = o.show[i.dataset.sht]; try { localStorage.setItem('mbShare', JSON.stringify(mbShP_)); } catch (e) {} draw(); }));
+  const blob = () => new Promise(ok => cv.toBlob(ok, 'image/png'));
+  const name = (String(r.title || 'highlight').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40) || 'highlight') + '-highlight.png';
+  const save = async () => { const b = await blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Saved'); };
+  el('mbShDl').addEventListener('click', save);
+  el('mbShCp').addEventListener('click', async () => { try { const b = await blob(); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); toast('Picture copied'); } catch (e) { toast('Copy isn’t allowed here — saved instead'); save(); } });
+  el('mbShGo').addEventListener('click', async () => {
+    const b = await blob(), f = new File([b], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: r.title || '' }); } catch (e) {} }
+    else save();   // a desktop browser without sharing: save it instead
   });
 }
 

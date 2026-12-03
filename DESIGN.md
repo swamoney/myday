@@ -8,6 +8,24 @@ Written August 2026.
 
 ---
 
+## MB-9 · Share a highlight as a picture (3 Dec 2026)
+- favourites.html only. **No SQL.**
+- **Where:**
+  - **↗ Share** in the reader's THIS HIGHLIGHT bar (green; Remove shrinks to a 🗑);
+  - a green **↗** on each line of the ✎ list, beside its ✕;
+  - **↗ Share** on each "marked while reading" card on the book page, before ✕ Remove.
+- **The picture** (`mbShDraw_`, canvas 1080 × 608), fixed as chosen: **Clean white**, **Wide 16:9**, **Book** font (Newsreader), **left**-aligned.
+  - A 16px stripe down the left in the accent colour, and a big Fraunces opening mark in the same colour.
+  - The line in navy; long lines shrink to fit, and anything longer still ends in "…".
+  - Footer: the book's real cover (downloaded as a blob so the canvas stays shareable; cloth colour + initial if none), title (Fraunces), then author · % or PAGE n (Plex Mono).
+- **The sheet** (`mbShareOpen_`):
+  - A live preview.
+  - **Colour:** five dots, starting at the highlight's own colour (old mint / sky / lilac map to green / blue / purple).
+  - **Show:** My note (greyed "none yet" when the line has no note), Book cover, Title & author, Where in the book, Big quote mark, "My Library" mark. Ticks are remembered per device (`localStorage mbShare`); the default is all on except the mark.
+  - **Buttons:** **↗ Share** (phone: the system share sheet with the PNG; a desktop without file sharing saves instead), **Copy image** (clipboard; falls back to save), **Save image** (`<Book-title>-highlight.png`). On a phone, Share is full-width on top.
+- The picture is made on the device and never uploaded.
+- **Tested** on desktop and phone: share from a book-page card (preview with the real cover; colour / tick changes redraw; Save downloads; ticks remembered) and from a tapped highlight in the reader. No errors.
+
 ## MB-8 · Lines marked while reading read as pull-quotes (F-2); the stray grey bar is gone (3 Dec 2026)
 - favourites.html only.
 - **Book-page cards** (`.mb-rc q`): Fraunces 500, 1.12rem (1.04rem on phone), upright, ink `#1d2b4a`.
