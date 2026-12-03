@@ -10,6 +10,10 @@ Written August 2026.
 
 
 
+
+## MB-22 — Print shows every highlight (pick A, 3 Dec 2026)
+- Bug: with 2+ typed highlights the page shows a card stack, and Print / PDF printed only the top card.
+- Now print leaves out the stack and its ‹ 1/N › / See all / Share buttons and prints the full list - one card per line, same colours as on screen. Also covers podcasts' snips (same stack) and hides the ⋯ / Share / Remove buttons on lines marked while reading.
 ## MB-21 — The long note without a box (pick A, 3 Dec 2026)
 - Book page, reading and edit: the long note is plain text on the page (no white box, border or rounded corners), like the other parts.
 - Edit: the formatting row is a faint strip with one hairline under it (full strength on hover/typing); the writing area has no border. An empty note shows faint "Write your long note…" so you can see where to type. Podcasts untouched.
