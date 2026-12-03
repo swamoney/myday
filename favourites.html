@@ -2299,6 +2299,10 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
     html body.bk-print .bkp .bk-stk .bk-slist { display:block !important; }
     html body.bk-print .bkp .bk-stk .bk-slist > .hl { margin:0 0 12px !important; }
   }
+  /* ===== MB-23 (3 Dec 2026): reader - a Book page button beside ← Shelf (A); "On shelf ✓" in soft mint glass so it shows on the wood (P1) ===== */
+  #mbBkp[hidden] { display:none !important; }
+  @media (max-width:640px) { #mbBkp .lb { display:none; } }
+  .mb-rd .mb-pinb.on, .mb-rd[data-theme='night'] .mb-pinb.on { background:rgba(159,208,178,.22) !important; color:#d4f0df !important; border:1px solid rgba(159,208,178,.45) !important; }
 </style>
 </head>
 <body>
@@ -7774,13 +7778,14 @@ async function mbFile_(path, say) {
 function mbRdBuild_() {
   if (el('mbRd')) return;
   document.body.insertAdjacentHTML('beforeend', '<div class="mb-rd" id="mbRd" aria-hidden="true">'
-    + '<div class="mb-top"><button type="button" class="mb-rx" id="mbBack">← Shelf</button><span class="mb-badge" id="mbBadge"></span><div class="mb-tt" id="mbTt"></div><button type="button" class="mb-rx mb-pinb" id="mbPinB" aria-label="Keep on my reading shelf"></button><button type="button" class="mb-rx" id="mbHlB" aria-label="My highlights">✎ 0</button><button type="button" class="mb-rx" id="mbAa" aria-label="Reading settings">Aa</button></div>'
+    + '<div class="mb-top"><button type="button" class="mb-rx" id="mbBack">← Shelf</button><button type="button" class="mb-rx" id="mbBkp" aria-label="Book page"><span aria-hidden="true">▤</span><span class="lb"> Book page</span></button><span class="mb-badge" id="mbBadge"></span><div class="mb-tt" id="mbTt"></div><button type="button" class="mb-rx mb-pinb" id="mbPinB" aria-label="Keep on my reading shelf"></button><button type="button" class="mb-rx" id="mbHlB" aria-label="My highlights">✎ 0</button><button type="button" class="mb-rx" id="mbAa" aria-label="Reading settings">Aa</button></div>'
     + '<div class="mb-aa" id="mbAaP"></div>'
     + '<div class="mb-stage" id="mbStage"><div class="mb-sheet" id="mbSheet"><div class="mb-page" id="mbPage"></div></div><div class="mb-load" id="mbLoad"></div></div>'
     + '<div class="mb-bot"><span class="mb-left" id="mbLeft"></span></div><div class="mb-line"><i id="mbLine"></i></div>'
     + '<div class="mb-side" id="mbSide"><div class="mb-sd-h"><button type="button" class="mb-rx mb-sdx" id="mbSdX" aria-label="Close">✕</button><small>MY HIGHLIGHTS</small><b>In this book</b></div><div class="mb-sd-b" id="mbSdB"></div><div class="mb-sd-f"><button type="button" id="mbSdPg">See all on the book page →</button></div></div>'
     + '<div class="mb-pop" id="mbPop"></div></div>');
   el('mbBack').addEventListener('click', () => mbClose_());
+  el('mbBkp').addEventListener('click', e => { e.stopPropagation(); const R = mbR_; if (!R) return; const id = R.r.id, fromPage = R.from === 'page'; mbClose_(); if (!fromPage) openReader(id); });   // MB-23 (A): straight to the book page
   el('mbAa').addEventListener('click', e => { e.stopPropagation(); mbPopOff_(); el('mbRd').classList.toggle('aa'); mbCalm_(); });
   el('mbHlB').addEventListener('click', e => { e.stopPropagation(); mbPopOff_(); el('mbRd').classList.remove('aa'); mbSideOn_(!el('mbSide').classList.contains('on')); });
   el('mbSdX').addEventListener('click', () => mbSideOn_(false));
@@ -7871,6 +7876,7 @@ async function mbOpen_(id, from, jump) {
   const R = mbR_ = { r, fmt: L.fmt === 'pdf' ? 'pdf' : 'epub', page: 1, from: from === 'page' ? 'page' : 'shelf' };
   el('mbTt').textContent = r.title || ''; el('mbBadge').textContent = R.fmt.toUpperCase();
   el('mbBack').textContent = R.from === 'page' ? '← Book page' : '← Shelf';
+  el('mbBkp').hidden = R.from === 'page';   // MB-23: Back already goes to the book page
   rd.dataset.fmt = R.fmt; mbTheme_(); rd.classList.remove('aa'); rd.classList.add('on'); rd.setAttribute('aria-hidden', 'false');
   document.body.classList.add('mb-reading'); mbSideOn_(false); mbPopOff_(); mbHlCount_(); mbPinPaint_();
   el('mbPage').innerHTML = ''; mbLoad_('Opening the book…'); mbLeft_(''); mbLine_(L.pct || 0); mbAaPaint_(); mbCalm_();

@@ -11,6 +11,10 @@ Written August 2026.
 
 
 
+
+## MB-23 — Reader: straight to the book page; "On shelf ✓" readable (A + P1, 3 Dec 2026)
+- Reader top bar: a "▤ Book page" button sits beside "← Shelf" (icon only on phone). One tap closes the book and opens its book page. Hidden when you came from the book page, since Back already says "← Book page".
+- "On shelf ✓" was dark green on the wood desk - nearly invisible. Now soft mint glass: light mint text, faint mint fill and outline (same in night theme).
 ## MB-22 — Print shows every highlight (pick A, 3 Dec 2026)
 - Bug: with 2+ typed highlights the page shows a card stack, and Print / PDF printed only the top card.
 - Now print leaves out the stack and its ‹ 1/N › / See all / Share buttons and prints the full list - one card per line, same colours as on screen. Also covers podcasts' snips (same stack) and hides the ⋯ / Share / Remove buttons on lines marked while reading.
