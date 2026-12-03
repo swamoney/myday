@@ -8,6 +8,27 @@ Written August 2026.
 
 ---
 
+## MB-7 · Removing highlights (U-3); marks no longer drift; the other device's lines show when you open the book (3 Dec 2026)
+- favourites.html only. **No SQL.**
+- **Tap a highlight.** It gets a navy outline (`g.mb-hsel` for EPUB, `.mb-hlay .sel` for PDF), and the docked bar becomes **THIS HIGHLIGHT**: its colour ringed, ✎ Note, **🗑 Remove**.
+  - A tap on a highlight never turns the page. `mbHlAt_` hit-tests the marks before the edge-tap rule runs.
+- **Select over a highlight.** If a selection touches existing highlights, the bar reads **ALREADY HIGHLIGHTED** (or "N HIGHLIGHTS IN YOUR SELECTION") and adds 🗑 Remove, which removes them all.
+  - EPUB checks overlap with `contents.range(cfi)` against the selection range; PDF checks rectangle overlap on the same page.
+- **Lists.** Each line in the reader's ✎ list gets a ✕. Each "marked while reading" card on the book page gets **✕ Remove**.
+- **Undo, every time.** `mbHlRemove_(r, ids, where)` saves at once.
+  - **In the reader:** the docked bar shows "Highlight removed · Undo" for 4.5 s.
+  - **On the book page:** a navy pill toast with Undo (`#mbUndoT`). The page redraws, and Undo puts the lines back.
+- **Fix: marks landing between lines.** epub.js drew the highlight before the book's font (Newsreader, loaded inside the book) arrived; when the text reflowed, the marks caught up only on the next resize. `mbRedraw_` now re-renders every view's marks pane:
+  - when the iframe's `document.fonts.ready` settles;
+  - 400 ms after each page renders;
+  - after each page turn.
+- **Fix: other device.** `mbFresh_(r)` refetches that one book's `lens` (2.5 s cap; skipped if a save is pending or it fetched in the last 5 s):
+  - before the reader opens, so you get the latest lines and place;
+  - after the book page draws, which redraws the page if anything changed.
+  - Before this, a highlight made on the phone showed on desktop only after the Library page was reloaded.
+- While reading, the app's toasts drop from the top, so they never cover the docked colour bar.
+- **Tested** on desktop and phone: tap → THIS HIGHLIGHT with outline; Remove → Undo → back; select-over → ALREADY HIGHLIGHTED → removed; ✕ in the list; ✕ Remove on the book page with Undo toast; a line saved "on another device" shows when the book opens. No errors.
+
 ## MB-6 · Reader: an open book on a desk (P-2), five highlighter colours (B), colour bar docked (S-2), phone selecting fixed (3 Dec 2026)
 - favourites.html only. **No SQL.**
 - **Highlighter (B).** Five colours, each clearly its own: yellow `#ffd43b`, red `#ff8787`, green `#69db7c`, blue `#74c0fc`, purple `#b197fc`.

@@ -2109,6 +2109,26 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .mb-hl q.yellow { border-left-color:#ffd43b; } .mb-hl q.red { border-left-color:#ff8787; } .mb-hl q.green, .mb-hl q.mint { border-left-color:#69db7c; } .mb-hl q.blue, .mb-hl q.sky { border-left-color:#74c0fc; } .mb-hl q.purple, .mb-hl q.lilac { border-left-color:#b197fc; }
   .mb-rc.yellow { border-left-color:#ffd43b; } .mb-rc.red { border-left-color:#ff8787; } .mb-rc.green, .mb-rc.mint { border-left-color:#69db7c; } .mb-rc.blue, .mb-rc.sky { border-left-color:#74c0fc; } .mb-rc.purple, .mb-rc.lilac { border-left-color:#b197fc; }
   .mb-hlay .yellow { background:#ffd43b; } .mb-hlay .red { background:#ff8787; } .mb-hlay .green, .mb-hlay .mint { background:#69db7c; } .mb-hlay .blue, .mb-hlay .sky { background:#74c0fc; } .mb-hlay .purple, .mb-hlay .lilac { background:#b197fc; }
+  /* ===== MB-7 (3 Dec 2026, U-3): removing highlights; marks follow the words ===== */
+  .mb-pop { flex-direction:column; align-items:stretch; }
+  .mb-prow { display:flex; align-items:center; gap:8px; justify-content:center; }
+  .mb-plbl { font:700 .52rem var(--mono); letter-spacing:.18em; opacity:.7; text-align:center; }
+  .mb-pmsg { font:600 .8rem 'IBM Plex Sans',system-ui,sans-serif; padding:0 4px; }
+  .mb-pb.mb-prm { background:rgba(255,255,255,.14); }
+  .mb-dot.cur { box-shadow:0 0 0 2px #1d2b4a, 0 0 0 4px #fff; }
+  g.mb-hsel rect { stroke:#1d2b4a; stroke-width:1.5px; stroke-opacity:.9; }
+  .mb-hlay div.sel { outline:2px solid #1d2b4a; outline-offset:1px; opacity:.75; }
+  .mb-hl { position:relative; padding-right:30px; }
+  .mb-hlx { position:absolute; top:10px; right:0; width:26px; height:26px; border:0; border-radius:50%; background:#f1f3f7; color:#3d4a63; cursor:pointer; font-size:12px; }
+  .mb-hlx:hover { background:#e3e7ee; }
+  .mb-rf .mb-rfx { margin-left:0; background:#f1f3f7; color:#3d4a63; }
+  .mb-rf button:first-of-type:not(.mb-rfx) { margin-left:auto; }
+  .mb-rf .mb-rfx:only-of-type { margin-left:auto; }
+  body.mb-reading .toast { bottom:auto; top:calc(60px + env(safe-area-inset-top)); transform:translateX(-50%) translateY(-160px); }   /* while reading, messages drop from the top - the colour bar owns the bottom */
+  body.mb-reading .toast.show { transform:translateX(-50%) translateY(0); }
+  .mb-undo { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:1100; display:none; align-items:center; gap:12px; background:#0e1a33; color:#fff; border-radius:999px; padding:9px 10px 9px 16px; font-size:.88rem; box-shadow:0 10px 24px rgba(0,0,0,.25); }
+  .mb-undo.on { display:flex; }
+  .mb-undo button { border:0; background:rgba(255,255,255,.14); color:#9fd0b2; border-radius:999px; padding:5px 12px; font:600 .62rem var(--mono); letter-spacing:.12em; text-transform:uppercase; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -7655,9 +7675,10 @@ function mbAaDo_(a) {
   if (mbR_ && mbR_.doc && a[0] === 'z') mbPdfDraw_();
 }
 async function mbOpen_(id, from, jump) {
-  const r = mbRow_(id); if (!r) return; const L = mbOf_(r);
+  const r = mbRow_(id); if (!r) return; let L = mbOf_(r);
   if (!L.path) { toast('This book has no file'); return; }
   mbRdBuild_(); const rd = el('mbRd');
+  if (!mbT_[r.id]) { await mbFresh_(r); L = mbOf_(r); }   // MB-7: pick up lines and the place saved on your other device
   if (mbR_) mbClose_(true);
   const R = mbR_ = { r, fmt: L.fmt === 'pdf' ? 'pdf' : 'epub', page: 1, from: from === 'page' ? 'page' : 'shelf' };
   el('mbTt').textContent = r.title || ''; el('mbBadge').textContent = R.fmt.toUpperCase();
@@ -7706,13 +7727,15 @@ async function mbEpubOpen_(blob, L, R, jumpTo) {
   R.rend = rend;
   rend.hooks.content.register(c => { try { c.addStylesheet(MB_FONTS_); } catch (e) {} });
   mbEpubStyle_();
-  rend.on('relocated', loc => { if (mbR_ === R) { mbPopOff_(); mbEpubMoved_(loc); } });
+  rend.on('relocated', loc => { if (mbR_ === R) { if (!R.undo) mbPopOff_(); mbHlUnsel_(); mbEpubMoved_(loc); setTimeout(mbRedraw_, 60); } });
   rend.on('click', e => { setTimeout(() => {   // a tap shows the bar - not when it finished a selection or hit a highlight
     if (Date.now() - (R.markT || 0) < 450) return;
     const s = e && e.view && e.view.getSelection && e.view.getSelection(); if (s && !s.isCollapsed && String(s).trim()) return;
     if (el('mbPop').classList.contains('on')) { mbPopOff_(); return; }
-    let x = null; try { x = e.view.frameElement.getBoundingClientRect().left + e.clientX; } catch (z) {}
+    let x = null, y = null; try { const fr = e.view.frameElement.getBoundingClientRect(); x = fr.left + e.clientX; y = fr.top + e.clientY; } catch (z) {}
+    if (x != null && mbHlAt_(x, y)) return;   // MB-7: a tap on a highlight never turns the page
     if (x == null) mbChrome_(); else mbTapAt_(x); }, 60); });
+  rend.on('rendered', (sec, view) => { try { const d = view.document || (view.contents && view.contents.document); if (d && d.fonts) d.fonts.ready.then(() => setTimeout(mbRedraw_, 30)); } catch (e) {} setTimeout(mbRedraw_, 400); });   // MB-7: marks follow the words once the book's font has loaded
   rend.on('keydown', e => mbKeys_(e));
   rend.on('selected', (cfi, contents) => { if (mbR_ === R) mbEpubSel_(cfi, contents); });
   rend.on('markClicked', (cfi, data) => { R.markT = Date.now(); if (data && data.id) { const p = R.pt || { x: innerWidth / 2, y: innerHeight / 2 }; mbHlTap_(data.id, p.x, p.y); } });
@@ -7792,17 +7815,65 @@ function mbPopAt_(x, y, html) {   // MB-6 (S-2): the colour bar docks at the foo
   const p = el('mbPop'); p.innerHTML = html; p.classList.add('on');
   el('mbRd').classList.remove('calm'); clearTimeout(mbHide_);
 }
-const mbDots_ = pre => ['yellow', 'red', 'green', 'blue', 'purple'].map(c => '<button type="button" class="mb-dot ' + c + '" data-hp="' + pre + c + '" aria-label="' + c + '"></button>').join('');
+const mbDots_ = (pre, cur) => ['yellow', 'red', 'green', 'blue', 'purple'].map(c => '<button type="button" class="mb-dot ' + c + (cur && (cur === c || ({ mint: 'green', sky: 'blue', lilac: 'purple' })[cur] === c) ? ' cur' : '') + '" data-hp="' + pre + c + '" aria-label="' + c + '"></button>').join('');
 function mbSelPop_(x, y, sel) {
-  mbR_.sel = sel;
-  mbPopAt_(x, y, mbDots_('n:') + '<span class="mb-psep"></span><button type="button" class="mb-pb" data-hp="n:note">✎ Note</button><button type="button" class="mb-pb" data-hp="copy">Copy</button>');
+  mbR_.sel = sel; mbHlUnsel_();
+  const hit = sel.hits || [];   // MB-7 (U-3): words already highlighted inside the selection
+  mbPopAt_(x, y, (hit.length ? '<div class="mb-plbl">' + (hit.length > 1 ? hit.length + ' HIGHLIGHTS IN YOUR SELECTION' : 'ALREADY HIGHLIGHTED') + '</div>' : '') + '<div class="mb-prow">' + mbDots_('n:') + '<span class="mb-psep"></span><button type="button" class="mb-pb" data-hp="n:note">\u270E Note</button><button type="button" class="mb-pb" data-hp="copy">Copy</button>'
+    + (hit.length ? '<button type="button" class="mb-pb mb-prm" data-hp="delsel">\uD83D\uDDD1 Remove</button>' : '') + '</div>');
 }
-function mbHlTap_(id, x, y) {
-  mbR_.sel = null; mbR_.tap = id;
-  mbPopAt_(x, y, mbDots_('re:') + '<span class="mb-psep"></span><button type="button" class="mb-pb" data-hp="note">✎ Note</button><button type="button" class="mb-pb" data-hp="del">Remove</button>');
+function mbHlTap_(id, x, y) {   // MB-7 (U-3): a tapped highlight - outlined, with its own colours, note and Remove
+  const R = mbR_; if (!R) return; const h = mbHlOf_(R.r).find(q => q.id === id); if (!h) return;
+  R.sel = null; R.tap = id; mbHlUnsel_(); mbHlSel_(id);
+  mbPopAt_(x, y, '<div class="mb-plbl">THIS HIGHLIGHT</div><div class="mb-prow">' + mbDots_('re:', h.c) + '<span class="mb-psep"></span><button type="button" class="mb-pb" data-hp="note">\u270E Note</button><button type="button" class="mb-pb mb-prm" data-hp="del">\uD83D\uDDD1 Remove</button></div>');
+}
+function mbHlSel_(id) {
+  const R = mbR_; if (!R) return;
+  if (R.fmt === 'pdf') { document.querySelectorAll('#mbHlay [data-h="' + id + '"]').forEach(d => d.classList.add('sel')); return; }
+  document.querySelectorAll('#mbPage g[data-id="' + id + '"]').forEach(g => g.classList.add('mb-hsel'));
+}
+// MB-7: fetch one book's lens again (under a second), so a highlight or place saved on another device shows when you open the book
+const mbFreshT_ = {};
+async function mbFresh_(r) {
+  if (!r || mbT_[r.id] || Date.now() - (mbFreshT_[r.id] || 0) < 5000) return false; mbFreshT_[r.id] = Date.now();
+  try {
+    const q = supa.from('bookmarks').select('lens').eq('id', r.id).eq('user_id', userId).single();
+    const res = await Promise.race([q, new Promise(ok => setTimeout(() => ok(null), 2500))]);
+    if (!res || res.error || !res.data || mbT_[r.id]) return false;
+    const a = JSON.stringify(r.lens || null), b = JSON.stringify(res.data.lens || null); if (a === b) return false;
+    r.lens = res.data.lens; return true;
+  } catch (e) { return false; }
+}
+function mbRedraw_() { const R = mbR_; if (!R || !R.rend) return; try { (R.rend.views() || []).forEach(v => { try { if (v.pane) v.pane.render(); } catch (e) {} }); } catch (e) {} }
+function mbHlAt_(x, y) {   // is there a highlight under this point (screen coordinates)?
+  if (y == null) return false;
+  return [...document.querySelectorAll('#mbPage g.mb-hl rect')].some(q => { const b = q.getBoundingClientRect(); return x >= b.left - 2 && x <= b.right + 2 && y >= b.top - 2 && y <= b.bottom + 2; });
+}
+function mbHlUnsel_() { document.querySelectorAll('#mbHlay .sel, #mbPage g.mb-hsel').forEach(x => x.classList.remove('sel', 'mb-hsel')); }
+// remove highlights (by id) from a book - from the reader, the list or the book page - with a few seconds to undo
+function mbHlRemove_(r, ids, where) {
+  const all = mbHlOf_(r), gone = all.filter(h => ids.includes(h.id)); if (!gone.length) return;
+  mbSave_(r, { hl: all.filter(h => !ids.includes(h.id)) }, true);
+  const R = mbR_ && mbR_.r === r ? mbR_ : null;
+  if (R) { if (R.fmt === 'pdf') mbPdfMarks_(); else gone.forEach(mbEpUnmark_); mbHlCount_(); mbSidePaint_(); }
+  const undo = () => { const now = mbHlOf_(r); mbSave_(r, { hl: now.concat(gone.filter(g => !now.some(h => h.id === g.id))) }, true);
+    if (mbR_ && mbR_.r === r) { if (mbR_.fmt === 'pdf') mbPdfMarks_(); else gone.forEach(mbEpMark_); mbHlCount_(); mbSidePaint_(); }
+    if (where === 'page' && String(frId) === String(r.id)) bkRender_(); toast('Back again'); };
+  const msg = gone.length > 1 ? gone.length + ' highlights removed' : 'Highlight removed';
+  if (R && where !== 'page') { mbPopAt_(0, 0, '<div class="mb-prow"><span class="mb-pmsg">' + msg + '</span><button type="button" class="mb-pb mb-prm" data-hp="undo">Undo</button></div>'); R.undo = undo; clearTimeout(R.undoT); R.undoT = setTimeout(() => { if (R.undo === undo) { R.undo = null; mbPopOff_(); } }, 4500); }
+  else { mbUndoToast_(msg, undo); }
+  if (where === 'page' && String(frId) === String(r.id)) bkRender_();
+}
+function mbUndoToast_(msg, undo) {   // a toast with Undo, for the book page
+  let t = el('mbUndoT'); if (!t) { document.body.insertAdjacentHTML('beforeend', '<div class="mb-undo" id="mbUndoT"></div>'); t = el('mbUndoT'); }
+  t.innerHTML = '<span>' + escHtml(msg) + '</span><button type="button">Undo</button>'; t.classList.add('on');
+  t.querySelector('button').onclick = () => { t.classList.remove('on'); undo(); };
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 4500);
 }
 function mbPopDo_(a) {
-  const R = mbR_; if (!R) return; mbPopOff_(); mbCalm_();
+  const R = mbR_; if (!R) return; mbPopOff_(); mbCalm_(); mbHlUnsel_();
+  if (a === 'undo') { const u = R.undo; R.undo = null; if (u) u(); return; }
+  if (a === 'delsel') { const ids = (R.sel && R.sel.hits) || []; R.sel = null; mbClearSel_(); mbHlRemove_(R.r, ids); return; }
   let list = mbHlOf_(R.r).slice();
   if (a === 'copy') { const t = R.sel && R.sel.text; if (t && navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}); mbClearSel_(); toast('Copied'); return; }
   if (a.startsWith('n:')) {   // a new highlight
@@ -7817,7 +7888,7 @@ function mbPopDo_(a) {
   const h = list.find(x => x.id === R.tap); if (!h) return;
   if (a.startsWith('re:')) { h.c = a.slice(3); mbHlSave_(R.r, list); if (R.fmt === 'pdf') mbPdfMarks_(); else { mbEpUnmark_(h); mbEpMark_(h); } return; }
   if (a === 'note') { mbNote_(h.id); return; }
-  if (a === 'del') { list = list.filter(x => x !== h); mbHlSave_(R.r, list); if (R.fmt === 'pdf') mbPdfMarks_(); else mbEpUnmark_(h); toast('Removed'); }
+  if (a === 'del') mbHlRemove_(R.r, [h.id]);
 }
 function mbClearSel_() {
   try { getSelection().removeAllRanges(); } catch (e) {}
@@ -7835,8 +7906,9 @@ function mbNote_(id) {
 function mbSideOn_(on) { const s = el('mbSide'); if (!s) return; s.classList.toggle('on', !!on); if (on) mbSidePaint_(); mbCalm_(); }
 function mbSidePaint_() {
   const R = mbR_, b = el('mbSdB'); if (!b || !R) return; const list = mbHlOf_(R.r);
-  b.innerHTML = list.length ? list.map(h => '<div class="mb-hl" data-hj="' + escHtml(h.id) + '"><q class="' + escHtml(h.c) + '">' + escHtml(h.text) + '</q>' + (h.note ? '<i>' + escHtml(h.note) + '</i>' : '') + '<small>' + (h.pg ? 'PAGE ' + h.pg : (h.pct || 0) + '%') + '</small></div>').join('')
+  b.innerHTML = list.length ? list.map(h => '<div class="mb-hl" data-hj="' + escHtml(h.id) + '"><button type="button" class="mb-hlx" data-hx="' + escHtml(h.id) + '" aria-label="Remove this highlight">\u2715</button><q class="' + escHtml(h.c) + '">' + escHtml(h.text) + '</q>' + (h.note ? '<i>' + escHtml(h.note) + '</i>' : '') + '<small>' + (h.pg ? 'PAGE ' + h.pg : (h.pct || 0) + '%') + '</small></div>').join('')
     : '<div class="mb-sd-e">Nothing kept yet. Select words in the book to keep them.</div>';
+  b.querySelectorAll('[data-hx]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); mbHlRemove_(R.r, [x.dataset.hx], 'list'); }));   // MB-7
   b.querySelectorAll('[data-hj]').forEach(d => d.addEventListener('click', () => { mbSideOn_(false); mbJump_(d.dataset.hj); }));
 }
 async function mbJump_(id) {
@@ -7854,7 +7926,9 @@ function mbEpubSel_(cfi, contents) {
   try {
     const w = contents.window, s = w.getSelection(), text = String(s || '').replace(/\s+/g, ' ').trim(); if (!text || text.length < 2) return;
     const rr = s.getRangeAt(0).getBoundingClientRect(), f = w.frameElement.getBoundingClientRect();
-    mbSelPop_(f.left + rr.left + rr.width / 2, f.top + rr.top, { text, where: { cfi } });
+    const sr = s.getRangeAt(0), hits = [];   // MB-7: highlights this selection touches
+    mbHlOf_(mbR_.r).forEach(h => { if (!h.cfi) return; try { const hr = contents.range(h.cfi); if (hr && sr.compareBoundaryPoints(Range.START_TO_END, hr) > 0 && sr.compareBoundaryPoints(Range.END_TO_START, hr) < 0) hits.push(h.id); } catch (e) {} });
+    mbSelPop_(f.left + rr.left + rr.width / 2, f.top + rr.top, { text, where: { cfi }, hits });
   } catch (e) {}
 }
 function mbEpMark_(h) { const R = mbR_; if (!R || !R.rend || !h.cfi) return; try { R.rend.annotations.add('highlight', h.cfi, { id: h.id }, null, 'mb-hl', { fill: MB_HC_[h.c] || MB_HC_.mint, 'fill-opacity': mbP_.theme === 'night' ? '0.42' : '0.5', 'mix-blend-mode': mbP_.theme === 'night' ? 'normal' : 'multiply' }); } catch (e) {} }
@@ -7869,7 +7943,9 @@ function mbPdfSel_() {
   [...rg.getClientRects()].forEach(q => { if (q.width < 1 || q.height < 1) return; rects.push([(q.left - b.left) / b.width, (q.top - b.top) / b.height, q.width / b.width, q.height / b.height].map(v => Math.round(v * 10000) / 10000)); });
   if (!rects.length) return;
   const top = rg.getBoundingClientRect();
-  mbSelPop_(top.left + top.width / 2, top.top, { text, where: { pg: R.page, rects: rects.slice(0, 60) } });
+  const ov = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+  const hits = mbHlOf_(R.r).filter(h => h.pg === R.page && (h.rects || []).some(q => rects.some(w => ov(q, w)))).map(h => h.id);   // MB-7
+  mbSelPop_(top.left + top.width / 2, top.top, { text, where: { pg: R.page, rects: rects.slice(0, 60) }, hits });
 }
 function mbPdfMarks_() {
   const R = mbR_, lay = el('mbHlay'); if (!R || !lay) return;
@@ -7987,12 +8063,14 @@ function mbContBtn_(r) {
 function mbRhHtml_(r, RH) {
   const f = mbHas_(r);
   return '<div class="mb-rh"><div class="mb-rhh">' + RH.length + ' MARKED WHILE READING</div>' + RH.map(h => '<div class="mb-rc ' + escHtml(h.c || 'mint') + '"><q>“' + escHtml(h.text) + '”</q>' + (h.note ? '<div class="mb-rn2">' + escHtml(h.note) + '</div>' : '')
-    + '<div class="mb-rf">' + (h.pg ? 'PAGE ' + h.pg : (h.pct || 0) + '%') + (f && (h.cfi || h.pg) ? '<button type="button" data-mbj="' + escHtml(h.id) + '">Open in book →</button>' : '') + '</div></div>').join('') + '</div>';
+    + '<div class="mb-rf">' + (h.pg ? 'PAGE ' + h.pg : (h.pct || 0) + '%') + (f && (h.cfi || h.pg) ? '<button type="button" data-mbj="' + escHtml(h.id) + '">Open in book →</button>' : '') + '<button type="button" class="mb-rfx" data-mbx2="' + escHtml(h.id) + '">✕ Remove</button></div></div>').join('') + '</div>';
 }
 function mbPageWire_(r, pg) {
   mbPinWire_(r);   // MB-4
   const c = pg.querySelector('#mbCont'); if (c) c.addEventListener('click', () => mbOpen_(r.id, 'page'));
   pg.querySelectorAll('[data-mbj]').forEach(b => b.addEventListener('click', () => mbOpen_(r.id, 'page', b.dataset.mbj)));
+  pg.querySelectorAll('[data-mbx2]').forEach(b => b.addEventListener('click', () => mbHlRemove_(r, [b.dataset.mbx2], 'page')));   // MB-7
+  mbFresh_(r).then(ch => { if (ch && String(frId) === String(r.id) && !document.body.classList.contains('fr-editing')) bkRender_(); });   // MB-7: the latest lines from your other device
 }
 function mbFileEd_(r, pg) {
   if (isPod_(r) || secOf(r) !== 'books') return; const f = pg.querySelector('.facts.bkef'); if (!f) return;
