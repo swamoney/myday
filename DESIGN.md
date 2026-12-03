@@ -8,6 +8,13 @@ Written August 2026.
 
 ---
 
+## MB-8 · Lines marked while reading read as pull-quotes (F-2); the stray grey bar is gone (3 Dec 2026)
+- favourites.html only.
+- **Book-page cards** (`.mb-rc q`): Fraunces 500, 1.12rem (1.04rem on phone), upright, ink `#1d2b4a`.
+  - A big opening mark (`::before`, Fraunces 2.2rem) in the highlight's own colour (`--hc` from the card's colour class) opens each line, so the inline quote marks are dropped.
+  - The note, %, Open in book and Remove are unchanged.
+- **Fix:** `#typeTabs` (the old category strip, always empty since tags replaced categories) kept its grey background and padding, so it showed as a thin grey bar between the section chips and the tag pills. `#typeTabs:empty { display:none }`.
+
 ## MB-7 · Removing highlights (U-3); marks no longer drift; the other device's lines show when you open the book (3 Dec 2026)
 - favourites.html only. **No SQL.**
 - **Tap a highlight.** It gets a navy outline (`g.mb-hsel` for EPUB, `.mb-hlay .sel` for PDF), and the docked bar becomes **THIS HIGHLIGHT**: its colour ringed, ✎ Note, **🗑 Remove**.
