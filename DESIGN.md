@@ -8,6 +8,21 @@ Written August 2026.
 
 ---
 
+## MB-12 · A quieter heading-line label (L-1); pin a line marked while reading as the heading from a ⋯ menu (P-3) (3 Dec 2026)
+- favourites.html only. **No SQL.**
+- **L-1:** in the heading editor, "— your 📌 heading line" (big italic, red pin) becomes `.mb-hdl`: a thin grey outline pin with **YOUR HEADING LINE** in small grey mono caps.
+  - The E-2 chip "Pick a heading line" uses the same grey pin (`MB_PINS_`).
+  - The empty placeholder reads "pin a highlight to show it here".
+- **P-3:** each "marked while reading" card on the book page (reading mode only; hidden in Edit) has a faint **⋯** top-right. It opens a small menu: **Use as heading line** (or **Remove as heading line**), **↗ Share as picture**, and **Open in book →** (when there is a file).
+- **The pin:**
+  - It is stored as `lens.hdh` (the highlight's id) and wins over the note's 📌 (`mbHdOf_`) in the read hero and in the heading editor.
+  - The hero's by-line adds a grey "· MARKED WHILE READING"; the pinned card gets a navy **HEADING LINE** tag.
+- **One heading line at a time:**
+  - Pinning a reading line also clears a 📌 in the note (`bkNoteSave_`).
+  - Pinning a note line in the editor clears `lens.hdh` (`mbHdClear_`).
+  - Unpinning brings back the note's own heading line.
+- **Tested** on desktop and phone: menu opens; pin → hero becomes the reading line with the "marked while reading" mark and the card tag; the heading editor shows the same line with the new quiet label; unpin restores the note's line. No errors.
+
 ## MB-11 · A book's Edit is its reading page with ✎ on each part (E-2); the book file sits under the cover (F-1) (3 Dec 2026)
 - favourites.html only, for section **books** (podcasts, Marathi articles, movies and doc pages keep their own editors). **No SQL.**
 - **Tap Edit** (`mbE2On_`): `bkRender_` draws the **reading page**, built from the live, unsaved edit (`frNoteHtml_()`), then `mbE2_` adds:

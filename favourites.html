@@ -2205,6 +2205,19 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .mb-frow button { border:1px solid #cfe2d6; background:#fff; color:#35624d; border-radius:999px; padding:5px 10px; font:600 .52rem var(--mono); letter-spacing:.1em; text-transform:uppercase; cursor:pointer; white-space:nowrap; }
   .mb-frow button:hover { background:#e6f0ea; }
   @media (max-width:640px) { .mb-fbox { width:auto; flex-direction:row; flex-wrap:wrap; justify-content:flex-end; align-items:center; } }
+  /* ===== MB-12 (3 Dec 2026, L-1 + P-3): a quieter heading-line label; pin a reading line as the heading ===== */
+  .bkp .hero .by.mb-hdl { display:inline-flex; align-items:center; gap:5px; font:600 .5rem var(--mono) !important; letter-spacing:.16em; color:#a3acbd !important; font-style:normal !important; }
+  .bkp .hero .mb-hdfrom { font:600 .5rem var(--mono); letter-spacing:.14em; color:#a3acbd; font-style:normal; margin-left:6px; vertical-align:middle; }
+  .mb-e2c svg { vertical-align:-1px; }
+  .mb-rc { position:relative; padding-right:44px; }
+  .mb-rcm { position:absolute; top:8px; right:8px; width:30px; height:30px; border:0; background:none; border-radius:50%; color:#a3acbd; font-size:18px; line-height:1; cursor:pointer; }
+  .mb-rcm:hover { background:#f1f3f7; color:#1d2b4a; }
+  body.fr-editing .mb-rcm { display:none; }
+  .mb-rcmenu { position:absolute; top:40px; right:8px; z-index:5; background:#fff; border:1px solid #dfe4ec; border-radius:10px; box-shadow:0 10px 22px rgba(20,30,60,.14); padding:5px; min-width:210px; display:flex; flex-direction:column; }
+  .mb-rcmenu button { all:unset; display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:7px; font:500 .86rem 'IBM Plex Sans',system-ui,sans-serif; color:#1d2b4a; cursor:pointer; }
+  .mb-rcmenu button:hover { background:#f3f5f9; }
+  .mb-rcmenu svg { width:13px; height:13px; }
+  .mb-hdtag { display:inline-flex; align-items:center; gap:4px; font:600 .5rem var(--mono); letter-spacing:.14em; color:#1d2b4a; background:#eef1f6; border-radius:999px; padding:3px 8px; margin-right:4px; }
 </style>
 </head>
 <body>
@@ -3774,7 +3787,7 @@ function bkHlOpen_(i, r, pg) {   // the highlight editor: a small rich box (B, I
     const one = d.children.length === 1 && d.firstElementChild.tagName === 'P' && !ldHasInline_(html);   // a plain line stays a plain line
     const pv = el('bkHlP').value.trim(), withPage = x => pv ? x + ' — ' + (/^\d/.test(pv) ? 'p. ' + pv : pv) : x;
     const item = { star: el('bkHlS').checked, pin: el('bkHlPin').checked, t: withPage(one ? d.textContent.replace(/\s+/g, ' ').trim() : plain), h: one ? '' : html };
-    if (item.pin) E.hl.forEach(x => { x.pin = false; });   // HL-P1: ★ can be on many; 📌 on one
+    if (item.pin) { E.hl.forEach(x => { x.pin = false; }); mbHdClear_(r); }   // HL-P1: ★ can be on many; 📌 on one (MB-12: a reading pin too)
     if (isNew) E.hl.push(item); else E.hl.splice(i, 1, item);
     scheduleFrSave(); close(); bkRenderEdit_(r, pg);
   };
@@ -3796,7 +3809,8 @@ function bkRender_() {
   const heroRaw = P.hl[bkHeadIdx_(P)] || '';   // HL-P1: the 📌 heading line, else the first ★, else the first
   let heroBase = strip(heroRaw); { const hi = P.hl.indexOf(heroRaw); if (hi > -1 && P.hlh[hi]) { const d = document.createElement('div'); d.innerHTML = P.hlh[hi];   // BK-G1: a rich top line shows its first paragraph
     const rf = bkPageRef_(heroBase)[1]; heroBase = ((d.firstElementChild || d).textContent || '').replace(/\s+/g, ' ').trim() + (rf ? ' — ' + rf : ''); } }
-  const [heroT, heroRef] = bkPageRef_(heroBase);
+  const RHd = isPod_(r) ? null : mbHdOf_(r);   // MB-12: a line pinned as heading while reading wins over the note's 📌
+  const [heroT, heroRef] = RHd ? [RHd.text, ''] : bkPageRef_(heroBase);
   const kind = bkKind_(r), read = '', auth = (r.type || '').trim(), from = (r.category || '').trim(), take = (r.essence || '').trim();
   pg.style.setProperty('--bc', bkColFor_(r)); if (bkEd_ && document.body.classList.contains('fr-editing') && !e2) { bkRenderEdit_(r, pg); return; }
   if (!e2) document.body.classList.remove('mb-e2');
@@ -3804,7 +3818,7 @@ function bkRender_() {
   let h = isPod_(r) ? pdHead_(r, P) : '<div class="bk1"><div class="row1"><div class="mm"><div class="bkeb mono">MY LIBRARY · BOOKS' + (kind ? ' · ' + (kind === 'f' ? 'FICTION' : 'NON-FICTION') : '') + '</div>' +
     '<h1>' + escHtml(r.title || '') + '</h1>' + (tags ? '<div>' + tags + '</div>' : '') + '<div class="ul"></div>' + (auth ? '<div class="by">' + escHtml(auth) + '</div>' : '') + '</div>' +
     mbHcol_(r, '<div class="cv' + mbCovCls_(r) + '"' + mbCovData_(r) + '><div class="t">' + escHtml(r.title || '') + '</div><div class="a">' + escHtml(auth) + '</div></div>') + '</div>' +   // MB-10: Continue + shelf under the cover
-    (heroT ? '<div class="hero ep"><div class="orn">❦</div><div class="q">' + escHtml(heroT) + '</div>' + ((auth || heroRef) ? '<div class="by">— ' + escHtml([auth, heroRef].filter(Boolean).join(', ')) + '</div>' : '') + '</div>' : '') +   // BK-P1: the ★ line as an epigraph
+    (heroT ? '<div class="hero ep"><div class="orn">❦</div><div class="q">' + escHtml(heroT) + '</div>' + ((auth || heroRef || RHd) ? '<div class="by">' + ((auth || heroRef) ? '— ' + escHtml([auth, heroRef].filter(Boolean).join(', ')) : '') + (RHd ? '<span class="mb-hdfrom">\u00B7 MARKED WHILE READING</span>' : '') + '</div>' : '') + '</div>' : '') +   // BK-P1: the ★ line as an epigraph
     (take ? '<div class="take"><div class="l mono">MY TAKE IN ONE LINE</div><div class="v">' + escHtml(take) + '</div></div>' : '') + '</div>';
   // BK-J1 (17 Nov 2026): the jump bar shows whenever the page has two or more sections - Chapters (added when they arrive) and the Margin quiz count too
   const S = [['hl','✍ HIGHLIGHTS',P.hl.length + RH.length],['ch','📖 CHAPTERS',isPod_(r) ? 0 : ((chCache_[r.id] || []).length || 0)],['tk','💡 MY TAKEAWAYS',isPod_(r) ? P.tk.length : 0],['lv','✓ LIVED IT',P.lv.length],['nt','📝 LONG NOTE',(P.any && P.notes) ? '' : 0],
@@ -4245,7 +4259,7 @@ function bkHlMarks_(pg, r) {
       (E.rp && rpHas_(E.rp, rpKeyOf_(x.t)) ? '<span class="hb-rp mono">↻ ★ REPLAY PICK</span>' : '')); });   // RP-P1
   pg.querySelectorAll('[data-hla]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault();
     const [a, i] = b.dataset.hla.split(':'), x = E.hl[+i]; if (!x) return;
-    if (a === 'star') x.star = !x.star; else { const on = !x.pin; E.hl.forEach(y => { y.pin = false; }); x.pin = on; }
+    if (a === 'star') x.star = !x.star; else { const on = !x.pin; E.hl.forEach(y => { y.pin = false; }); x.pin = on; if (on) mbHdClear_(r); }   // MB-12: one heading line
     scheduleFrSave(); bkRenderEdit_(r, pg); }));
 }
 function bkRenderEdit_(r, pg) {
@@ -4254,7 +4268,8 @@ function bkRenderEdit_(r, pg) {
   if (isPod_(r)) return pdRenderEdit_(r, pg);   // PD-1
   const E = bkEd_, e = escHtml, auth = r.type || '', kind = bkKind_(r);
   const star = E.hl[bkEdHeadIdx_(E)];   // HL-P1
-  const [heroT] = star ? bkPageRef_(star.t) : [''];
+  const RHd = mbHdOf_(r);   // MB-12: a line pinned while reading wins
+  const [heroT] = RHd ? [RHd.text] : star ? bkPageRef_(star.t) : [''];
   let h = '<div class="bkeh mono">✎ EDITING — TAP ANY DASHED TEXT, OR ANY LINE, TO CHANGE IT</div>' +
     '<div class="bk1"><div class="row1"><div class="mm"><div class="bkeb mono">MY LIBRARY · BOOKS' + (kind ? ' · ' + (kind === 'f' ? 'FICTION' : 'NON-FICTION') : '') + '</div>' +
     '<h1 contenteditable="true" id="bkeT" data-ph="Book title">' + e(r.title || '') + '</h1>' +
@@ -4262,7 +4277,7 @@ function bkRenderEdit_(r, pg) {
       '<button type="button" class="addt" id="bkeTagAdd">+ tag</button></div>' +
     '<div class="ul"></div>' + (auth ? '<div class="by">' + e(auth) + '</div>' : '') + '</div>' +
     '<div class="cv' + mbCovCls_(r) + '"' + mbCovData_(r) + '><div class="t">' + e(r.title || '') + '</div><div class="a">' + e(auth) + '</div></div></div>' +
-    '<div class="hero ep"><div class="orn">❦</div><div class="q">' + (heroT ? e(heroT) : '<span class="ph">📌 a highlight to show it here</span>') + '</div><div class="by">— your 📌 heading line</div></div>' +   // BK-P1
+    '<div class="hero ep"><div class="orn">❦</div><div class="q">' + (heroT ? e(heroT) : '<span class="ph">pin a highlight to show it here</span>') + '</div><div class="by mb-hdl">' + MB_PINS_ + 'YOUR HEADING LINE</div></div>' +   // BK-P1
     '<div class="take"><div class="l mono">MY TAKE IN ONE LINE</div><div class="v" contenteditable="true" id="bkeK" data-ph="your verdict on the book, in one line">' + e(r.essence || '') + '</div></div></div>';
   h += '<div class="facts bkef" style="grid-template-columns:repeat(3,1fr);margin-top:14px"><div><div class="l mono">AUTHOR</div><input type="text" id="bkeA" placeholder="who wrote it" value="' + e(auth) + '" maxlength="120"></div>' +
     '<div><div class="l mono">KIND</div><div class="bkseg sm"><button type="button" data-kind="n" class="' + (kind === 'n' ? 'on' : '') + '">Non-fiction</button><button type="button" data-kind="f" class="' + (kind === 'f' ? 'on f' : 'f') + '">Fiction</button></div></div>' +
@@ -8145,11 +8160,12 @@ function mbContBtn_(r) {
 }
 function mbRhHtml_(r, RH) {
   const f = mbHas_(r);
-  return '<div class="mb-rh"><div class="mb-rhh">' + RH.length + ' MARKED WHILE READING</div>' + RH.map(h => '<div class="mb-rc ' + escHtml(h.c || 'mint') + '"><q>' + escHtml(h.text) + '</q>' + (h.note ? '<div class="mb-rn2">' + escHtml(h.note) + '</div>' : '')
-    + '<div class="mb-rf">' + (h.pg ? 'PAGE ' + h.pg : (h.pct || 0) + '%') + (f && (h.cfi || h.pg) ? '<button type="button" data-mbj="' + escHtml(h.id) + '">Open in book →</button>' : '') + '<button type="button" class="mb-rfs" data-mbs="' + escHtml(h.id) + '">↗ Share</button><button type="button" class="mb-rfx" data-mbx2="' + escHtml(h.id) + '">✕ Remove</button></div></div>').join('') + '</div>';
+  return '<div class="mb-rh"><div class="mb-rhh">' + RH.length + ' MARKED WHILE READING</div>' + RH.map(h => '<div class="mb-rc ' + escHtml(h.c || 'mint') + (mbOf_(r).hdh === h.id ? ' hd' : '') + '"><button type="button" class="mb-rcm" data-mbm="' + escHtml(h.id) + '" aria-label="More">\u22EF</button><q>' + escHtml(h.text) + '</q>' + (h.note ? '<div class="mb-rn2">' + escHtml(h.note) + '</div>' : '')
+    + '<div class="mb-rf">' + (mbOf_(r).hdh === h.id ? '<span class="mb-hdtag">' + MB_PINS_ + 'HEADING LINE</span>' : '') + (h.pg ? 'PAGE ' + h.pg : (h.pct || 0) + '%') + (f && (h.cfi || h.pg) ? '<button type="button" data-mbj="' + escHtml(h.id) + '">Open in book →</button>' : '') + '<button type="button" class="mb-rfs" data-mbs="' + escHtml(h.id) + '">↗ Share</button><button type="button" class="mb-rfx" data-mbx2="' + escHtml(h.id) + '">✕ Remove</button></div></div>').join('') + '</div>';
 }
 function mbPageWire_(r, pg) {
   mbPinWire_(r);   // MB-4
+  pg.querySelectorAll('[data-mbm]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); mbRcMenu_(r, b); }));   // MB-12
   const c = pg.querySelector('#mbCont'); if (c) c.addEventListener('click', () => mbOpen_(r.id, 'page'));
   pg.querySelectorAll('[data-mbj]').forEach(b => b.addEventListener('click', () => mbOpen_(r.id, 'page', b.dataset.mbj)));
   pg.querySelectorAll('[data-mbx2]').forEach(b => b.addEventListener('click', () => mbHlRemove_(r, [b.dataset.mbx2], 'page')));   // MB-7
@@ -8271,7 +8287,7 @@ function mbE2_(r, pg) {
   const hb = pg.querySelector('.bk1 .mb-hb'); if (hb) { hb.innerHTML = '<div class="mb-fbox" id="mbFileRow"></div>'; mbFileRow_(r); }   // F-1
   if (bkPart_) { mbE2Open_(r, pg); return; }
   const bk1 = pg.querySelector('.bk1'), hasHero = !!pg.querySelector('.bk1 .hero'), hasTake = !!String(r.essence || '').trim();
-  if (bk1) bk1.insertAdjacentHTML('beforeend', '<div class="mb-e2row">' + (hasHero ? '' : mbE2Chip_('hl', '📌 Pick a heading line')) + (hasTake ? '' : mbE2Chip_('head', '✎ My take in one line')) + mbE2Chip_('head', '✎ Edit heading') + '</div>');
+  if (bk1) bk1.insertAdjacentHTML('beforeend', '<div class="mb-e2row">' + (hasHero ? '' : mbE2Chip_('hl', MB_PINS_ + 'Pick a heading line')) + (hasTake ? '' : mbE2Chip_('head', '✎ My take in one line')) + mbE2Chip_('head', '✎ Edit heading') + '</div>');
   const facts = [...pg.children].find(c => c.classList.contains('facts')); if (facts) facts.insertAdjacentHTML('beforeend', mbE2Chip_('head', '✎ Edit'));
   const chip = (sec, part) => { const sh = sec && sec.querySelector(':scope > .sh'); if (sh) sh.insertAdjacentHTML('beforeend', mbE2Chip_(part, '✎ Edit this part')); };
   const hl = el('bkS_hl'), lv = el('bkS_lv'), ch = el('bkS_ch');
@@ -8307,6 +8323,28 @@ function mbE2Post_(r, slot) {
   if (part === 'hl') { const RH = mbHlOf_(r), fr = slot.querySelector('.mb-p-hl');
     if (RH.length && fr) { const add = fr.querySelector('.bkadd'); if (add) add.insertAdjacentHTML('beforebegin', mbRhHtml_(r, RH)); else fr.insertAdjacentHTML('beforeend', mbRhHtml_(r, RH));
       fr.querySelectorAll('[data-mbx2]').forEach(b => b.addEventListener('click', () => mbHlRemove_(r, [b.dataset.mbx2], 'page'))); } }
+}
+
+/* ---- MB-12 (3 Dec 2026, L-1 + P-3): pin a line marked while reading as the book's heading, from a quiet ⋯ menu ---- */
+const MB_PINS_ = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>';
+function mbHdOf_(r) { const id = mbOf_(r).hdh; return id ? (mbHlOf_(r).find(h => h.id === id) || null) : null; }
+function mbHdClear_(r) { if (r && mbOf_(r).hdh) mbSave_(r, { hdh: null }, true); }
+async function mbHdSet_(r, id) {
+  const on = mbOf_(r).hdh !== id;
+  await mbSave_(r, { hdh: on ? id : null }, true);
+  if (on) { const P = bkParse_(r.note || ''); if (P.hd && P.hd[0]) await bkNoteSave_(r, E => E.hl.forEach(x => { x.pin = false; })); }   // one heading line: the note's 📌 steps aside
+  toast(on ? 'Now the heading line' : 'No longer the heading line');
+  if (String(frId) === String(r.id)) bkRender_();
+}
+function mbRcMenu_(r, btn) {
+  const was = document.querySelector('.mb-rcmenu'); if (was) { const same = was.dataset.id === btn.dataset.mbm; was.remove(); if (same) return; }
+  const h = mbHlOf_(r).find(x => x.id === btn.dataset.mbm); if (!h) return;
+  const on = mbOf_(r).hdh === h.id, f = mbHas_(r) && (h.cfi || h.pg);
+  btn.insertAdjacentHTML('afterend', '<div class="mb-rcmenu" data-id="' + escHtml(h.id) + '"><button type="button" data-mm="hd">' + MB_PINS_ + (on ? 'Remove as heading line' : 'Use as heading line') + '</button><button type="button" data-mm="sh">↗ Share as picture</button>' + (f ? '<button type="button" data-mm="go">Open in book →</button>' : '') + '</div>');
+  const m = btn.nextElementSibling;
+  m.addEventListener('click', e => { const b = e.target.closest('[data-mm]'); if (!b) return; e.stopPropagation(); m.remove();
+    if (b.dataset.mm === 'hd') mbHdSet_(r, h.id); else if (b.dataset.mm === 'sh') mbShareOpen_(r, h.id); else mbOpen_(r.id, 'page', h.id); });
+  setTimeout(() => document.addEventListener('click', function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', off); } }), 0);
 }
 
 // ===== MU-1 (13 Nov 2026): Music - songs on a music staff, playlists as ribbon programmes (D3 + N1), Raspberry =====
