@@ -2479,6 +2479,25 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
     .lh-hd { margin:18px auto 16px; } .lh-hd b { font-size:1.5rem; } .lh-hd i { font-size:.9rem; }
     .lh-r .rm { width:86px; }
   }
+  /* ===== LH-2 (4 Dec 2026): inside a room, My Why's bar (M1) - the navy header gives way to it ===== */
+  #lhBar:empty { display:none; }
+  body.lib-room .lib-hero { display:none !important; }
+  body.lib-room .lib-shell { overflow:clip; }
+  .lh-bar { position:sticky; top:0; z-index:40; background:#fff; border-bottom:1px solid #e3e7ef; padding:12px 22px 0; border-radius:20px 20px 0 0; }
+  .lh-top { display:flex; align-items:center; gap:12px; padding-top:4px; }
+  .lh-bk { all:unset; cursor:pointer; font:700 .6rem var(--mono); letter-spacing:.12em; color:#2f5187; background:#eef2fa; border-radius:999px; padding:7px 12px; white-space:nowrap; }
+  .lh-bk:hover { background:#e2e9f7; } .lh-bk:focus-visible { box-shadow:0 0 0 2px #2f5187; }
+  .lh-gn { min-width:0; font:italic 1rem 'Fraunces',Georgia,serif; color:#5a6680; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lh-wb { all:unset; cursor:pointer; margin-left:auto; position:relative; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; padding:5px 11px 6px; color:#4b3f7a; background:#e8e2f6; transform:rotate(2deg); box-shadow:0 6px 10px -4px rgba(70,50,120,.45); font:600 .95rem 'Caveat',cursive; }
+  .lh-wb svg { width:13px; height:13px; }
+  .lh-wb::before { content:''; position:absolute; top:-6px; left:50%; width:30px; height:11px; margin-left:-15px; background:rgba(255,255,255,.6); border:1px solid rgba(0,0,0,.06); transform:rotate(-4deg); }
+  .lh-tabs { display:flex; gap:4px; margin-top:10px; }
+  .lh-tabs button { all:unset; cursor:pointer; flex:1; display:flex; align-items:center; justify-content:center; gap:7px; text-align:center; font:600 .82rem 'Fraunces',Georgia,serif; padding:10px 4px 11px; color:#7a8296; border-bottom:3px solid transparent; }
+  .lh-tabs button svg { width:15px; height:15px; flex-shrink:0; }
+  .lh-tabs button.on { color:var(--a); border-color:var(--a); }
+  .lh-tabs button:focus-visible { background:#f6f8fb; }
+  .lh-pad { height:12px; }
+  @media (max-width:640px) { .lh-bar { padding:12px 12px 0; } .lh-top { gap:8px; } .lh-gn { font-size:.9rem; } .lh-wb { font-size:.8rem; padding:4px 8px 5px; gap:4px; } .lh-bk { padding:7px 10px; } .lh-tabs button { flex-direction:column; gap:3px; font-size:.72rem; } }
 </style>
 </head>
 <body>
@@ -2708,7 +2727,7 @@ function lhPaint_() {   // called at the end of every render()
   const body = document.querySelector('.lib-body'); if (!body) return;
   let ix = el('libIndex'), hd = el('libHead');
   if (!ix) { body.insertAdjacentHTML('afterbegin', '<div id="libIndex"></div><div id="libHead"></div>'); ix = el('libIndex'); hd = el('libHead'); }
-  document.body.classList.toggle('lib-home', libHome_); document.body.classList.toggle('lib-room', !libHome_);
+  document.body.classList.toggle('lib-home', libHome_); document.body.classList.toggle('lib-room', !libHome_); lhBar_();
   if (libHome_) {
     const card = k => { const R = LH_ROOMS_[k]; return '<button type="button" class="lh-c" data-room="' + k + '" style="--a:' + R.a + ';--bg:' + R.bg + '"><span class="ic">' + lhIcon_(k) + '</span><span class="nm"><small>My</small> ' + escHtml(R.n) + '</span><span class="ct">' + lhCount_(k) + ' KEPT</span></button>'; };
     const F = LH_ROOMS_['all-time'];
@@ -2720,9 +2739,19 @@ function lhPaint_() {   // called at the end of every render()
     hd.innerHTML = '';
   } else {
     const R = LH_ROOMS_[activeSection]; ix.innerHTML = '';
-    hd.innerHTML = R ? '<a class="lh-back" href="?" role="button">← MY LIBRARY</a><div class="lh-hd" style="--a:' + R.a + '"><small>MY LIBRARY</small><b>' + escHtml(R.t) + '</b><i>' + escHtml(R.i) + '</i></div>' : '';
-    const bk = hd.querySelector('.lh-back'); if (bk) bk.addEventListener('click', e => { e.preventDefault(); lhGo_(null, true); });
+    hd.innerHTML = R ? '<div class="lh-hd" style="--a:' + R.a + '"><small>MY LIBRARY</small><b>' + escHtml(R.t) + '</b><i>' + escHtml(R.i) + '</i></div>' : '';
   }
+}
+function lhBar_() {   // LH-2 (M1): inside a room, My Why's bar - ← MY LIBRARY, the group, My Favourites note; the group's rooms as tabs
+  const sh = document.querySelector('.lib-shell'); if (!sh) return;
+  let bar = el('lhBar'); if (!bar) { bar = document.createElement('div'); bar.id = 'lhBar'; bar.className = 'lh-bar'; sh.insertBefore(bar, sh.firstChild);
+    bar.addEventListener('click', e => { const t = e.target.closest('[data-rk]'); if (t) { if (!t.classList.contains('on')) lhGo_(t.dataset.rk, true); return; }
+      if (e.target.closest('.lh-bk')) { lhGo_(null, true); return; } if (e.target.closest('.lh-wb')) lhGo_('all-time', true); }); }
+  if (libHome_ || !LH_ROOMS_[activeSection]) { bar.innerHTML = ''; return; }
+  const k = activeSection, g = LH_GROUPS_.find(x => x[2].includes(k));
+  bar.innerHTML = '<div class="lh-top"><button type="button" class="lh-bk">← MY LIBRARY</button><span class="lh-gn">' + escHtml(g ? g[0] : 'My Favourites') + '</span>'
+    + (k === 'all-time' ? '' : '<button type="button" class="lh-wb">' + lhIcon_('all-time') + ' My Favourites</button>') + '</div>'
+    + (g ? '<div class="lh-tabs">' + g[2].map(x => '<button type="button" data-rk="' + x + '" class="' + (x === k ? 'on' : '') + '" style="--a:' + LH_ROOMS_[x].a + '">' + lhIcon_(x) + '<span>' + escHtml(LH_ROOMS_[x].n) + '</span></button>').join('') + '</div>' : '<div class="lh-pad"></div>');
 }
 function lhSearch_(q) {
   const box = el('lhRes'); if (!box) return; q = String(q || '').trim().toLowerCase();

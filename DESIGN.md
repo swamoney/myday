@@ -20,6 +20,10 @@ Written August 2026.
 
 
 
+
+## LH-2 — Library rooms get My Why's bar (M1, 4 Dec 2026)
+- Inside a room the navy header gives way to a white bar that stays on top while scrolling: ← MY LIBRARY pill (back to the index, where ← Hub was), the group name in italics, the lavender My Favourites note on the right; under it the group's three rooms as tabs (icon + name), the open one underlined in its ink - one tap between Books / English Reads / मराठी वाचन, etc. Favourites shows only the pill and its name (no tabs, no note).
+- The old "← MY LIBRARY" link above the room heading is gone (the pill replaces it). The index keeps the navy header with ← Hub.
 ## LH-1 — My Library opens on an index like My Why; every room gets a heading (4 Dec 2026)
 - Opening My Library shows an index (the old chip row is gone): three groups with an italic label on the left and three room cards each - What I read (Books, English Reads, मराठी वाचन), What I watch & hear (Podcasts, Movies & Shows, Music), What I learn (Learning Diary, Lenses, Wisdom Library). Cards: icon in a soft circle, "My <room>" in the room's ink, "n KEPT". My Favourites is a lavender sticky note at the top right. Search all of My Library… under the groups lists matches from every room; tap one → its room and the entry open.
 - Each room opens with ← MY LIBRARY and a centred heading: MY LIBRARY / title / italic line / colour rule. Books: Every book I have lived with · read, marked, kept. English: Words worth keeping · articles I came back to. मराठी: माझ्या मनातलं मराठी · the Marathi that stayed with me. Podcasts: Voices worth a second listen · the episodes that stayed. Movies & Shows: Stories on screen · what I watched, and why it stayed. Music: The soundtrack of my days · songs I keep returning to. Learning Diary: What I learned · a diary of getting better. Lenses: Ways of seeing · the models I think with. Wisdom Library: Ideas that outlast me · timeless lines, kept close. Favourites: The links I come back to · my corner of the internet.
