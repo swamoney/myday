@@ -23,6 +23,11 @@ Written August 2026.
 
 
 
+
+## LH-5 — My Library in My Why's backgrounds (4 Dec 2026)
+- Behind the page: My Why's wash, linear-gradient(165deg,#fbfcfe,#e9eef6), fixed (was #E0E7F0 with a dot pattern).
+- The sheet (index and every room): linear-gradient(165deg,#f9fafc,#f2f4f9), no border, radius 22px, shadow 0 20px 50px rgba(20,30,60,.14) - as My Why's rooms. Room bar corners follow.
+- Room heading: 42px above it (38px on phone), as My Why's room headings.
 ## LH-4 — Library index at My Why's exact sizes (4 Dec 2026)
 - Index now uses My Why's ix-X3 numbers: group column 150px, label 1.05rem italic / sub-label .48rem mono; cards 12px padding, radius 14, icon circle 38px (svg 18), name .72rem bold with "My" at 500 / 70%; 8px gaps, row max 560px; side margins 38px. Phone: icon 34px, name .66rem, card 10px padding. The sticky note is .85rem like My Whiteboard (on phone it sits on its own line above the first group).
 - The "n KEPT" counts are gone - My Why has none.
