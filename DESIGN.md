@@ -9,6 +9,10 @@ Written August 2026.
 ---
 
 
+
+## MB-21 — The long note without a box (pick A, 3 Dec 2026)
+- Book page, reading and edit: the long note is plain text on the page (no white box, border or rounded corners), like the other parts.
+- Edit: the formatting row is a faint strip with one hairline under it (full strength on hover/typing); the writing area has no border. An empty note shows faint "Write your long note…" so you can see where to type. Podcasts untouched.
 ## MB-20 — Chapter "＋ ADD" fixed; long note goes last (3 Dec 2026)
 - Bug: in a book's Edit with no chapters, tapping "Chapters · nothing yet ＋ ADD" opened the add menu and the same tap closed it straight away (the click reached the page, which shuts open menus). Now the tap stops there; the menu stays and "Type or paste a chapter" opens a new chapter.
 - Book reading page order is now: Highlights → Chapters → Lived it → Margin quiz → The long note. Podcasts keep their old order.
