@@ -8,6 +8,20 @@ Written August 2026.
 
 ---
 
+## MB-18 · A quieter book heading: a round bookmark before the cover (S-1) and a thin ▶ ── % line under it (Q-3b) (3 Dec 2026)
+- favourites.html only. Replaces MB-10's two green pills under the cover.
+- `mbHcol_` now builds `.mb-hwrap`: the bookmark (`mbPinBtn_`), then `.mb-hcol2` holding the cover and the reading line (`mbContBtn_`). The ids `#mbPin` / `#mbCont` and their wiring are unchanged.
+- **Bookmark** (`.mb-pin2`):
+  - a 30px round button (26px on phone) just left of the cover;
+  - filled green on pale green = on my reading shelf; grey outline = not;
+  - tap to keep / remove (toast as before);
+  - paper books show it too.
+- **Reading line** (`.mb-cline`, books with a file):
+  - exactly the cover's width: ▶, a 3px bar, then the % (START before beginning, DONE when finished);
+  - the whole line is the tap target (a soft green wash on hover) and opens the reader where you stopped.
+- Edit is unchanged (the F-1 file box under the cover; no bookmark).
+- **Tested** on desktop and phone: off → tap → on (saved as a pin); the line opens the reader; Edit shows the file box. No errors.
+
 ## MB-17 · ＋ Add after the very last line; reading lines line up with your note's lines in Edit (3 Dec 2026)
 - favourites.html only, in a book's Edit.
 - **Chapters:** "＋ Add a chapter" moved inside the Contents card, right under the last chapter row, small and on the right (before "N CHAPTERS · N MIN").

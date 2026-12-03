@@ -2263,6 +2263,21 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rc q { font-weight:400; font-size:1.15rem; }
   body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rc .mb-rcm { display:none; }
   @media (max-width:640px) { body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rh { padding-left:22px; } body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rc { padding:14px 40px 12px 14px; } body.fr-editing.fr-book:not(.fr-pod):not(.fr-mr):not(.fr-mv):not(.fr-doc) .bkp .mb-p-hl .mb-rc q { font-size:1.04rem; } }
+  /* ===== MB-18 (3 Dec 2026, S-1 + Q-3b): a round bookmark before the cover; a thin ▶ ── % line under it ===== */
+  .mb-hwrap { display:flex; align-items:flex-start; flex:none; }
+  .mb-hcol2 { display:flex; flex-direction:column; align-items:stretch; flex:none; }
+  .mb-pin2 { flex:none; margin:4px 10px 0 0; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; border:1px solid #dfe4ec; background:#fff; color:#8a94a8; cursor:pointer; padding:0; }
+  .mb-pin2 svg { width:13px; height:13px; }
+  .mb-pin2:hover { color:#35624d; border-color:#cfe2d6; }
+  .mb-pin2.on { color:#35624d; border-color:#cfe2d6; background:#eef5f0; }
+  .mb-cline { all:unset; box-sizing:border-box; display:flex; align-items:center; gap:7px; width:100%; margin-top:14px; padding:3px 2px; border-radius:6px; cursor:pointer; }
+  .mb-cline:hover { background:#eef5f0; }
+  .mb-cline:focus-visible { outline:2px solid #35624d; outline-offset:2px; }
+  .mb-cline .pl { font-size:9px; color:#35624d; flex:none; }
+  .mb-cline .bar { flex:1; min-width:24px; height:3px; border-radius:2px; background:#e3e8ef; overflow:hidden; }
+  .mb-cline .bar i { display:block; height:100%; background:#35624d; }
+  .mb-cline b { flex:none; font:600 .52rem var(--mono); letter-spacing:.1em; color:#35624d; }
+  @media (max-width:640px) { .mb-pin2 { width:26px; height:26px; margin-right:6px; } .mb-cline { margin-top:10px; gap:5px; } }
 </style>
 </head>
 <body>
@@ -8163,13 +8178,13 @@ function mbReadingNow_(list) {
        '<span class="mb-t">' + escHtml(r.title || 'Untitled') + '</span>'
       + (!f ? '<span class="mb-m">ON PAPER \u00B7 OPENS ITS PAGE</span>' : st ? '<span class="mb-m rd">' + p + '% READ</span><span class="mb-pr"><i style="width:' + p + '%"></i></span>' : '<span class="mb-m">NOT STARTED</span>') + '</button>'; }).join('') + '</div></div>';
 }
-function mbPinBtn_(r) {   // MB-10 (W-6): "Keep on my shelf" / "On my reading shelf ✓"
-  if (secOf(r) !== 'books') return ''; const on = mbPinned_(r);
-  return '<button type="button" class="mb-pin' + (on ? ' on' : '') + '" id="mbPin" aria-pressed="' + on + '">' + MB_PIN_ + '<span>' + (on ? 'On my reading shelf \u2713' : 'Keep on my shelf') + '</span></button>';
+function mbPinBtn_(r) {   // MB-18 (S-1): a small round bookmark before the cover - filled green = on my reading shelf
+  if (secOf(r) !== 'books') return ''; const on = mbPinned_(r), t = on ? 'On my reading shelf \u2014 tap to remove' : 'Keep on my reading shelf';
+  return '<button type="button" class="mb-pin2' + (on ? ' on' : '') + '" id="mbPin" aria-pressed="' + on + '" aria-label="' + t + '" title="' + t + '">' + (on ? MB_PIN_.replace('fill="none"', 'fill="currentColor"') : MB_PIN_) + '</button>';
 }
 // MB-5 (R-3): the book's two actions get their own row under the jump bar, at the right corner - Pin, then the green Continue
 function mbActsRow_(r) { return ''; }   // MB-10: the buttons moved into the heading (mbHcol_)
-function mbHcol_(r, cv) { const b = mbContBtn_(r) + mbPinBtn_(r); return b ? '<div class="mb-hcol">' + cv + '<div class="mb-hb">' + b + '</div></div>' : cv; }
+function mbHcol_(r, cv) { const pin = mbPinBtn_(r); if (!pin) return cv; return '<div class="mb-hwrap">' + pin + '<div class="mb-hcol2">' + cv + mbContBtn_(r) + '</div></div>'; }   // MB-18: bookmark, then the cover with its ▶ ── % line
 async function mbPin_(r, on) {
   await mbSave_(r, { pin: on ? new Date().toISOString() : null }, true);
   toast(on ? 'On your reading shelf' : 'Off your reading shelf');
@@ -8208,9 +8223,9 @@ function mbChoice_() {
   el('mbChNt').addEventListener('click', () => { mbSheetClose_(); mbNoteGo_ = true; const d = el('shelfDoor'); if (d) { d.click(); const f = el('doorForm'); if (f && !f.classList.contains('hidden')) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } mbNoteGo_ = false; });
 }
 /* the book page: Continue reading, the file in Edit, and Part I's kept lines */
-function mbContBtn_(r) {
-  if (!mbHas_(r)) return ''; const L = mbOf_(r), p = Math.round((L.pct || 0) * 100);
-  return '<button type="button" class="mb-cont" id="mbCont">\u25B6 ' + (L.done ? 'Read again' : p ? 'Continue reading' : 'Start reading') + (p && !L.done ? ' <i>\u00B7 ' + p + '%</i>' : '') + '</button>';
+function mbContBtn_(r) {   // MB-18 (Q-3b): a thin reading line under the cover - ▶, a hair-thin bar, the %; tap to read
+  if (!mbHas_(r)) return ''; const L = mbOf_(r), p = Math.round((L.pct || 0) * 100), t = L.done ? 'Read again' : p ? 'Continue reading' : 'Start reading';
+  return '<button type="button" class="mb-cline" id="mbCont" aria-label="' + t + '" title="' + t + '"><span class="pl">\u25B6</span><span class="bar"><i style="width:' + (L.done ? 100 : Math.max(2, p)) + '%"></i></span><b>' + (L.done ? 'DONE' : p ? p + '%' : 'START') + '</b></button>';
 }
 function mbRhHtml_(r, RH) {
   const f = mbHas_(r);
