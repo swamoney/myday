@@ -16,6 +16,10 @@ Written August 2026.
 
 
 
+
+## MB-28 — Bookcase tweaks (3 Dec 2026)
+- The open spread shows one line (the heading line, else the first line kept), "A LINE FROM THIS BOOK", then "+ N MORE IN THE BOOK".
+- No ribbons: removed the mint ribbon on My Reading Shelf covers and the one hanging under a book in its pile (it marked books on the reading shelf - the shelf itself already shows that).
 ## MB-27 — Books index as a bookcase (A2, 3 Dec 2026)
 - Library → Books no longer lists big cards. Books lie flat in piles (Life Timeline look), names reading straight; one pile per book's first tag (else Fiction / Non-fiction, else "Other", last). Inside a pile: favourites first, then A–Z (ignoring The/A). Thicker book = more pages; width varies a little per book.
 - At the start of each book: its real EPUB cover when there is one (small picture), else a first-letter badge (also shown while a cover loads). ★ = favourite; a mint ribbon = on My Reading Shelf; author surname at the right (desktop).
