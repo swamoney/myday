@@ -8,6 +8,26 @@ Written August 2026.
 
 ---
 
+## MB-15 · A book's Edit is the whole page at once again, clean, with empty parts as thin lines (W-3) (3 Dec 2026)
+- favourites.html only. Replaces MB-11 / MB-14's part-by-part Edit: `mbE2On_` now returns false (the E-2 code stays but is unused).
+- **Tap Edit** and the full editor (`bkRenderEdit_`) opens with everything editable together:
+  - title, tags, heading line, my take;
+  - author / kind / came from;
+  - every highlight (★ / 📌), every lived-it line;
+  - chapters and the long note.
+  - Top-bar Done saves as before.
+- **Clean** (scoped to `body.fr-editing.fr-book… .bkp`):
+  - no corner brackets (`.bl` / `.br` and `::before` / `::after`) and no part borders;
+  - "+ Add …" is a quiet grey text line, not a dashed box;
+  - the EDITING hint is small and grey.
+  - F-1's book file box stays under the cover.
+- **Empty parts** (`mbW3_`) stay in place as one thin dashed line, "**Chapters** · nothing yet ＋ ADD":
+  - Highlights and Lived it go straight to their add dialog;
+  - Chapters opens the chapter menu (an empty chapter list hides via `data-edq`, and its line shows through CSS `#bkS_ch.hidden + .mb-thin`);
+  - The long note opens the note editor.
+- Lines marked while reading appear inside Highlights with ✕ Remove (and ↗ Share).
+- **Tested** on desktop and phone: a full book shows thin lines only for Chapters and Long note; a blank book shows four thin lines; the Highlights line opens Add a highlight, Lived it opens Add something I changed, Long note opens the editor; the reading line shows with Remove; no brackets. No errors.
+
 ## MB-14 · A clean book Edit (C-1): grey ✎ by each title, one "＋ ADD" line, no empty boxes (3 Dec 2026)
 - favourites.html only. Replaces MB-11's yellow chips and dashed "Nothing here yet" placeholders (`mbE2_` rewritten). Opening a part in place, ✓ Done, and F-1's file box are unchanged.
 - **Page:**
