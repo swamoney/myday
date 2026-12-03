@@ -17,6 +17,10 @@ Written August 2026.
 
 
 
+
+## MB-29 + MB-30 — Spread buttons; reading shelf without a background (R1, 3 Dec 2026)
+- Open spread: the ✎ Edit button is gone (the notes page has Edit). "Open book page" is now "Open book notes →".
+- My Reading Shelf: no dark box any more - the covers stand on a wooden ledge like the bookcase below; label and progress in the page's own inks. The empty-shelf message is a quiet line.
 ## MB-28 — Bookcase tweaks (3 Dec 2026)
 - The open spread shows one line (the heading line, else the first line kept), "A LINE FROM THIS BOOK", then "+ N MORE IN THE BOOK".
 - No ribbons: removed the mint ribbon on My Reading Shelf covers and the one hanging under a book in its pile (it marked books on the reading shelf - the shelf itself already shows that).
