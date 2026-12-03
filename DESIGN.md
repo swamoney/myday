@@ -15,6 +15,14 @@ Written August 2026.
 
 
 
+
+## MB-27 — Books index as a bookcase (A2, 3 Dec 2026)
+- Library → Books no longer lists big cards. Books lie flat in piles (Life Timeline look), names reading straight; one pile per book's first tag (else Fiction / Non-fiction, else "Other", last). Inside a pile: favourites first, then A–Z (ignoring The/A). Thicker book = more pages; width varies a little per book.
+- At the start of each book: its real EPUB cover when there is one (small picture), else a first-letter badge (also shown while a cover loads). ★ = favourite; a mint ribbon = on My Reading Shelf; author surname at the right (desktop).
+- Tap (or Enter) a book → a two-page spread opens under its pile: cover, FICTION/NON-FICTION/BOOK, ★, author, status (n% read / Finished / Not started / On paper), file, lines kept, tags, progress; right page: the heading line + 2 more lines (typed + marked while reading, no repeats), "+ N MORE IN THE BOOK"; ▶ Continue reading / Read the book (books with a file), Open book page →, ✎ Edit. Tap again or × closes. The open book stays open across re-renders.
+- My Reading Shelf: same books and behaviour (tap opens the reader; a paper book its page; ✕ unpins in Edit), now a dark lit display shelf with a mint ribbon on each cover.
+- Kept: + Add a book, ⤓ BOOK FILES, the Add-a-book door, tag chips, search. Search now also finds lines kept while reading.
+- Print unchanged: it builds the old cards itself (bbCardHtml_), newest first, with 3 more lines each (MB-25).
 ## MB-26 — Books audit fixes: safe saving across devices, offline, full export, own library copies (3 Dec 2026)
 - **Saving (was: last device to save wiped the other's lines).** Every save now reads what is stored first and joins: highlights and bookmarks by id; a removal is remembered as lens.gone.{hl,bm}[id] = time and an undo as lens.rev = time (later wins; capped 400 each). Other lens fields (pos, pct, done, pin, hdh…) come from this device only if it changed them since its last save. A place saved for an old file is ignored once the file is replaced. Tested: a phone's highlight + bookmark survive a laptop page turn; a removal on one device stays removed; undo works.
 - **Offline (was: silent loss).** Until a save lands, a copy waits on the device (localStorage mbPend:<id>). It is sent again when back online, every minute, and on the next app load. One toast: "Not saved yet - no connection…", then "Saved".
