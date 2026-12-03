@@ -21,6 +21,10 @@ Written August 2026.
 
 
 
+
+## LH-3 — No flash of the old Library page while loading (4 Dec 2026)
+- Bug: until the library had loaded, the old chip row and search showed for a few seconds before the new index appeared.
+- Now the index (or, with ?room=, the room's bar and heading) is painted as soon as the page opens; the counts fill in once the library has loaded. The old chip row is hidden for good.
 ## LH-2 — Library rooms get My Why's bar (M1, 4 Dec 2026)
 - Inside a room the navy header gives way to a white bar that stays on top while scrolling: ← MY LIBRARY pill (back to the index, where ← Hub was), the group name in italics, the lavender My Favourites note on the right; under it the group's three rooms as tabs (icon + name), the open one underlined in its ink - one tap between Books / English Reads / मराठी वाचन, etc. Favourites shows only the pill and its name (no tabs, no note).
 - The old "← MY LIBRARY" link above the room heading is gone (the pill replaces it). The index keeps the navy header with ← Hub.

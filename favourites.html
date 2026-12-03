@@ -2498,6 +2498,8 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .lh-tabs button:focus-visible { background:#f6f8fb; }
   .lh-pad { height:12px; }
   @media (max-width:640px) { .lh-bar { padding:12px 12px 0; } .lh-top { gap:8px; } .lh-gn { font-size:.9rem; } .lh-wb { font-size:.8rem; padding:4px 8px 5px; gap:4px; } .lh-bk { padding:7px 10px; } .lh-tabs button { flex-direction:column; gap:3px; font-size:.72rem; } }
+  /* LH-3: the old chip row never shows - the index and the room bar replace it */
+  #favSeg { display:none !important; }
 </style>
 </head>
 <body>
@@ -2715,6 +2717,7 @@ const LH_ROOMS_ = {
 const LH_GROUPS_ = [['What I read', 'books, articles, words', ['books', 'english', 'marathi']], ['What I watch & hear', 'screens, voices, songs', ['podcasts', 'movies', 'music']], ['What I learn', 'ideas I grow with', ['learning', 'lenses', 'wisdom']]];
 let libHome_ = (() => { try { const q = new URLSearchParams(location.search); const r = q.get('room'); if (r && LH_ROOMS_[r]) { activeSection = r; return false; } return !q.get('open'); } catch (e) { return true; } })();
 function lhIcon_(k) { const s = document.querySelector('#favSeg [data-sec="' + k + '"] svg'); return s ? s.outerHTML : ''; }
+let lhReady_ = false;   // LH-3: counts only once the library has loaded
 function lhCount_(k) { return rows.filter(r => secOf(r) === k && !((k === 'learning' || k === 'podcasts') && ldArch_(r))).length; }
 function lhGo_(k, push) {   // open a room (or the index with k = null)
   libHome_ = !k; if (k) { activeSection = k; activeType = null; activeTag = null; }
@@ -2729,7 +2732,7 @@ function lhPaint_() {   // called at the end of every render()
   if (!ix) { body.insertAdjacentHTML('afterbegin', '<div id="libIndex"></div><div id="libHead"></div>'); ix = el('libIndex'); hd = el('libHead'); }
   document.body.classList.toggle('lib-home', libHome_); document.body.classList.toggle('lib-room', !libHome_); lhBar_();
   if (libHome_) {
-    const card = k => { const R = LH_ROOMS_[k]; return '<button type="button" class="lh-c" data-room="' + k + '" style="--a:' + R.a + ';--bg:' + R.bg + '"><span class="ic">' + lhIcon_(k) + '</span><span class="nm"><small>My</small> ' + escHtml(R.n) + '</span><span class="ct">' + lhCount_(k) + ' KEPT</span></button>'; };
+    const card = k => { const R = LH_ROOMS_[k]; return '<button type="button" class="lh-c" data-room="' + k + '" style="--a:' + R.a + ';--bg:' + R.bg + '"><span class="ic">' + lhIcon_(k) + '</span><span class="nm"><small>My</small> ' + escHtml(R.n) + '</span><span class="ct">' + (lhReady_ ? lhCount_(k) + ' KEPT' : '&nbsp;') + '</span></button>'; };
     const F = LH_ROOMS_['all-time'];
     ix.innerHTML = '<div class="lh-ix"><button type="button" class="lh-stk" data-room="all-time" style="--a:' + F.a + '">' + lhIcon_('all-time') + ' My Favourites</button>'
       + LH_GROUPS_.map(g => '<div class="lh-g"><div class="lh-gl"><span class="gt">' + escHtml(g[0]) + '</span><span class="gd">' + escHtml(g[1]) + '</span></div><div class="lh-row">' + g[2].map(card).join('') + '</div></div>').join('') + '</div>'
@@ -2753,6 +2756,9 @@ function lhBar_() {   // LH-2 (M1): inside a room, My Why's bar - ← MY LIBRARY
     + (k === 'all-time' ? '' : '<button type="button" class="lh-wb">' + lhIcon_('all-time') + ' My Favourites</button>') + '</div>'
     + (g ? '<div class="lh-tabs">' + g[2].map(x => '<button type="button" data-rk="' + x + '" class="' + (x === k ? 'on' : '') + '" style="--a:' + LH_ROOMS_[x].a + '">' + lhIcon_(x) + '<span>' + escHtml(LH_ROOMS_[x].n) + '</span></button>').join('') + '</div>' : '<div class="lh-pad"></div>');
 }
+// LH-3 (4 Dec 2026): paint the index (or the room's bar and heading) at once, before the library has loaded - no flash of the old chip page
+(function lhEarly_() { const go = () => { try { lhPaint_(); } catch (e) { console.warn('LH early paint', e); } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0); })();
 function lhSearch_(q) {
   const box = el('lhRes'); if (!box) return; q = String(q || '').trim().toLowerCase();
   if (q.length < 2) { box.innerHTML = ''; return; }
@@ -3689,7 +3695,7 @@ async function loadRows() {
       if (error) throw error;
       data.push(...(d || [])); if (!d || d.length < PG) break;
     }
-    rows = data.map(r => ({ ...r, tags: parseTags(r.tags) }));
+    rows = data.map(r => ({ ...r, tags: parseTags(r.tags) })); lhReady_ = true;
     try { mbPendRetry_(); } catch (e) {}   // MB-26: anything this device could not save last time
     render(); mbMerge_();   // MB-2: the old My Books shelf joins Books, once
   if (ldOpenAfterLoad_) { const id = ldOpenAfterLoad_; ldOpenAfterLoad_ = null; const r0 = rows.find(x => String(x.id) === String(id)); if (r0) { activeSection = secOf(r0); libHome_ = false; render(); openReader(r0.id); } }
