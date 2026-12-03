@@ -8,6 +8,10 @@ Written August 2026.
 
 ---
 
+
+## MB-20 — Chapter "＋ ADD" fixed; long note goes last (3 Dec 2026)
+- Bug: in a book's Edit with no chapters, tapping "Chapters · nothing yet ＋ ADD" opened the add menu and the same tap closed it straight away (the click reached the page, which shuts open menus). Now the tap stops there; the menu stays and "Type or paste a chapter" opens a new chapter.
+- Book reading page order is now: Highlights → Chapters → Lived it → Margin quiz → The long note. Podcasts keep their old order.
 ## MB-19 — The long note heading matches the other parts (3 Dec 2026)
 - Book page (read + edit): "The long note" is no longer a white card with a coloured top bar. It now uses the same heading as Highlights / Chapters / Lived it — centred Fraunces 600, 1.45rem (1.3rem on phone), thin side rules in the book colour.
 - Word count and ▾ OPEN sit as one small centred line under it. Tap-to-open/fold unchanged. Podcasts untouched.
