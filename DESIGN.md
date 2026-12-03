@@ -19,6 +19,12 @@ Written August 2026.
 
 
 
+
+## LH-1 — My Library opens on an index like My Why; every room gets a heading (4 Dec 2026)
+- Opening My Library shows an index (the old chip row is gone): three groups with an italic label on the left and three room cards each - What I read (Books, English Reads, मराठी वाचन), What I watch & hear (Podcasts, Movies & Shows, Music), What I learn (Learning Diary, Lenses, Wisdom Library). Cards: icon in a soft circle, "My <room>" in the room's ink, "n KEPT". My Favourites is a lavender sticky note at the top right. Search all of My Library… under the groups lists matches from every room; tap one → its room and the entry open.
+- Each room opens with ← MY LIBRARY and a centred heading: MY LIBRARY / title / italic line / colour rule. Books: Every book I have lived with · read, marked, kept. English: Words worth keeping · articles I came back to. मराठी: माझ्या मनातलं मराठी · the Marathi that stayed with me. Podcasts: Voices worth a second listen · the episodes that stayed. Movies & Shows: Stories on screen · what I watched, and why it stayed. Music: The soundtrack of my days · songs I keep returning to. Learning Diary: What I learned · a diary of getting better. Lenses: Ways of seeing · the models I think with. Wisdom Library: Ideas that outlast me · timeless lines, kept close. Favourites: The links I come back to · my corner of the internet.
+- Hero line: "What I read, what I watch and hear, and what I learn."
+- Address: ?room=<key> opens a room directly; the browser Back returns to the index. ?open=<id> still opens an entry. On the index, Edit and Print hide (they belong to a room); Export and Sign out stay.
 ## MB-31 — Book pop-up (P2), bookcase without its box (B1), ❦ under the reading shelf (L1) (4 Dec 2026)
 - Tapping a book on the bookcase opens its spread as a pop-up in the middle of the screen (phone and desktop) over a dimmed page; the bookcase no longer moves. Closes with ×, a tap outside, or Esc; Continue reading / Open book notes close it first. The page behind doesn't scroll while it is open.
 - The bookcase has no cream box any more - piles stand on the page with their wooden bases, like My Reading Shelf.
