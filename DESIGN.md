@@ -18,6 +18,11 @@ Written August 2026.
 
 
 
+
+## MB-31 — Book pop-up (P2), bookcase without its box (B1), ❦ under the reading shelf (L1) (4 Dec 2026)
+- Tapping a book on the bookcase opens its spread as a pop-up in the middle of the screen (phone and desktop) over a dimmed page; the bookcase no longer moves. Closes with ×, a tap outside, or Esc; Continue reading / Open book notes close it first. The page behind doesn't scroll while it is open.
+- The bookcase has no cream box any more - piles stand on the page with their wooden bases, like My Reading Shelf.
+- Under My Reading Shelf: the long wooden ledge is replaced by a ❦ chapter-break ornament with hairlines fading out to each side.
 ## MB-29 + MB-30 — Spread buttons; reading shelf without a background (R1, 3 Dec 2026)
 - Open spread: the ✎ Edit button is gone (the notes page has Edit). "Open book page" is now "Open book notes →".
 - My Reading Shelf: no dark box any more - the covers stand on a wooden ledge like the bookcase below; label and progress in the page's own inks. The empty-shelf message is a quiet line.
