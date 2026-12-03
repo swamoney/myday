@@ -8,6 +8,12 @@ Written August 2026.
 
 ---
 
+## MB-13 · Fix: the pinned reading line shows on the Books card; "Open in book" leaves the card footer (3 Dec 2026)
+- favourites.html only.
+- **Shelf card:** `bkShelfLine_` now returns the line pinned as heading while reading (`mbHdOf_`) first. Before, the card kept showing the note's old 📌 / first ★ line even after a reading line was pinned (MB-12 only changed the book page).
+- **Card footer:** the "Open in book →" button is removed from the "marked while reading" cards; it lives in the ⋯ menu now (MB-12). The footer keeps the %, the HEADING LINE tag and ↗ Share (✕ Remove in Edit).
+- **Tested:** the shelf card changed from the note's line to the pinned "Save. Just save."; no Open-in-book buttons on the cards; the ⋯ menu still offers it. No errors.
+
 ## MB-12 · A quieter heading-line label (L-1); pin a line marked while reading as the heading from a ⋯ menu (P-3) (3 Dec 2026)
 - favourites.html only. **No SQL.**
 - **L-1:** in the heading editor, "— your 📌 heading line" (big italic, red pin) becomes `.mb-hdl`: a thin grey outline pin with **YOUR HEADING LINE** in small grey mono caps.
