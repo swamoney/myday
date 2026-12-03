@@ -22,6 +22,10 @@ Written August 2026.
 
 
 
+
+## LH-4 — Library index at My Why's exact sizes (4 Dec 2026)
+- Index now uses My Why's ix-X3 numbers: group column 150px, label 1.05rem italic / sub-label .48rem mono; cards 12px padding, radius 14, icon circle 38px (svg 18), name .72rem bold with "My" at 500 / 70%; 8px gaps, row max 560px; side margins 38px. Phone: icon 34px, name .66rem, card 10px padding. The sticky note is .85rem like My Whiteboard (on phone it sits on its own line above the first group).
+- The "n KEPT" counts are gone - My Why has none.
 ## LH-3 — No flash of the old Library page while loading (4 Dec 2026)
 - Bug: until the library had loaded, the old chip row and search showed for a few seconds before the new index appeared.
 - Now the index (or, with ?room=, the room's bar and heading) is painted as soon as the page opens; the counts fill in once the library has loaded. The old chip row is hidden for good.
