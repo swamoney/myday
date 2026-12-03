@@ -8,6 +8,20 @@ Written August 2026.
 
 ---
 
+## MB-6 · Reader: an open book on a desk (P-2), five highlighter colours (B), colour bar docked (S-2), phone selecting fixed (3 Dec 2026)
+- favourites.html only. **No SQL.**
+- **Highlighter (B).** Five colours, each clearly its own: yellow `#ffd43b`, red `#ff8787`, green `#69db7c`, blue `#74c0fc`, purple `#b197fc`.
+  - Rahul asked for red and yellow here. This is the **one place they are allowed**; the rest of the app keeps no red / no yellow.
+  - ✎ Note on a new selection uses yellow. MB-2's mint / sky / lilac show as green / blue / purple, so old highlights keep working.
+  - EPUB marks are drawn at 50% (42% at night). Book-page cards, the reader list and the PDF layer use the same colours.
+- **Page (P-2).** The reader is a wooden desk (`#6a5644 → #4a3b2e`; darker at night) with a paper sheet (`.mb-sheet`, which wraps `#mbPage`): faint grain, a soft drop shadow, and paper / sepia / night page colours (`MB_TH_.bg` is now the page).
+  - **Desktop ≥900px, EPUB:** two facing pages. epub.js uses `spread:'auto'`, `minSpreadWidth:760`. A shadowed spine runs down the middle, with page edges on both sides.
+  - **Phone:** one page with the spine shadow on its left.
+  - **PDF:** stays the printed page on the desk.
+- **Colour bar (S-2).** `.mb-pop` docks at the foot of the screen (centred, above the safe area) on phone and desktop, so it never sits over the words or under the phone's own Copy bubble. `mbPopAt_` ignores the selection's position.
+- **Fix: selecting on a phone.** The invisible tap strips over the left and right quarters of the page (`.mb-tap`) swallowed long-presses, so nearly half the page could not be selected. They are gone. A quick tap is now read from where it lands (`mbTapAt_`): the outer quarters turn the page and the middle shows the bar. This works for taps inside the EPUB (from the rendition's click) and for taps on the desk.
+  - **Tested:** the left edge of the text is now the book itself (`IFRAME`). Tapping the right edge turns the page; on desktop, two pages turn at a time.
+
 ## MB-5 · Pin and Continue reading get their own row, right corner (R-3) (3 Dec 2026)
 - favourites.html only. On a book page, the jump bar (`#bkSb`) holds only the section chips again (Highlights, Chapters, Long note, Margin quiz), and it is hidden as before when there's only one.
 - **New row:** `.mb-acts-r` (`mbActsRow_`) sits under the bar, right-aligned: **Pin to Reading now**, then the green **▶ Continue reading · EPUB · 61%**. A paper book shows the pin alone.
