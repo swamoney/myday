@@ -12,6 +12,13 @@ Written August 2026.
 
 
 
+
+## MB-24 — Page bookmarks (A); shelf mark is now an open book (S2); phone reader bar fixed (3 Dec 2026)
+- Reader: a ribbon on the top-right corner of the page (on the printed page itself for a PDF). Faint outline = not kept; tap → it drops in green ("Page bookmarked"); tap again to remove. Several bookmarks per book.
+- Saved in the book's lens as bm[] - {id, cfi (EPUB) or pg (PDF), pct, ch (chapter name / "Page N"), at} - so phone and desktop share them. An EPUB page shows the ribbon if any bookmark falls inside it.
+- ✎ panel: two tabs, BOOKMARKS n / HIGHLIGHTS n. Bookmark rows (in book order): chapter, % (and page for PDF), date; tap to jump, ✕ to remove.
+- Shelf mark (reader "On shelf ✓" and the book page button under the cover) changed from a bookmark shape to an open book, so the bookmark shape means only a page bookmark.
+- Fix: since MB-23 the phone reader bar pushed Aa off the screen. On phone the EPUB/PDF tag hides and "On shelf ✓" shows as the icon + ✓.
 ## MB-23 — Reader: straight to the book page; "On shelf ✓" readable (A + P1, 3 Dec 2026)
 - Reader top bar: a "▤ Book page" button sits beside "← Shelf" (icon only on phone). One tap closes the book and opens its book page. Hidden when you came from the book page, since Back already says "← Book page".
 - "On shelf ✓" was dark green on the wood desk - nearly invisible. Now soft mint glass: light mint text, faint mint fill and outline (same in night theme).

@@ -2303,6 +2303,21 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   #mbBkp[hidden] { display:none !important; }
   @media (max-width:640px) { #mbBkp .lb { display:none; } }
   .mb-rd .mb-pinb.on, .mb-rd[data-theme='night'] .mb-pinb.on { background:rgba(159,208,178,.22) !important; color:#d4f0df !important; border:1px solid rgba(159,208,178,.45) !important; }
+  /* ===== MB-24 (3 Dec 2026): page bookmarks (A) - ribbon on the page corner; Bookmarks / Highlights tabs in the ✎ panel; shelf mark = an open book (S2); phone reader bar trimmed so Aa fits ===== */
+  .mb-bmr { position:absolute; top:-4px; right:46px; width:24px; height:46px; border:0; padding:0; z-index:6; cursor:pointer; background:rgba(80,65,45,.07); clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%); box-shadow:inset 0 0 0 1.5px rgba(80,65,45,.3); transition:background .2s, height .2s; }
+  .mb-bmr:hover { background:rgba(60,114,89,.25); }
+  .mb-bmr.on { background:linear-gradient(90deg,#2c5a46,#3c7259 50%,#2c5a46); box-shadow:none; height:52px; }
+  .mb-rd[data-theme='night'] .mb-bmr:not(.on) { background:rgba(255,255,255,.06); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22); }
+  .mb-pw > .mb-bmr { top:-3px; right:22px; } .mb-pw { position:relative; }
+  @media (max-width:640px) { .mb-bmr { right:16px; width:20px; height:38px; } .mb-bmr.on { height:44px; } .mb-top .mb-badge { display:none; } #mbPinB .lb { display:none; } }
+  .mb-sdt { display:flex; gap:6px; margin-top:10px; }
+  .mb-sdt button { border:0; cursor:pointer; font:600 .56rem var(--mono); letter-spacing:.12em; padding:6px 12px; border-radius:99px; background:#eef1f5; color:#3d4a63; }
+  .mb-sdt button.on { background:#1d2b4a; color:#fff; }
+  .mb-bml { display:flex; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px solid #eef1f5; cursor:pointer; }
+  .mb-bml:hover { background:#f7f9fb; }
+  .mb-bml .rb { flex:0 0 12px; height:20px; background:#3c7259; clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%); }
+  .mb-bml .tx { flex:1; min-width:0; } .mb-bml .t { font:500 .92rem 'Fraunces',Georgia,serif; color:#1c2331; } .mb-bml .m { font:600 .55rem var(--mono); letter-spacing:.12em; color:#8a94a8; margin-top:2px; }
+  .mb-bml .mb-hlx { position:static; }
 </style>
 </head>
 <body>
@@ -7782,13 +7797,14 @@ function mbRdBuild_() {
     + '<div class="mb-aa" id="mbAaP"></div>'
     + '<div class="mb-stage" id="mbStage"><div class="mb-sheet" id="mbSheet"><div class="mb-page" id="mbPage"></div></div><div class="mb-load" id="mbLoad"></div></div>'
     + '<div class="mb-bot"><span class="mb-left" id="mbLeft"></span></div><div class="mb-line"><i id="mbLine"></i></div>'
-    + '<div class="mb-side" id="mbSide"><div class="mb-sd-h"><button type="button" class="mb-rx mb-sdx" id="mbSdX" aria-label="Close">✕</button><small>MY HIGHLIGHTS</small><b>In this book</b></div><div class="mb-sd-b" id="mbSdB"></div><div class="mb-sd-f"><button type="button" id="mbSdPg">See all on the book page →</button></div></div>'
+    + '<div class="mb-side" id="mbSide"><div class="mb-sd-h"><button type="button" class="mb-rx mb-sdx" id="mbSdX" aria-label="Close">✕</button><small>KEPT IN THIS BOOK</small><b>In this book</b><div class="mb-sdt" id="mbSdT"><button type="button" data-sdt="bm"></button><button type="button" data-sdt="hl"></button></div></div><div class="mb-sd-b" id="mbSdB"></div><div class="mb-sd-f"><button type="button" id="mbSdPg">See all on the book page →</button></div></div>'
     + '<div class="mb-pop" id="mbPop"></div></div>');
   el('mbBack').addEventListener('click', () => mbClose_());
   el('mbBkp').addEventListener('click', e => { e.stopPropagation(); const R = mbR_; if (!R) return; const id = R.r.id, fromPage = R.from === 'page'; mbClose_(); if (!fromPage) openReader(id); });   // MB-23 (A): straight to the book page
   el('mbAa').addEventListener('click', e => { e.stopPropagation(); mbPopOff_(); el('mbRd').classList.toggle('aa'); mbCalm_(); });
   el('mbHlB').addEventListener('click', e => { e.stopPropagation(); mbPopOff_(); el('mbRd').classList.remove('aa'); mbSideOn_(!el('mbSide').classList.contains('on')); });
   el('mbSdX').addEventListener('click', () => mbSideOn_(false));
+  el('mbSdT').addEventListener('click', e => { const b = e.target.closest('[data-sdt]'); if (!b || !mbR_) return; mbR_.sdt = b.dataset.sdt; mbSidePaint_(); });
   el('mbPinB').addEventListener('click', e => { e.stopPropagation(); if (mbR_) mbPin_(mbR_.r, !mbPinned_(mbR_.r)); });   // MB-4
   el('mbSdPg').addEventListener('click', () => { const R = mbR_; if (!R) return; const id = R.r.id, fromPage = R.from === 'page'; mbClose_(); if (!fromPage) openReader(id); });
   // MB-6: no more invisible tap strips over the page edges (they swallowed long-presses, so half the page could not be selected).
@@ -7957,7 +7973,7 @@ function mbEpubMoved_(loc) {
   const known = pct != null; if (!known) pct = L.pct || 0;
   const d = loc.start.displayed || {}, left = d.total ? Math.max(0, d.total - d.page) : null, end = !!loc.atEnd;
   mbLeft_((known ? Math.round(pct * 100) + '%' : '') + (known && left != null ? ' · ' : '') + (left == null ? '' : left === 0 ? 'last page of this chapter' : left + (left === 1 ? ' page' : ' pages') + ' left in this chapter'));
-  mbLine_(end ? 1 : pct);
+  mbLine_(end ? 1 : pct); R.loc = loc; mbBmPaint_();   // MB-24
   mbSave_(R.r, Object.assign({ pos: loc.start.cfi, pct: end ? 1 : pct }, end ? { done: true, pin: null } : {}));
 }
 /* PDF: the printed page as it is - zoom and page colour only */
@@ -7985,7 +8001,7 @@ async function mbPdfDraw_() {
   cv.width = off.width; cv.height = off.height; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
   pw.style.width = cw + 'px'; pw.style.height = ch + 'px';
   cv.getContext('2d').drawImage(off, 0, 0); box.scrollTop = 0; mbPopOff_();
-  mbPdfMarks_();
+  mbPdfMarks_(); mbBmPaint_();   // MB-24
   // the words as an invisible layer over the picture, so they can be selected and kept
   const tl = el('mbTl'); tl.innerHTML = ''; tl.style.setProperty('--scale-factor', sc);
   try { const tc = await pg.getTextContent(); if (mbR_ === R && R.page === n && R.lib.renderTextLayer) await R.lib.renderTextLayer({ textContentSource: tc, container: tl, viewport: vc, textDivs: [] }).promise; } catch (e) {}
@@ -8098,9 +8114,54 @@ function mbNote_(id) {
   setTimeout(() => el('mbNt').focus(), 50);
   el('mbNtOk').addEventListener('click', () => { h.note = el('mbNt').value.trim(); mbHlSave_(R.r, list); mbSheetClose_(); if (R.fmt === 'pdf') mbPdfMarks_(); toast(h.note ? 'Note kept' : 'Note cleared'); });
 }
+/* ---- MB-24 (3 Dec 2026): page bookmarks - a ribbon on the page corner (A); the list in the ✎ panel ---- */
+function mbBmOf_(r) { return (mbOf_(r).bm || []).slice(); }
+function mbBmHere_() {   // the bookmarks on the page you are looking at
+  const R = mbR_; if (!R) return [];
+  const L = mbBmOf_(R.r);
+  if (R.fmt === 'pdf') return L.filter(b => b.pg === R.page);
+  const loc = R.loc; if (!loc || !loc.start) return [];
+  let C = null; try { C = new window.ePub.CFI(); } catch (e) {}
+  return L.filter(b => { if (!b.cfi) return false; if (b.cfi === loc.start.cfi) return true;
+    try { return C && C.compare(b.cfi, loc.start.cfi) >= 0 && C.compare(b.cfi, loc.end.cfi) <= 0; } catch (e) { return false; } });
+}
+function mbBmPaint_() { const R = mbR_; if (!R) return; let b = el('mbBmr');
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'mb-bmr'; b.id = 'mbBmr'; b.addEventListener('click', e => { e.stopPropagation(); mbBmToggle_(); }); }
+  const home = R.fmt === 'pdf' ? el('mbPw') : el('mbSheet'); if (home && b.parentElement !== home) home.appendChild(b);   // a PDF: on the printed page itself
+  const on = mbBmHere_().length > 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove this bookmark' : 'Bookmark this page'); b.title = on ? 'Bookmarked - tap to remove' : 'Bookmark this page'; }
+function mbBmChap_() {
+  const R = mbR_; if (!R) return '';
+  if (R.fmt === 'pdf') return 'Page ' + R.page;
+  try { const h = R.loc.start.href, flat = []; const walk = a => (a || []).forEach(x => { flat.push(x); walk(x.subitems); }); walk(R.book.navigation.toc);
+    const it = flat.find(x => x.href && x.href.split('#')[0].split('/').pop() === String(h).split('#')[0].split('/').pop()); if (it && it.label) return it.label.trim(); } catch (e) {}
+  return '';
+}
+function mbBmToggle_() {
+  const R = mbR_; if (!R) return; const here = mbBmHere_(); let L = mbBmOf_(R.r);
+  if (here.length) { const ids = here.map(x => x.id); L = L.filter(x => !ids.includes(x.id)); mbSave_(R.r, { bm: L }, true); toast('Bookmark removed'); }
+  else {
+    const b = { id: 'b' + Date.now().toString(36), at: new Date().toISOString(), ch: mbBmChap_() };
+    if (R.fmt === 'pdf') { b.pg = R.page; b.pct = R.pages ? R.page / R.pages : 0; }
+    else { if (!R.loc || !R.loc.start) return; b.cfi = R.loc.start.cfi; b.pct = mbOf_(R.r).pct || 0; }
+    L.push(b); mbSave_(R.r, { bm: L }, true); toast('Page bookmarked');
+  }
+  mbBmPaint_(); if (el('mbSide').classList.contains('on')) mbSidePaint_();
+}
+function mbBmList_(box) {
+  const R = mbR_, L = mbBmOf_(R.r).sort((a, b) => (a.pct || 0) - (b.pct || 0));
+  const when = t => { try { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? 'TODAY' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }).toUpperCase(); } catch (e) { return ''; } };
+  box.innerHTML = L.length ? L.map(b => '<div class="mb-bml" data-bj="' + escHtml(b.id) + '" role="button" tabindex="0"><span class="rb" aria-hidden="true"></span><div class="tx"><div class="t">' + escHtml(b.ch || (b.pg ? 'Page ' + b.pg : 'Bookmark')) + '</div><div class="m">' + (b.pg ? 'PAGE ' + b.pg + ' · ' : '') + Math.round((b.pct || 0) * 100) + '% · ' + when(b.at) + '</div></div><button type="button" class="mb-hlx" data-bx="' + escHtml(b.id) + '" aria-label="Remove this bookmark">✕</button></div>').join('')
+    : '<div class="mb-sd-e">No bookmarks yet. Tap the ribbon at the top corner of a page to keep it.</div>';
+  box.querySelectorAll('[data-bx]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); mbSave_(R.r, { bm: mbBmOf_(R.r).filter(b => b.id !== x.dataset.bx) }, true); mbBmPaint_(); mbSidePaint_(); }));
+  box.querySelectorAll('[data-bj]').forEach(d => { const go = async () => { const b = mbBmOf_(R.r).find(x => x.id === d.dataset.bj); if (!b) return; mbSideOn_(false);
+      if (R.rend && b.cfi) { try { await R.rend.display(b.cfi); } catch (e) {} } else if (R.doc && b.pg) { if (R.page !== b.pg) { R.page = b.pg; await mbPdfDraw_(); } } };
+    d.addEventListener('click', go); d.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); });
+}
 function mbSideOn_(on) { const s = el('mbSide'); if (!s) return; s.classList.toggle('on', !!on); if (on) mbSidePaint_(); mbCalm_(); }
 function mbSidePaint_() {
   const R = mbR_, b = el('mbSdB'); if (!b || !R) return; const list = mbHlOf_(R.r);
+  const bms = mbBmOf_(R.r), T = el('mbSdT'); if (T) { T.querySelector('[data-sdt="bm"]').textContent = 'BOOKMARKS ' + bms.length; T.querySelector('[data-sdt="hl"]').textContent = 'HIGHLIGHTS ' + list.length; T.querySelectorAll('[data-sdt]').forEach(x => x.classList.toggle('on', x.dataset.sdt === (R.sdt || 'hl'))); }
+  if (R.sdt === 'bm') { mbBmList_(b); return; }   // MB-24
   b.innerHTML = list.length ? list.map(h => '<div class="mb-hl" data-hj="' + escHtml(h.id) + '"><button type="button" class="mb-hlx" data-hx="' + escHtml(h.id) + '" aria-label="Remove this highlight">\u2715</button><button type="button" class="mb-hlx mb-hls" data-hs="' + escHtml(h.id) + '" aria-label="Share this highlight">\u2197</button><q class="' + escHtml(h.c) + '">' + escHtml(h.text) + '</q>' + (h.note ? '<i>' + escHtml(h.note) + '</i>' : '') + '<small>' + (h.pg ? 'PAGE ' + h.pg : (h.pct || 0) + '%') + '</small></div>').join('')
     : '<div class="mb-sd-e">Nothing kept yet. Select words in the book to keep them.</div>';
   b.querySelectorAll('[data-hx]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); mbHlRemove_(R.r, [x.dataset.hx], 'list'); }));   // MB-7
@@ -8195,7 +8256,7 @@ function mbBooksHead_(list) {
 }
 // MB-4 (3 Dec 2026, P-3): Reading now shows only the books you pinned (lens.pin = when), newest pin first. A book with a file opens
 // the reader; a book on paper (no file) opens its page. Finishing a book unpins it. In Edit, a \u2715 on each cover unpins it here.
-const MB_PIN_ = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+const MB_PIN_ = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5c3.5-1 7-.5 10 1.5C15 4.5 18.5 4 22 5v14c-3.5-1-7-.5-10 1.5C9 18.5 5.5 18 2 19z"/><path d="M12 6.5v14"/></svg>';   // MB-24 (S2): an open book - the bookmark shape now means a page bookmark
 function mbPinned_(r) { return !!(secOf(r) === 'books' && mbOf_(r).pin); }
 function mbReadingNow_(list) {
   if (!rows.some(r => secOf(r) === 'books')) return '';
@@ -8210,7 +8271,7 @@ function mbReadingNow_(list) {
 }
 function mbPinBtn_(r) {   // MB-18 (S-1): a small round bookmark before the cover - filled green = on my reading shelf
   if (secOf(r) !== 'books') return ''; const on = mbPinned_(r), t = on ? 'On my reading shelf \u2014 tap to remove' : 'Keep on my reading shelf';
-  return '<button type="button" class="mb-pin2' + (on ? ' on' : '') + '" id="mbPin" aria-pressed="' + on + '" aria-label="' + t + '" title="' + t + '">' + (on ? MB_PIN_.replace('fill="none"', 'fill="currentColor"') : MB_PIN_) + '</button>';
+  return '<button type="button" class="mb-pin2' + (on ? ' on' : '') + '" id="mbPin" aria-pressed="' + on + '" aria-label="' + t + '" title="' + t + '">' + MB_PIN_ + '</button>';
 }
 // MB-5 (R-3): the book's two actions get their own row under the jump bar, at the right corner - Pin, then the green Continue
 function mbActsRow_(r) { return ''; }   // MB-10: the buttons moved into the heading (mbHcol_)
@@ -8223,7 +8284,7 @@ async function mbPin_(r, on) {
   if (activeSection === 'books') render();
 }
 function mbPinWire_(r) { const b = el('mbPin'); if (b) b.addEventListener('click', () => mbPin_(r, !mbPinned_(r))); }
-function mbPinPaint_() { const R = mbR_, b = el('mbPinB'); if (!b || !R) return; const on = mbPinned_(R.r); b.classList.toggle('on', on); b.innerHTML = MB_PIN_ + (on ? ' On shelf \u2713' : ' Keep'); b.setAttribute('aria-pressed', on); }
+function mbPinPaint_() { const R = mbR_, b = el('mbPinB'); if (!b || !R) return; const on = mbPinned_(R.r); b.classList.toggle('on', on); b.innerHTML = MB_PIN_ + '<span class="lb">' + (on ? ' On shelf' : ' Keep') + '</span>' + (on ? ' \u2713' : ''); b.setAttribute('aria-pressed', on); }
 function mbKick_(r) { return (mbHas_(r) ? ' <em class="mb-kk">· ▤ IN YOUR LIBRARY · ' + escHtml(String(mbOf_(r).fmt || '').toUpperCase()) + '</em>' : '') + (mbPinned_(r) ? ' <em class="mb-kk">· ◆ ON MY READING SHELF</em>' : ''); }   // MB-4: pinned mark
 function mbNoQ_(r) {
   const h = mbHlOf_(r)[0];
