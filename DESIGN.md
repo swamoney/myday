@@ -24,6 +24,10 @@ Written August 2026.
 
 
 
+
+## LH-6 — मराठी before English; new room headings (4 Dec 2026)
+- What I read order: Books · मराठी वाचन · English Reads (index cards and room tabs).
+- Headings: Books — My shelf, page by page · every book I opened and kept. English — Worth a second read · the articles I didn’t want to lose. Podcasts — Podcast notes · what I learned, episode by episode. Movies & Shows — Screen and stage · films, dramas, comedy, and live shows I loved. Music — Songs on repeat · the music I keep returning to.
 ## LH-5 — My Library in My Why's backgrounds (4 Dec 2026)
 - Behind the page: My Why's wash, linear-gradient(165deg,#fbfcfe,#e9eef6), fixed (was #E0E7F0 with a dot pattern).
 - The sheet (index and every room): linear-gradient(165deg,#f9fafc,#f2f4f9), no border, radius 22px, shadow 0 20px 50px rgba(20,30,60,.14) - as My Why's rooms. Room bar corners follow.
