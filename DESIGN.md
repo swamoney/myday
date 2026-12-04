@@ -32,6 +32,9 @@ Written August 2026.
 
 
 
+
+## HS-4 — Typed book highlights wear the "marked while reading" card (M1, 4 Dec 2026)
+- Book reading page: typed highlights are now the same cards as lines marked in the reader - white card, colour edge on the left in the line's colour, big coloured quote mark, the line in Fraunces, page number (gold ★ for starred), dark SHARE at the bottom right. Typed first, then "N MARKED WHILE READING" with the reader's cards; both groups 680px wide. Replaces the D2 ribbons (HS-3). Screen only - print keeps its cards.
 ## HS-3 — Book highlights as a clean numbered list (D2, 4 Dec 2026)
 - Book reading page: like the podcast track list - each highlight has a small bookmark ribbon in a deeper shade of its line colour with a white 01 / 02 / 03, the line in the book serif, the page number under it (gold ★ for starred), Share as a small pill, and a hairline between highlights. Replaces HS-1 BK2 / HS-2 (no left rule, no shade). Screen only - print keeps its cards.
 ## PD-11 — Episode number found in more title shapes (4 Dec 2026)
