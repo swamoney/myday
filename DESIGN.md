@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## FV-H / FV-K · My Favourites = phone home screen, eight kinds (5 Dec 2026, pick F1 + A, Course / Tool dropped)
+- Kinds (`LK_KINDS`, `LK_ORDER`, `LK_SAVE`): ♪ Music teal #2f6f73 · 🎙 Podcast & talk purple #6b5b95 (talks merged in) · Audiobook slate #5a6b8c · 📖 E-book green #35624d · 📰 Article forest #2E6640 · ✈ Travel sea-blue #2b7a9a · 🎬 Movie & doc plum #5b4a86 · 🔗 Link navy #2f5187. No red / yellow. `lkKindOf_` also reads talk / TED / lecture / interview → Podcast & talk; movie / film / documentary / doc / series → Movie & doc; travel / trip / vlog / tour → Travel; article / essay / blog / newsletter → Article. `lkGuess_` from links: Netflix / Prime / Hotstar / IMDb → Movie, Medium / Substack → Article, ted.com → Podcast & talk. Old "Podcast" favourites stay where they were.
+- Index: one soft home-screen panel, every favourite a rounded app icon in its kind colour (6 across, 3 on phone), name (2 lines max) and the app in small caps under it, ★ as a white corner badge, "▶ VIDEO" badge for YouTube / Netflix / Prime / Hotstar / Vimeo / TED links (not YouTube Music). Kind chips above filter; a colour key at the bottom like a dock. Tap / Enter opens the link.
+- Edit: a small ✎ on each icon opens "Edit favourite" (the same inline form - name, link, kind chips, Save, ⊘ delete) in a window.
+
 ## WL-V2 · Wisdom Library: no "Upload a saved page" bar (5 Dec 2026, fix)
 - The dashed "+ Upload a saved page (.html)" bar under the wax-seal line is removed; the ＋ at the top already opens the same .html picker (tested). The bar stays only on an empty shelf.
 
