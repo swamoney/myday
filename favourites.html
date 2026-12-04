@@ -3069,13 +3069,23 @@ let libHome_ = (() => { try { const q = new URLSearchParams(location.search); co
 function lhIcon_(k) { const s = document.querySelector('#favSeg [data-sec="' + k + '"] svg'); return s ? s.outerHTML : ''; }
 let lhReady_ = false;   // LH-3: counts only once the library has loaded
 function lhCount_(k) { return rows.filter(r => secOf(r) === k && !((k === 'learning' || k === 'podcasts') && ldArch_(r))).length; }
+// ED-1 (5 Dec 2026): Edit belongs to one room - moving to another room or the index turns it off (it used to follow you everywhere)
+function libEditOff_() {
+  if (!document.body.classList.contains('editing')) return;
+  document.body.classList.remove('editing');
+  const t = el('editToggleTop'); if (t) t.textContent = 'Edit';
+  const w = el('editWord'); if (w) w.textContent = 'Edit';
+  try { ldArView_ = false; } catch (e) {}
+  try { if (typeof pdSel_ !== 'undefined') pdSel_.clear(); pdArView_ = false; } catch (e) {}
+}
 function lhGo_(k, push) {   // open a room (or the index with k = null)
+  if (!k || k !== activeSection || libHome_) libEditOff_();   // ED-1
   libHome_ = !k; if (k) { activeSection = k; activeType = null; activeTag = null; }
   if (el('searchInput')) { el('searchInput').value = ''; searchTerm = ''; }
   try { const u = new URL(location.href); if (k) u.searchParams.set('room', k); else u.searchParams.delete('room'); u.searchParams.delete('open'); if (push) history.pushState({ room: k || null }, '', u); else history.replaceState({ room: k || null }, '', u); } catch (e) {}
   render(); window.scrollTo(0, 0);
 }
-window.addEventListener('popstate', () => { let k = null; try { k = new URLSearchParams(location.search).get('room'); } catch (e) {} if (k && !LH_ROOMS_[k]) k = null; if (typeof frId !== 'undefined' && frId) return; libHome_ = !k; if (k) activeSection = k; render(); });
+window.addEventListener('popstate', () => { let k = null; try { k = new URLSearchParams(location.search).get('room'); } catch (e) {} if (k && !LH_ROOMS_[k]) k = null; if (typeof frId !== 'undefined' && frId) return; if (!k || k !== activeSection) libEditOff_(); libHome_ = !k; if (k) activeSection = k; render(); });   // ED-1
 function lhPaint_() {   // called at the end of every render()
   const body = document.querySelector('.lib-body'); if (!body) return;
   let ix = el('libIndex'), hd = el('libHead');
@@ -4097,6 +4107,7 @@ function renderSectionNav() {
 (function wireSectionNav(){
   const seg = el('favSeg'); if (!seg) return;
   seg.querySelectorAll(':scope > span').forEach(s => s.addEventListener('click', () => {
+    if (s.dataset.sec !== activeSection) libEditOff_();   // ED-1
     activeSection = s.dataset.sec; activeType = null; activeTag = null;
     if (el('searchInput')) { el('searchInput').value = ''; searchTerm = ''; }
     render();

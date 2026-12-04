@@ -33,6 +33,9 @@ Written August 2026.
 
 
 
+## ED-1 · Edit stays in its own room (5 Dec 2026, fix)
+- Edit (body.editing) used to carry over to every room. `libEditOff_()` now turns it off (button back to "Edit", Learning / Podcast archive views and picks closed) whenever you open another room - room bar, index tiles, the old section chips, browser Back - or go back to the index. Re-opening the same room keeps it.
+
 ## LD-N1 · Learning Diary = one notebook page, numbered, no dates (5 Dec 2026, pick L1a)
 - `renderLearning_`: the framed cards and month dividers are gone. One cream page "My notebook" (handwritten title), a blue margin line, newest first; each learning on its own ruled line with a handwritten number (1. 2. 3.) in the margin, the heading (rich formatting kept), ★ in blue, its categories as a coloured dot + label at the right (phone: under the line). Category colours: 7 blues / greens / purple / teal in A–Z order (no gold).
 - Read: hover a line → ⤴ share (+ ✎) at its right. Edit: ⤴ hidden, "↓ Archive" and × under each line. Today's three, chips, search, Archive door, import / clear unchanged. Print: actions hidden, lines never split.
