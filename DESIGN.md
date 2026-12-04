@@ -33,6 +33,9 @@ Written August 2026.
 
 
 
+## LN-H5 · Lenses family headings = handwritten name in a coloured pill (5 Dec 2026, pick "H4 in an H2 pill")
+- The tiny "— THINKING · 10 —" caps are replaced: the family name in white Caveat handwriting (1.6rem) inside a filled pill of the family colour with a soft shadow, the count in a small translucent bubble. Prints in colour.
+
 ## LN-E1 · Lenses index = an eye chart (5 Dec 2026, pick G3)
 - `renderLenses_`: the five family lists become one white card like an optician's chart. Each family is a centred block "— THINKING · 10 —" with its names in the family colour (Thinking navy #2f5187, Decisions green #35624d, Biases purple #6b5b95, Systems forest #2E6640, Life teal #2f6f73 - no red / amber here). Size = how much it's yours: MINE 1.7rem bold, USING 1.3rem, LEARNING 1rem, DRAFT .88rem grey; within a family the order is mine → draft. "N×" uses as a small superscript. A key line at the bottom.
 - Hover shows the lens's one line + status; tap opens the lens. Status chips, search, ＋ and "write your own" unchanged. Phone: same chart, names wrap centred, bigger tap padding.
