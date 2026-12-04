@@ -2882,6 +2882,14 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .ln-eye .ln-ec sup { font:600 .5rem var(--mono); margin-left:2px; color:#7a8499; }
   .ln-eye .ln-eck { margin-top:18px; padding-top:10px; border-top:1px dashed #dde3ee; font-size:.5rem; letter-spacing:.14em; color:#7a8499; } .ln-eye .ln-eck i { font-style:normal; }
   @media (max-width:640px) { .ln-eye { padding:16px 12px 12px; } .ln-eye .ln-ecl { gap:6px 12px; } .ln-eye .ln-ec { padding:4px 4px; } .ln-eye .ln-ec.mine { font-size:1.4rem; } .ln-eye .ln-ec.using { font-size:1.12rem; } .ln-eye .ln-ec.draft { font-size:.9rem; } }
+  /* ===== LN-X1 (5 Dec 2026, D1): lens delete × (Edit only) and the add window's family pills ===== */
+  .ln-eye .ln-dx { display:none; place-items:center; width:15px; height:15px; border-radius:50%; background:#e4e8ef; color:#5a6478; font:600 9px/1 system-ui, sans-serif; margin-left:4px; vertical-align:super; cursor:pointer; transition:background .15s, color .15s; }
+  body.editing .ln-eye .ln-dx { display:inline-grid; } .ln-eye .ln-dx:hover { background:#3d4e6e; color:#fff; }
+  @media (max-width:640px) { .ln-eye .ln-dx { width:18px; height:18px; font-size:10px; } }
+  @media print { .ln-eye .ln-dx { display:none !important; } }
+  .ln-afam { display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 8px; }
+  .ln-afam button { font:400 1.25rem/1 'Caveat','Segoe Print',cursive; padding:4px 14px 5px; border-radius:999px; border:1.5px solid var(--f); color:var(--f); background:#fff; cursor:pointer; }
+  .ln-afam button.on { background:var(--f); color:#fff; }
 </style>
 </head>
 <body>
@@ -6087,31 +6095,55 @@ function renderLenses_(list, wrap) {
     if (!rs.length) return;
     ech += '<div class="ln-ecf" style="--f:' + (EC[f.k] || f.ink) + '"><div class="ln-echw"><span class="ln-ech">' + escHtml(f.lbl) + '<small class="mono">' + rs.length + '</small></span></div><div class="ln-ecl">'
       + rs.map(r => { const n = lnUses_(r).length, st = lnOf_(r).status || 'draft';
-          return '<button type="button" class="ln-ec ' + escHtml(st) + '" data-lnopen="' + escHtml(r.id) + '" title="' + escHtml((r.essence || '') + ' · ' + lnStLbl_(st)) + '">' + escHtml(r.title || '') + (n ? '<sup>' + n + '\u00D7</sup>' : '') + '</button>'; }).join('') + '</div></div>';
+          return '<button type="button" class="ln-ec ' + escHtml(st) + '" data-lnopen="' + escHtml(r.id) + '" title="' + escHtml((r.essence || '') + ' · ' + lnStLbl_(st)) + '">' + escHtml(r.title || '') + (n ? '<sup>' + n + '\u00D7</sup>' : '') + '<span class="ln-dx" data-lndel="' + escHtml(r.id) + '" role="button" tabindex="-1" aria-label="Delete this lens" title="Delete">\u00D7</span></button>'; }).join('') + '</div></div>';
   });
   if (ech) h += '<div class="ln-eye">' + ech + '<div class="ln-eck mono">BIGGEST = MINE · THEN USING · LEARNING · SMALL GREY = DRAFT · <i>N×</i> = TIMES USED</div></div>';
   if (!shown.length) h += '<div class="empty"><div class="small">Nothing under this filter or search.</div></div>';
-  wrap.innerHTML = h + lnOwnDoor_();
+  wrap.innerHTML = h;   // LN-X1: the "Write a lens of my own" bar is gone - ＋ opens a small window
   wrap.querySelectorAll('[data-lnst]').forEach(b => b.addEventListener('click', () => { lnStatus_ = b.dataset.lnst; render(); }));
-  wrap.querySelectorAll('[data-lnopen]').forEach(b => b.addEventListener('click', () => openLens(b.dataset.lnopen)));
-  el('lnPlus').addEventListener('click', () => { const i = el('lnOwnName'); if (i) { i.scrollIntoView({ behavior:'smooth', block:'center' }); i.focus(); } });
-  lnWireDoor_();
+  wrap.querySelectorAll('[data-lnopen]').forEach(b => b.addEventListener('click', e => { const d = e.target.closest('[data-lndel]'); if (d) { e.stopPropagation(); if (document.body.classList.contains('editing')) lnDelAsk_(d.dataset.lndel); return; } openLens(b.dataset.lnopen); }));
+  el('lnPlus').addEventListener('click', e => { e.stopPropagation(); lnAddOpen_(); });
 }
 function lnOwnDoor_() {
   return '<div class="ln-own"><span class="pl">+</span><input id="lnOwnName" type="text" maxlength="80" placeholder="Write a lens of my own \u2014 its name">'
     + '<select id="lnOwnFam" aria-label="Family">' + LN_FAM.map(f => '<option value="' + f.k + '">' + f.lbl + '</option>').join('') + '</select>'
     + '<button type="button" id="lnOwnGo">Add</button></div>';
 }
-function lnWireDoor_() {
-  const go = async () => {
-    const name = (el('lnOwnName').value || '').trim(); if (!name) { el('lnOwnName').focus(); return; }
-    if (lnByName_(name)) { toast('That lens is already on the shelf'); openLens(lnByName_(name).id); return; }
-    const rec = { user_id: userId, section: 'lenses', title: name, essence: '', category: el('lnOwnFam').value, note: '', url: '', source_url: '', type: '', tags: [],
+// ===== LN-X1 (5 Dec 2026, D1): ＋ opens "Write a lens of my own" (name + family pills); in Edit a small × after each name deletes (asks first) =====
+function lnAddOpen_() {
+  const ov = pdOv_('lnAddOv'), e = escHtml; let fam = 'th';
+  const EC = { th:'#2f5187', de:'#35624d', bi:'#6b5b95', sy:'#2E6640', li:'#2f6f73' };
+  ov.innerHTML = '<div class="bk-form"><div class="bk-fh">Write a lens of my own</div><div class="bk-fs mono">A WAY OF LOOKING YOU CAN PICK UP ON PURPOSE</div>' +
+    '<label class="mono">NAME</label><input type="text" id="lnAN" maxlength="80" placeholder="e.g. Inversion of control" style="width:100%;box-sizing:border-box">' +
+    '<label class="mono">FAMILY</label><div class="ln-afam">' + LN_FAM.map(f => '<button type="button" data-af="' + f.k + '" style="--f:' + (EC[f.k] || f.ink) + '"' + (f.k === fam ? ' class="on"' : '') + '>' + e(f.lbl) + '</button>').join('') + '</div>' +
+    '<div class="bk-acts"><span style="flex:1"></span><button type="button" id="lnANo">Cancel</button><button type="button" class="sv" id="lnAOk">Add &amp; open</button></div></div>';
+  ov.classList.remove('hidden');
+  const N = el('lnAN'); setTimeout(() => { try { N.focus(); } catch (x) {} }, 30);
+  const close = () => ov.classList.add('hidden');
+  ov.onclick = ev => { if (ev.target === ov) close(); };
+  ov.querySelectorAll('[data-af]').forEach(b => b.addEventListener('click', () => { fam = b.dataset.af; ov.querySelectorAll('[data-af]').forEach(x => x.classList.toggle('on', x === b)); }));
+  el('lnANo').addEventListener('click', close);
+  const go = async () => { const name = (N.value || '').trim(); if (!name) { N.focus(); return; } const b = el('lnAOk'); b.disabled = true; const ok = await lnCreate_(name, fam); b.disabled = false; if (ok) close(); };
+  el('lnAOk').addEventListener('click', go);
+  N.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } if (ev.key === 'Escape') close(); });
+}
+async function lnDelAsk_(id) {
+  const r = rows.find(x => String(x.id) === String(id)); if (!r) return;
+  if (!(await mbAsk_('Delete this lens?', '\u201C' + (r.title || '') + '\u201D and everything written on it go. This can\u2019t be undone.', 'Delete'))) return;
+  const { error } = await supa.from('bookmarks').delete().eq('id', r.id).eq('user_id', userId);
+  if (error) { toast('Could not delete'); return; }
+  rows = rows.filter(x => x.id !== r.id); render(); toast('Deleted');
+}
+async function lnCreate_(name, famKey) {
+    if (lnByName_(name)) { toast('That lens is already on the shelf'); openLens(lnByName_(name).id); return true; }
+    const rec = { user_id: userId, section: 'lenses', title: name, essence: '', category: famKey, note: '', url: '', source_url: '', type: '', tags: [],
       lens: { qs: [], ex: '', trap: '', rel: [], status: 'draft', uses: [], own: true }, updated_at: new Date().toISOString() };
     const { data, error } = await supa.from('bookmarks').insert(rec).select('*').single();
-    if (error || !data) { console.error(error); toast(/lens/i.test((error && error.message) || '') ? 'Run migrate_lenses.sql in Supabase first' : 'Could not add'); return; }
-    rows.unshift({ ...data, tags: parseTags(data.tags) }); render(); openLens(data.id); lnSetEdit_(true);
-  };
+    if (error || !data) { console.error(error); toast(/lens/i.test((error && error.message) || '') ? 'Run migrate_lenses.sql in Supabase first' : 'Could not add'); return false; }
+    rows.unshift({ ...data, tags: parseTags(data.tags) }); render(); openLens(data.id); lnSetEdit_(true); return true;
+}
+function lnWireDoor_() {   // the empty shelf still has the bar (no ＋ there)
+  const go = () => { const name = (el('lnOwnName').value || '').trim(); if (!name) { el('lnOwnName').focus(); return; } lnCreate_(name, el('lnOwnFam').value); };
   el('lnOwnGo').addEventListener('click', go);
   el('lnOwnName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
 }

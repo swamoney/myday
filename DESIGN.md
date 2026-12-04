@@ -33,6 +33,10 @@ Written August 2026.
 
 
 
+## LN-X1 · Lenses: ＋ opens "Write a lens of my own"; × deletes in Edit (5 Dec 2026, pick D1)
+- The dashed "Write a lens of my own — its name / family / Add" bar under the chart is gone (kept only on an empty shelf, where there is no ＋). ＋ opens a small window: NAME, FAMILY as five handwritten pills in their colours (tap one), "Add & open" → the lens opens in Edit as before; an existing name just opens that lens. `lnAddOpen_` / `lnCreate_`.
+- In Edit only, a small grey round × sits after each name in the eye chart (darkens on hover, a little bigger on phone); tap → "Delete this lens?" (asks first) → deleted, chart redraws, Edit stays on. Hidden in read mode and print. `lnDelAsk_`.
+
 ## LN-H5 · Lenses family headings = handwritten name in a coloured pill (5 Dec 2026, pick "H4 in an H2 pill")
 - The tiny "— THINKING · 10 —" caps are replaced: the family name in white Caveat handwriting (1.6rem) inside a filled pill of the family colour with a soft shadow, the count in a small translucent bubble. Prints in colour.
 
