@@ -33,6 +33,10 @@ Written August 2026.
 
 
 
+## LD-T1 · Today's three = three index cards side by side (5 Dec 2026, pick T1)
+- The gold stack with ‹ 1/3 › is replaced by all three at once: small cream ruled cards, slightly tilted, a colour band for the category (same 7 notebook inks), the learning (tap / Enter opens it), "21 days ago · never recalled" in grey italic, ✓ I KNEW IT. Remembered today → green ✓ stamp, card fades a little, button "KNEW IT TODAY". Header: "Today's three" handwritten, ✓ N OF 3, ↻ SHUFFLE. Phone: one under another.
+- Same recall logic (MyRecall); after a tick the three stay in view (no auto-advance).
+
 ## ED-1 · Edit stays in its own room (5 Dec 2026, fix)
 - Edit (body.editing) used to carry over to every room. `libEditOff_()` now turns it off (button back to "Edit", Learning / Podcast archive views and picks closed) whenever you open another room - room bar, index tiles, the old section chips, browser Back - or go back to the index. Re-opening the same room keeps it.
 
