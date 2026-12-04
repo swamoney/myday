@@ -33,6 +33,13 @@ Written August 2026.
 
 
 
+## PD-MD · Podcast notes from a Snipd .md file (4 Dec 2026)
+- Podcasts ＋ menu has a third option, "From a Snipd .md file" (between the PDF and Type it myself). It opens the same Review the snips sheet, with Keep / Takeaway / Skip and ★, duplicate check and Add-to-existing all as for PDFs.
+- `pdParseMd_` reads Snipd's Markdown export: Show, Episode title ("Episode | Guest" → guest), publish date, then each "### [mm:ss] ⭐️ Title" as a snip with its bullet points, ⭐ → ★, and the transcript fold (speaker + text from the blockquotes). Show notes are ignored.
+- One reader `pdRead_` for PDF and .md, so the PDF picker, "add more" on an episode and the many-files import also take .md files.
+- Fix: with no episode number, the year in "· Aug 2026" was being saved as "#2026" in the title; now only "#123" or a bare leading number counts.
+- Tested on the BigDeal / Seth Godin export: 17 snips, 7 ★, 17 transcripts, guest and date filled.
+
 ## HS-5 · Book highlights on a zig-zag timeline (4 Dec 2026, pick V1)
 - Book read page only (screen; print and Edit unchanged). A dashed line runs down the centre; highlight cards alternate left / right like the My Why bucket-list index, with pill corners facing the line.
 - A round double-ring stamp sits on the line for each card, number only: typed lines count 01, 02, 03… (CSS counter, shifts if a line is deleted); marked-while-reading lines show % read (or the PDF page number) from a new `data-p` on `.mb-rc`.

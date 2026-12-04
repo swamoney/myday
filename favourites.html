@@ -6442,19 +6442,22 @@ function pdMenuOpen_(btn) {
     '<button type="button" data-a="mpdf"><i>⇪</i><span><b>From a PDF</b><small>' + (activeSection === 'english' ? 'a saved article or a scan — read on your phone' : 'a scan or an old-font PDF — read on your phone') + '</small></span></button>' +
     '<button type="button" data-a="mimp"><i>⇣</i><span><b>Import articles</b><small>a ready file (.json) — e.g. from Claude</small></span></button>'   // MR-P1 / MR-I1
     : '<button type="button" data-a="pdf"><i>⇪</i><span><b>From a highlights PDF</b><small>the page is made for you</small></span></button>' +
+    '<button type="button" data-a="md"><i>⇣</i><span><b>From a Snipd .md file</b><small>the Markdown export — snips, ★ and transcripts</small></span></button>' +   // PD-MD
     '<button type="button" data-a="hand"><i>✎</i><span><b>Type it myself</b><small>show, episode, highlights</small></span></button>';
   const r = btn.getBoundingClientRect(), w = 260;
   m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.max(10, Math.min(window.innerWidth - w - 10, r.right - w)) + 'px';
   m.classList.remove('hidden');
   m.querySelector('[data-a=pdf]').addEventListener('click', () => { m.classList.add('hidden'); if (mr) mrAddOpen_(); else pdPickPdf_(); });
   m.querySelector('[data-a=hand]').addEventListener('click', () => { m.classList.add('hidden'); if (mr) mrAddOpen_('hand'); else pdAddOpen_(); });
+  if (!mr) m.querySelector('[data-a=md]').addEventListener('click', () => { m.classList.add('hidden'); pdPickPdf_(null, 'md'); });
   if (mr) { m.querySelector('[data-a=mpdf]').addEventListener('click', () => { m.classList.add('hidden'); mrPdfPick_(); });
     m.querySelector('[data-a=mimp]').addEventListener('click', () => { m.classList.add('hidden'); mrImpPick_(); }); }
 }
-function pdPickPdf_(into) {
+function pdPickPdf_(into, kind) {   // PD-MD: kind 'md' = a Snipd Markdown export; the PDF picker takes .md too
   let fi = el('pdFile');
-  if (!fi) { fi = document.createElement('input'); fi.type = 'file'; fi.id = 'pdFile'; fi.accept = 'application/pdf,.pdf'; fi.className = 'hidden'; document.body.appendChild(fi);
+  if (!fi) { fi = document.createElement('input'); fi.type = 'file'; fi.id = 'pdFile'; fi.className = 'hidden'; document.body.appendChild(fi);
     fi.addEventListener('change', () => { const fs = [...(fi.files || [])]; fi.value = ''; if (!fs.length) return; if (fs.length > 1 && !fi._into) pdMulti_(fs); else pdImport_(fs[0], fi._into || null); }); }
+  fi.accept = kind === 'md' ? '.md,.markdown,text/markdown,text/plain' : 'application/pdf,.pdf,.md,.markdown,text/markdown';
   fi._into = into || null; fi.multiple = !into; fi.click();
 }
 
@@ -6616,18 +6619,57 @@ function pdParseNotion_(title, L0) {
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-trt]'); if (!b) return; const card = b.closest('.hl'); if (!card) return; ev.stopPropagation();
   const f = card.querySelector('.pd-tr'), btn = card.querySelector('.pd-trb'); const open = f.classList.toggle('hidden') === false; btn.classList.toggle('hidden', open); if (!open) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, true);
+// ===== PD-MD (4 Dec 2026): Snipd's Markdown export (.md) - "# Episode", "## Episode metadata", "## Snips", then "### [mm:ss] ⭐️ Title", bullet points, a transcript fold =====
+function pdIsMd_(f) { return /\.(md|markdown)$/i.test(f.name) || f.type === 'text/markdown'; }
+function pdIsPdf_(f) { return /\.pdf$/i.test(f.name) || f.type === 'application/pdf'; }
+async function pdRead_(file) {   // one reader for both: returns the parsed episode
+  if (pdIsMd_(file)) { const t = await file.text(), R = pdParseMd_(t); R.pages = 0; R.md = true; R.chars = t.length; return R; }
+  const got = await pdLines_(await file.arrayBuffer()), R = pdParseAny_(got.title, got.lines); R.pages = got.pages; R.chars = got.lines.join('').length; return R;
+}
+function pdMdTxt_(h) { return String(h || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); }
+function pdParseMd_(text) {
+  const L = String(text || '').replace(/\r/g, '').split('\n');
+  const out = { show:'', ep:'', guest:'', no:'', date:'', snips:[], snipd:true };
+  const meta = k => { const m = L.map(x => x.match(new RegExp('^\\s*-\\s*' + k + ':\\s*(.+)$', 'i'))).find(Boolean); return m ? m[1].trim() : ''; };
+  let t = meta('Episode title') || ((L.find(x => /^#\s+/.test(x)) || '').replace(/^#\s+/, ''));
+  out.show = meta('Show');
+  const d = meta('Episode publish date').match(/(\d{4})-(\d{2})-(\d{2})/); if (d) out.date = d[0];
+  const bar = t.lastIndexOf(' | ');   // "Episode | Guest"
+  if (bar > -1) { const g = t.slice(bar + 3).trim(); if (g.length <= 48 && !/\d{2,}/.test(g)) { out.guest = g; t = t.slice(0, bar).trim(); } }
+  pdTitleBits_(out, t); if (!out.no) { const n = pdNum_(t)[1]; if (n) out.no = n; }
+  const e = escHtml; let s = null, inTr = false;
+  const end = () => { if (s) { s.title = s.title.replace(/[⭐️]/g, '').replace(/\s+/g, ' ').trim() || 'Snip'; out.snips.push(s); } s = null; inTr = false; };
+  const start = L.findIndex(x => /^##\s+Snips\b/i.test(x));
+  for (let k = start > -1 ? start + 1 : 0; k < L.length; k++) {
+    const x = L[k].trim(); if (!x) continue;
+    const h = x.match(/^###\s+(?:\[(\d{1,2}:\d{2}(?::\d{2})?)\]\s*)?(.*)$/);
+    if (h) { end(); s = { k: 'Snip', time: h[1] || '', title: h[2], pts: [], st: /⭐/.test(h[2]) }; continue; }
+    if (!s) continue;
+    if (/^####\s+.*Transcript/i.test(x)) { inTr = true; continue; }
+    if (/^---+$/.test(x) || /^Created with \[Snipd\]/i.test(x)) { end(); continue; }
+    if (inTr) {
+      const P = []; x.replace(/<blockquote>([\s\S]*?)<\/blockquote>/gi, (_, q) => { const m = q.match(/^\s*<b>([\s\S]*?)<\/b>([\s\S]*)$/i); P.push({ sp: m ? pdMdTxt_(m[1]) : '', t: pdMdTxt_(m ? m[2] : q) }); return ''; });
+      if (P.length) s.trHtml = (s.trHtml || '') + P.filter(p => p.t).map(p => '<p>' + (p.sp ? '<i>' + e(p.sp) + '</i> ' : '') + e(p.t) + '</p>').join('');
+      continue;
+    }
+    if (/^\[🎧/.test(x) || /^\*\*.*\*\*$/.test(x)) continue;   // "Play snip" link, the bold repeat of the title
+    const b = x.match(/^[-*]\s+(.*)$/); if (b) { s.pts.push(pdMdTxt_(b[1])); continue; }
+  }
+  end();
+  return out;
+}
 // ---- B1: review & save ----
 async function pdImport_(file, into, cb) {   // cb (PD-M2): called with true/false when a review opened from the many-PDFs sheet ends
-  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { toast('That is not a PDF'); return; }
+  if (!pdIsPdf_(file) && !pdIsMd_(file)) { toast('That is not a PDF or a .md file'); return; }
   const ov = pdOv_('pdRevOv');
   ov.innerHTML = '<div class="bk-form pd-rev"><div class="pd-drop"><div style="font-size:1.6rem">⏳</div><b>Reading ' + escHtml(file.name) + '…</b><small>finding the snips</small></div></div>';
   ov.classList.remove('hidden');
   let R;
-  try { const got = await pdLines_(await file.arrayBuffer()); R = pdParseAny_(got.title, got.lines); R.pages = got.pages; R.chars = got.lines.join('').length; }
+  try { R = await pdRead_(file); }
   catch (e) { console.error(e); ov.innerHTML = '<div class="bk-form pd-rev"><div class="pd-warn bad">Could not open this PDF' + (/load/.test(String(e && e.message)) ? ' — the PDF reader did not load (check the internet connection).' : '.') + '</div><div class="bk-acts"><span style="flex:1"></span><button type="button" id="pdX">Close</button></div></div>'; el('pdX').onclick = () => { ov.classList.add('hidden'); if (cb) cb(false); }; return; }
   if (!R.snips.length) {
     const scan = R.chars < 40;
-    ov.innerHTML = '<div class="bk-form pd-rev"><div class="pd-warn bad">' + (scan ? 'This PDF looks like a scan (pictures of text), so there is nothing to read.' : 'No snips found in this PDF. It reads Snipd “Your snips for…” emails saved as PDF.') + '</div>' +
+    ov.innerHTML = '<div class="bk-form pd-rev"><div class="pd-warn bad">' + (R.md ? 'No snips found in this .md file. It reads Snipd’s Markdown export (“## Snips”, then “### [time] Title”).' : scan ? 'This PDF looks like a scan (pictures of text), so there is nothing to read.' : 'No snips found in this PDF. It reads Snipd “Your snips for…” emails saved as PDF.') + '</div>' +
       '<div class="bk-acts"><span style="flex:1"></span><button type="button" id="pdX">Close</button>' + (into ? '' : '<button type="button" class="sv" id="pdHand">Type it in myself</button>') + '</div></div>';
     el('pdX').onclick = () => ov.classList.add('hidden'); if (el('pdHand')) el('pdHand').onclick = () => { ov.classList.add('hidden'); pdAddOpen_(); }; return;
   }
@@ -6644,7 +6686,7 @@ async function pdImport_(file, into, cb) {   // cb (PD-M2): called with true/fal
   const draw = () => {
     const kept = R.snips.filter(s => s.act === 'keep').length, tk = R.snips.filter(s => s.act === 'take').length, sk = R.snips.length - kept - tk;
     const F = (id, l, v, ph) => '<div><div class="l mono">' + l + '</div><input type="text" id="' + id + '" value="' + escHtml(v) + '" placeholder="' + ph + '" maxlength="200"' + (mode === 'add' ? ' disabled' : '') + '></div>';
-    let h = '<div class="bk-form pd-rev"><div class="bk-fh">' + (mode === 'add' ? 'Add snips to this episode' : 'Review the snips') + '</div><div class="bk-fs mono">' + escHtml(file.name) + ' · ' + R.pages + (R.pages === 1 ? ' PAGE' : ' PAGES') + (R.notion ? ' · NOTION EXPORT' + (R.snips.some(x => x.trHtml) ? ' · ' + R.snips.filter(x => x.trHtml).length + ' TRANSCRIPTS' : '') : R.ai ? ' · SNIPD AI NOTES' : R.snipd ? ' · SNIPD' : '') + '</div>';
+    let h = '<div class="bk-form pd-rev"><div class="bk-fh">' + (mode === 'add' ? 'Add snips to this episode' : 'Review the snips') + '</div><div class="bk-fs mono">' + escHtml(file.name) + (R.md ? ' · SNIPD MARKDOWN' + (R.snips.some(x => x.trHtml) ? ' · ' + R.snips.filter(x => x.trHtml).length + ' TRANSCRIPTS' : '') : ' · ' + R.pages + (R.pages === 1 ? ' PAGE' : ' PAGES')) + (R.md ? '' : R.notion ? ' · NOTION EXPORT' + (R.snips.some(x => x.trHtml) ? ' · ' + R.snips.filter(x => x.trHtml).length + ' TRANSCRIPTS' : '') : R.ai ? ' · SNIPD AI NOTES' : R.snipd ? ' · SNIPD' : '') + '</div>';
     if (mode === 'ask') h += '<div class="pd-warn"><b>Already on your shelf:</b> “' + escHtml(pdNum_(target.title)[0]) + '”. ' + (fresh ? 'This PDF has <b>' + fresh + ' new</b> snip' + (fresh === 1 ? '' : 's') + '.' : 'Nothing new in this PDF.') +
       '<div class="bk-acts" style="justify-content:flex-start;margin-top:8px">' + (fresh ? '<button type="button" class="sv" id="pdAskAdd">Add the ' + fresh + ' new</button>' : R.trOnly ? '<button type="button" class="sv" id="pdAskAdd">Add the transcripts</button>' : '') + '<button type="button" id="pdAskNew">Make a separate page</button></div></div>';
     h += '<div class="pd-found">' + F('pdS', 'SHOW', R.show, 'Which podcast?') + F('pdE', 'EPISODE', R.ep, 'Episode title') + F('pdG', 'GUEST', R.guest, 'Who was on it') + F('pdN', 'EP # · DATE', (R.no ? '#' + R.no : '') + (R.date ? (R.no ? ' · ' : '') + pdMon_(R.date) : ''), '#123') + '</div>';
@@ -6656,7 +6698,7 @@ async function pdImport_(file, into, cb) {   // cb (PD-M2): called with true/fal
       '<div class="ac"><button type="button" data-act="keep:' + i + '"' + (s.act === 'keep' ? ' class="on"' : '') + '>Keep</button><button type="button" data-act="take:' + i + '"' + (s.act === 'take' ? ' class="on t"' : ' class="t"') + '>Takeaway</button><button type="button" data-act="skip:' + i + '"' + (s.act === 'skip' ? ' class="on x"' : ' class="x"') + '>Skip</button></div></div>').join('');
     h += '</div><div class="pd-bar"><span>' + kept + ' highlight' + (kept === 1 ? '' : 's') + (tk ? ' · ' + tk + ' takeaway' + (tk === 1 ? '' : 's') : '') + (mode === 'new' || mode === 'ask' ? ' → new page' : ' → this page') + '</span><span style="flex:1"></span><button type="button" id="pdNo">Cancel</button><button type="button" class="sv" id="pdOk"' + (kept + tk ? '' : ' disabled') + '>' + (mode === 'add' ? 'Add to page' : 'Save page') + '</button></div></div>';
     ov.innerHTML = h;
-    const keepVals = () => { if (mode === 'add') return; R.show = el('pdS').value.trim(); R.ep = el('pdE').value.trim(); R.guest = el('pdG').value.trim(); const v = el('pdN').value; const n = v.match(/#?\s*(\d+)/); R.no = n ? n[1] : ''; };
+    const keepVals = () => { if (mode === 'add') return; R.show = el('pdS').value.trim(); R.ep = el('pdE').value.trim(); R.guest = el('pdG').value.trim(); const v = el('pdN').value; const n = v.match(/#\s*(\d+)/) || v.match(/^\s*(\d+)\s*(?:·|$)/); R.no = n ? n[1] : ''; };   // PD-MD: the year in "· Aug 2026" is not an episode number
     ov.querySelectorAll('[data-tt]').forEach(n => n.addEventListener('input', () => { R.snips[+n.dataset.tt].title = n.textContent.replace(/\s+/g, ' ').trim(); }));
     ov.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { keepVals(); const [a, i] = b.dataset.act.split(':'); R.snips[+i].act = a; draw(); }));
     ov.querySelectorAll('[data-star]').forEach(b => b.addEventListener('click', () => { keepVals(); const i = +b.dataset.star, on = !R.snips[i].star; R.snips[i].star = on;   /* HL-P1: ★ on as many as you like */ if (on && R.snips[i].act === 'skip') R.snips[i].act = 'keep'; draw(); }));
@@ -6672,15 +6714,15 @@ async function pdImport_(file, into, cb) {   // cb (PD-M2): called with true/fal
 // one button imports them all (every snip kept as a highlight), "Review ›" opens today's full review for that one.
 async function pdMulti_(files) {
   const ov = pdOv_('pdMulOv'), e = escHtml;
-  const pdfs = files.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
-  if (!pdfs.length) { toast('No PDFs in what you picked'); return; }
+  const pdfs = files.filter(f => pdIsPdf_(f) || pdIsMd_(f));
+  if (!pdfs.length) { toast('No PDFs or .md files in what you picked'); return; }
   const norm = t => String(t || '').toLowerCase().replace(/#\d+/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const L = [];
   ov.classList.remove('hidden');
   for (let i = 0; i < pdfs.length; i++) {
     ov.innerHTML = '<div class="bk-form pd-rev"><div class="pd-drop"><div style="font-size:1.6rem">⏳</div><b>Reading ' + (i + 1) + ' of ' + pdfs.length + '…</b><small>' + e(pdfs[i].name) + '</small></div></div>';
     const it = { file: pdfs[i], R: null, err: '', choice: 'new', target: null, fresh: 0, done: '' };
-    try { const got = await pdLines_(await pdfs[i].arrayBuffer()); it.R = pdParseAny_(got.title, got.lines); it.R.pages = got.pages; it.R.chars = got.lines.join('').length; }
+    try { it.R = await pdRead_(pdfs[i]); }
     catch (x) { console.error(x); it.err = /load/.test(String(x && x.message)) ? 'the PDF reader did not load' : 'could not open it'; }
     if (it.R && !it.R.snips.length) it.err = it.R.chars < 40 ? 'no snips found (a scan?)' : 'no snips found';
     if (!it.err) {
@@ -6702,7 +6744,7 @@ async function pdMulti_(files) {
   const draw = () => {
     const go = L.filter(it => !it.err && !it.done && it.choice !== 'skip'), snips = go.reduce((a, it) => a + (it.choice === 'add' ? it.fresh : kept(it)), 0);
     const total = L.filter(it => !it.err).reduce((a, it) => a + kept0(it), 0);
-    let h = '<div class="bk-form pd-rev pd-mul"><div class="bk-fh">Import ' + pdfs.length + ' PDFs</div><div class="bk-fs mono">' + total + ' SNIPS FOUND · ALL KEPT AS HIGHLIGHTS</div>';
+    let h = '<div class="bk-form pd-rev pd-mul"><div class="bk-fh">Import ' + pdfs.length + ' files</div><div class="bk-fs mono">' + total + ' SNIPS FOUND · ALL KEPT AS HIGHLIGHTS</div>';
     L.forEach((it, i) => {
       if (it.err) { h += '<div class="pm-r off"><div class="m"><b>' + e(it.file.name) + '</b><small class="bad">' + e(it.err) + ' — left out</small></div></div>'; return; }
       const R = it.R, sub = [R.show, R.no ? '#' + R.no : '', R.guest].filter(Boolean).map(e).join(' · ');
