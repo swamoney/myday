@@ -28,6 +28,11 @@ Written August 2026.
 
 
 
+
+## HS-1 — Every highlight shown, no stack (BK2 books, PD2 podcasts, 4 Dec 2026)
+- Reading page: the stack, ‹ n / N › and "See all" are gone - the full list always shows (screen only; Print keeps its card look from MB-22).
+- Books (BK2, a marked-up page): no cards - each line in the book's serif with a soft highlighter wash under the words in its colour, a thin colour rule at the left, then the page number (gold ★ for starred) and a small Share.
+- Podcasts (PD2, a track list): each snip a numbered track - a round 01 / 02 / 03 in its colour, bold title, points, then time · kind on its own line, 📚 Transcript (opens in place) and Share as small pills; a thin line between tracks; ★ snips keep their gold mark.
 ## PD-10 — A podcast's edit page = its reading page with quiet edit marks (E1, 4 Dec 2026)
 - Edit now uses the book's W-3 rules, scoped to podcasts: no boxes or corner brackets around parts; centred TRACK 01 / 02 / 03 headings with the sound-wave bars at the book's part size; centred sub-line; "+ Add a snip", "⇪ Add more from a PDF", "+ Add a takeaway", "+ Add something I changed" as quiet text on the right after the last item; My take quiet (dashed only on hover).
 - Snips keep the slim cards on the coloured rail with the subtle ☆ and 📌 (heading line) and the HEADING tag; tap a snip to edit it.
