@@ -2929,6 +2929,9 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .fv-home .fv-dk span i { display:inline-block; width:8px; height:8px; border-radius:3px; background:var(--k); margin-right:5px; }
   .fv-edf .fv-c { display:block; } .fv-edf .fv-c .door-form { flex-wrap:wrap; }
   @media (max-width:640px) { .fv-home .fv-g { grid-template-columns:repeat(3, minmax(0,1fr)); } .fv-home .fv-hs { padding:16px 10px; border-radius:20px; } .fv-home .fv-ic { width:56px; height:56px; font-size:1.35rem; } }
+  /* FV-P1: Keep a favourite window */
+  .fv-add input[type=text] { width:100%; box-sizing:border-box; } .fv-add .kp { margin:12px 0 6px; flex-wrap:wrap; }
+  .fv-add .fv-st { display:inline-flex; align-items:center; gap:6px; font-size:.58rem; font-weight:600; letter-spacing:.1em; color:#2F5A94; margin-right:auto; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -3905,6 +3908,7 @@ function _appendShelfDoor(wrap) {
 }
 function _openShelfDoor(ev) {
   const sec = activeSection;
+  if (sec === 'all-time') { if (ev && ev.stopPropagation) ev.stopPropagation(); fvAddOpen_(); return; }   // FV-P1: Keep a favourite is a window
   if (sec === 'books' && !mbNoteGo_) { if (ev && ev.stopPropagation) ev.stopPropagation(); mbChoice_(); return; }   // MB-2: upload the book, or write notes on one
   if (sec === 'learning') { ldNewOpen_(); return; }   // LD-W1: a new learning starts with the question
   if (sec === 'music') { muAddOpen_(null, 's'); return; }   // MU-1
@@ -4263,6 +4267,7 @@ function _wirePlus_() {
     if (activeSection === 'movies') { ev.stopPropagation(); mvAddOpen_(); return; }   // MV-1
     if (activeSection === 'music') { ev.stopPropagation(); muAddOpen_(null, 's'); return; }   // MU-1
     if (activeSection === 'learning') { ev.stopPropagation(); ldNewOpen_(); return; }   // LD-W1
+    if (activeSection === 'all-time') { ev.stopPropagation(); fvAddOpen_(); return; }   // FV-P1
     if (activeSection === 'mybooks') { ev.stopPropagation(); mbAddOpen_(); return; }   // MB-1
     const door = el('shelfDoor');
     if (door) { door.click(); const f = el('doorForm'); if (f && !f.classList.contains('hidden')) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -4404,7 +4409,33 @@ function render_() {
   wrap.querySelectorAll('.fv-ap .fv-ed').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation();
     const ov = pdOv_('fvEdOv'); ov.innerHTML = '<div class="bk-form fv-edf"><div class="bk-fh">Edit favourite</div><div class="fv-c" id="fvEdBox"></div><div class="bk-acts"><span style="flex:1"></span><button type="button" id="fvEdNo">Close</button></div></div>';
     ov.classList.remove('hidden'); el('fvEdNo').addEventListener('click', () => ov.classList.add('hidden')); _rowInlineEdit(el('fvEdBox'), btn.dataset.edit); }));
-  _appendShelfDoor(wrap);
+  if (!list.length) _appendShelfDoor(wrap);   // FV-P1: no "Keep a favourite" bar under the home screen - ＋ opens the window
+}
+// ===== FV-P1 (5 Dec 2026, K1): "Keep a favourite" as a window - LINK first (the kind is picked from it), NAME, the eight kind chips, ★ Star it, Keep =====
+function fvAddOpen_() {
+  const ov = pdOv_('fvAddOv');
+  ov.innerHTML = '<div class="bk-form fv-add"><div class="bk-fh">Keep a favourite</div><div class="bk-fs mono">MY CORNER OF THE INTERNET</div>' +
+    '<label class="mono">LINK</label><input type="text" inputmode="url" id="fvAU" placeholder="paste the link\u2026" maxlength="600">' +
+    '<label class="mono">NAME</label><input type="text" id="fvAT" placeholder="what is it?" maxlength="200">' +
+    lkPickerHtml_('other', false) +
+    '<div class="bk-acts"><label class="fv-st mono"><input type="checkbox" id="fvAS"> \u2605 STAR IT</label><button type="button" id="fvANo">Cancel</button><button type="button" class="sv" id="fvAOk">Keep</button></div></div>';
+  ov.classList.remove('hidden');
+  const U = el('fvAU'), T = el('fvAT'), box = ov.querySelector('.fv-add');
+  lkWirePicker_(box, U);
+  setTimeout(() => { try { U.focus(); } catch (e) {} }, 30);
+  const close = () => ov.classList.add('hidden');
+  el('fvANo').addEventListener('click', close);
+  const go = async () => {
+    const url = normalizeUrl(U.value || ''), title = (T.value || '').trim();
+    if (!url) { U.focus(); return; } if (!title) { T.focus(); return; }
+    const b = el('fvAOk'); b.disabled = true;
+    const kp = box.querySelector('.kp');
+    const record = { user_id: userId, title, section: 'all-time', url, source_url: '', type: LK_SAVE[kp ? kp.dataset.kp : 'other'] || '', tags: [], note: '', essence: '', favourite: !!el('fvAS').checked, updated_at: new Date().toISOString() };
+    try { const { error } = await supa.from('bookmarks').insert(record).select(); if (error) throw error; close(); toast('Kept'); await loadRows(); }
+    catch (e) { console.error(e); toast('Could not save'); b.disabled = false; }
+  };
+  el('fvAOk').addEventListener('click', go);
+  [U, T].forEach(x => x.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); if (x === U && !T.value.trim()) T.focus(); else go(); } if (ev.key === 'Escape') close(); }));
 }
 // LK-A: what kind a link is, read from the type you typed (Music / Podcast / Audiobook / E-book)
 var lkKind_ = 'all';

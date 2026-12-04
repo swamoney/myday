@@ -33,6 +33,9 @@ Written August 2026.
 
 
 
+## FV-P1 · "Keep a favourite" is a window (5 Dec 2026, pick K1)
+- The inline form and the "Keep a favourite" bar under the home screen are gone (bar only on an empty shelf). ＋ (and the bar) open `fvAddOpen_`: LINK first - the kind is picked from it ("✓ picked from the link — tap to change"), NAME, the eight kind chips, "★ STAR IT", Cancel / Keep. Enter in LINK moves to NAME; Enter in NAME keeps. Saves type, url, ★ as before.
+
 ## FV-H / FV-K · My Favourites = phone home screen, eight kinds (5 Dec 2026, pick F1 + A, Course / Tool dropped)
 - Kinds (`LK_KINDS`, `LK_ORDER`, `LK_SAVE`): ♪ Music teal #2f6f73 · 🎙 Podcast & talk purple #6b5b95 (talks merged in) · Audiobook slate #5a6b8c · 📖 E-book green #35624d · 📰 Article forest #2E6640 · ✈ Travel sea-blue #2b7a9a · 🎬 Movie & doc plum #5b4a86 · 🔗 Link navy #2f5187. No red / yellow. `lkKindOf_` also reads talk / TED / lecture / interview → Podcast & talk; movie / film / documentary / doc / series → Movie & doc; travel / trip / vlog / tour → Travel; article / essay / blog / newsletter → Article. `lkGuess_` from links: Netflix / Prime / Hotstar / IMDb → Movie, Medium / Substack → Article, ted.com → Podcast & talk. Old "Podcast" favourites stay where they were.
 - Index: one soft home-screen panel, every favourite a rounded app icon in its kind colour (6 across, 3 on phone), name (2 lines max) and the app in small caps under it, ★ as a white corner badge, "▶ VIDEO" badge for YouTube / Netflix / Prime / Hotstar / Vimeo / TED links (not YouTube Music). Kind chips above filter; a colour key at the bottom like a dock. Tap / Enter opens the link.
