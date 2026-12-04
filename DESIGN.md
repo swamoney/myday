@@ -33,6 +33,10 @@ Written August 2026.
 
 
 
+## WL-V1 · Wisdom Library = bucket-list line with wax seals (5 Dec 2026, pick V1)
+- The tinted note cards are replaced (Wisdom only; other "notes" shelves unchanged): a thin double rule down the centre like a manuscript margin, "❦ From the old books ❦" pill on it, cards alternating left / right (parchment #fffdf8, colour bar on top, pill corners toward the line, title in small capitals, summary in italic, "— WHOSE WORDS" in the card colour). On the line, a wax seal per page in its colour with a Roman numeral (any length; long ones get smaller). ☆/★ top-right (blue), ✎ on hover / in Edit. Order as before (★ first, then newest).
+- Tap a card (or Enter) opens the saved page; ＋ / "Upload a saved page" unchanged. Phone: line on the left, cards full width, smaller seals. Print: colours kept, ✎ hidden, a card never splits.
+
 ## LN-X1 · Lenses: ＋ opens "Write a lens of my own"; × deletes in Edit (5 Dec 2026, pick D1)
 - The dashed "Write a lens of my own — its name / family / Add" bar under the chart is gone (kept only on an empty shelf, where there is no ＋). ＋ opens a small window: NAME, FAMILY as five handwritten pills in their colours (tap one), "Add & open" → the lens opens in Edit as before; an existing name just opens that lens. `lnAddOpen_` / `lnCreate_`.
 - In Edit only, a small grey round × sits after each name in the eye chart (darkens on hover, a little bigger on phone); tap → "Delete this lens?" (asks first) → deleted, chart redraws, Edit stays on. Hidden in read mode and print. `lnDelAsk_`.
