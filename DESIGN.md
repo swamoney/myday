@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## MU-U1 · Music index: vinyl timeline for singles, record crate for playlists (5 Dec 2026, pick U1 + PC)
+- Singles: the My Why bucket-list zig-zag - dashed centre line, cards alternating left / right (colour bar on top, pill corners toward the line, name ★, singer in handwriting, tag chips, ▶). On the line, a small vinyl record per song with its number on the coloured label; "◉ SINGLES · N" pill on the line. All songs shown (the 7-song fold is gone). Phone: line on the left, cards full width.
+- Playlists: record sleeves (colour gradients, name, "SUBTITLE · APP", ▶) standing slightly tilted in a wooden crate labelled PLAYLISTS; hover lifts a sleeve; many playlists scroll sideways.
+- Tap a card / sleeve (or Enter) opens the link as before. Edit: ▲ ▼ ✎ on each card and sleeve, ▶ hidden, Add a song / Add a playlist rows as before. Seven-colour palette (blues / greens / purple / teal).
+
 ## MV-D1 · Movie dialogues = subtitles on screen, all shown (5 Dec 2026, pick M1)
 - "Dialogues I loved" is no longer a stack: every line is shown, each a dark cinema frame (#141a24, soft top glow) - "SCENE 01" top-left, ★ top-right when bookmarked, the line centred in white Newsreader like a subtitle, "— SPEAKER" below in a light tint of that speaker's ink, "⤴ Share" pill bottom-right (same share picture as before).
 - `mvDlSub_`; Edit unchanged (cards with ★ / 📌). Print: frames print dark (colours kept), Share hidden, a frame never splits across pages. Phone: smaller text, Share below the line.
