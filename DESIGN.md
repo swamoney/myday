@@ -27,6 +27,13 @@ Written August 2026.
 
 
 
+
+## PD-10 — A podcast's edit page = its reading page with quiet edit marks (E1, 4 Dec 2026)
+- Edit now uses the book's W-3 rules, scoped to podcasts: no boxes or corner brackets around parts; centred TRACK 01 / 02 / 03 headings with the sound-wave bars at the book's part size; centred sub-line; "+ Add a snip", "⇪ Add more from a PDF", "+ Add a takeaway", "+ Add something I changed" as quiet text on the right after the last item; My take quiet (dashed only on hover).
+- Snips keep the slim cards on the coloured rail with the subtle ☆ and 📌 (heading line) and the HEADING tag; tap a snip to edit it.
+- The square tile is replaced by the show's studio mic, name and #number (as on the reading page); under it "▶ Listen link ✎" (or "Add a listen link") jumps to the LINK box. The hero says "📌 PINNED AS HEADING LINE".
+- An empty part is one thin line: "My takeaways · nothing yet ＋ ADD" (tapping it adds, as the old button did).
+- The long note (reading and edit): centred heading at the part size with fading rules, no box (books' MB-19 / MB-21 now cover podcasts too).
 ## PD-9 + LH-8 — Podcasts as studio mics (Q1 + C3); मराठी heading; English boxes (4 Dec 2026)
 - Podcast index (not in Edit): one card per show, biggest first ("No show" last) - a studio microphone in the show's colour (12 muted inks, picked from the show name; no red/yellow) with the show's initials on the band, the show name and episode count; beside it the episodes as slim lines: tiny sound-wave mark, #number, title, ★ for favourites, snips, month. Newest 5 (in the chosen sort), then "+ N more episodes" / "↑ show fewer". The show chips are gone (the mics are the shows). Edit keeps today's tick / archive / delete list.
 - Episode page: the small square tile is replaced by the show's studio mic (bigger), the show name and a large #number under it; ▶ Listen is a full-width purple button under the mic (only when the episode has a listening link) - no longer a small link after the guest.
