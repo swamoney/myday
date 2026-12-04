@@ -33,6 +33,10 @@ Written August 2026.
 
 
 
+## BI-2 · Intro cards read pasted lines the usual ways (4 Dec 2026, fix)
+- A line like "Toru Watanabe (Narrator): The protagonist…" was shown whole as a giant bold name. `bkInParts_` now also reads "Name (Role): intro", "Name: intro", "Name (Role) — intro", strips bullets and ** marks; "Name — role — intro" still works.
+- Cards in Edit stay white (the general .tap hover grey no longer paints them).
+
 ## BI-1 · Book intro section - "Who's who" / "Big ideas" (4 Dec 2026, pick C1)
 - A new part on the book page, just before Chapters. Its name follows the book's Kind: Fiction → **Who's who** (main characters, initials badge SF/AF), otherwise → **Big ideas** (main concepts, 01/02 badge). Two-column cards (one on phone): round badge, name, small role in caps, a short intro. Six badge colours (blue / green / purple / teal family). Jump bar gets 👥 WHO'S WHO / 💭 BIG IDEAS. Empty = not shown; prints and exports like the rest.
 - Stored in the note as `<h3>Book intro</h3>` then one `<p>` per entry: `Name — role — short intro` (role optional; " - " is turned into " — "). The reader also accepts headings Who's who / The cast / Characters / Big ideas / Main concepts.

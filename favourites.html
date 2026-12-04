@@ -2734,7 +2734,7 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   /* ===== BI-1 (4 Dec 2026, C1): book intro cards - Who's who (fiction, initials badge) / Big ideas (non-fiction, 01 badge) ===== */
   .bkp .bi-g { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; max-width:760px; margin:8px auto 0; }
   .bkp .bi-c { background:#fff; border:1px solid #dde3ee; border-radius:14px; padding:16px 18px; display:grid; grid-template-columns:52px 1fr; grid-auto-rows:min-content; gap:3px 14px; box-shadow:0 4px 12px rgba(20,30,60,.04); text-align:left; break-inside:avoid; page-break-inside:avoid; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .bkp .bi-c.tap { cursor:pointer; } .bkp .bi-c.tap:hover { border-color:#b9c6dc; }
+  .bkp .bi-c.tap, .bkp .bkfr .bi-c.tap { cursor:pointer; background:#fff !important; color:inherit; font:inherit; } .bkp .bi-c.tap:hover { border-color:#b9c6dc; }   /* BI-2: Edit's .tap grey kept off the cards */
   .bkp .bi-mo { grid-row:1 / span 3; width:52px; height:52px; border-radius:50%; display:grid; place-items:center; font:600 1.05rem 'Fraunces',Georgia,serif; color:#fff; background:var(--k); letter-spacing:.02em; }
   .bkp .bi-nm { font:600 1.1rem/1.25 'Fraunces',Georgia,serif; color:#1d2b4a; align-self:center; }
   .bkp .bi-rl { font:600 .52rem var(--mono); letter-spacing:.16em; color:var(--k); text-transform:uppercase; }
@@ -4366,7 +4366,16 @@ const BK_SECS = [
 // ===== BI-1 (4 Dec 2026, C1): the book's intro - Fiction "Who's who" (main characters), Non-fiction "Big ideas" (main concepts) =====
 // One line each in the note under <h3>Book intro</h3>: "Name — role — short intro" (role optional). Cards: a round badge (initials / 01), name, role, intro.
 const BI_COL_ = ['#3D6A99', '#35624d', '#6b5b95', '#2f6f73', '#5a6b8c', '#4f7a5a'];
-function bkInParts_(t) { const p = String(t || '').split(/\s+[—–]\s+|\s+-\s+/).map(x => x.trim()).filter(Boolean); return p.length >= 3 ? [p[0], p[1], p.slice(2).join(' — ')] : p.length === 2 ? [p[0], '', p[1]] : [p[0] || '', '', '']; }
+function bkInParts_(t) {   // BI-2: also "Name (Role): intro", "Name: intro", "Name (Role) — intro" - the way notes are often pasted
+  const x = String(t || '').replace(/^[-•*·\s]+/, '').replace(/\*\*/g, '').trim();
+  const role = n => { const m = n.match(/^(.*?)\s*\(([^)]{1,40})\)\s*$/); return m ? [m[1].trim(), m[2].trim()] : [n, '']; };
+  const p = x.split(/\s+[—–]\s+|\s+-\s+/).map(y => y.trim()).filter(Boolean);
+  if (p.length >= 3) { const [n, r0] = role(p[0]); return [n, r0 || p[1], (r0 ? p.slice(1) : p.slice(2)).join(' — ')]; }
+  const c = x.match(/^([^:：]{1,70}?)\s*[:：]\s+([\s\S]+)$/);
+  if (c && (p.length < 2 || c[1].length < p[0].length)) { const [n, r0] = role(c[1].trim()); return [n, r0, c[2].trim()]; }
+  if (p.length === 2) { const [n, r0] = role(p[0]); return [n, r0, p[1]]; }
+  const [n, r0] = role(x); return [n, r0, ''];
+}
 function bkInName_(r) { return bkKind_(r) === 'f' ? ['Who’s who', 'PEOPLE · THE CAST', 'PERSON · THE CAST', 'Add a character'] : ['Big ideas', 'IDEAS · THE BOOK IN BRIEF', 'IDEA · THE BOOK IN BRIEF', 'Add an idea']; }
 function bkInCards_(r, list, tap) {
   const f = bkKind_(r) === 'f', e = escHtml;
