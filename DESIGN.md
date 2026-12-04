@@ -29,6 +29,9 @@ Written August 2026.
 
 
 
+
+## HS-2 — Book highlights without the highlighter shade (N1, 4 Dec 2026)
+- Book reading page: the soft colour wash under each highlight's words is gone; each line stays in the book's serif with its thin colour rule at the left, page number (gold ★ for starred) and Share. Podcasts unchanged.
 ## HS-1 — Every highlight shown, no stack (BK2 books, PD2 podcasts, 4 Dec 2026)
 - Reading page: the stack, ‹ n / N › and "See all" are gone - the full list always shows (screen only; Print keeps its card look from MB-22).
 - Books (BK2, a marked-up page): no cards - each line in the book's serif with a soft highlighter wash under the words in its colour, a thin colour rule at the left, then the page number (gold ★ for starred) and a small Share.
