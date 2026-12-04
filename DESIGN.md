@@ -33,6 +33,10 @@ Written August 2026.
 
 
 
+## LD-N1 · Learning Diary = one notebook page, numbered, no dates (5 Dec 2026, pick L1a)
+- `renderLearning_`: the framed cards and month dividers are gone. One cream page "My notebook" (handwritten title), a blue margin line, newest first; each learning on its own ruled line with a handwritten number (1. 2. 3.) in the margin, the heading (rich formatting kept), ★ in blue, its categories as a coloured dot + label at the right (phone: under the line). Category colours: 7 blues / greens / purple / teal in A–Z order (no gold).
+- Read: hover a line → ⤴ share (+ ✎) at its right. Edit: ⤴ hidden, "↓ Archive" and × under each line. Today's three, chips, search, Archive door, import / clear unchanged. Print: actions hidden, lines never split.
+
 ## MU-U1 · Music index: vinyl timeline for singles, record crate for playlists (5 Dec 2026, pick U1 + PC)
 - Singles: the My Why bucket-list zig-zag - dashed centre line, cards alternating left / right (colour bar on top, pill corners toward the line, name ★, singer in handwriting, tag chips, ▶). On the line, a small vinyl record per song with its number on the coloured label; "◉ SINGLES · N" pill on the line. All songs shown (the 7-song fold is gone). Phone: line on the left, cards full width.
 - Playlists: record sleeves (colour gradients, name, "SUBTITLE · APP", ▶) standing slightly tilted in a wooden crate labelled PLAYLISTS; hover lifts a sleeve; many playlists scroll sideways.
