@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## MV-D1 · Movie dialogues = subtitles on screen, all shown (5 Dec 2026, pick M1)
+- "Dialogues I loved" is no longer a stack: every line is shown, each a dark cinema frame (#141a24, soft top glow) - "SCENE 01" top-left, ★ top-right when bookmarked, the line centred in white Newsreader like a subtitle, "— SPEAKER" below in a light tint of that speaker's ink, "⤴ Share" pill bottom-right (same share picture as before).
+- `mvDlSub_`; Edit unchanged (cards with ★ / 📌). Print: frames print dark (colours kept), Share hidden, a frame never splits across pages. Phone: smaller text, Share below the line.
+
+## EN-C · English Reads index = a Contents page, newest first, no dates (5 Dec 2026, pick N3a)
+- `renderMr_` (English only): one white "Contents" box - numbered rows (01, 02… / 001 past 99) newest added first, "Title ★ ········ Author" (author in a colour picked from the source), the first line / my take in grey with "· N min" under it. No dates, no month groups, no Aa covers. ★ stays in place (no longer floats to the top).
+- Search, tag chips and author chips above work as before; tap a row → the article; ✎ appears on hover (faint, always there on phone). Phone: author under the title, the line clamped to 2 rows. Marathi keeps its cards.
+
 ## BI-4 · Intro first, as name chips (4 Dec 2026, pick O2)
 - Who's who / Big ideas is now the first section on the book page (I), then Highlights; jump bar and Edit follow (Edit: intro I, Highlights II, Chapters III, Lived it IV; pen-mode ＋ ADD lists it first).
 - Read page shows a centred row of pill chips (badge · name · ROLE); tap one → its full card opens below (tap again closes); "show all ▾ / hide all ▴" opens every card. Hint: "tap a name for their intro" (ideas: "tap an idea for its details").
