@@ -33,6 +33,9 @@ Written August 2026.
 
 
 
+## FV-H2 · No "▶ VIDEO" badge on favourites (5 Dec 2026, fix)
+- The small "▶ VIDEO" tag on YouTube / Netflix / Prime icons is removed; icons show only the kind glyph and ★.
+
 ## FV-P1 · "Keep a favourite" is a window (5 Dec 2026, pick K1)
 - The inline form and the "Keep a favourite" bar under the home screen are gone (bar only on an empty shelf). ＋ (and the bar) open `fvAddOpen_`: LINK first - the kind is picked from it ("✓ picked from the link — tap to change"), NAME, the eight kind chips, "★ STAR IT", Cancel / Keep. Enter in LINK moves to NAME; Enter in NAME keeps. Saves type, url, ★ as before.
 
