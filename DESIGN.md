@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## BI-3 · Intro Edit pop-up with separate boxes (4 Dec 2026, pick E1)
+- `bkInOpen_`: Fiction → NAME + ROLE (optional) side by side, INTRO below (stacked on phone). Non-fiction → IDEA, then DETAILS. Enter in a box moves to the intro. No name → asks for it; both empty → removes the entry. Delete asks first.
+- Still saved as one line, now "Name (Role) — intro" / "Idea — details"; old lines (any of the BI-2 shapes) open split into the right boxes.
+- Parser: an em dash " — " is the separator when present; a plain " - " only counts in older hand-typed lines, so "Lively - funny" in an intro stays whole. Em dashes typed inside an intro are saved as " – ".
+
 ## BI-2 · Intro cards read pasted lines the usual ways (4 Dec 2026, fix)
 - A line like "Toru Watanabe (Narrator): The protagonist…" was shown whole as a giant bold name. `bkInParts_` now also reads "Name (Role): intro", "Name: intro", "Name (Role) — intro", strips bullets and ** marks; "Name — role — intro" still works.
 - Cards in Edit stay white (the general .tap hover grey no longer paints them).

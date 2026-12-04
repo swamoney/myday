@@ -2740,6 +2740,10 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .bkp .bi-rl { font:600 .52rem var(--mono); letter-spacing:.16em; color:var(--k); text-transform:uppercase; }
   .bkp .bi-ds { font:400 .95rem/1.5 'Newsreader',Georgia,serif; color:#4a5570; margin-top:3px; }
   @media (max-width:640px) { .bkp .bi-g { grid-template-columns:1fr; } .bkp .bi-c { grid-template-columns:44px 1fr; padding:14px 16px; } .bkp .bi-mo { width:44px; height:44px; font-size:.92rem; } }
+  /* BI-3: the intro pop-up - name + role side by side, intro below (stacked on phone) */
+  .bk-form .bi-r2 { display:grid; grid-template-columns:1.4fr 1fr; gap:12px; align-items:end; } .bk-form .bi-r2 > div { min-width:0; } .bk-form .bi-r2 input { width:100%; box-sizing:border-box; }
+  .bk-form input#biN { width:100%; box-sizing:border-box; }
+  @media (max-width:640px) { .bk-form .bi-r2 { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -4369,7 +4373,7 @@ const BI_COL_ = ['#3D6A99', '#35624d', '#6b5b95', '#2f6f73', '#5a6b8c', '#4f7a5a
 function bkInParts_(t) {   // BI-2: also "Name (Role): intro", "Name: intro", "Name (Role) — intro" - the way notes are often pasted
   const x = String(t || '').replace(/^[-•*·\s]+/, '').replace(/\*\*/g, '').trim();
   const role = n => { const m = n.match(/^(.*?)\s*\(([^)]{1,40})\)\s*$/); return m ? [m[1].trim(), m[2].trim()] : [n, '']; };
-  const p = x.split(/\s+[—–]\s+|\s+-\s+/).map(y => y.trim()).filter(Boolean);
+  let p = x.split(/\s+—\s+/).map(y => y.trim()).filter(Boolean); if (p.length < 2) p = x.split(/\s+[–-]\s+/).map(y => y.trim()).filter(Boolean);   // an em dash is the separator when there is one; a plain " - " only in older hand-typed lines
   if (p.length >= 3) { const [n, r0] = role(p[0]); return [n, r0 || p[1], (r0 ? p.slice(1) : p.slice(2)).join(' — ')]; }
   const c = x.match(/^([^:：]{1,70}?)\s*[:：]\s+([\s\S]+)$/);
   if (c && (p.length < 2 || c[1].length < p[0].length)) { const [n, r0] = role(c[1].trim()); return [n, r0, c[2].trim()]; }
@@ -5036,6 +5040,7 @@ function bkItemOpen_(K, i, r, pg) {
   if (isMv_(r)) return mvItemOpen_(K, i, r, pg);   // MV-1
   if (K === 'hl' && isPod_(r)) return pdItemOpen_(i, r, pg);   // PD-1: a snip has a kind, a title and points
   if (K === 'hl') return bkHlOpen_(i, r, pg);   // BK-G1: paragraphs and lists
+  if (K === 'in') return bkInOpen_(i, r, pg);   // BI-3: separate boxes
   let ov = el('bkItemOv');
   if (!ov) { ov = document.createElement('div'); ov.id = 'bkItemOv'; ov.className = 'bk-ov'; document.body.appendChild(ov); }
   const E = bkEd_, isNew = i < 0, e = escHtml;
@@ -5070,6 +5075,35 @@ function bkItemOpen_(K, i, r, pg) {
     if (isNew) E[K].push(...items); else E[K].splice(i, 1, ...items);
     scheduleFrSave(); close(); bkRenderEdit_(r, pg);
   });
+}
+// ===== BI-3 (4 Dec 2026, E1): the intro's Edit pop-up - separate boxes. Fiction: NAME + ROLE (optional), INTRO. Non-fiction: IDEA, DETAILS.
+// Saved as before, one line: "Name (Role) — intro" / "Idea — details", so old lines open split into the right boxes.
+function bkInOpen_(i, r, pg) {
+  let ov = el('bkItemOv');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'bkItemOv'; ov.className = 'bk-ov'; document.body.appendChild(ov); }
+  const E = bkEd_; if (!E.in) E.in = []; const isNew = i < 0, e = escHtml, f = bkKind_(r) === 'f';
+  const [nm, rl, ds] = isNew ? ['', '', ''] : bkInParts_(E.in[i]);
+  ov.innerHTML = '<div class="bk-form"><div class="bk-fh">' + (isNew ? (f ? 'Add a character' : 'Add a big idea') : (f ? 'Edit character' : 'Edit big idea')) + '</div><div class="bk-fs mono">' + (f ? 'WHO’S WHO' : 'BIG IDEAS') + '</div>' +
+    (f ? '<div class="bk-r2 bi-r2"><div><label class="mono">NAME</label><input type="text" id="biN" maxlength="80" value="' + e(nm) + '" placeholder="e.g. Atticus Finch"></div><div><label class="mono">ROLE (OPTIONAL)</label><input type="text" id="biR" maxlength="40" value="' + e(rl) + '" placeholder="e.g. narrator, her father"></div></div>' +
+         '<label class="mono">INTRO</label><textarea id="biD" rows="4" placeholder="who they are, in a line or two">' + e(ds) + '</textarea>'
+       : '<label class="mono">IDEA</label><input type="text" id="biN" maxlength="100" value="' + e(nm) + '" placeholder="e.g. Room for error">' +
+         '<label class="mono">DETAILS</label><textarea id="biD" rows="4" placeholder="what it means, in a line or two">' + e(rl ? '(' + rl + ') ' + ds : ds) + '</textarea>') +
+    '<div class="bk-acts">' + (isNew ? '' : '<button type="button" class="dl" id="bkItDel">Delete</button>') + '<span style="flex:1"></span><button type="button" id="bkItNo">Cancel</button><button type="button" class="sv" id="bkItOk">Save</button></div></div>';
+  ov.classList.remove('hidden');
+  const N = el('biN'); N.focus(); N.setSelectionRange(N.value.length, N.value.length);
+  const close = () => ov.classList.add('hidden');
+  el('bkItNo').addEventListener('click', close);
+  ov.onclick = ev => { if (ev.target === ov) close(); };
+  if (!isNew) el('bkItDel').addEventListener('click', async () => { if (!(await mbAsk_(f ? 'Delete this character?' : 'Delete this idea?', 'It goes from your note. This can\u2019t be undone.', 'Delete'))) return; E.in.splice(i, 1); scheduleFrSave(); close(); bkRenderEdit_(r, pg); });
+  el('bkItOk').addEventListener('click', () => {
+    const one = v => String(v || '').replace(/\s+/g, ' ').replace(/\s+[—–-]\s+/g, ', ').trim();
+    const n = one(N.value).replace(/[()]/g, ''), ro = f ? one(el('biR').value).replace(/[()]/g, '') : '', d = String(el('biD').value || '').replace(/\s+/g, ' ').replace(/\s+—\s+/g, ' – ').trim();   // the intro's own dashes never split it
+    if (!n) { if (!d) { if (!isNew) { E.in.splice(i, 1); scheduleFrSave(); } close(); bkRenderEdit_(r, pg); return; } N.focus(); toast(f ? 'Add the name' : 'Add the idea'); return; }
+    const line = n + (ro ? ' (' + ro + ')' : '') + (d ? ' — ' + d : '');
+    if (isNew) E.in.push(line); else E.in.splice(i, 1, line);
+    scheduleFrSave(); close(); bkRenderEdit_(r, pg);
+  });
+  [N, f ? el('biR') : null].filter(Boolean).forEach(x => x.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); el('biD').focus(); } }));
 }
 // BP-C2: Add a book - its own window, like Add someone; kind is required (it sets the cover colour)
 function bkAddOpen_() {
