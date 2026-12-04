@@ -33,6 +33,9 @@ Written August 2026.
 
 
 
+## WL-V2 · Wisdom Library: no "Upload a saved page" bar (5 Dec 2026, fix)
+- The dashed "+ Upload a saved page (.html)" bar under the wax-seal line is removed; the ＋ at the top already opens the same .html picker (tested). The bar stays only on an empty shelf.
+
 ## WL-V1 · Wisdom Library = bucket-list line with wax seals (5 Dec 2026, pick V1)
 - The tinted note cards are replaced (Wisdom only; other "notes" shelves unchanged): a thin double rule down the centre like a manuscript margin, "❦ From the old books ❦" pill on it, cards alternating left / right (parchment #fffdf8, colour bar on top, pill corners toward the line, title in small capitals, summary in italic, "— WHOSE WORDS" in the card colour). On the line, a wax seal per page in its colour with a Roman numeral (any length; long ones get smaller). ☆/★ top-right (blue), ✎ on hover / in Edit. Order as before (★ first, then newest).
 - Tap a card (or Enter) opens the saved page; ＋ / "Upload a saved page" unchanged. Phone: line on the left, cards full width, smaller seals. Print: colours kept, ✎ hidden, a card never splits.
