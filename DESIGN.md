@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## BI-1 · Book intro section - "Who's who" / "Big ideas" (4 Dec 2026, pick C1)
+- A new part on the book page, just before Chapters. Its name follows the book's Kind: Fiction → **Who's who** (main characters, initials badge SF/AF), otherwise → **Big ideas** (main concepts, 01/02 badge). Two-column cards (one on phone): round badge, name, small role in caps, a short intro. Six badge colours (blue / green / purple / teal family). Jump bar gets 👥 WHO'S WHO / 💭 BIG IDEAS. Empty = not shown; prints and exports like the rest.
+- Stored in the note as `<h3>Book intro</h3>` then one `<p>` per entry: `Name — role — short intro` (role optional; " - " is turned into " — "). The reader also accepts headings Who's who / The cast / Characters / Big ideas / Main concepts.
+- Edit: its own frame (II) with ＋ Add a character / Add a big idea, tap a card to edit or delete; several lines at once add several. Chapters became III and Lived it IV in Edit. In the pen-per-part Edit it has its own ✎ and a ＋ ADD chip.
+- Safety: every place that rebuilds the note (edit split, takeaways move, podcast add-to-existing, podcast edit) carries the intro along, so nothing drops it; W-3 Edit finds each part by its ＋ button, not by position.
+
+## LB-1 / LB-2 · Bookcase opens the book notes directly; "continue reading ›" under the cover (4 Dec 2026)
+- LB-1: tapping a book on the bookcase now opens its book notes page straight away; the centred pop-up (MB-31) is no longer used.
+- LB-2: under the cover's ▶ ── % reading line, a small italic "continue reading ›" (or "start reading" / "read again"), right-aligned in soft green; underlines on hover; hidden in print. The whole line still opens the reader.
+
 ## PH-1 · Podcast pinned line = "on air" panel, tap to jump (4 Dec 2026, pick H1)
 - The 📌 heading line on a podcast page is now a deep purple panel (#3b2f63→#5b4a86): green live dot + "PINNED · ON AIR · KIND", the line large in white Fraunces, its first point in italic, a white waveform, "SEE THE SNIP ↓" top-right (below the line on phone, hidden in print).
 - Tap / Enter → `pdPinGo_` scrolls to that snip in the Highlights track list (visible match by title) and flashes it lilac for ~2s. Replaces the old mic-disc `.hero` (class now `.pdpin`).
