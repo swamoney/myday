@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## BI-4 · Intro first, as name chips (4 Dec 2026, pick O2)
+- Who's who / Big ideas is now the first section on the book page (I), then Highlights; jump bar and Edit follow (Edit: intro I, Highlights II, Chapters III, Lived it IV; pen-mode ＋ ADD lists it first).
+- Read page shows a centred row of pill chips (badge · name · ROLE); tap one → its full card opens below (tap again closes); "show all ▾ / hide all ▴" opens every card. Hint: "tap a name for their intro" (ideas: "tap an idea for its details").
+- Print shows every full card (chips and hint hidden). Edit keeps the full cards so they can be tapped to edit.
+
 ## BI-3 · Intro Edit pop-up with separate boxes (4 Dec 2026, pick E1)
 - `bkInOpen_`: Fiction → NAME + ROLE (optional) side by side, INTRO below (stacked on phone). Non-fiction → IDEA, then DETAILS. Enter in a box moves to the intro. No name → asks for it; both empty → removes the entry. Delete asks first.
 - Still saved as one line, now "Name (Role) — intro" / "Idea — details"; old lines (any of the BI-2 shapes) open split into the right boxes.

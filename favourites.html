@@ -2744,6 +2744,23 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .bk-form .bi-r2 { display:grid; grid-template-columns:1.4fr 1fr; gap:12px; align-items:end; } .bk-form .bi-r2 > div { min-width:0; } .bk-form .bi-r2 input { width:100%; box-sizing:border-box; }
   .bk-form input#biN { width:100%; box-sizing:border-box; }
   @media (max-width:640px) { .bk-form .bi-r2 { grid-template-columns:1fr; } }
+  /* ===== BI-4 (4 Dec 2026, O2): the intro is the first section, as a row of name chips; tap one for its card, "show all" opens every card; print shows all cards ===== */
+  .bkp .bi-o2 .bi-chips { display:flex; flex-wrap:wrap; gap:10px 12px; justify-content:center; max-width:780px; margin:6px auto 0; }
+  .bkp .bi-ch { all:unset; box-sizing:border-box; display:inline-flex; align-items:center; gap:9px; padding:5px 14px 5px 5px; border:1px solid #dde3ee; border-radius:999px; background:#fff; cursor:pointer; transition:border-color .15s, background .15s, box-shadow .15s; }
+  .bkp .bi-ch:hover { border-color:var(--k); }
+  .bkp .bi-ch:focus-visible { outline:2px solid var(--k); outline-offset:2px; }
+  .bkp .bi-ch.on { border-color:var(--k); background:color-mix(in srgb, var(--k) 8%, #fff); box-shadow:0 0 0 1px var(--k); }
+  .bkp .bi-ch .bi-mo { grid-row:auto; width:32px; height:32px; font-size:.74rem; flex:none; }
+  .bkp .bi-ch b { font:600 .98rem/1.2 'Fraunces',Georgia,serif; color:#1d2b4a; }
+  .bkp .bi-ch i { font:600 .5rem var(--mono); font-style:normal; letter-spacing:.14em; text-transform:uppercase; color:var(--k); }
+  .bkp .bi-o2 .bi-det { max-width:760px; margin:14px auto 0; animation:biIn .18s ease; }
+  .bkp .bi-o2 .bi-det .bi-g.one { grid-template-columns:minmax(0,520px); justify-content:center; }
+  @keyframes biIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+  .bkp .bi-o2 .bi-hint { text-align:center; margin-top:10px; font:italic 400 .85rem 'Newsreader',Georgia,serif; color:#7c8798; }
+  .bkp .bi-o2 .bi-all { all:unset; cursor:pointer; color:#5f7f6e; } .bkp .bi-o2 .bi-all:hover { color:#35624d; text-decoration:underline; text-underline-offset:2px; }
+  .bkp .bi-o2 .bi-print { display:none; }
+  @media print { .bkp .bi-o2 .bi-chips, .bkp .bi-o2 .bi-det, .bkp .bi-o2 .bi-hint { display:none !important; } .bkp .bi-o2 .bi-print { display:block !important; } }
+  @media (max-width:640px) { .bkp .bi-ch { padding:4px 12px 4px 4px; } .bkp .bi-ch .bi-mo { width:28px; height:28px; font-size:.66rem; } .bkp .bi-ch b { font-size:.9rem; } }
 </style>
 </head>
 <body>
@@ -4381,13 +4398,31 @@ function bkInParts_(t) {   // BI-2: also "Name (Role): intro", "Name: intro", "N
   const [n, r0] = role(x); return [n, r0, ''];
 }
 function bkInName_(r) { return bkKind_(r) === 'f' ? ['Who’s who', 'PEOPLE · THE CAST', 'PERSON · THE CAST', 'Add a character'] : ['Big ideas', 'IDEAS · THE BOOK IN BRIEF', 'IDEA · THE BOOK IN BRIEF', 'Add an idea']; }
+function bkInBadge_(r, nm, i) { return bkKind_(r) === 'f' ? nm.split(/\s+/).filter(w => /^[\p{L}\p{N}]/u.test(w)).map(w => [...w][0]).slice(0, 2).join('').toUpperCase() : String(i + 1).padStart(2, '0'); }
 function bkInCards_(r, list, tap) {
-  const f = bkKind_(r) === 'f', e = escHtml;
+  const e = escHtml;
   return '<div class="bi-g">' + list.map((t, i) => { const [nm, rl, ds] = bkInParts_(t);
-    const badge = f ? nm.split(/\s+/).filter(w => /^[\p{L}\p{N}]/u.test(w)).map(w => [...w][0]).slice(0, 2).join('').toUpperCase() : String(i + 1).padStart(2, '0');
+    const badge = bkInBadge_(r, nm, i);
     return '<div class="bi-c' + (tap ? ' tap' : '') + '"' + (tap ? ' data-it="in:' + i + '"' : '') + ' style="--k:' + BI_COL_[i % BI_COL_.length] + '"><div class="bi-mo">' + e(badge || '•') + '</div><div class="bi-nm">' + e(nm) + '</div>' + (rl ? '<div class="bi-rl">' + e(rl) + '</div>' : '') + (ds ? '<div class="bi-ds">' + e(ds) + '</div>' : '') + '</div>'; }).join('') + '</div>';
 }
-function bkInSec_(r, list, n) { const N = bkInName_(r); return '<div class="sec bi-sec" id="bkS_in"><div class="sh"><span class="n">' + n + '</span><h3>' + N[0] + '</h3><span class="m mono">' + list.length + ' ' + (list.length === 1 ? N[2] : N[1]) + '</span></div>' + bkInCards_(r, list, false) + '</div>'; }
+function bkInSec_(r, list, n) {   // BI-4 (O2): first on the page, as a row of name chips - tap a name for its intro card; print shows every card
+  const N = bkInName_(r), e = escHtml;
+  const chips = list.map((t, i) => { const [nm, rl] = bkInParts_(t); return '<button type="button" class="bi-ch" data-bi="' + i + '" aria-expanded="false" style="--k:' + BI_COL_[i % BI_COL_.length] + '"><span class="bi-mo">' + e(bkInBadge_(r, nm, i) || '•') + '</span><b>' + e(nm) + '</b>' + (rl ? '<i>' + e(rl) + '</i>' : '') + '</button>'; }).join('');
+  return '<div class="sec bi-sec bi-o2" id="bkS_in"><div class="sh"><span class="n">' + n + '</span><h3>' + N[0] + '</h3><span class="m mono">' + list.length + ' ' + (list.length === 1 ? N[2] : N[1]) + '</span></div>' +
+    '<div class="bi-chips">' + chips + '</div><div class="bi-det" hidden></div>' +
+    '<div class="bi-hint">tap a ' + (bkKind_(r) === 'f' ? 'name for their intro' : 'idea for its details') + ' · <button type="button" class="bi-all" data-bi="all">show all ▾</button></div>' +
+    '<div class="bi-print">' + bkInCards_(r, list, false) + '</div></div>';
+}
+function bkInWire_(r, list) {
+  const S = el('bkS_in'); if (!S) return; const det = S.querySelector('.bi-det'), all = S.querySelector('.bi-all');
+  const cards = bkInCards_(r, list, false), tmp = document.createElement('div'); tmp.innerHTML = cards; const one = [...tmp.querySelectorAll('.bi-c')].map(c => c.outerHTML);
+  let cur = null;
+  const set = k => { cur = k; S.querySelectorAll('.bi-ch').forEach(b => { const on = k === 'all' || String(b.dataset.bi) === String(k); b.classList.toggle('on', on); b.setAttribute('aria-expanded', on); });
+    all.textContent = k === 'all' ? 'hide all ▴' : 'show all ▾';
+    if (k == null) { det.hidden = true; det.innerHTML = ''; return; }
+    det.hidden = false; det.className = 'bi-det' + (k === 'all' ? ' all' : ''); det.innerHTML = k === 'all' ? cards : '<div class="bi-g one">' + (one[+k] || '') + '</div>'; };
+  S.querySelectorAll('[data-bi]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.bi; set(cur === k ? null : k); }));
+}
 function bkParse_(html) {
   const box = document.createElement('div'); box.innerHTML = html || '';
   const out = { hl:[], hlh:[], tk:[], lv:[], tr:[], hd:[], rp:[], in:[], notes:'' }; let cur = null; const rest = [];
@@ -4518,19 +4553,19 @@ function bkRender_() {
     (heroT ? '<div class="hero ep"><div class="orn">❦</div><div class="q">' + escHtml(heroT) + '</div>' + ((auth || heroRef || RHd) ? '<div class="by">' + ((auth || heroRef) ? '— ' + escHtml([auth, heroRef].filter(Boolean).join(', ')) : '') + (RHd ? '<span class="mb-hdfrom">\u00B7 MARKED WHILE READING</span>' : '') + '</div>' : '') + '</div>' : '') +   // BK-P1: the ★ line as an epigraph
     (take ? '<div class="take"><div class="l mono">MY TAKE IN ONE LINE</div><div class="v">' + escHtml(take) + '</div></div>' : '') + '</div>';
   // BK-J1 (17 Nov 2026): the jump bar shows whenever the page has two or more sections - Chapters (added when they arrive) and the Margin quiz count too
-  const S = [['hl','✍ HIGHLIGHTS',P.hl.length + RH.length],['in',bkKind_(r) === 'f' ? '👥 WHO’S WHO' : '💭 BIG IDEAS',isPod_(r) || frHasDoc ? 0 : P.in.length],['ch','📖 CHAPTERS',isPod_(r) ? 0 : ((chCache_[r.id] || []).length || 0)],['tk','💡 MY TAKEAWAYS',isPod_(r) ? P.tk.length : 0],['lv','✓ LIVED IT',P.lv.length],['nt','📝 LONG NOTE',(P.any && P.notes) ? '' : 0],
+  const S = [['in',bkKind_(r) === 'f' ? '👥 WHO’S WHO' : '💭 BIG IDEAS',isPod_(r) || frHasDoc ? 0 : P.in.length],['hl','✍ HIGHLIGHTS',P.hl.length + RH.length],['ch','📖 CHAPTERS',isPod_(r) ? 0 : ((chCache_[r.id] || []).length || 0)],['tk','💡 MY TAKEAWAYS',isPod_(r) ? P.tk.length : 0],['lv','✓ LIVED IT',P.lv.length],['nt','📝 LONG NOTE',(P.any && P.notes) ? '' : 0],
     ['rc', '🃏 MARGIN QUIZ', (!frHasDoc && PQ.hl.length >= 2) ? '' : 0]].filter(x => x[2] !== 0);
   h += '<div class="sb' + (S.length > 1 ? '' : ' few') + '" id="bkSb">' + S.map(x => '<button type="button" data-go="' + x[0] + '">' + x[1] + (x[2] ? ' <b>' + x[2] + '</b>' : '') + '</button>').join('') + '</div>' + (isPod_(r) ? '' : mbActsRow_(r));   // MB-2: ▶ Continue reading
   const F = isPod_(r) ? pdFacts_(r) : [['AUTHOR', auth], ['KIND', kind ? (kind === 'f' ? 'Fiction' : 'Non-fiction') : ''], ['CAME FROM', from]].filter(x => x[1]);   // only what's filled in
   if (F.length) h += '<div class="facts" style="grid-template-columns:repeat(' + F.length + ',1fr)">' + F.map(x => '<div><div class="l mono">' + x[0] + '</div><div class="v">' + escHtml(x[1]) + '</div></div>').join('') + '</div>';
   const roman = ['I','II','III','IV','V','VI','VII','VIII']; let n = 0;
+  if (!isPod_(r) && !frHasDoc && P.in.length) h += bkInSec_(r, P.in, roman[n++]);   // BI-1 / BI-4: the book's intro, first
   const hl0 = h.length;   // MB-2
   if (P.hl.length && isPod_(r)) h += pdHlSec_(P.hl, roman[n++], P.tr);
   else if (P.hl.length) h += '<div class="sec" id="bkS_hl"><div class="sh"><span class="n">' + roman[n++] + '</span><h3>Highlights</h3><span class="m mono">' + P.hl.length + (P.hl.length === 1 ? ' LINE' : ' LINES') + ' · IN THE BOOK’S WORDS</span></div>' +
     (P.hl.length >= 2 ? bkStackHtml_(P.hl, P.hlh) : '<div class="thr pd-mus bk-mus pd-pr">' + P.hl.map((t, i) => bkPrintHtml_(t, i, P.hlh[i])).join('') + '</div>') + '</div>';   // PD-Y1 prints; BK-S3: 2+ lines as a stack
   if (RH.length) { if (P.hl.length && h.length > hl0 && h.endsWith('</div>')) h = h.slice(0, -6) + mbRhHtml_(r, RH) + '</div>';   // MB-2: kept while reading, under the note's lines
     else h += '<div class="sec" id="bkS_hl"><div class="sh"><span class="n">' + roman[n++] + '</span><h3>Highlights</h3><span class="m mono">' + RH.length + (RH.length === 1 ? ' LINE' : ' LINES') + ' · KEPT WHILE READING</span></div>' + mbRhHtml_(r, RH) + '</div>'; }
-  if (!isPod_(r) && !frHasDoc && P.in.length) h += bkInSec_(r, P.in, roman[n++]);   // BI-1: the book's intro, before Chapters
   if (!isPod_(r) && !frHasDoc) h += '<div class="sec ch-sec" id="bkS_ch" data-n="' + roman[n++] + '"></div>';   // BK-CH: chapters, filled when they arrive
   if (P.tk.length && isPod_(r)) h += '<div class="sec" id="bkS_tk"><div class="sh"><span class="n">' + roman[n++] + '</span><h3>My takeaways</h3><span class="m mono">' + P.tk.length + ' · IN MY WORDS</span></div><ol class="tk">' + P.tk.map(t => '<li>' + escHtml(t.replace(/^[-•*]\s*/, '')) + '</li>').join('') + '</ol></div>';
   if (P.lv.length) h += '<div class="sec" id="bkS_lv"><div class="sh"><span class="n">' + roman[n++] + '</span><h3>Lived it</h3><span class="m mono">' + P.lv.length + ' · WHAT I CHANGED</span></div><div class="use">' +
@@ -4557,6 +4592,7 @@ function bkRender_() {
   if (ntS) { const sh = ntS.querySelector('.bklong'), tog = () => ntSet(ntS.classList.contains('fold'));
     sh.addEventListener('click', tog); sh.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } }); }
   pg.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { if (b.dataset.go === 'nt') ntSet(true); const t = el('bkS_' + b.dataset.go); if (t) t.scrollIntoView({ behavior:'smooth', block:'start' }); }));
+  if (!isPod_(r) && P.in.length) bkInWire_(r, P.in);   // BI-4
   if (e2) mbE2_(r, pg);   // MB-11
 }
 async function bkSaveField_(field, v) {
@@ -4993,10 +5029,10 @@ function bkRenderEdit_(r, pg) {
     '<div><div class="l mono">CAME FROM</div><input type="text" id="bkeF" placeholder="who recommended it" value="' + e(r.category || '') + '" maxlength="120"></div></div>';
   const fr = (n, title, sub, meta, inner, add, k) => '<div class="bkfr"><span class="bl"></span><span class="br"></span><div class="sh"><span class="n">' + n + '</span><h3>' + title + '</h3>' + (meta ? '<span class="m mono">' + meta + '</span>' : '') + '</div>' +
     (sub ? '<div class="sub">' + sub + '</div>' : '') + inner + '<button type="button" class="bkadd" data-new="' + k + '">＋ ' + add + '</button></div>';
-  h += fr('I', 'Highlights', E.hl.length ? '' : 'in the book’s words', E.hl.length ? E.hl.length + (E.hl.length === 1 ? ' LINE' : ' LINES') + ' · IN THE BOOK’S WORDS' : '',
+  { const N = bkInName_(r), L = E.in || []; h += fr('I', N[0], L.length ? '' : (kind === 'f' ? 'the main characters, a line each' : 'the main ideas, a line each'), L.length ? L.length + ' ' + (L.length === 1 ? N[2] : N[1]) : '', L.length ? bkInCards_(r, L, true) : '', N[3], 'in').replace('<div class="bkfr">', '<div class="bkfr bi-sec">'); }   // BI-1
+  h += fr('II', 'Highlights', E.hl.length ? '' : 'in the book’s words', E.hl.length ? E.hl.length + (E.hl.length === 1 ? ' LINE' : ' LINES') + ' · IN THE BOOK’S WORDS' : '',
     E.hl.length ? '<div class="thr pd-mus bk-mus">' + E.hl.map((x, i) => { const [q, ref] = bkPageRef_(x.t); return '<div class="hl tap" data-it="hl:' + i + '" style="--mti:' + BK_INK[i % BK_INK.length] + '"><span class="d">' + (i + 1) + '</span>' + (x.h ? '<div class="q rich">' + x.h + '</div>' : '<div class="q">“' + e(q.replace(/^[“"]|[”"]$/g, '')) + '”</div>') + ((ref || x.star) ? '<div class="s mono">' + e(ref) + (ref && x.star ? ' · ' : '') + (x.star ? '★' : '') + '</div>' : '') + '</div>'; }).join('') + '</div>' : '',
     'Add a highlight', 'hl');
-  { const N = bkInName_(r), L = E.in || []; h += fr('II', N[0], L.length ? '' : (kind === 'f' ? 'the main characters, a line each' : 'the main ideas, a line each'), L.length ? L.length + ' ' + (L.length === 1 ? N[2] : N[1]) : '', L.length ? bkInCards_(r, L, true) : '', N[3], 'in').replace('<div class="bkfr">', '<div class="bkfr bi-sec">'); }   // BI-1
   h += '<div class="bkfr sec ch-sec" id="bkS_ch" data-n="III" data-ed="1"' + (secOf(r) === 'books' && !isPod_(r) ? ' data-edq="1"' : '') + '></div>';   // BK-E1 / BK-X1: Chapters (with ＋) where My takeaways was
   h += fr('IV', 'Lived it', E.lv.length ? '' : 'what I changed because of it', E.lv.length ? E.lv.length + ' · WHAT I CHANGED' : '',
     E.lv.length ? '<div class="use">' + E.lv.map((x, i) => '<div class="tap ' + (x.st === 'd' ? '' : x.st === 't' ? 'tr' : 'nn') + '" data-it="lv:' + i + '"><b>' + (x.st === 'd' ? '✓ DONE' : x.st === 't' ? '◷ TRYING' : 'NOTED') + '</b>' + e(x.t) + '</div>').join('') + '</div>' : '', 'Add something I changed', 'lv');
@@ -9328,7 +9364,7 @@ function mbE2_(r, pg) {   // MB-14 (C-1): Edit = the reading page, a small grey 
     if (h) h.insertAdjacentHTML('beforeend', pen('long', 'Edit the long note'));
     const bl = c.matches('.bklong') ? c : c.querySelector('.bklong'); if (bl) bl.addEventListener('click', e => { if (!e.target.closest('[data-e2]')) mbE2Go_('long'); }); });
   const facts = [...pg.children].find(c => c.classList.contains('facts')), at = facts || pg.querySelector('.bk1');
-  const add = [['hl', 'Highlight'], ['in', bkKind_(r) === 'f' ? 'Character' : 'Big idea'], ['ch', 'Chapter'], ['lv', 'Lived it'], ['long', 'Long note']];
+  const add = [['in', bkKind_(r) === 'f' ? 'Character' : 'Big idea'], ['hl', 'Highlight'], ['ch', 'Chapter'], ['lv', 'Lived it'], ['long', 'Long note']];
   if (at) at.insertAdjacentHTML('afterend', '<div class="mb-e2add"><b>＋ ADD</b>' + add.map(x => '<button type="button" data-e2a="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>');
   pg.querySelectorAll('[data-e2]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); mbE2Go_(b.dataset.e2); }));
   pg.querySelectorAll('[data-e2a]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const k = b.dataset.e2a;
@@ -9343,7 +9379,7 @@ function mbE2Open_(r, pg) {   // one part opens in place; the rest of the page s
   const at = sel => pg.querySelector(sel), chR = at('#bkS_ch__rd');
   if (part === 'head') { const b = at('.bk1'), f = [...pg.children].find(c => c.classList.contains('facts')); pg.insertBefore(slot, b); if (b) b.remove(); if (f) f.remove(); }
   else if (part === 'hl') { const h = at('#bkS_hl'); if (h) h.replaceWith(slot); else if (chR) pg.insertBefore(slot, chR); else pg.appendChild(slot); }
-  else if (part === 'in') { const v = at('#bkS_in'); if (v) v.replaceWith(slot); else if (chR) pg.insertBefore(slot, chR); else pg.appendChild(slot); }   // BI-1
+  else if (part === 'in') { const v = at('#bkS_in'), h0 = at('#bkS_hl'); if (v) v.replaceWith(slot); else if (h0) pg.insertBefore(slot, h0); else if (chR) pg.insertBefore(slot, chR); else pg.appendChild(slot); }   // BI-1 / BI-4: first
   else if (part === 'lv') { const v = at('#bkS_lv'); if (v) v.replaceWith(slot); else if (chR) chR.after(slot); else pg.appendChild(slot); }
   else { ['#bkS_tk', '#bkS_nt', '#bkLongRd'].forEach(q => { const x = at(q); if (x) x.remove(); }); pg.appendChild(slot); }
   slot.insertAdjacentHTML('afterend', '<div class="mb-e2done"><button type="button" class="mb-e2c on" id="mbE2Done">✓ Done with ' + (MB_E2L_[part] || 'this part') + '</button></div>');
