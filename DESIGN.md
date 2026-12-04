@@ -26,6 +26,12 @@ Written August 2026.
 
 
 
+
+## PD-9 + LH-8 — Podcasts as studio mics (Q1 + C3); मराठी heading; English boxes (4 Dec 2026)
+- Podcast index (not in Edit): one card per show, biggest first ("No show" last) - a studio microphone in the show's colour (12 muted inks, picked from the show name; no red/yellow) with the show's initials on the band, the show name and episode count; beside it the episodes as slim lines: tiny sound-wave mark, #number, title, ★ for favourites, snips, month. Newest 5 (in the chosen sort), then "+ N more episodes" / "↑ show fewer". The show chips are gone (the mics are the shows). Edit keeps today's tick / archive / delete list.
+- Episode page: the small square tile is replaced by the show's studio mic (bigger), the show name and a large #number under it; ▶ Listen is a full-width purple button under the mic (only when the episode has a listening link) - no longer a small link after the guest.
+- मराठी room heading: आवडलेले लेख · Marathi articles I kept.
+- English article boxes: the मराठी wash in English's indigo - white fading to #f3f4fb, border #e0e3f2 (EN1).
 ## LH-7 — Room heading = My Why's heading, number for number (4 Dec 2026)
 - Checked against My Why's #prHead ("What matters today"): the title was already the same size on desktop (2.1rem = 33.6px). Now everything else matches too: line height 1.5, italic line .95rem (was 1rem), phone title 1.7rem (was 1.5rem), 42px above (38px phone), rule 12px under.
 - Note: "My shelf, page by page" is longer than "What matters today", so it spans wider at the same size.
