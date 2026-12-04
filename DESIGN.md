@@ -25,6 +25,10 @@ Written August 2026.
 
 
 
+
+## LH-7 — Room heading = My Why's heading, number for number (4 Dec 2026)
+- Checked against My Why's #prHead ("What matters today"): the title was already the same size on desktop (2.1rem = 33.6px). Now everything else matches too: line height 1.5, italic line .95rem (was 1rem), phone title 1.7rem (was 1.5rem), 42px above (38px phone), rule 12px under.
+- Note: "My shelf, page by page" is longer than "What matters today", so it spans wider at the same size.
 ## LH-6 — मराठी before English; new room headings (4 Dec 2026)
 - What I read order: Books · मराठी वाचन · English Reads (index cards and room tabs).
 - Headings: Books — My shelf, page by page · every book I opened and kept. English — Worth a second read · the articles I didn’t want to lose. Podcasts — Podcast notes · what I learned, episode by episode. Movies & Shows — Screen and stage · films, dramas, comedy, and live shows I loved. Music — Songs on repeat · the music I keep returning to.
