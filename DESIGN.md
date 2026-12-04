@@ -30,6 +30,13 @@ Written August 2026.
 
 
 
+
+
+## HS-3 — Book highlights as a clean numbered list (D2, 4 Dec 2026)
+- Book reading page: like the podcast track list - each highlight has a small bookmark ribbon in a deeper shade of its line colour with a white 01 / 02 / 03, the line in the book serif, the page number under it (gold ★ for starred), Share as a small pill, and a hairline between highlights. Replaces HS-1 BK2 / HS-2 (no left rule, no shade). Screen only - print keeps its cards.
+## PD-11 — Episode number found in more title shapes (4 Dec 2026)
+- Bug: the mic showed "EP" unless the title ended in "#403". Now the number is read from "… #403", "#403 …", "Ep 403" / "Ep. 403", "Episode 403:", "E403" (at the start or after a | · : - separator) and "403. …". The number is taken out of the shown title and shown large under the mic.
+- No number at all: the reading page shows nothing (no "EP"); the edit page says "no episode number - add #123 to the title".
 ## HS-2 — Book highlights without the highlighter shade (N1, 4 Dec 2026)
 - Book reading page: the soft colour wash under each highlight's words is gone; each line stays in the book's serif with its thin colour rule at the left, page number (gold ★ for starred) and Share. Podcasts unchanged.
 ## HS-1 — Every highlight shown, no stack (BK2 books, PD2 podcasts, 4 Dec 2026)
