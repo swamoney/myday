@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## PH-1 · Podcast pinned line = "on air" panel, tap to jump (4 Dec 2026, pick H1)
+- The 📌 heading line on a podcast page is now a deep purple panel (#3b2f63→#5b4a86): green live dot + "PINNED · ON AIR · KIND", the line large in white Fraunces, its first point in italic, a white waveform, "SEE THE SNIP ↓" top-right (below the line on phone, hidden in print).
+- Tap / Enter → `pdPinGo_` scrolls to that snip in the Highlights track list (visible match by title) and flashes it lilac for ~2s. Replaces the old mic-disc `.hero` (class now `.pdpin`).
+
+## PR-1 · Book & podcast pages print as on screen (4 Dec 2026, pick P1) + Replay renamed Margin quiz
+- The HS-1 / HS-3 / HS-4 / HS-5 highlight styles were `@media screen` only, so print fell back to the old stacked / boxed cards. They now apply to print too: book = zig-zag line with 01/02 and % stamps, podcast = numbered track list.
+- Print leaves off Share, ⋯, ✕, Listen and Transcript buttons; transcripts stay out (T1); colours print as on screen (print-color-adjust:exact); a card never splits across pages; headings keep with what follows.
+- Podcast "↻ Replay" is now "🃏 Margin quiz" everywhere you see it (tab, section heading, share picture, ★ tooltip, "QUIZ PICK" tag in Edit). The note still stores `<h3>Replay picks</h3>` so nothing old breaks.
+
 ## PD-MD · Podcast notes from a Snipd .md file (4 Dec 2026)
 - Podcasts ＋ menu has a third option, "From a Snipd .md file" (between the PDF and Type it myself). It opens the same Review the snips sheet, with Keep / Takeaway / Skip and ★, duplicate check and Add-to-existing all as for PDFs.
 - `pdParseMd_` reads Snipd's Markdown export: Show, Episode title ("Episode | Guest" → guest), publish date, then each "### [mm:ss] ⭐️ Title" as a snip with its bullet points, ⭐ → ★, and the transcript fold (speaker + text from the blockquotes). Show notes are ignored.
