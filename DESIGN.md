@@ -33,6 +33,13 @@ Written August 2026.
 
 
 
+## HS-5 · Book highlights on a zig-zag timeline (4 Dec 2026, pick V1)
+- Book read page only (screen; print and Edit unchanged). A dashed line runs down the centre; highlight cards alternate left / right like the My Why bucket-list index, with pill corners facing the line.
+- A round double-ring stamp sits on the line for each card, number only: typed lines count 01, 02, 03… (CSS counter, shifts if a line is deleted); marked-while-reading lines show % read (or the PDF page number) from a new `data-p` on `.mb-rc`.
+- Typed highlights have no label; the existing "N MARKED WHILE READING" heading becomes a dashed pill on the line and is the only divider.
+- Width 760px. Phone: line at the left, cards full width indented 64px, stamps 50px.
+- Note: an older rule masked `.hl.pr::after` with a book icon; HS-5 clears the mask.
+
 ## HS-4 — Typed book highlights wear the "marked while reading" card (M1, 4 Dec 2026)
 - Book reading page: typed highlights are now the same cards as lines marked in the reader - white card, colour edge on the left in the line's colour, big coloured quote mark, the line in Fraunces, page number (gold ★ for starred), dark SHARE at the bottom right. Typed first, then "N MARKED WHILE READING" with the reader's cards; both groups 680px wide. Replaces the D2 ribbons (HS-3). Screen only - print keeps its cards.
 ## HS-3 — Book highlights as a clean numbered list (D2, 4 Dec 2026)
