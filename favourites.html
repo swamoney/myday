@@ -2868,6 +2868,18 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .ld-t1 .c.dn { opacity:.78; } .ld-t1 .c.dn .ok { background:#35624d; color:#fff; border-color:#35624d; cursor:default; }
   .ld-t1 .c.dn::after { content:'✓'; position:absolute; right:12px; top:12px; width:30px; height:30px; border-radius:50%; border:2px solid #35624d; color:#35624d; display:grid; place-items:center; font-weight:700; transform:rotate(-12deg); }
   @media (max-width:640px) { .ld-t1 .g { grid-template-columns:1fr; gap:12px; } .ld-t1 .c { min-height:0; } }
+  /* ===== LN-E1 (5 Dec 2026, G3): Lenses index = an eye chart ===== */
+  .ln-eye { max-width:780px; margin:6px auto 0; background:#fff; border:1px solid #dde3ee; border-radius:14px; padding:22px 26px 16px; text-align:center; }
+  .ln-eye .ln-ecf + .ln-ecf { margin-top:18px; }
+  .ln-eye .ln-ech { font-size:.55rem; font-weight:600; letter-spacing:.24em; color:var(--f); margin-bottom:10px; }
+  .ln-eye .ln-ecl { display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:4px 18px; line-height:1.25; }
+  .ln-eye .ln-ec { all:unset; cursor:pointer; font-family:'Fraunces',Georgia,serif; color:var(--f); border-radius:6px; padding:2px 4px; transition:background .15s; }
+  .ln-eye .ln-ec:hover { background:color-mix(in srgb, var(--f) 9%, transparent); } .ln-eye .ln-ec:focus-visible { outline:2px solid var(--f); outline-offset:2px; }
+  .ln-eye .ln-ec.mine { font-size:1.7rem; font-weight:700; } .ln-eye .ln-ec.using { font-size:1.3rem; font-weight:600; }
+  .ln-eye .ln-ec.learning { font-size:1.02rem; font-weight:500; } .ln-eye .ln-ec.draft { font-size:.88rem; font-weight:400; color:#8a93a6; }
+  .ln-eye .ln-ec sup { font:600 .5rem var(--mono); margin-left:2px; color:#7a8499; }
+  .ln-eye .ln-eck { margin-top:18px; padding-top:10px; border-top:1px dashed #dde3ee; font-size:.5rem; letter-spacing:.14em; color:#7a8499; } .ln-eye .ln-eck i { font-style:normal; }
+  @media (max-width:640px) { .ln-eye { padding:16px 12px 12px; } .ln-eye .ln-ecl { gap:6px 12px; } .ln-eye .ln-ec { padding:4px 4px; } .ln-eye .ln-ec.mine { font-size:1.4rem; } .ln-eye .ln-ec.using { font-size:1.12rem; } .ln-eye .ln-ec.draft { font-size:.9rem; } }
 </style>
 </head>
 <body>
@@ -6064,14 +6076,18 @@ function renderLenses_(list, wrap) {
     + '<button type="button" class="sh-plus" id="lnPlus" title="Write a lens of my own" aria-label="Write a lens of my own">+</button></div>'
     + '<div class="ln-chips"><button type="button" data-lnst="" class="' + (lnStatus_ ? '' : 'on') + '">ALL \u00B7 ' + all.length + '</button>'
     + LN_ST.slice().reverse().filter(s => cnt[s[0]]).map(s => '<button type="button" data-lnst="' + s[0] + '" class="' + (lnStatus_ === s[0] ? 'on' : '') + '">' + s[1] + ' \u00B7 ' + cnt[s[0]] + '</button>').join('') + '</div>';
+  // ===== LN-E1 (5 Dec 2026, G3): the index as an optician's eye chart - each family a centred block of names in its colour;
+  // the size says how much the lens is yours: MINE big and bold, USING, LEARNING smaller, DRAFT small grey. Hover = its one line.
+  const EC = { th:'#2f5187', de:'#35624d', bi:'#6b5b95', sy:'#2E6640', li:'#2f6f73' }, RK = { mine:0, using:1, learning:2, draft:3 };
+  let ech = '';
   LN_FAM.forEach(f => {
-    const rs = shown.filter(r => (r.category || 'th') === f.k).sort(lnSort_);
+    const rs = shown.filter(r => (r.category || 'th') === f.k).sort((a, b) => (RK[lnOf_(a).status || 'draft'] - RK[lnOf_(b).status || 'draft']) || lnSort_(a, b));
     if (!rs.length) return;
-    h += '<div class="ln-fam" style="--fc:' + f.ink + '"><div class="ln-fh"><span>' + f.lbl + '</span><b>' + rs.length + '</b></div>'
-      + rs.map(r => { const n = lnUses_(r).length;
-          return '<button type="button" class="ln-row" data-lnopen="' + escHtml(r.id) + '"><span class="ln-n">' + escHtml(r.title || '') + '</span><span class="ln-o">' + escHtml(r.essence || '') + '</span>'
-            + '<span class="ln-r">' + (n ? '<span class="ln-u">' + n + '\u00D7</span>' : '') + lnChip_(lnOf_(r).status) + '</span></button>'; }).join('') + '</div>';
+    ech += '<div class="ln-ecf" style="--f:' + (EC[f.k] || f.ink) + '"><div class="ln-ech mono">— ' + escHtml(f.lbl.toUpperCase()) + ' · ' + rs.length + ' —</div><div class="ln-ecl">'
+      + rs.map(r => { const n = lnUses_(r).length, st = lnOf_(r).status || 'draft';
+          return '<button type="button" class="ln-ec ' + escHtml(st) + '" data-lnopen="' + escHtml(r.id) + '" title="' + escHtml((r.essence || '') + ' · ' + lnStLbl_(st)) + '">' + escHtml(r.title || '') + (n ? '<sup>' + n + '\u00D7</sup>' : '') + '</button>'; }).join('') + '</div></div>';
   });
+  if (ech) h += '<div class="ln-eye">' + ech + '<div class="ln-eck mono">BIGGEST = MINE · THEN USING · LEARNING · SMALL GREY = DRAFT · <i>N×</i> = TIMES USED</div></div>';
   if (!shown.length) h += '<div class="empty"><div class="small">Nothing under this filter or search.</div></div>';
   wrap.innerHTML = h + lnOwnDoor_();
   wrap.querySelectorAll('[data-lnst]').forEach(b => b.addEventListener('click', () => { lnStatus_ = b.dataset.lnst; render(); }));
