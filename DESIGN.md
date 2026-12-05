@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## HL-1 · Heading lock on the pillar, mantra, chapter and writing pages (6 Dec 2026)
+- The diary rule (DY-5) carried on: Edit opens the BODY only; the heading keeps its reading look; a small pencil on the heading unlocks it; the pencil becomes a tick that locks it again. Checked page by page first: needed on pillar, mantra, Life Timeline chapter, writing and trip; not needed on decision (pop-up), dream (own pencil), knot ("Knot" button, own writing pages); person page skipped (nothing typed in its heading).
+- Pillar page: Edit no longer opens the chip, the big line, the status box or the picture tools. The pencil sits at the heading's bottom-right (the picture owns the top-right). Each heading field still saves when tapped away from, as before.
+- Mantra page: Edit opens only "What it means to me". The line itself, mantra / musing, and the source open through the pencil (top-right of the card). The line's formatting bar shows only while the mantra is unlocked.
+- Life Timeline chapter and writing pages: Edit swaps only the body for its editor, with the editor bar pinned above it; the heading stays in its reading dress. The pencil goes on to the full editor of before (title, italic line, date, photo); its tick saves the title and returns to the body. On a phone the bar is one swiped row.
+- NOT done: the trip page. Its body is a set of day cards with their own editor, and there was no sample trip to test against - it keeps today's Edit. A brand-new chapter or writing still opens in the full editor (title first).
+- Code, why.html: body classes rm-hd (pillar) and mt-hd (mantra) = heading unlocked; rmHdSet_, mtHdSet_, #rmHdPen, #mtHdPen (.hd-pen). 31 pillar CSS lines that dress the heading in Edit moved from body.rm-editing to body.rm-editing.rm-hd (body:not(.rm-editing) to body:not(.rm-hd)); heInline_ runs only when unlocked; the three picture handlers check rm-hd. Inside #iwSrc: body class rd-bedit = body-only editing (reading page + editor swapped in); rdLockKind_, rdBodyEdit_, rdCommitP_; dyTbSync_ and the #dyHdPen handler extended; setRdEditing clears rd-bedit. The diary keeps its own rd-hd road. CSS blocks HL-1 (both documents). No data change.
+- Found, not changed: on the pillar page "+ add a step" under each focus note works without Edit.
+
 ## PA-1 · Print as the screen across My Why (6 Dec 2026)
 - Picked P2 + X2 + B1 from P1 colour / P2 light ink; X1 print what is open / X2 open every fold for the sheet; B1 one build / B2 three batches.
 - Section Print now prints the room as it looks, for Priority, Pillars, Circle, Mantras & Musings, Mind, Decisions and Bucket List (dreams): the page chrome, tabs, search boxes and add buttons are left out; the room is scaled to 72% so its desktop layout fits A4; page background white, no shadows; cards are kept whole across page breaks where the browser allows.
