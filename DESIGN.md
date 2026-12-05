@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## TK-3 · Think it through: new list page (5 Dec 2026)
+- Picks, in order: L1 thinking spine → K3 closed → G2 slate gray, smaller → B lilac boxes with the earlier ring → D2 headings made small and subtle → button N5 "Start thinking".
+- **Top row:** "2 thinking · 1 closed" on the left, **＋ Start thinking** on the right.
+- **Section headings:** a small handwritten pill (Caveat) with a count circle and a faint italic line beside it:
+  - "Still thinking" in pale lilac, with "still open on my desk".
+  - "Closed" in pale sage, with "done and decided".
+- **Open questions** hang on a purple line. Each has a plain purple clarity ring (% only). Cards have a lilac border, a soft tint and a shadow, plus "N boxes" and a lilac "N not clear yet" pill. An empty question reads "Untitled — tap to write the question" in faint italic.
+- **Closed questions** sit on a slate-gray line. Each is a small slate card with a 3px gray edge and a soft sage ✓ circle. Below it: the question in small grey italic, the answer in gray handwriting, and a tiny line with the date, % clear and box count.
+- **Loose notes:** now a dashed bar with a count chip and Open › / Close ×.
+- In Edit, × delete still shows on every card.
+
 ## TK-2 · Think it through: room to think before the record (5 Dec 2026)
 - Picked S1 from mocks S1 (open space + dotted line) / S2 (grid paper) / S3 (record docked at the bottom).
 - After the last box the flow carries on as a dashed line through an open space at least ~2/3 of a screen tall. A faint "keep going — tap ＋ on any box · this space is for thinking" sits in the middle.
