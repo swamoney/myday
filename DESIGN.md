@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## KP-1 · Decisions: key points are given in the pop-ups, read on the page (6 Dec 2026)
+- Picked K1 + B + E1 from K1 (one line, add as you go) / K2 (three numbered lines) / K3 (the dashed pill); A (keep the pill on the page) / B (pop-up only); E1 (edit inside "Edit this decision") / E2 (a small key-points pop-up).
+- "A new decision" pop-up: a "Key points (optional)" row under the date. Type a point, Enter or ADD - it joins a small list; x removes it. A point typed but not added still saves when the decision is opened. Not shown for a dream.
+- On the page the "+ ADD THE KEY POINTS" pill, the inline add line and the Edit-mode x are gone. Points show under the title; a decision with none shows nothing (the heading is one row shorter). A tap on any point opens "Edit this decision" with that point selected.
+- "Edit this decision" pop-up: a "Key points" row under the date - every point is a line to retype, x removes it, the last line adds one. Save writes the points with the rest; Cancel drops the changes. A decision with no points gets its first ones here (Edit, then "Edit details").
+- Code: dcFKp_ / dcFKpPaint_ / dcFKpAdd_ (new pop-up), dcEKpRow_ / dcEKpAdd_ / dcEKpRead_ (edit pop-up), dcPtsOpen_ (the tap); dcPtsPaint_ now only lists; dcPtsAdd_ and the old #dcPts handlers removed; dcPtsSave_ unchanged and used by both pop-ups (the insert itself does not carry points, so a missing points column still fails softly with its old message). #dcNewModal .modal.dcf may now scroll. CSS block KP-1. No data change (why_decisions.points as before).
+- Trap: on a decided decision the Edit pop-up is long; the points sit under the dates and may need a scroll on a phone.
+
 ## DH-1 · Decision page: a smaller heading in the same design, and print as the screen (6 Dec 2026)
 - Picked S2 + P2 + U1 from S1 / S2 / S3 (heading size), P1 colour / P2 light ink (print), U1 print unanswered as rows / U2 leave them out.
 - Heading (S2): title 1.375rem (phone 1.1875rem) for every length - the old 2.125rem / 3rem "short" sizes no longer apply on a decision; stamp at 68% (phone 62%); smaller step dots and names; slimmer "Have you decided?" row; the short underline (.dc-sig) is gone; tighter gaps. An open decision's heading went from 388px to 265px on desktop, 534px to 381px on phone. Same colours, same parts, same order.
@@ -41,13 +49,13 @@ Written August 2026.
 - Code: dcPrintScreen_() prints the live page: class dcq-print on body, window.print(), class off on afterprint (and on dcClose_). All print rules sit in CSS block DH-1 inside @media print under body.dcq-print, so nothing shows on screen and no other room's print changes. Leaves Edit and closes the writing page first. A dream keeps the old plain print sheet (prOpen_). Copy and .md exports unchanged.
 - Trap: colours and the card edges need the browser's "Background graphics" print option; print-color-adjust:exact is set, but some browsers ignore it.
 
-## DQ-1 · Decision page: all questions on one line, each written on its own page (6 Dec 2026)
+## QL-1 · Decision page: all questions on one line, each written on its own page (6 Dec 2026)
 - Picked Q2 + W2 from Q1 / Q2 / Q3 (line styles) and W1 / W2 (where you write). Answers keep their hand exactly as before: Caveat, 1.25rem on 1.35 ruled lines, pen ink #1f3d7a (measured 20px / 27px on desktop and phone). The first mocks looked wrong only because the mock's web font did not load - mocks now carry the font inside the file.
 - Both groups sit on one dashed vertical line. Each group begins with a pill and its count: "My questions · 4 of 11" (teal #23677a) and "The first ten · 3 of 10" (umber #7a5c2e). A page with one set shows one pill.
 - An answered question is a white card with the group's colour on its left edge and a filled number; an unanswered one is a slim row with a hollow number and "answer ›".
 - Open decision: a tap on any question opens the writing page (no need to press Edit first). The writing page fills the screen: back to the decision, one dash per question (phone: "5 / 21"), "Done for now"; then the question, ruled lines in the hand, Back, "Save · next" ("Save · done" on the last), "skip for now". Typing saves as before (0.7s after the last key, and on every move). Esc closes.
 - Sealed decision (decided / lived): the page is read-only; unanswered questions fold into one line per group ("7 unanswered at the time ›"). Edit unlocks everything as before - an answer can be typed where it sits, or opened on the writing page.
-- Code: openDecision's checklist block became dcQaPaint_() (also run when Edit ends and when the writing page closes); new dcQaOrder_, dcQaSave_, dcWrOpen_/Paint_/Go_/Close_/Flush_; #dcWr is made on first use, a child of body (z-index 900, above #dcWin 880). Every stop keeps class dc-qa and its answer index (data-dqi; textarea data-dcq) - nothing is re-stored. "NEW" marking after "Bring them in" now goes by the answer's index, not page order. CSS block DQ-1. No data change; print and exports untouched (they build their own pages).
+- Code: openDecision's checklist block became dcQaPaint_() (also run when Edit ends and when the writing page closes); new dcQaOrder_, dcQaSave_, dcWrOpen_/Paint_/Go_/Close_/Flush_; #dcWr is made on first use, a child of body (z-index 900, above #dcWin 880). Every stop keeps class dc-qa and its answer index (data-dqi; textarea data-dcq) - nothing is re-stored. "NEW" marking after "Bring them in" now goes by the answer's index, not page order. CSS block QL-1. No data change; print and exports untouched (they build their own pages).
 
 ## MK-3 · My Mind knot page: every stop is written on its own full page (5 Dec 2026)
 - Picked P3 + N1 from P1 (centre pop-up) / P2 (bottom sheet) / P3 (full writing page); N1 (save, then the next stop) / N2 (save, then back to the page). Reason: the page is used on a phone, often late and worried - one question with nothing else in view, and the whole screen for the keyboard.

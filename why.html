@@ -5884,7 +5884,7 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
     html body #mmPage .mm-rdone { padding:7px 11px; }
     html body #mmPage .mm-stop.now .mm-sc { padding:22px 16px 60px !important; }
   }
-  /* ===== DQ-1 (6 Dec 2026): decision questions on ONE vertical line, both groups (Q2), and a full writing page per question (W2).
+  /* ===== QL-1 (6 Dec 2026): decision questions on ONE vertical line, both groups (Q2), and a full writing page per question (W2).
      The answer keeps its hand exactly: Caveat 1.25rem on 1.35 ruled lines, pen ink #1f3d7a. Print and exports are untouched. ===== */
   html body #dcQA { display:block; position:relative; max-width:700px; margin:22px auto 0; padding-left:58px; }
   html body #dcQA:empty { display:none; }
@@ -6000,6 +6000,22 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
     body.dcq-print #dcWin #dcCd { background:#fff !important; color:var(--a) !important; border:1px solid var(--a); }
     body.dcq-print #dcWin .dm-sp em { background:#fff !important; color:var(--dm-ink) !important; border:1px solid var(--dm-ink); }
   }
+  /* ===== KP-1 (6 Dec 2026): key points are given in the pop-ups (K1 new decision, E1 edit this decision); on the page they are read, and a tap opens the pop-up (B). ===== */
+  html body #dcNewModal .modal.dcf { overflow-y:auto; }
+  html body .modal .kp-list { list-style:none; margin:0 0 6px; padding:0; }
+  html body .modal .kp-list li { position:relative; display:flex; align-items:baseline; gap:8px; padding:3px 0 3px 16px; font:400 1rem/1.4 Newsreader, Georgia, serif; color:#3c465c; }
+  html body .modal .kp-list li::before { content:''; position:absolute; left:3px; top:.72em; width:6px; height:6px; border-radius:50%; background:#9a6a12; }
+  html body .modal .kp-list li span { flex:1; min-width:0; overflow-wrap:anywhere; }
+  html body .modal .kp-list li button, html body .modal .kp-ed button { flex:none; border:none; background:none; color:#a8323f; font-size:1.1rem; line-height:1; cursor:pointer; padding:2px 6px; }
+  html body .modal .kp-ed { display:grid; gap:6px; margin-bottom:6px; }
+  html body .modal .kp-ed:empty { display:none; }
+  html body .modal .kp-ed div { display:flex; align-items:center; gap:8px; }
+  html body .modal .kp-ed i { flex:none; width:6px; height:6px; border-radius:50%; background:#9a6a12; }
+  html body .modal .kp-ed input, html body .modal .kp-add input { flex:1; min-width:0; }
+  html body .modal .kp-add { display:flex; gap:8px; align-items:center; }
+  html body .modal .kp-add button { flex:none; border:1px solid #9a6a12; color:#9a6a12; background:#fff; border-radius:999px; padding:8px 14px; font:700 .58rem 'IBM Plex Mono', monospace; letter-spacing:.14em; cursor:pointer; }
+  html body #dcWin #dcPts .dpt li { cursor:pointer; }
+  html body #dcWin #dcPts .dpt li:hover, html body #dcWin #dcPts .dpt li:focus-visible { text-decoration:underline dotted; text-underline-offset:4px; outline:none; }
 </style>
 </head>
 <body>
@@ -6565,6 +6581,8 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
       </div></div>
     <div class="fld"><label id="dcFNameLbl">The decision</label><input id="dcFName" placeholder="e.g. Move to Bangalore for the new role?" maxlength="180"></div>
     <div class="fld"><label id="dcFTargetLbl">Decide by (optional)</label><input type="date" id="dcFTarget"></div>
+    <div class="fld kp" id="dcFKpFld"><label>Key points (optional)</label><ul class="kp-list" id="dcFKpList"></ul>
+      <div class="kp-add"><input id="dcFKpIn" maxlength="140" placeholder="One key point about this decision"><button type="button" id="dcFKpAdd">ADD</button></div></div>
     <div class="fld hidden" id="dcFSetFld"><label>The list</label>
       <div class="dc-setseg" id="dcFSet">
         <button type="button" data-set="both" class="on">THE QUESTIONS<small id="dcFSetN0"></small></button>
@@ -6590,6 +6608,8 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
     <div class="modal-title">Edit this decision</div>
     <div class="fld"><label>The decision</label><input id="dcEName" maxlength="180"></div>
     <div class="fld"><label>Target date</label><input type="date" id="dcETarget"></div>
+    <div class="fld kp" id="dcEKpFld"><label>Key points</label><div class="kp-ed" id="dcEKpList"></div>
+      <div class="kp-add"><input id="dcEKpIn" maxlength="140" placeholder="Add a key point"><button type="button" id="dcEKpAdd">ADD</button></div></div>
     <div id="dcESealedWrap">
       <div class="fld"><label>Decided on</label><input type="date" id="dcEWhen"></div>
       <div class="fld"><label>Happened on</label><input type="date" id="dcEHap">
@@ -16302,7 +16322,7 @@ el('dcPic').addEventListener('click', (e) => {
     v.addEventListener('click', () => v.remove()); document.body.appendChild(v); }
   v.innerHTML = '<img src="' + escHtml(dcCover_.url) + '" alt="" style="max-width:96vw; max-height:92vh; border-radius:10px; box-shadow:0 20px 60px rgba(0,0,0,0.5);">';
 });
-// ===== DQ-1 (6 Dec 2026): the decision's questions on one vertical line (both groups), and a full writing page per question.
+// ===== QL-1 (6 Dec 2026): the decision's questions on one vertical line (both groups), and a full writing page per question.
 // Nothing is re-stored: every answer keeps its index in d.answers (data-dcq / data-dqi) exactly as before.
 let dcWr_ = null, dcWrT_ = null, dcWrDirty_ = false;
 function dcQaOrder_(d) {
@@ -16485,7 +16505,7 @@ function openDecision(id) {
   // Q1: the checklist is drawn as two shelves - 'The questions now' first, 'The first ten' beneath -
   // when a page holds both; a page with one set shows just that set, no heading. Nothing is re-stored:
   // the ten are the fixed list, so each answer keeps its index (data-dcq) exactly as before.
-  dcQaPaint_();   // DQ-1 (6 Dec 2026): the questions sit on one line; each is written on its own page
+  dcQaPaint_();   // QL-1 (6 Dec 2026): the questions sit on one line; each is written on its own page
   el('dcDecideRow').style.display = 'none';   // R1: the journey row holds the doors
   el('dcRateBox').classList.toggle('hidden', !(sealed && !dcCanx_(d)));
   el('dcHeadStars').classList.toggle('hidden', !(sealed && !dcCanx_(d)));
@@ -16542,7 +16562,7 @@ function setDcEditing(on) {
   el('dcEditWord').textContent = on ? 'Done' : 'Edit';
   { const t = el('dcEditTop'); if (t) { t.classList.toggle('hot', !!on); el('dcEditTopWord').textContent = on ? 'Done' : 'Edit'; } }
   const d = dcRow_(); const sealed = d && d.status === 'trail';
-  if (!on && dcRow_()) dcQaPaint_(); else el('dcQA').querySelectorAll('textarea').forEach(ta => { ta.readOnly = !on; });   // DC-E: sealed answers unlock in Edit too   // DQ-1: leaving Edit redraws the line
+  if (!on && dcRow_()) dcQaPaint_(); else el('dcQA').querySelectorAll('textarea').forEach(ta => { ta.readOnly = !on; });   // DC-E: sealed answers unlock in Edit too   // QL-1: leaving Edit redraws the line
   el('dcStory').contentEditable = on ? 'true' : 'false';
   el('dcWin').classList.toggle('story-empty-read', !on && !dcText_(d && d.note_html));
   if (d && sealed) dcRatePaint_();
@@ -16699,6 +16719,7 @@ function dcFKindPaint_() {
   el('dcFTitle').textContent = dream ? 'A new dream' : 'A new decision';
   el('dcFSave').textContent = dream ? 'Add the dream' : 'Open the decision';
   el('dcFPv').innerHTML = dream ? dcStampSvg_('A DREAM', 'SOMEDAY', '#3D6A99') : dcStampSvg_('DECISION', 'PENDING', '#9a6a12');
+  el('dcFKpFld').classList.toggle('hidden', dream);   // KP-1: key points belong to a decision
   if (!dream) { dcFSetPick = 'both'; el('dcFSet').querySelectorAll('[data-set]').forEach(x => x.classList.toggle('on', x.dataset.set === 'both')); }
 }
 el('dcFKind').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (!b) return; dcFKindPick = b.dataset.kind; dcFKindPaint_(); });
@@ -16706,8 +16727,25 @@ el('dcFSet').querySelectorAll('[data-set]').forEach(b => b.addEventListener('cli
   dcFSetPick = b.dataset.set;
   el('dcFSet').querySelectorAll('[data-set]').forEach(x => x.classList.toggle('on', x === b));
 }));
+// KP-1 (6 Dec 2026): key points are given in the pop-ups - "A new decision" (a line + a small list) and "Edit this decision" (each point a line to retype).
+let dcFKp_ = [], dcEKpFocus_ = null;
+function dcFKpPaint_() {
+  el('dcFKpList').innerHTML = dcFKp_.map((t, i) => '<li><span>' + escHtml(t) + '</span><button type="button" data-kpx="' + i + '" title="Remove this point" aria-label="Remove this point">×</button></li>').join('');
+  el('dcFKpIn').placeholder = dcFKp_.length ? 'Add another point' : 'One key point about this decision';
+}
+function dcFKpAdd_() { const inp = el('dcFKpIn'), t = inp.value.trim(); if (t) { dcFKp_.push(t); inp.value = ''; dcFKpPaint_(); } inp.focus(); }
+el('dcFKpAdd').addEventListener('click', dcFKpAdd_);
+el('dcFKpIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); dcFKpAdd_(); } });
+el('dcFKpList').addEventListener('click', e => { const b = e.target.closest('[data-kpx]'); if (!b) return; dcFKp_.splice(+b.dataset.kpx, 1); dcFKpPaint_(); });
+function dcEKpRow_(t) { return '<div><i></i><input maxlength="140" value="' + escHtml(t).replace(/"/g, '&quot;') + '"><button type="button" data-kpx="1" title="Remove this point" aria-label="Remove this point">×</button></div>'; }
+function dcEKpAdd_() { const inp = el('dcEKpIn'), t = inp.value.trim(); if (t) { el('dcEKpList').insertAdjacentHTML('beforeend', dcEKpRow_(t)); inp.value = ''; } inp.focus(); }
+function dcEKpRead_() { return [...el('dcEKpList').querySelectorAll('input')].map(x => x.value.trim()).concat([el('dcEKpIn').value.trim()]).filter(Boolean); }
+el('dcEKpAdd').addEventListener('click', dcEKpAdd_);
+el('dcEKpIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); dcEKpAdd_(); } });
+el('dcEKpList').addEventListener('click', e => { const b = e.target.closest('[data-kpx]'); if (b) b.parentNode.remove(); });
 el('dcAddBtn').addEventListener('click', () => {
   el('dcFName').value = ''; el('dcFTarget').value = '';
+  dcFKp_ = []; el('dcFKpIn').value = ''; dcFKpPaint_();   // KP-1
   dcFSetPick = 'both'; dcFKindPick = dcFilter_ === 'dream' ? 'dream' : 'decision'; dcFKindPaint_();   // BL-1: the room picks the kind
   el('dcFSet').querySelectorAll('[data-set]').forEach(x => x.classList.toggle('on', x.dataset.set === 'both'));
   el('dcFSetN0').textContent = (dcPoints.length + dcTen.length) + ' questions';
@@ -16727,6 +16765,8 @@ el('dcFSave').addEventListener('click', async () => {
   el('dcNewModal').classList.add('hidden');
   dcRows.unshift(data); renderDecisions();
   openDecision(data.id);
+  { const kp = dcFKindPick === 'dream' ? [] : dcFKp_.concat([el('dcFKpIn').value.trim()]).filter(Boolean);   // KP-1: a point typed but not yet added still counts
+    if (kp.length) dcPtsSave_(data, kp); }
   toast(dcFKindPick === 'dream' ? 'Added \u2014 someday' : 'Thinking it through \u2014 answer the questions when ready');
 });
 // fix 3 (6 Nov 2026): the old 'How was it decided?' box is gone - the page's flow (dcPaintFlow_) decides
@@ -16830,12 +16870,10 @@ function dcPtsList_(d, max) {
 function dcPtsPaint_(d) {
   const box = el('dcPts'); if (!box) return;
   box.classList.remove('asking');
-  if (!d || dcIsDream_(d)) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  const a = (!d || dcIsDream_(d)) ? [] : dcPts_(d);
+  if (!a.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }   // KP-1 (B): no points, nothing on the page
   box.classList.remove('hidden');
-  const a = dcPts_(d);
-  box.innerHTML = (a.length ? '<ul class="dpt">' + a.map((t, i) => '<li>' + escHtml(t) + '<button type="button" class="dpt-x" data-dpt-x="' + i + '" title="Remove this point" aria-label="Remove this point">×</button></li>').join('') + '</ul>'
-      : '<button type="button" class="dpt-ask" data-dpt="ask">+ ADD THE KEY POINTS</button>')
-    + '<div class="dpt-add"><input id="dcPtIn" maxlength="140" placeholder="' + (a.length ? 'Add another point' : 'One key point about this decision') + '"><button type="button" data-dpt="add">Add</button></div>';
+  box.innerHTML = '<ul class="dpt">' + a.map((t, i) => '<li data-dpt-i="' + i + '" role="button" tabindex="0" title="Edit the key points">' + escHtml(t) + '</li>').join('') + '</ul>';
 }
 async function dcPtsSave_(d, arr) {
   const prev = d.points; d.points = arr; dcPtsPaint_(d);
@@ -16845,20 +16883,10 @@ async function dcPtsSave_(d, arr) {
   return true;
 }
 function dcPtsCur_() { return dcRows.find(x => String(x.id) === String(dcId)); }
-async function dcPtsAdd_() {
-  const d = dcPtsCur_(), inp = el('dcPtIn'); if (!d || !inp) return;
-  const t = inp.value.trim(); if (!t) { inp.focus(); return; }
-  if (await dcPtsSave_(d, dcPts_(d).concat([t]))) { const n = el('dcPtIn'); if (n) { el('dcPts').classList.add('asking'); n.focus(); } }
-}
-el('dcPts').addEventListener('click', e => {
-  const x = e.target.closest('[data-dpt-x]');
-  if (x) { const d = dcPtsCur_(); if (!d) return; const a = dcPts_(d); a.splice(+x.dataset.dptX, 1); dcPtsSave_(d, a); return; }
-  const b = e.target.closest('[data-dpt]'); if (!b) return;
-  if (b.dataset.dpt === 'ask') { el('dcPts').classList.add('asking'); const n = el('dcPtIn'); if (n) n.focus(); }
-  else if (b.dataset.dpt === 'add') dcPtsAdd_();
-});
-el('dcPts').addEventListener('keydown', e => { if (e.target.id === 'dcPtIn' && e.key === 'Enter') { e.preventDefault(); dcPtsAdd_(); } if (e.target.id === 'dcPtIn' && e.key === 'Escape') el('dcPts').classList.remove('asking'); });
-el('dcName').addEventListener('click', () => { if (el('dcWin').classList.contains('dc-editing')) el('dcDetailsBtn').click(); });
+// KP-1: a tap on a point opens "Edit this decision" with that point ready to retype
+function dcPtsOpen_(e) { const li = e.target.closest('[data-dpt-i]'); if (!li) return; dcEKpFocus_ = +li.dataset.dptI; el('dcDetailsBtn').click(); }
+el('dcPts').addEventListener('click', dcPtsOpen_);
+el('dcPts').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dcPtsOpen_(e); } });
 el('dcDetailsBtn').addEventListener('click', () => {
   const d = dcRow_(); if (!d) return;
   el('dcEUndecide').classList.toggle('hidden', !dcIsWip_(d));
@@ -16877,8 +16905,11 @@ el('dcDetailsBtn').addEventListener('click', () => {
     el('dcEMade').querySelectorAll('button').forEach(b =>
       b.classList.toggle('on', b.dataset.m === dcEMadePick));
   }
+  el('dcEKpFld').classList.toggle('hidden', dcIsDream_(d));   // KP-1
+  el('dcEKpList').innerHTML = dcPts_(d).map(dcEKpRow_).join(''); el('dcEKpIn').value = '';
   el('dcEditModal').classList.remove('hidden');
   el('dcEName').focus();
+  { const k = dcEKpFocus_; dcEKpFocus_ = null; const inp = k === null ? null : el('dcEKpList').querySelectorAll('input')[k]; if (inp) { inp.focus(); inp.select(); } }
 });
 el('dcEMade').addEventListener('click', e => {
   const b = e.target.closest('[data-m]'); if (!b) return;
@@ -16903,6 +16934,7 @@ el('dcESave').addEventListener('click', async () => {
   const { error } = await supa.from('why_decisions').update(upd).eq('id', d.id).eq('user_id', userId);
   if (error) { console.error(error); toast('Could not save'); return; }
   Object.assign(d, upd);
+  { const kp = dcEKpRead_(); if (!dcIsDream_(d) && JSON.stringify(kp) !== JSON.stringify(dcPts_(d))) await dcPtsSave_(d, kp); }   // KP-1: the points save with the rest
   el('dcEditModal').classList.add('hidden');
   openDecision(d.id);   // the page repaints with its corrected frame
   toast('Saved');
