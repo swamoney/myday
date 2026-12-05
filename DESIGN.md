@@ -33,6 +33,21 @@ Written August 2026.
 
 
 
+## DK-A2 · Pillar page: Current focus notes on dark paper (5 Dec 2026)
+- Picked A2 from A1 (dark cinema tiles, serif line) / A2 (the same notes on dark paper) / A3 (one wide dark frame per habit, like the movie dialogues).
+- The Current focus notes keep their pin, tilt, handwriting, steps and big number; only the paper changes: near-black (#141a24, the movie dialogue frame), words in white, underline, tick boxes and number in a pale shade of the pillar colour. Done steps go grey.
+- CSS only (one block after HB-2, scoped to #ppS_toward .pp-notes). The notes print dark on purpose (print-color-adjust:exact), otherwise white words would vanish on paper. Exports are text and unchanged.
+
+## TP-B1 · Person page: Their people in Edit looks like the screen (5 Dec 2026)
+- Picked B1 from B1 (cross on the chip corner) / B2 (pen and bin inside each chip) / B3 (edit in place under the ring). Undo strip (D1) taken as the default over a confirm box (D2).
+- Edit no longer swaps the three rings for a list. The rings stay; each chip (and each In memory name) carries a small red cross on its corner, and the up / down arrows stay for order. A tap on a chip opens the same small form as the reading view; "+ Add someone" opens it empty.
+- The cross removes at once and a strip offers Undo for six seconds (pplDelUndo_). The form's own Delete button still asks first.
+- Retired: ewPplList_ (the Edit list). Left in place but no longer reachable from this page: the "ppl" branch of the writing room (ewOpen_). Remove it or wire it back on purpose.
+
+## IW-C1 · Person page: In their words opens as the full list (5 Dec 2026)
+- Picked by default: C1 (full list first, stack kept) over C2 (stack removed).
+- pIw_.all now starts true and is set true each time a person opens. The link under the list reads "See as a stack" (was "Back to the stack"); the stack still offers "See all".
+
 ## DQ-1 · Decision page: "Have you decided?" as a slim pill (5 Dec 2026)
 - Picked Q1 from Q1 (slim pill row) / Q2 (just a centred button) / Q3 (one quiet line).
 - The next-step box (#dcWin .dm-q) is now one soft, see-through pill with a faint gold border. It holds the question (0.98rem), the small links ("walk away from it", "back to thinking it through") and a small rounded button.
