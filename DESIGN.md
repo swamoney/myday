@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## DY-5 · My Diary page: heading on dark slate; Edit opens the body, a pencil unlocks the heading (6 Dec 2026)
+- Picked R2 + S1 from R1 ink / R2 dusk / R3 slate (the heading's colour) and S1 corner pencil / S2 "edit heading" link. Earlier ideas dropped on the way: a dark list-page heading (D1-D3, a misreading of the ask), a slim heading strip (F1) and a hidden heading with a pop-up (F3).
+- A single diary page's heading (label, date seal, title, chips, the facts row) sits on a soft dark blue-slate, #36425f to #44527a, with white and pale-blue text. The writing page below stays cream. Screen only - print keeps its paper.
+- Edit (top right) now opens the BODY only. The heading keeps its reading look and cannot be changed. The editor bar sits just above the page and stays pinned while scrolling.
+- A small round pencil appears in the heading's top-right corner while editing. A tap unlocks the heading as before (title box, chips, written date, cover photo, the editor bar inside it); the pencil becomes a tick. The tick saves the title and locks the heading again. Done closes everything; a heading left open is saved on Done as before.
+- On a phone the diary's editor bar is one row swiped sideways, not three stacked rows.
+- Diary pages only. Life Timeline, Trips and Writings pages are untouched (their Edit still opens title and body together).
+- Code (inside the embedded Inner Life source, #iwSrc): body class rd-hd = "heading unlocked". The diary's layout rules that used to follow rd-editing now follow rd-hd (49 selector lines switched: body.rd-dy:not(.rd-editing) became :not(.rd-hd), body.rd-dy.rd-editing became .rd-hd) - except the ruled #readerBodyInp rules and .dy-nav, which still follow rd-editing. New: #dyHdPen, #dyTbSlot, dyTbSync_ (moves #rdToolbar between the heading and the slot), dyHdSet_, dyH1Paint_, flag dyHdOpen_. setRdEditing returns early for a diary page so the title is not made editable; leaving Edit with the heading never opened repaints (openReader) instead of committing the title, because a locked title may be the drawn date, not plain text. CSS block DY-5. No data change.
+- Trap: the full heading stays on screen while writing, so on a phone the page starts lower than a slim strip would give; it scrolls away as you type. Chips can still be added on the reading page without Edit, as before.
+
 ## EO-1 · Decision page: nothing changes until Edit is on (6 Dec 2026)
 - Reported: after QL-1 and KP-1 a question, a key point and the date could all be changed on the reading page. Rule restored: a decision's page is read-only until Edit is pressed.
 - Reading page: a tap on a question or a key point does nothing but say "Press Edit to write / change this"; "answer >" is hidden on unanswered rows; the date pill and band no longer open the pop-up.
