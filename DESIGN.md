@@ -33,6 +33,12 @@ Written August 2026.
 
 
 
+## TK-2 · Think it through: room to think before the record (5 Dec 2026)
+- Picked S1 from mocks S1 (open space + dotted line) / S2 (grid paper) / S3 (record docked at the bottom).
+- After the last box the flow carries on as a dashed line through an open space at least ~2/3 of a screen tall. A faint "keep going — tap ＋ on any box · this space is for thinking" sits in the middle.
+- A "WHERE I LAND" divider, then the Decision record and the "still not clear" list at the very end of the page.
+- The space is the same height however long the flow gets. It isn't printed, and a closed question doesn't show it.
+
 ## TK-1 · My Why: the Whiteboard becomes "Think it through" (5 Dec 2026)
 - Picked after mocks F1 / T / C → T, then vertical layouts V1 / V2 / V3 → **V1 flow down**, then endings E1 / E2 / E3 → **E3 decision record**.
 - Room renamed everywhere: index button, rooms bar, search label, export. New icon: a small flowchart (box → two branches).
