@@ -33,6 +33,12 @@ Written August 2026.
 
 
 
+## DP-3 · Decision page: the photo becomes a small print beside the title (5 Dec 2026)
+- Picked R3 from R1 (polaroid on the right) / R2 (banner across the top) / R3 (small photo beside the title).
+- Reading a decision (and a lived page), the heading photo is a small white-framed print tilted -2°, 120px wide (84px on a phone), left of the title in a new #dcNameRow. The caption is hidden; tapping the print opens it full size, as before.
+- In Edit the photo goes back to its full-size spot in the heading, so the change / fit / size / caption / remove tools have room. Done returns it to the small print (setDcEditing → dmPlacePoster_).
+- "Have you decided?" and the journey row now sit about half a screen higher.
+
 ## PE-3b · The empty-part fold applies in the reading view too (5 Dec 2026)
 - The empty Trail (and any empty part) still showed in the reading view as "The trail is empty" with its dashed box, because PE-3 only applied in Edit.
 - Empty parts now hide in both views, and the "Still empty" strip shows in both, so you can add from either. Print is unchanged.

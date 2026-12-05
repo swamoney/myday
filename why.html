@@ -2982,6 +2982,13 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   .dc-poster.inhead.empty { margin:0; padding:0; }
   .dc-poster.inhead .dc-pic { height:300px; } .dc-poster.inhead .dc-window[data-size="m"] .dc-pic { height:220px; } .dc-poster.inhead .dc-window[data-size="xl"] .dc-pic { height:420px; }
   @media (max-width:640px) { .dc-poster.inhead .dc-pic { height:200px; } .dc-poster.inhead .dc-window[data-size="m"] .dc-pic { height:150px; } .dc-poster.inhead .dc-window[data-size="xl"] .dc-pic { height:270px; } }
+  /* DP-3 (5 Dec 2026, R3): the photo as a small tilted print beside the title; caption hidden, tap opens it full size */
+  .dc-namerow { display:flex; align-items:center; gap:18px; }
+  .dc-poster.inhead.inname { flex:none; width:120px; margin:0; padding:6px; background:#fff; transform:rotate(-2deg); box-shadow:0 6px 16px rgba(20,30,60,.16); max-width:none; }
+  .dc-poster.inhead.inname.hand { padding-bottom:6px; }
+  .dc-poster.inhead.inname .dc-pic, .dc-poster.inhead.inname .dc-window[data-size] .dc-pic { height:110px; cursor:zoom-in; }
+  .dc-poster.inhead.inname .dc-hand, .dc-poster.inhead.inname .dc-pic-tools, .dc-poster.inhead.inname .dc-pic-hint { display:none !important; }
+  @media (max-width:640px) { .dc-namerow { gap:12px; } .dc-poster.inhead.inname { width:84px; padding:5px; } .dc-poster.inhead.inname .dc-pic, .dc-poster.inhead.inname .dc-window[data-size] .dc-pic { height:76px; } }
   .dm-ph i { font-style:normal; font-size:1.35rem; }
   .dm-ph b { display:block; font-size:0.9rem; }
   .dm-ph small { color:#6b7589; font-size:0.78rem; }
@@ -6168,7 +6175,7 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
     <div class="dc-plate-b">
     <div class="dc-hrow"><div class="dc-hl">
     <div class="dc-eyebrow" id="dcEyebrow"></div>
-    <div><span class="dc-name" id="dcName"></span><button type="button" class="dm-pen hidden" id="dmPen" title="Edit name &amp; dates" aria-label="Edit name and dates">&#9998;</button></div>
+    <div class="dc-namerow" id="dcNameRow"><span class="dc-name" id="dcName"></span><button type="button" class="dm-pen hidden" id="dmPen" title="Edit name &amp; dates" aria-label="Edit name and dates">&#9998;</button></div>
     <div class="dpt-box hidden" id="dcPts"></div>
     <span class="bp-cd hidden" id="dcCd"></span>
     <button type="button" class="dc-frommind hidden" id="dcFromMind"></button>
@@ -15690,13 +15697,18 @@ function dmPosterHome_() {
   const post = el('dcPoster'); if (!post) return;
   if (!DC_POSTER_HOME_) DC_POSTER_HOME_ = { p: post.parentNode, n: post.nextSibling };
   if (post.parentNode !== DC_POSTER_HOME_.p) DC_POSTER_HOME_.p.insertBefore(post, DC_POSTER_HOME_.n);
-  post.classList.remove('inhead');
+  post.classList.remove('inhead', 'inname');
 }
 function dmPlacePoster_() {
   const lived = el('dmCvSlot'), post = el('dcPoster'), slot = lived || el('dcHSlot'); if (!post) return;   // PH-ALL: every stage
   el('dcWin').classList.toggle('dm-livedslot', !!lived);
   const j = el('dcJourney'), hp = el('dcHPh'); if (j && hp) hp.style.setProperty('--dm-ink', j.style.getPropertyValue('--dm-ink') || '');
-  if (slot) { if (!DC_POSTER_HOME_) DC_POSTER_HOME_ = { p: post.parentNode, n: post.nextSibling }; slot.appendChild(post); post.classList.add('inhead'); }
+  if (slot) { if (!DC_POSTER_HOME_) DC_POSTER_HOME_ = { p: post.parentNode, n: post.nextSibling };
+    // DP-3 (5 Dec 2026, R3): reading the page, the photo is a small tilted print beside the title (tap opens it full size);
+    // in Edit it goes back to the heading slot at full size, so its tools (change, fit, size, caption, remove) have room.
+    const row = el('dcNameRow'), small = row && !el('dcWin').classList.contains('dc-editing');
+    if (small) { row.insertBefore(post, row.firstChild); post.classList.add('inhead', 'inname'); }
+    else { slot.appendChild(post); post.classList.add('inhead'); post.classList.remove('inname'); } }
   else dmPosterHome_();
 }
 // Q1 (6 Nov 2026): "Edit name & dates" opens a pop-up in the middle, like the app's other edit boxes;
@@ -16133,6 +16145,7 @@ function dcStoryFlush_() {
 }
 function setDcEditing(on) {
   el('dcWin').classList.toggle('dc-editing', !!on);
+  if (el('dcPoster') && el('dcPoster').classList.contains('inhead')) dmPlacePoster_();   // DP-3: small print when reading, full size in Edit
   if (window.MyAlbum && userId && dcId !== null && el('dcAlbum')) MyAlbum.setEditing(el('dcAlbum'), !!on);
   if (window.MyBoard && userId && dcId !== null && el('dcBoard')) MyBoard.setReadOnly(el('dcBoard'), !on);   // PIN A NOTE and the board's tools show only in Edit
   el('dcEditWord').textContent = on ? 'Done' : 'Edit';
