@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## TK-7 · My Whiteboard spacing (5 Dec 2026)
+- Picked C1 from C1 (centred, roomy) / C2 (extra roomy + tilt) / C3 (spread evenly).
+- Notes are centred in each row, so on a phone they no longer hug the left edge.
+- Gaps between notes are 24px side to side and 26px between rows on desktop (16px on a phone). The board's inner padding is 26/22px on desktop and 18/12px on a phone.
+
 ## TK-6 · My Whiteboard notes are free size (5 Dec 2026)
 - Picked F3 from F1 (tidy rows) / F2 (packed board) / F3 (grows both ways).
 - Each note is as wide as its longest line (title or text), kept between 150px and 320px (or the board's width on a phone). It's as tall as its words.
