@@ -33,6 +33,12 @@ Written August 2026.
 
 
 
+## TK-6 · My Whiteboard notes are free size (5 Dec 2026)
+- Picked F3 from F1 (tidy rows) / F2 (packed board) / F3 (grows both ways).
+- Each note is as wide as its longest line (title or text), kept between 150px and 320px (or the board's width on a phone). It's as tall as its words.
+- It grows live as you type. The drag grip and the scrollbar are gone.
+- Notes wrap like real stickies of different sizes; on a phone most become full width. The width is measured from the real font with a canvas, so it also works where CSS field-sizing isn't supported (Safari).
+
 ## TK-5 · My Whiteboard returns at the end of Think it through (5 Dec 2026)
 - Picked W1 from W1 (open board) / W2 (folded bar) / W3 (sliding strip). The name stays **My Whiteboard**.
 - **Heading:** a small handwritten pill in the notes' blue, "My Whiteboard (N)", with *quick notes, half-thoughts* beside it.
