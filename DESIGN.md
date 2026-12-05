@@ -33,6 +33,32 @@ Written August 2026.
 
 
 
+## TK-1 · My Why: the Whiteboard becomes "Think it through" (5 Dec 2026)
+- Picked after mocks F1 / T / C → T, then vertical layouts V1 / V2 / V3 → **V1 flow down**, then endings E1 / E2 / E3 → **E3 decision record**.
+- Room renamed everywhere: index button, rooms bar, search label, export. New icon: a small flowchart (box → two branches).
+- **List page:** ＋ New question (the only add point). "Still thinking" cards with a clarity bar, box count and "N not clear yet"; "Closed" cards with ✓ CLOSED seal, answer, first step, look-again date. × delete shows only in Edit.
+- **Question page:** ← All questions, clarity meter, then the flow: navy question box → boxes down with arrows. One ＋ ADD UNDER THIS per box opens the six choices (Why? · What if? · I know · Option · Yes/No? · Answer). A Yes/No box gets ＋ YES / NO PATHS, which split into two columns. Every box: ✓ CLEAR / ? NOT YET, ×, fold.
+- **Ending (E3):** paths join into a Decision record: my answer · because (filled in from boxes marked clear — WHY? and I KNOW) · first step · look again on. "Still not clear" list underneath; tap one to jump to it. Close asks first if boxes are unclear. Closed → one card, with Show my thinking / Reopen.
+- **Clarity %** = 85 × (clear boxes ÷ all boxes) + 15 once any answer is written.
+- **Storage — no new table:** each question is one `wip_notes` row with `scope='think'`. heading = the question; body = the whole flow as JSON (`{v, tree, final{text,step,when}, closed{on,p}}`). Saves 0.7 s after typing, at once on add/remove/clear/close. Needs the `scope` column (migrate_board.sql — already used by decision boards); without it the page says so.
+- **Old whiteboard notes** are kept untouched in a "Loose notes · N · from the old whiteboard" fold at the bottom (hidden if none).
+- Search finds questions by any box text. Print: an open question prints as an outline + record; the list prints every question, then loose notes. Export: inner zip adds think-it-through.json; my-why.html adds a "Think it through" section.
+- Trap noted: very deep yes/no inside yes/no gets narrow on a phone (two columns) — fold branches you're done with.
+
+## AU · Library audit fixes (5 Dec 2026, "fix all")
+- AU-1 Headings: a note heading counts as a part only when it IS the part's name (optional "my", ":" or a count) - "Quotes from friends", "Characters I liked", "Lines that hit me" stay your own headings (they used to be pulled into Highlights / Who's who on the next quick change). Your own headings before Notes are kept, inside Notes.
+- AU-2 Quick changes (☆ / 📌 on the reading page, adding snips to an episode) first check the note is still the latest; if another device changed it nothing is written - the latest is shown and you do it again. Highlights keep bold / italic / links when the note is re-written.
+- AU-3 A note that can't be saved (no signal) says "Not saved · kept on this device" and is kept in this browser; it is sent when the connection returns, when the app opens and every minute. If the entry changed elsewhere meanwhile, its page shows "Unsent draft from … - Use the draft / Discard". A save that finishes after the page is closed still goes to the right entry.
+- AU-4 Bin: every Delete in the library (entry page, row editor, Learning ×, lenses, podcasts bulk, music) moves the entry to a 30-day Bin (section "bin" + tags "__bin:<room>", "__binon:<date>" - no database change). Files, photos and chapters stay until it leaves the Bin. "Bin · n" button by Export (only when not empty): Restore / Delete for good. After 30 days it is deleted for good (then files, photos, chapters go). If the database ever refuses a "bin" section, Delete asks before deleting for good. Chapter deletes stay immediate.
+- AU-5 Learning Diary: "Move the whole diary to the Bin (n, archive included)" shows only in Edit, offers an Export first, needs CLEAR, and moves to the Bin instead of erasing.
+- AU-6 Export (now my-library-YYYY-MM-DD.zip): every entry keeps its id; bin.json (what's in the Bin); photos-index.json (every photo's record - path, caption, entry); rooms/<Room>.html (each room readable with whole notes); index.html; Wisdom links right even when two pages share a title.
+- AU-7 Notes are cleaned before they are shown, in an inert copy first (no script, frame, on… handler or javascript: link can run); all note parsing happens in an inert document.
+- AU-8 Lenses: a save only overwrites the version the page was opened on; if another device saved in between, "Keep mine" or show theirs.
+- AU-10 Colours: yellow stars / badges / edit borders are now blue (#2F5A94), the count badge is navy with white text; red delete / warn colours are slate (#3d4e6e). Highlighter marks unchanged.
+- AU-11 Pasted big headings (h1 / h2 / h4–h6) become note headings instead of plain text.
+- Not done (on purpose): loading notes on demand (AU-9) - today 5,000 entries draw in under 0.1 s per room; it is a large change that touches search, export and every shelf, so it waits until the library actually slows.
+- Note: other MyDay pages that read the bookmarks table directly (hub pickers, backup page) don't know about the Bin yet - binned entries could appear there until they are taught to skip section "bin".
+
 ## MV-P1 · Movies & Shows = a poster wall (5 Dec 2026, pick P)
 - `renderMv_`: the teal list is replaced by tall 2:3 posters (5 across, 3 on phone): a gradient in the kind's colour (or your cover photo, darkened at top and bottom), kind in small caps, the kind icon, the title in big capitals (scales to the poster width so a long word never breaks), the year, ★ as a white badge; ✎ on hover / in Edit. Order as before (★ first, then newest). Tap / Enter opens it.
 - Kind colours (no red / orange / mustard): Movie plum #5b4a86 · Series sea-blue #2b7a9a · Drama / Play navy #2f5187 · Stand-up teal #2f6f73 · Concert green #35624d · Documentary sage #4f7a5a · Other slate #5a6b8c.
