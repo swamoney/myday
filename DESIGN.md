@@ -33,6 +33,12 @@ Written August 2026.
 
 
 
+## DQ-1 · Decision page: "Have you decided?" as a slim pill (5 Dec 2026)
+- Picked Q1 from Q1 (slim pill row) / Q2 (just a centred button) / Q3 (one quiet line).
+- The next-step box (#dcWin .dm-q) is now one soft, see-through pill with a faint gold border. It holds the question (0.98rem), the small links ("walk away from it", "back to thinking it through") and a small rounded button.
+- The explanation line under the question is dropped. On a phone the pill wraps to two lines.
+- Applies at every stage that uses the box: "Have you decided?", "Did it happen?" / "It was due …", on decisions and bucket-list dreams alike.
+
 ## DP-3 · Decision page: the photo becomes a small print beside the title (5 Dec 2026)
 - Picked R3 from R1 (polaroid on the right) / R2 (banner across the top) / R3 (small photo beside the title).
 - Reading a decision (and a lived page), the heading photo is a small white-framed print tilted -2°, 120px wide (84px on a phone), left of the title in a new #dcNameRow. The caption is hidden; tapping the print opens it full size, as before.
