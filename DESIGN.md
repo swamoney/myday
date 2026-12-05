@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## MV-P1 · Movies & Shows = a poster wall (5 Dec 2026, pick P)
+- `renderMv_`: the teal list is replaced by tall 2:3 posters (5 across, 3 on phone): a gradient in the kind's colour (or your cover photo, darkened at top and bottom), kind in small caps, the kind icon, the title in big capitals (scales to the poster width so a long word never breaks), the year, ★ as a white badge; ✎ on hover / in Edit. Order as before (★ first, then newest). Tap / Enter opens it.
+- Kind colours (no red / orange / mustard): Movie plum #5b4a86 · Series sea-blue #2b7a9a · Drama / Play navy #2f5187 · Stand-up teal #2f6f73 · Concert green #35624d · Documentary sage #4f7a5a · Other slate #5a6b8c.
+- The "New movie or show" bar under the wall is gone (empty shelf only); ＋ opens the same window.
+
 ## FV-H2 · No "▶ VIDEO" badge on favourites (5 Dec 2026, fix)
 - The small "▶ VIDEO" tag on YouTube / Netflix / Prime icons is removed; icons show only the kind glyph and ★.
 

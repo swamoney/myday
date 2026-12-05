@@ -2932,6 +2932,21 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   /* FV-P1: Keep a favourite window */
   .fv-add input[type=text] { width:100%; box-sizing:border-box; } .fv-add .kp { margin:12px 0 6px; flex-wrap:wrap; }
   .fv-add .fv-st { display:inline-flex; align-items:center; gap:6px; font-size:.58rem; font-weight:600; letter-spacing:.1em; color:#2F5A94; margin-right:auto; cursor:pointer; }
+  /* ===== MV-P1 (5 Dec 2026, P): Movies & Shows = a poster wall ===== */
+  .mv-wall { display:grid !important; grid-template-columns:repeat(5, minmax(0,1fr)); gap:16px; max-width:900px; margin:6px auto 0; }
+  .mv-wall .mv-po { aspect-ratio:2/3; border-radius:8px; position:relative; overflow:hidden; background:linear-gradient(170deg, color-mix(in srgb, var(--k) 55%, #fff) 0%, var(--k) 45%, color-mix(in srgb, var(--k) 55%, #0b1020) 100%); background-size:cover; background-position:center; box-shadow:0 8px 18px rgba(10,15,30,.22); color:#fff; padding:12px; display:flex; flex-direction:column; cursor:pointer; transition:transform .15s, box-shadow .15s; -webkit-print-color-adjust:exact; print-color-adjust:exact; break-inside:avoid; }
+  .mv-wall .mv-po::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 30% 25%, rgba(255,255,255,.25), transparent 45%); pointer-events:none; }
+  .mv-wall .mv-po.pic::before { background:linear-gradient(180deg, rgba(8,12,24,.35) 0%, transparent 35%, rgba(8,12,24,.85) 100%); }
+  .mv-wall .mv-po:hover { transform:translateY(-3px); box-shadow:0 12px 24px rgba(10,15,30,.28); } .mv-wall .mv-po:focus-visible { outline:3px solid var(--k); outline-offset:3px; }
+  .mv-wall .mk { position:relative; font-size:.45rem; font-weight:600; letter-spacing:.16em; opacity:.92; }
+  .mv-wall .mi { position:relative; margin:auto 0 6px; width:26px; height:26px; opacity:.85; } .mv-wall .mi svg { width:26px; height:26px; }
+  .mv-wall .mv-po.pic .mi { display:none; } .mv-wall .mv-po.pic .mt { margin-top:auto; }
+  .mv-wall .mv-po { container-type:inline-size; } .mv-wall .mt { position:relative; font:800 min(1.02rem, 11cqw)/1.1 'Fraunces',Georgia,serif; text-transform:uppercase; letter-spacing:.01em; overflow-wrap:normal; word-break:normal; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+  .mv-wall .my { position:relative; font-size:.45rem; letter-spacing:.16em; opacity:.85; margin-top:6px; }
+  .mv-wall .ms { position:absolute; right:8px; top:8px; width:20px; height:20px; border-radius:50%; background:#fff; color:#2F5A94; display:grid; place-items:center; font-size:.65rem; z-index:1; }
+  html body .mv-wall .mv-ed { position:absolute; right:6px; bottom:6px; top:auto; left:auto; opacity:0; width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.92); color:#3d4e6e; border:0; display:grid; place-items:center; z-index:1; transition:opacity .15s; }
+  .mv-wall .mv-po:hover .mv-ed, body.editing .mv-wall .mv-ed { opacity:1; }
+  @media (max-width:640px) { .mv-wall { grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; } .mv-wall .mv-po { padding:8px; } .mv-wall .mt { letter-spacing:0; } html body .mv-wall .mv-ed { opacity:0; width:22px; height:22px; } body.editing .mv-wall .mv-ed { opacity:1; } }
 </style>
 </head>
 <body>
@@ -8071,7 +8086,7 @@ function mrRender_(r, pg) {
 // Fields: title; type = director; category = language; source_url = where to watch; learned_on = when; tags carry the kind (Movie, Series...).
 // The note holds the sections: <h3>Why I loved it</h3><ul>..</ul> · <h3>Dialogues</h3><p>📌 “line” — who</p> · <h3>Scenes</h3><p>📌 title — what happened</p> · <h3>Cast</h3> · <h3>Where</h3> · <h3>Notes</h3>
 // One dialogue OR one scene can carry the 📌 pin; it is the line in the heading (else the first reason).
-const MV_KINDS = [['Movie','#b4541f','film'],['Series','#2f6f8f','tv'],['Drama / Play','#8a3b5c','mask'],['Stand-up','#b07d0c','mic'],['Concert','#2a7a6a','note'],['Documentary','#56703a','doc'],['Other','#5a6680','star']];
+const MV_KINDS = [['Movie','#5b4a86','film'],['Series','#2b7a9a','tv'],['Drama / Play','#2f5187','mask'],['Stand-up','#2f6f73','mic'],['Concert','#35624d','note'],['Documentary','#4f7a5a','doc'],['Other','#5a6b8c','star']];   // MV-P1: no red / orange / mustard
 const MV_IC = {
   film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>',
   tv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="m9 2 3 4 3-4"/></svg>',
@@ -8207,27 +8222,21 @@ function renderMv_(list, wrap) {
   let h = '<div class="shelf-head"><span class="sh-count">' + vis.length + ' ' + (vis.length === 1 ? 'MOVIE / SHOW' : 'MOVIES / SHOWS') + '</span><button type="button" class="sh-plus" id="shelfPlus" title="Add a movie or show" aria-label="Add a movie or show">+</button></div>';
   if (Object.keys(counts).length > 1) h += '<div class="pd-shows mv-kinds"><button type="button" data-mk=""' + (mvKindF_ ? '' : ' class="on"') + '>All ' + list.length + '</button>' +
     MV_KINDS.filter(k => counts[k[0]]).map(k => '<button type="button" data-mk="' + escHtml(k[0]) + '" style="--k:' + k[1] + '"' + (mvKindF_ === k[0] ? ' class="on"' : '') + '><i></i>' + escHtml(k[0]) + ' <b>' + counts[k[0]] + '</b></button>').join('') + '</div>';
-  h += '<div class="rows pd-list mv-list">' + vis.map(r => {
-    const k = mvKindOf_(r), P = mvParse_(isDoc(r.note) ? '' : (r.note || '')), p = mvPinned_(P);
-    const meta = [k[0], (r.category || '').trim(), (r.type || '').trim(), mvDate_(r.learned_on)].filter(Boolean);
-    const q = !p ? '' : p.k === 'dl' ? p.d.t : p.k === 'sc' ? p.s.t : p.t;
-    const th = mvThumbs_[r.id];
-    return '<div class="pc" data-open="' + escHtml(r.id) + '" style="--pc:' + MV_COL + '">' +
-      '<div class="pt' + (th ? ' pic' : '') + '" data-th="' + escHtml(r.id) + '"' + (th ? ' style="background-image:url(&quot;' + escHtml(th) + '&quot;)"' : '') + '><span class="s">' + escHtml(r.title || '') + '</span><span class="w">' + MV_IC[k[2]] + escHtml(k[0].toUpperCase()) + '</span></div>' +
-      '<div class="pm"><div class="t">' + escHtml(r.title || 'Untitled') + (r.favourite ? ' ' + star : '') + '</div>' +
-      '<div class="a"><b>' + escHtml(meta[0]) + '</b>' + (meta.length > 1 ? ' · ' + escHtml(meta.slice(1).join(' · ')) : '') + '</div>' +
-      (q ? '<div class="q' + (p && p.k === 'dl' ? ' dq' : '') + '">' + (p && p.k === 'sc' ? '🎬 ' : '“') + escHtml(q.length > 180 ? q.slice(0, 179).replace(/\s+\S*$/, '') + '…' : q) + (p && p.k === 'sc' ? '' : '”') + '</div>' : '') +
-      (P.where ? '<div class="wh">📍 ' + escHtml(P.where) + '</div>' : '') +
-      (mvTagsShown_(r).length ? '<div class="bk-tags">' + mvTagsShown_(r).map(t => '<span class="bk-tag">' + escHtml(t) + '</span>').join('') + '</div>' : '') + '</div>' +
-      '<button class="bb-ed" data-edit="' + escHtml(r.id) + '" type="button" aria-label="Edit">' + FR_PEN + '</button></div>';
-  }).join('') + '</div>' +
-  '<button type="button" class="shelf-door" id="mvDoor"><span class="pl">＋</span> New movie or show</button>';
+  // ===== MV-P1 (5 Dec 2026, P): a poster wall - tall posters in the kind's colour (your cover photo when there is one), title in capitals, year, kind, ★ =====
+  h += '<div class="rows mv-list mv-wall">' + vis.map(r => {
+    const k = mvKindOf_(r), th = mvThumbs_[r.id], yr = String(r.learned_on || '').slice(0, 4);
+    return '<div class="mv-po pt' + (th ? ' pic' : '') + '" data-open="' + escHtml(r.id) + '" data-th="' + escHtml(r.id) + '" role="link" tabindex="0" style="--k:' + k[1] + (th ? ';background-image:url(&quot;' + escHtml(th) + '&quot;)' : '') + '" title="' + escHtml(r.title || '') + '">' +
+      '<span class="mk mono">' + escHtml(k[0].toUpperCase()) + '</span>' + (r.favourite ? '<span class="ms" aria-label="Starred">\u2605</span>' : '') +
+      '<span class="mi">' + MV_IC[k[2]] + '</span><b class="mt">' + escHtml(r.title || 'Untitled') + '</b>' + (yr ? '<small class="my mono">' + escHtml(yr) + '</small>' : '') +
+      '<button class="bb-ed mv-ed" data-edit="' + escHtml(r.id) + '" type="button" aria-label="Edit">' + FR_PEN + '</button></div>';
+  }).join('') + '</div>' + (list.length ? '' : '<button type="button" class="shelf-door" id="mvDoor"><span class="pl">＋</span> New movie or show</button>');
   wrap.innerHTML = h;
   el('shelfPlus').addEventListener('click', e => { e.stopPropagation(); mvAddOpen_(); });
-  el('mvDoor').addEventListener('click', () => mvAddOpen_());
+  if (el('mvDoor')) el('mvDoor').addEventListener('click', () => mvAddOpen_());
   wrap.querySelectorAll('[data-mk]').forEach(b => b.addEventListener('click', () => { mvKindF_ = b.dataset.mk; render(); }));
-  wrap.querySelectorAll('.pc[data-open]').forEach(c => c.addEventListener('click', e => { if (e.target.closest('[data-edit]')) return; openReader(c.dataset.open); }));
-  wrap.querySelectorAll('.pc .bb-ed').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openReader(b.dataset.edit, false, true); setFrEditing(true); }));
+  wrap.querySelectorAll('.mv-po[data-open]').forEach(c => { c.addEventListener('click', e => { if (e.target.closest('[data-edit]')) return; openReader(c.dataset.open); });
+    c.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === c) openReader(c.dataset.open); }); });
+  wrap.querySelectorAll('.mv-po .bb-ed').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openReader(b.dataset.edit, false, true); setFrEditing(true); }));
   mvThumbsLoad_(vis.map(r => r.id).filter(id => !(id in mvThumbs_)));
 }
 async function mvThumbsLoad_(ids) {   // every cover photo on the shelf in one query
