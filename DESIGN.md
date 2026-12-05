@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## FV-P1s · My Favourites: the star comes first (5 Dec 2026)
+- Picked P1 from P1 (star column) / P2 (star on the coloured edge) / P3 (star only on starred cards).
+- Every card now has a narrow 16px column before the icon. Starred cards show a blue ★ (#2F5A94) there; unstarred cards leave it empty, so icons and titles stay in one straight line.
+- The old ★ badge on the icon's corner is removed.
+
 ## FV-O · My Favourites: "Other" in walnut (5 Dec 2026)
 - Picked O4 from O1 charcoal / O2 mauve / O3 indigo ink / O4 walnut.
 - Other (Link) is now walnut #6a5d4d (was navy #2f5187), with secondary colour #9a8c7a. It shows on the card edge and tint, the icon square, the filter chip and the legend dot.
