@@ -5117,6 +5117,19 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   #roadmapWin .sx-add { display:none; position:absolute; right:4px; top:0; z-index:4; font-family:var(--mono); font-size:.5625rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
     color:var(--aj-ink, var(--rm-dp,#28324B)); background:#fff; border:1px solid var(--aj-sol, var(--rm-dp,#8189a0)); border-radius:8px; padding:5px 10px; cursor:pointer; }
   #roadmapWin .sx-add:hover { background:#f6f8fb; }
+  /* PE-3 (5 Dec 2026, E3): Edit hides empty parts; one "Still empty" strip offers them instead (reading view unchanged) */
+  .pe-strip { display:none; max-width:640px; margin:30px auto 18px; border:1.5px dashed #d9c9c4; border-radius:18px; padding:14px 18px; text-align:center; background:#fffdfb; }
+  body.rm-editing #roadmapWin .pe-strip { display:block; }
+  body.rm-editing #roadmapWin .pp-sec.sx-none, body.rm-editing #roadmapWin .pr-arch.tr-none { display:none !important; }
+  .pe-strip .t { font:600 .55rem var(--mono); letter-spacing:.18em; color:#a2554c; }
+  .pe-strip .s { font:italic .9rem var(--serif); color:#8a94a8; margin:3px 0 12px; }
+  .pe-strip .c { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .pe-strip .c button { font:600 .6rem var(--mono); letter-spacing:.08em; text-transform:uppercase; padding:8px 14px; border-radius:99px; border:1px solid #e3c9c4; background:#fff; color:#a2554c; cursor:pointer; }
+  .pe-strip .c button:hover { border-color:#a2554c; }
+  .pe-strip .c button small { display:block; font:italic .74rem var(--serif); letter-spacing:0; color:#9aa3b5; margin-top:2px; text-transform:none; }
+  body.rm-editing #roadmapWin .pe-strip.one { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; padding:10px 16px; border-radius:999px; max-width:520px; }
+  .pe-strip.one .s { display:none; } .pe-strip.one .t { font-size:.5rem; } .pe-strip.one .c button { padding:7px 12px; }
+  @media print { .pe-strip { display:none !important; } }
   #roadmapWin .sx-add { display:block; }
   /* RO-2 (1 Dec 2026): adding works in the reading view too - quiet text buttons there (outlined on hover), lighter dotted empty boxes; Edit keeps the outlined look */
   .pp-top { display:flex; }
@@ -8424,7 +8437,7 @@ function renderPpLedger() {
   if (cnt) cnt.textContent = log.length
     ? (log.length + (log.length === 1 ? ' ENTRY' : ' ENTRIES') + (done ? ' \u00B7 ' + done + ' \u2713' : '')) : '';
   const arch = wrap.closest('.pr-arch'); if (arch) arch.classList.toggle('tr-none', !log.length);   // Q1: no entries, no trail at all
-  if (!log.length) { wrap.innerHTML = '<div class="sx-emp">' + SX_ADD.trail[1] + '<b>+ ' + SX_ADD.trail[2] + '</b></div>'; return; }   // AB-1 / RO-2: the empty trail, in both views
+  if (!log.length) { wrap.innerHTML = '<div class="sx-emp">' + SX_ADD.trail[1] + '<b>+ ' + SX_ADD.trail[2] + '</b></div>'; ppEmptyStrip_(); return; }   // AB-1 / RO-2: the empty trail, in both views
   // TR-1 (20 Nov 2026): each entry a card on the line - month, the words, a FOCUS / LONG GAME tag; its steps fold under "▾ N steps"
   const row = e => { const st = Array.isArray(e.steps) ? e.steps : [], op = ppTrSteps_.has(String(e.id));
     return '<div class="pp-trc' + (e.k === 'done' ? '' : ' pp-trnote') + '"><button class="pp-row" type="button" data-pplog="' + e.id + '">'
@@ -8442,6 +8455,22 @@ function renderPpLedger() {
   // T2 (20 Nov 2026): grouped by year - a small year heading, each entry led by its month only
   let yr_ = '';
   wrap.innerHTML = log.map(e => { const y = String(ppKey_(e)).slice(0, 4); const h = y !== yr_ ? '<div class="pp-yr">' + escHtml(y) + '</div>' : ''; yr_ = y; return h + row(e); }).join('');
+  ppEmptyStrip_();
+}
+// PE-3 (5 Dec 2026, E3): in Edit, the empty parts fold into one "Still empty" strip just above the long note -
+// a chip per empty part (its own add, via data-ppadd); a part takes its place on the page once it has its first item.
+function ppEmptyStrip_() {
+  const win = el('roadmapWin'); if (!win) return;
+  const old = el('ppEmptyStrip'); if (old) old.remove();
+  const em = [];
+  win.querySelectorAll('.pp-sec.sx-none').forEach(sec => { const b = sec.querySelector('[data-ppadd]'); const l = sec.querySelector('.pp-lbl'); if (b && SX_ADD[b.dataset.ppadd]) em.push([b.dataset.ppadd, l ? l.textContent : SX_ADD[b.dataset.ppadd][0]]); });
+  const arch = win.querySelector('.pr-arch');
+  if (arch && arch.classList.contains('tr-none')) em.push(['trail', 'The trail']);
+  if (!em.length) return;
+  const d = document.createElement('div'); d.id = 'ppEmptyStrip'; d.className = 'pe-strip' + (em.length === 1 ? ' one' : '');
+  d.innerHTML = '<div class="t">STILL EMPTY \u00B7 ' + em.length + (em.length === 1 ? ' PART' : ' PARTS') + '</div><div class="s">They take their place on the page once you add the first one.</div>'
+    + '<div class="c">' + em.map(x => '<button type="button" data-ppadd="' + x[0] + '">\uFF0B ' + escHtml(x[1]) + '<small>' + escHtml(SX_ADD[x[0]][2]) + '</small></button>').join('') + '</div>';
+  const at = arch || el('ppStanding'); if (at && at.parentNode) at.parentNode.insertBefore(d, at.nextSibling);
 }
 let ppSecEditing_ = null, ppLogEditing_ = null, ppItemEditing_ = null;
 const ppTrSteps_ = new Set();   // TR-1: which trail cards show their steps
