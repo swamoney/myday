@@ -33,6 +33,10 @@ Written August 2026.
 
 
 
+## PE-3b · The empty-part fold applies in the reading view too (5 Dec 2026)
+- The empty Trail (and any empty part) still showed in the reading view as "The trail is empty" with its dashed box, because PE-3 only applied in Edit.
+- Empty parts now hide in both views, and the "Still empty" strip shows in both, so you can add from either. Print is unchanged.
+
 ## PE-3 · My Why pillar page: empty parts fold into one strip in Edit (5 Dec 2026)
 - Picked E3 from E1 (no boxes, quiet line) / E2 (one add, not two) / E3 (fold empties into a strip).
 - In Edit, any empty part (Current focus, For the long game, Park, The trail) hides completely: no heading, no dashed box, no corner "+ Add" pill.
