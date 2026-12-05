@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## FV-O · My Favourites: "Other" in walnut (5 Dec 2026)
+- Picked O4 from O1 charcoal / O2 mauve / O3 indigo ink / O4 walnut.
+- Other (Link) is now walnut #6a5d4d (was navy #2f5187), with secondary colour #9a8c7a. It shows on the card edge and tint, the icon square, the filter chip and the legend dot.
+
+## FV-S2 · My Favourites as soft cards, words first (5 Dec 2026)
+- Picked S2 from S1 (soft app tiles) / S2 (soft cards) / S3 (soft labels).
+- Each favourite is a card with a pale tint of its kind colour (9%), a soft border and a 4px coloured left edge.
+- **Inside each card:** a small tinted icon square (44px) on the left; the title large beside it (1.02rem, up to 2 lines); the site underneath in the kind colour. The ★ badge sits on the icon, and ✎ sits top-right in Edit.
+- 2 cards across on desktop, 1 on a phone. The board background is now white; the colour legend underneath stays.
+- Replaces the solid-gradient app-icon tiles (FV-H), so the eye lands on the words, not the colour.
+
 ## FV-C · My Favourites: Audiobook in bronze (5 Dec 2026)
 - Picked C2 from Now (slate) / C1 plum / C2 bronze / C3 indigo / C4 deep ocean.
 - Audiobook's colour is now bronze #8a6040 (was slate #5a6b8c). It shows on the tile, the filter chip, the legend dot and in the Keep / Edit windows.
