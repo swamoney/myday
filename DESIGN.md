@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## MK-2 · My Mind knot page: the journal look, and a closed loop for the ending (5 Dec 2026)
+- MK-1 looked bland on real knots: one ink, tall empty boxes, an ending made of blanks. Picked V2 (the journal) with V3's ending (the closed loop) from V1 (the colour of the door) / V2 / V3 (the loop).
+- The page sits on warm paper (#fdfbf4). The heading keeps MK-1's layout; a hand-drawn stroke in the door's colour replaces the short rule.
+- A written stop is a sheet of ruled paper in the hand, its name on a typed tab, its stamp inked and tilted. An unwritten stop on an open knot is one slim dashed row reading "a blank page" (was a tall box saying "left unwritten"). The check's answers are paper tags, in both views. A settled knot's fold now reads "5 pages left blank: ...".
+- Earlier endings fold behind one link ("4 earlier endings"), on open and settled knots (mmEndingsHtml_ wraps them in details.mm-early).
+- A settled knot ends in one closed loop under the thread (#mmEndSlot now sits after .mm-flow): the outcome and date inside the ring, "The loop closed after 4 weeks.", then only what was written - the line, what helped, next time. Empty fields no longer show. Without a line, "+ add a line for the record" asks for one (a single prompt) and saves settled_line.
+- "Reopen this knot" holds the right corner of the foot on every width.
+- Code: one CSS block (MK-2, scoped to #mmPage, after MK-1); renderMmPage_ (the loop), renderMmFlow_ (the fold's words), mmEndingsHtml_, one click listener on #mmEnd. No table or column change. Print and exports (mmKnotDoc_) are unchanged.
+
 ## MK-1 · My Mind knot page: clean heading, one thread of stops, the ending last (5 Dec 2026)
 - Picked H1 + S2 + E2 from H1 (centred heading) / H2 (left heading with a seal); S1 (zig-zag thread like the bucket list) / S2 (one-side index); E1 (ending on top) / E2 (ending as the last stop).
 - H1: the heading matches the other My Why rooms. A small label (door, second door, pillar), the knot in large serif, one quiet status row, a short rule. The box, the ring, the "Right now I ..." sentence and the dark NEXT bar are gone from view. The next step, KNOW BY, "living with it", "been here before" and "reopen" stay in the status row as quiet links. The row now also says "open 7 days · 4 of 6 written" (the count the ring carried).
