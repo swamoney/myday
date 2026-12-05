@@ -33,6 +33,12 @@ Written August 2026.
 
 
 
+## TK-4 · Think it through gets a room heading (5 Dec 2026)
+- Picked H1 from H1 (classic) / H2 (flowchart mark + pills) / H3 (handwritten accent).
+- The heading matches Diary and Mind: "THINK IT THROUGH" eyebrow · **Until it's clear** · *one question, box by box*, then a short purple→green rule.
+- Under the rule are the counts "N THINKING · N CLOSED" (moved up from the old top-left line).
+- **＋ Start thinking** sits on the right just below the heading. The heading shows on the list page only, not inside a question.
+
 ## TK-3 · Think it through: new list page (5 Dec 2026)
 - Picks, in order: L1 thinking spine → K3 closed → G2 slate gray, smaller → B lilac boxes with the earlier ring → D2 headings made small and subtle → button N5 "Start thinking".
 - **Top row:** "2 thinking · 1 closed" on the left, **＋ Start thinking** on the right.
