@@ -2972,6 +2972,22 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   @media (max-width:640px) { .bin-pop .bin-r { grid-template-columns:1fr 1fr; } .bin-pop .bin-r > div { grid-column:1 / -1; } }
   body:not(.editing) .ld-clear { display:none !important; }   /* AU-5 */
   .shelf-door.ld-clear, .shelf-door.ld-clear .pl { color:#5a6478 !important; border-color:#c9d2e0 !important; }
+  /* ===== PA-2 (6 Dec 2026): My Library prints as the screen (P2 light ink, X2 folds opened). All of it inside @media print under body.sx-print. ===== */
+  @media print {
+    @page { margin:13mm; }
+    html:has(body.sx-print), body.sx-print { background:#fff !important; height:auto !important; overflow:visible !important; }
+    body.sx-print::before, body.sx-print::after { display:none !important; content:none !important; }
+    body.sx-print * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; box-shadow:none !important; }
+    body.sx-sec > *:not(#app) { display:none !important; }
+    body.sx-sec #app { zoom:.72; }
+    body.sx-sec #app, body.sx-sec .lib-shell, body.sx-sec .lib-body { padding:0 !important; margin:0 !important; max-width:none !important; background:#fff !important; border:0 !important; }
+    body.sx-sec #lhBar, body.sx-sec .toolbar, body.sx-sec .end-wrap, body.sx-sec #soulDots, body.sx-sec .soul-colo, body.sx-sec .sh-plus, body.sx-sec .pd-srt, body.sx-sec .shelf-door, body.sx-sec .bb-ed { display:none !important; }
+    body.sx-sec .wl-it, body.sx-sec .ld-row, body.sx-sec .tc, body.sx-sec .mv-po, body.sx-sec .pdme, body.sx-sec .bb { break-inside:avoid; }
+    body.sx-pg > *:not(.sx-target) { display:none !important; }
+    body.sx-pg .sx-target { position:static !important; display:block !important; inset:auto !important; overflow:visible !important; height:auto !important; max-height:none !important; background:#fff !important; transform:none !important; }
+    body.sx-pg .sx-target .fr-scroll { overflow:visible !important; height:auto !important; max-height:none !important; }
+    body.sx-pg .sx-target .fr-bar, body.sx-pg .sx-target .frbar, body.sx-pg .sx-target .fr-foot, body.sx-pg .sx-target .ln-foot, body.sx-pg .sx-target .eb, body.sx-pg .sx-target .ln-dx { display:none !important; }
+  }
 </style>
 </head>
 <body>
@@ -6195,7 +6211,7 @@ el('frLearnCatIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e
 
 el('frPrint').addEventListener('click', () => {
   const r = rows.find(x => x.id === frId) || {};
-  if (isBk_(r)) { bkPrint_(); return; }   // P1: books and podcasts print the page as it looks
+  bkPrint_(); return;   // P1 + PA-2: every page of the Library prints as it looks (the plain sheet below is no longer reached)
   const sec = SECTIONS[secOf(r)] || {};
   const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const src = (r.source_url || '').trim();
@@ -6544,7 +6560,7 @@ async function lnAddUse_() {
   el('lnCopy').addEventListener('click', () => { const md = lnMd_(); (navigator.clipboard ? navigator.clipboard.writeText(md) : Promise.reject()).then(() => toast('Copied')).catch(() => {}); });
   el('lnMd').addEventListener('click', () => { const r = lnRow_(); const blob = new Blob([lnMd_()], { type:'text/markdown;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = 'lens-' + String(r.title || 'lens').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.md'; document.body.appendChild(a); a.click(); a.remove(); });
-  el('lnPrint').addEventListener('click', () => lnPrint_([lnRow_()], lnRow_().title));
+  el('lnPrint').addEventListener('click', () => { if (lnEdit_) lnSetEdit_(false); el('lnPage').classList.add('sx-target'); sxPrint_('sx-pg sx-ln'); });   // PA-2: the lens prints as its page
 })();
 function lnMd_(r) {
   r = r || lnRow_(); const L = lnOf_(r), f = lnFam_(r.category), uses = lnUses_(r).slice().sort((a, b) => String(b.on || '').localeCompare(String(a.on || '')));
@@ -6587,10 +6603,30 @@ function _libToggleEditing() {
 }
 el('editToggleTop').addEventListener('click', _libToggleEditing);
 el('editToggle').addEventListener('click', function(){ var on = _libToggleEditing(); el('editWord').textContent = on ? 'Done' : 'Edit'; });
+// ===== PA-2 (6 Dec 2026): My Library prints as the screen - light ink, folds opened for the sheet. The same engine as My Why (PA-1):
+// classes on <body> switch on the print rules (CSS block PA-2), the live page is printed, then everything is put back.
+function sxPrint_(cls, prep) {
+  const b = document.body, add = ('sx-print ' + cls).split(' ').filter(Boolean);
+  let undo = null; try { undo = prep ? prep() : null; } catch (e) { console.error(e); }
+  add.forEach(c => b.classList.add(c));
+  const off = () => { window.removeEventListener('afterprint', off); add.forEach(c => b.classList.remove(c)); document.querySelectorAll('.sx-target').forEach(x => x.classList.remove('sx-target')); try { undo && undo(); } catch (e) { console.error(e); } };
+  window.addEventListener('afterprint', off);
+  const go = () => setTimeout(() => window.print(), 90);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+}
+function sxUnfold_() {
+  const opened = [];
+  document.querySelectorAll('#app details:not([open])').forEach(d => { if (d.offsetParent) { d.open = true; opened.push(d); } });
+  return () => opened.forEach(d => { d.open = false; });
+}
 // Print the section as you see it - active filters respected, listings not full pages.
 function printLibrary_() {
   const list = filteredRows();
   if (!list.length) { toast('Nothing to print here yet'); return; }
+  if (!(activeSection === 'books' && rows.some(r => secOf(r) === 'books'))) {   // PA-2: every room prints as its page looks; Books keeps its card print (MB-25)
+    if (document.body.classList.contains('editing')) _libToggleEditing();
+    sxPrint_('sx-sec sx-' + activeSection, sxUnfold_); return;
+  }
   if (activeSection === 'lenses') { const ord = LN_FAM.map(f => f.k); lnPrint_(list.slice().sort((a, b) => ord.indexOf(a.category) - ord.indexOf(b.category) || lnSort_(a, b)), 'My Lenses'); return; }
   if (activeSection === 'books' && rows.some(r => secOf(r) === 'books')) { bbPrint_(list); return; }   // MB-27: works with the bookcase too   // MB-25 (B): the shelf as on screen, with a few lines each
   const s = SECTIONS[activeSection] || SECTIONS['all-time'];

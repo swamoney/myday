@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## PA-2 · Print as the screen across My Library (6 Dec 2026, favourites.html)
+- Picked P2 + X2 + B1, the same as My Why (PA-1).
+- Section Print now prints the room as it looks for My Favourites, Podcasts, Movies / Shows, Music, Wisdom Library, My Learning Diary, English, Marathi and Lenses: the top bar, tabs, search row, add buttons and the footer row are left out; the room is scaled to 72% for A4; white page, no shadows. What the search box and filter chips show is what prints, as before.
+- Books keeps its own print (MB-25, 3 Dec): cards as on screen with up to three highlight lines each.
+- Pages: every page in the Library reader now prints as it looks - Wisdom, Learning Diary, Favourites and Music pages join Book, Podcast, Movie / Show, English and Marathi, which already did (P1, 12 Nov; the same bk-print rules). A lens prints as its page.
+- X2: any folded <details> is opened for the sheet and folded again. No other folds were found in testing. Printing leaves Edit first.
+- Code: sxPrint_, sxUnfold_ (the PA-1 engine, copied into this file); printLibrary_ returns early into it for every room but Books; frPrint always calls bkPrint_; lnPrint's button prints #lnPage as .sx-target. The old plain-sheet builders (the rest of printLibrary_, the body of frPrint, lnPrint_) stay below, unused, as the fallback. CSS block PA-2, all inside @media print under body.sx-print.
+- Traps: tested as PDFs from simple sample entries on desktop Chrome only. The Lenses ROOM showed no cards with the sample data, so its room print is unverified (a single lens page was checked). Real covers and long notes may break pages differently. Colours need "Background graphics". An empty page prints its "Nothing written yet" line.
+
 ## HL-1 · Heading lock on the pillar, mantra, chapter and writing pages (6 Dec 2026)
 - The diary rule (DY-5) carried on: Edit opens the BODY only; the heading keeps its reading look; a small pencil on the heading unlocks it; the pencil becomes a tick that locks it again. Checked page by page first: needed on pillar, mantra, Life Timeline chapter, writing and trip; not needed on decision (pop-up), dream (own pencil), knot ("Knot" button, own writing pages); person page skipped (nothing typed in its heading).
 - Pillar page: Edit no longer opens the chip, the big line, the status box or the picture tools. The pencil sits at the heading's bottom-right (the picture owns the top-right). Each heading field still saves when tapped away from, as before.
