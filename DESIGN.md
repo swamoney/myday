@@ -33,6 +33,13 @@ Written August 2026.
 
 
 
+## MK-3 · My Mind knot page: every stop is written on its own full page (5 Dec 2026)
+- Picked P3 + N1 from P1 (centre pop-up) / P2 (bottom sheet) / P3 (full writing page); N1 (save, then the next stop) / N2 (save, then back to the page). Reason: the page is used on a phone, often late and worried - one question with nothing else in view, and the whole screen for the keyboard.
+- A knot now opens on its reading page (the thread), never straight into a form. A tap on any stop - a blank row, a written sheet, a name in a settled knot's fold - opens that stop on the writing page.
+- The writing page fills the screen: a slim bar (back to the knot, the progress dashes, "Done for now"), then the question and its boxes exactly as before. "Save · next" saves and moves to the next stop without leaving; "Done for now" and the back arrow save what is typed and return to the thread. The last stop's button reads "Save · done".
+- A knot just made (the "Something's on my mind" pop-up) opens straight on its first stop's writing page: openMmPage(id, true).
+- Code: the open stop is not moved in the page - .mm-stop.now is dressed as a fixed full-screen layer (CSS block MK-3), so mmCollect_ and every existing handler work unchanged. mmGo_ learns 'close'. renderMmFlow_ no longer auto-opens the first unwritten stop. No data change.
+
 ## MK-2 · My Mind knot page: the journal look, and a closed loop for the ending (5 Dec 2026)
 - MK-1 looked bland on real knots: one ink, tall empty boxes, an ending made of blanks. Picked V2 (the journal) with V3's ending (the closed loop) from V1 (the colour of the door) / V2 / V3 (the loop).
 - The page sits on warm paper (#fdfbf4). The heading keeps MK-1's layout; a hand-drawn stroke in the door's colour replaces the short rule.

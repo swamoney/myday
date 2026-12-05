@@ -5866,6 +5866,24 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   @media (max-width:560px) {
     html body #mmPage .mm-stop.later:not(.mm-ckcard) .mm-sdot { left:-48px; width:28px; height:28px; }
   }
+  /* ===== MK-3 (5 Dec 2026): the writing page - the one open stop fills the screen (P3): a slim bar (back, the dashes, Done for now),
+     then the question and its boxes on a quiet page. The stop stays where it is in the page; only its dress changes. ===== */
+  html body #mmPage .mm-stops .mm-stop.now { position:fixed !important; inset:0; z-index:90; margin:0 !important; background:#fbfcfe; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  html body #mmPage .mm-stop.now .mm-sdot { display:none !important; }
+  html body #mmPage .mm-rbar { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; background:#fbfcfe; border-bottom:1px solid #e6eaf1; }
+  html body #mmPage .mm-rback { flex:0 1 34%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; background:none; border:0; padding:6px 0; cursor:pointer; font-family:var(--mono); font-size:0.625rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--pgs,#2f5187); }
+  html body #mmPage .mm-rdots { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; }
+  html body #mmPage .mm-rdots i { display:block; width:16px; height:3px; border-radius:2px; background:#dfe3ea; }
+  html body #mmPage .mm-rdots i.done { background:var(--pgs,#2f5187); opacity:0.45; }
+  html body #mmPage .mm-rdots i.now { background:var(--pgs,#2f5187); }
+  html body #mmPage .mm-rdone { flex:none; font-family:var(--sans,system-ui); font-size:0.75rem; font-weight:600; color:#28324b; background:#fff; border:1px solid #cfd8e6; border-radius:999px; padding:8px 14px; cursor:pointer; }
+  html body #mmPage .mm-stop.now .mm-sc { max-width:640px; margin:0 auto !important; background:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; padding:34px 22px 70px !important; }
+  @media (max-width:560px) {
+    html body #mmPage .mm-rbar { padding:10px 12px; gap:8px; }
+    html body #mmPage .mm-rdots i { width:10px; }
+    html body #mmPage .mm-rdone { padding:7px 11px; }
+    html body #mmPage .mm-stop.now .mm-sc { padding:22px 16px 60px !important; }
+  }
 </style>
 </head>
 <body>
@@ -13394,9 +13412,10 @@ async function saveMmKnot_() {
 }
 /* ---- the knot page ---- */
 let mmBeenOpen_ = false;   // KH-H1a: "been here before" unfolded on the knot page
-function openMmPage(id) {
+let mmWriteFirst_ = false;   // MK-3: a knot just made opens straight on its first stop's writing page
+function openMmPage(id, write) {
   if (!mmById_(id)) return;
-  mmBeenOpen_ = false;
+  mmBeenOpen_ = false; mmWriteFirst_ = !!write;
   mmPageId_ = id; mmOpen_ = null; mmCkTab_ = {};
   renderMmPage_();
   el('mmPage').classList.add('on');
@@ -13714,7 +13733,8 @@ function renderMmFlow_(k) {
   const allDone = stops.every(st => st.kind === 'check' || mmAnswered_(k, st));
   // mmOpen_: null = wherever the path is (first unanswered), false = the reading view, else a stop id.
   // The first render pins it, so a tap that answers the open stop never slides the page forward.
-  if (mmOpen_ == null) mmOpen_ = (allDone || settled) ? false : cur;
+  // MK-3 (5 Dec 2026): the thread is a reading page; a stop is written on its own full page (the writing page), opened by a tap
+  if (mmOpen_ == null) { mmOpen_ = (mmWriteFirst_ && !allDone && !settled) ? cur : false; mmWriteFirst_ = false; }
   const at = mmOpen_ === false ? null : mmOpen_;
   const idx = Math.max(0, stops.findIndex(x => x.id === at));
   const pg = el('mmPage');
@@ -13727,9 +13747,9 @@ function renderMmFlow_(k) {
   // F2: the gate and its checks are ONE dash, so a hard night's path still looks short
   const atSec = at ? (stops.find(x => x.id === at) || {}).sec : null;
   const ckSeen = !!(k.desk && k.desk.ck_gate) || stops.some(x => x.kind === 'check' && mmCkAnswered_(k, x.ck));
-  el('mmProg').innerHTML = stops.filter(st => st.kind !== 'check' || st.i === 0).map(st => { const isCk = st.kind === 'check';
-      return '<i class="' + ((isCk ? atSec === 'check' : st.id === at) ? 'now' : ((isCk ? ckSeen : mmAnswered_(k, st)) ? 'done' : '')) + '"' + mmSty_(k, st) + '></i>'; }).join('')
-    + '<span>' + (at == null ? 'THE WHOLE PATH' : secCaps(stops[idx])) + '</span>';   // AU-E: no "3 OF 11" - the dashes show the way, not a score
+  const dashH = stops.filter(st => st.kind !== 'check' || st.i === 0).map(st => { const isCk = st.kind === 'check';
+      return '<i class="' + ((isCk ? atSec === 'check' : st.id === at) ? 'now' : ((isCk ? ckSeen : mmAnswered_(k, st)) ? 'done' : '')) + '"' + mmSty_(k, st) + '></i>'; }).join('');
+  el('mmProg').innerHTML = dashH + '<span>' + (at == null ? 'THE WHOLE PATH' : secCaps(stops[idx])) + '</span>';   // AU-E: no "3 OF 11" - the dashes show the way, not a score
   // the map
   let map = '', lastSec = '';
   stops.forEach(st => {
@@ -13774,10 +13794,12 @@ function renderMmFlow_(k) {
     if (state === 'now') {
       const back = idx > 0 ? '<button class="ghost" type="button" data-mmnav="back">\u2190 Back</button>' : '';
       let row;
-      if (st.kind === 'check') row = back + '<button class="go" type="button" data-mmnav="next">' + (st.i === st.cks.length - 1 ? 'Done \u00B7 next step \u2192' : 'Next \u2192') + '</button><button class="skip" type="button" data-mmgo="then:next">end the check</button>';
-      else row = back + '<button class="go" type="button" data-mmnav="next">' + (idx === stops.length - 1 ? 'Done \u2713' : 'Next \u2192') + '</button>'
+      if (st.kind === 'check') row = back + '<button class="go" type="button" data-mmnav="next">' + (st.i === st.cks.length - 1 ? 'Done \u00B7 next step \u2192' : 'Save \u00B7 next \u2192') + '</button><button class="skip" type="button" data-mmgo="then:next">end the check</button>';
+      else row = back + '<button class="go" type="button" data-mmnav="next">' + (idx === stops.length - 1 ? 'Save \u00B7 done \u2713' : 'Save \u00B7 next \u2192') + '</button>'
         + (idx < stops.length - 1 ? '<button class="skip" type="button" data-mmnav="skip">skip for now</button>' : '');
-      html += '<div class="mm-stop now' + ck + '" data-mmstop="' + st.id + '"' + mmSty_(k, st) + '><div class="mm-sdot">' + n2(n) + '</div><div class="mm-sc">'
+      html += '<div class="mm-stop now' + ck + '" data-mmstop="' + st.id + '"' + mmSty_(k, st) + '>'
+        + '<div class="mm-rbar"><button type="button" class="mm-rback" data-mmnav="close" aria-label="Back to the knot">\u2190 ' + escHtml(k.title || 'the knot') + '</button><div class="mm-rdots" aria-hidden="true">' + dashH + '</div><button type="button" class="mm-rdone" data-mmnav="close">Done for now</button></div>'
+        + '<div class="mm-sdot">' + n2(n) + '</div><div class="mm-sc">'
         + (st.kind === 'check' && st.i === 0 ? '<div class="mm-cintro">A quick check on how I\u2019m seeing this \u00B7 ' + (MM_NUMW[st.cks.length] || st.cks.length).toLowerCase() + ' short questions \u00B7 <button type="button" data-mmgo="then:next">skip it</button> on a hard night</div>' : '')
         + '<div class="mm-eye">' + escHtml(secCaps(st)) + (st.sec === 'desk' || st.sec === 'desk2' ? ' \u00B7 ' + escHtml(st.title.toUpperCase()) : '') + '</div>'
         + (st.kind === 'check' ? mmCkFlow_(k, st) : '') + mmCkTabs_(k, st) + '<div class="mm-bigq">' + escHtml(mmHeadline_(k, st)) + '</div>' + mmOpenStop_(k, st)
@@ -13818,6 +13840,7 @@ async function mmGo_(where) {
   let next = null;
   if (where === 'next' || where === 'skip') next = idx >= 0 && idx < stops.length - 1 ? stops[idx + 1].id : null;
   else if (where === 'back') next = idx > 0 ? stops[idx - 1].id : cur;
+  else if (where === 'close') next = null;   // MK-3: Done for now - keep what is typed, back to the reading page
   else next = where;   // a stop id from the map or a folded line
   // G2: leaving the check for any other stop marks it seen, so the path no longer waits on the optional questions
   const curSt = stops[idx] || {}, nextSt = stops.find(x => x.id === next) || {};
@@ -13829,7 +13852,7 @@ async function mmGo_(where) {
   Object.assign(k, upd);
   mmOpen_ = next || false;
   renderMind(); renderMmPage_();
-  if (!next) toast('The path is written');
+  if (!next && where !== 'close') toast('The path is written');
   const t = el('mmStops').querySelector('.mm-stop.now textarea, .mm-stop.now input[type=text]'); if (t) setTimeout(() => { try { t.focus(); } catch (e) {} }, 30);
 }
 async function mmSaveLoadsNow_(loads) {
@@ -14176,7 +14199,7 @@ function mmKFold_(which, open) {
 el('mmFoldNext').addEventListener('click', () => { mmKFold_('next', true); try { el('fMmNext').focus(); } catch (x) {} });
 el('mmFoldPillar').addEventListener('click', () => { mmKFold_('pillar', true); });
 el('mmSavedStop').addEventListener('click', () => { closeMmKnot_(); mmSavedId_ = null; toast('Kept. Sleep on it'); });
-el('mmSavedGo').addEventListener('click', () => { closeMmKnot_(); const id = mmSavedId_; mmSavedId_ = null; if (id != null) openMmPage(id); });
+el('mmSavedGo').addEventListener('click', () => { closeMmKnot_(); const id = mmSavedId_; mmSavedId_ = null; if (id != null) openMmPage(id, true); });
 ['mmSos', 'mmSosPick'].forEach(id => { const x = el(id); if (x) x.addEventListener('click', e => { if (e.target.closest('[data-mmperson]')) mmEditPerson_(); }); });
 el('mmReopenLink').addEventListener('click', () => { if (mmPageId_ != null) mmReopen_(); });
 el('mmBeen').addEventListener('click', () => { mmBeenOpen_ = !mmBeenOpen_; renderMmPage_(); });
