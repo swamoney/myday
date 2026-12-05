@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## PE-3 · My Why pillar page: empty parts fold into one strip in Edit (5 Dec 2026)
+- Picked E3 from E1 (no boxes, quiet line) / E2 (one add, not two) / E3 (fold empties into a strip).
+- In Edit, any empty part (Current focus, For the long game, Park, The trail) hides completely: no heading, no dashed box, no corner "+ Add" pill.
+- One "STILL EMPTY · N PARTS" box sits just above the long note, with a chip for each empty part (its name plus its nudge, e.g. "＋ The trail · Log the first step you took").
+- A chip opens that part's own add window (data-ppadd → sxaOpen_). Once a part has its first item, it takes its usual place on the page and the strip shrinks.
+- With one empty part the box becomes a slim pill; with none it disappears. The reading view and print are unchanged.
+- Known gap: a hidden part keeps its PART number, so a page can show PART I, II, IV.
+
 ## FV-P1s · My Favourites: the star comes first (5 Dec 2026)
 - Picked P1 from P1 (star column) / P2 (star on the coloured edge) / P3 (star only on starred cards).
 - Every card now has a narrow 16px column before the icon. Starred cards show a blue ★ (#2F5A94) there; unstarred cards leave it empty, so icons and titles stay in one straight line.
