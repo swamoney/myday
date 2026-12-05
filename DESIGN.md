@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## WL-F2 · Wisdom Library quotes in handwriting (5 Dec 2026)
+- Picked Q2 (Kalam) from Q1 Caveat / Q2 Kalam / Q3 Cormorant Garamond / Q4 EB Garamond / Q5 Dancing Script / Q6 mix.
+- Quotes on the Wisdom Library index (wax-seal line) are now Kalam 400, 1.05rem/1.55, ink #2c3550 (was Newsreader italic). Titles, author line and seals are unchanged.
+- Kalam includes Devanagari, so a Marathi quote matches the English ones. Kalam is added to the Google Fonts link, with Caveat as the fallback.
+
 ## TK-7 · My Whiteboard spacing (5 Dec 2026)
 - Picked C1 from C1 (centred, roomy) / C2 (extra roomy + tilt) / C3 (spread evenly).
 - Notes are centred in each row, so on a phone they no longer hug the left edge.
