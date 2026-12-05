@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## EO-1 · Decision page: nothing changes until Edit is on (6 Dec 2026)
+- Reported: after QL-1 and KP-1 a question, a key point and the date could all be changed on the reading page. Rule restored: a decision's page is read-only until Edit is pressed.
+- Reading page: a tap on a question or a key point does nothing but say "Press Edit to write / change this"; "answer >" is hidden on unanswered rows; the date pill and band no longer open the pop-up.
+- Edit on: a tap on a question opens the writing page; an answer can also be typed where it sits; a tap on a key point or the date opens "Edit this decision".
+- This corrects QL-1's line "no need to press Edit first".
+- Picked J1 from J1 (step buttons stay live) / J2 (hidden until Edit): "Yes, I've decided", "Walk away from it", the stars, "Change the line" and "Undo" still work on the reading page, as before. They are actions that move a decision forward, not typing, and each asks before it commits.
+- Code: the #dcQA click handler, dcPtsOpen_, and the #dcBand / #dcCd clicks all check .dc-editing first. CSS block EO-1.
+
 ## KP-1 · Decisions: key points are given in the pop-ups, read on the page (6 Dec 2026)
 - Picked K1 + B + E1 from K1 (one line, add as you go) / K2 (three numbered lines) / K3 (the dashed pill); A (keep the pill on the page) / B (pop-up only); E1 (edit inside "Edit this decision") / E2 (a small key-points pop-up).
 - "A new decision" pop-up: a "Key points (optional)" row under the date. Type a point, Enter or ADD - it joins a small list; x removes it. A point typed but not added still saves when the decision is opened. Not shown for a dream.

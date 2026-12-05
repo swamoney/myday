@@ -6016,6 +6016,12 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   html body .modal .kp-add button { flex:none; border:1px solid #9a6a12; color:#9a6a12; background:#fff; border-radius:999px; padding:8px 14px; font:700 .58rem 'IBM Plex Mono', monospace; letter-spacing:.14em; cursor:pointer; }
   html body #dcWin #dcPts .dpt li { cursor:pointer; }
   html body #dcWin #dcPts .dpt li:hover, html body #dcWin #dcPts .dpt li:focus-visible { text-decoration:underline dotted; text-underline-offset:4px; outline:none; }
+  /* ===== EO-1 (6 Dec 2026): Edit only - on a decision nothing is changed until Edit is on: the questions, the key points and the date are read-only on the reading page. ===== */
+  html body #dcWin:not(.dc-editing) #dcQA .dq-row, html body #dcWin:not(.dc-editing) #dcQA .dq-card, html body #dcWin:not(.dc-editing) #dcQA .dq-card textarea { cursor:default; }
+  html body #dcWin:not(.dc-editing) #dcQA .dq-row em.rw { display:none; }
+  html body #dcWin:not(.dc-editing) #dcPts .dpt li { cursor:default; text-decoration:none; }
+  html body #dcWin:not(.dc-editing) #dcCd, html body #dcWin:not(.dc-editing) #dcBand { cursor:default; }
+  html body #dcWin.dc-editing #dcCd.m1 { cursor:pointer; }
 </style>
 </head>
 <body>
@@ -16384,7 +16390,7 @@ el('dcQA').addEventListener('click', (e) => {
   const st = e.target.closest('.dc-qa'); if (!st) return;
   const d = dcRow_(); if (!d) return;
   const editing = el('dcWin').classList.contains('dc-editing');
-  if (d.status === 'trail' && !editing) return;          // a sealed page is read; Edit unlocks it
+  if (!editing) { toast('Press Edit to write'); return; }   // EO-1: every page is read until Edit is on
   if (editing && e.target.closest('textarea')) return;   // in Edit an answer is typed where it sits
   dcWrOpen_(Number(st.dataset.dqi));
 });
@@ -16854,8 +16860,8 @@ el('dcQNewTen').addEventListener('keydown', e => { if (e.key === 'Enter') el('dc
 // verdict wording on a sealed one. The answers and the story have their own
 // doors; this modal touches only the frame around them.
 let dcEMadePick = null;
-el('dcBand').addEventListener('click', () => el('dcDetailsBtn').click());
-el('dcCd').addEventListener('click', () => { if (el('dcCd').classList.contains('m1')) el('dcDetailsBtn').click(); });   // H1: the date pill takes over the band's tap
+el('dcBand').addEventListener('click', () => { if (el('dcWin').classList.contains('dc-editing')) el('dcDetailsBtn').click(); });   // EO-1: the date changes only in Edit
+el('dcCd').addEventListener('click', () => { if (el('dcCd').classList.contains('m1') && el('dcWin').classList.contains('dc-editing')) el('dcDetailsBtn').click(); });   // H1: the date pill takes over the band's tap
 el('dcEUndecide').addEventListener('click', () => { el('dcEditModal').classList.add('hidden'); el('dcUndecideBtn').click(); });
 el('dcFromMind').addEventListener('click', () => { const id = el('dcFromMind').dataset.knot; if (!id) return; const cb = el('dcBack'); if (cb) cb.click(); showSection('mind'); openMmPage(id); });
 // DB-1 (22 Nov 2026): a decision's key points - a short bullet list under its title, on the index (first 3) and the page (all).
@@ -16873,7 +16879,7 @@ function dcPtsPaint_(d) {
   const a = (!d || dcIsDream_(d)) ? [] : dcPts_(d);
   if (!a.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }   // KP-1 (B): no points, nothing on the page
   box.classList.remove('hidden');
-  box.innerHTML = '<ul class="dpt">' + a.map((t, i) => '<li data-dpt-i="' + i + '" role="button" tabindex="0" title="Edit the key points">' + escHtml(t) + '</li>').join('') + '</ul>';
+  box.innerHTML = '<ul class="dpt">' + a.map((t, i) => '<li data-dpt-i="' + i + '">' + escHtml(t) + '</li>').join('') + '</ul>';
 }
 async function dcPtsSave_(d, arr) {
   const prev = d.points; d.points = arr; dcPtsPaint_(d);
@@ -16884,9 +16890,9 @@ async function dcPtsSave_(d, arr) {
 }
 function dcPtsCur_() { return dcRows.find(x => String(x.id) === String(dcId)); }
 // KP-1: a tap on a point opens "Edit this decision" with that point ready to retype
-function dcPtsOpen_(e) { const li = e.target.closest('[data-dpt-i]'); if (!li) return; dcEKpFocus_ = +li.dataset.dptI; el('dcDetailsBtn').click(); }
+function dcPtsOpen_(e) { const li = e.target.closest('[data-dpt-i]'); if (!li) return; if (!el('dcWin').classList.contains('dc-editing')) { toast('Press Edit to change this'); return; }   // EO-1
+  dcEKpFocus_ = +li.dataset.dptI; el('dcDetailsBtn').click(); }
 el('dcPts').addEventListener('click', dcPtsOpen_);
-el('dcPts').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dcPtsOpen_(e); } });
 el('dcDetailsBtn').addEventListener('click', () => {
   const d = dcRow_(); if (!d) return;
   el('dcEUndecide').classList.toggle('hidden', !dcIsWip_(d));
