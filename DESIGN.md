@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## TK-5 · My Whiteboard returns at the end of Think it through (5 Dec 2026)
+- Picked W1 from W1 (open board) / W2 (folded bar) / W3 (sliding strip). The name stays **My Whiteboard**.
+- **Heading:** a small handwritten pill in the notes' blue, "My Whiteboard (N)", with *quick notes, half-thoughts* beside it.
+- **＋ Pin a note** is on the right and always visible. It replaces the old dashed "+ pin a new note" tile, which only showed in Edit.
+- **Notes:** a soft white board holding the sticky notes, about a third of their old height, in a grid (2 across on a phone, 3–4 on desktop). Same colours, pin dot and handwriting as before.
+- × delete still shows only in Edit. "Nothing pinned yet" shows when the board is empty.
+- Always shown on the list page, even with no notes; hidden inside a question.
+- Print and the my-why.html export call the section "My Whiteboard" again.
+
 ## TK-4 · Think it through gets a room heading (5 Dec 2026)
 - Picked H1 from H1 (classic) / H2 (flowchart mark + pills) / H3 (handwritten accent).
 - The heading matches Diary and Mind: "THINK IT THROUGH" eyebrow · **Until it's clear** · *one question, box by box*, then a short purple→green rule.

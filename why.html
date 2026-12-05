@@ -7551,7 +7551,7 @@ async function exportWhy() {
           if (f.when) body += '<p><b>Look again on:</b> ' + xEsc_(f.when) + '</p>'; });
       }
       if (notes.length) {
-        body += '<h2>Loose notes (old whiteboard)</h2>';
+        body += '<h2>My Whiteboard</h2>';
         notes.forEach(n => { body += '<h3>' + xEsc_(n.heading || 'Untitled') + '</h3>' + ((n.body || '').trim() ? '<p>' + xEsc_(n.body.trim()).replace(/\n/g, '<br>') + '</p>' : ''); });
       }
       [['trip', 'My Trips'], ['diary', 'My Diary'], ['experience', 'My Life Timeline'], ['writing', 'My Writings'], ['musing', 'Musings still in Inner Life']].forEach(([k, lbl]) => {
@@ -18188,11 +18188,21 @@ boot();
   .tk-it.c .a { font-family:var(--hand); font-weight:700; font-size:1.2rem; line-height:1.15; color:#5d6778; margin-top:1px; }
   .tk-it.c .m { margin-top:3px; font-size:.44rem; color:#b3bac6; }
   .tk-it .tk-x { top:6px; right:8px; }
-  #tkLoose { border-top:0; padding-top:0; margin-top:30px; }
-  #tkLoose > summary { display:flex; align-items:center; gap:10px; padding:12px 14px; border:1px dashed #c9d2e0; border-radius:14px; color:#7a8499; white-space:nowrap; font-size:.5rem; }
-  #tkLoose > summary b { background:#f0e6d2; color:#9a7b3a; border-radius:99px; padding:3px 8px; font-weight:500; }
-  #tkLoose > summary .op, #tkLoose > summary .cl { margin-left:auto; } #tkLoose > summary .cl { display:none; }
-  #tkLoose[open] > summary { margin-bottom:16px; } #tkLoose[open] > summary .op { display:none; } #tkLoose[open] > summary .cl { display:inline; }
+  /* TK-5 (5 Dec 2026, W1): My Whiteboard - the sticky notes as a section at the end: pill heading, Pin a note, small notes on a soft board */
+  #tkLoose { max-width:760px; margin:34px auto 0; border:0; padding:0; }
+  .tk-wbh { display:flex; align-items:center; gap:8px; margin:0 0 14px; }
+  .tk-wbh span { display:inline-flex; align-items:center; gap:7px; font-family:var(--hand); font-weight:700; font-size:1.05rem; line-height:1; padding:4px 5px 4px 12px; border-radius:999px; background:#e8eef8; color:#2c477e; border:1px solid #d3deef; }
+  .tk-wbh span b { font-family:var(--serif); font-weight:600; font-size:.62rem; background:#fff; color:#2c477e; border-radius:50%; width:19px; height:19px; display:grid; place-items:center; border:1px solid #d3deef; }
+  .tk-wbh em { font-family:var(--serif); font-style:italic; font-size:.78rem; color:#a9b1bf; }
+  .tk-pin { margin-left:auto; font-family:var(--mono); font-size:.55rem; letter-spacing:.1em; text-transform:uppercase; padding:7px 12px; border-radius:99px; border:1px dashed #9fb0cc; background:#fff; color:#2c477e; cursor:pointer; white-space:nowrap; }
+  .tk-wbp { background:#fff; border:1px solid #e3e8f0; border-radius:20px; padding:18px; box-shadow:inset 0 0 0 6px #f4f6fa; }
+  #tkLoose .board { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:16px; }
+  #tkLoose .board:empty::before, #tkLoose .board:not(:has(.sticky:not(.add)))::before { content:'Nothing pinned yet \2014 tap \FF0B Pin a note.'; grid-column:1 / -1; text-align:center; font-family:var(--serif); font-style:italic; font-size:.9rem; color:#9aa3b5; padding:14px 0; }
+  #tkLoose .sticky { width:auto; min-height:150px; padding:16px 14px 22px; }
+  #tkLoose .sticky.add { display:none !important; }
+  #tkLoose .sticky-h { font-size:1.3rem; margin:4px 0 6px; }
+  #tkLoose .sticky-txt { min-height:70px; font-size:1.08rem; line-height:1.25; }
+  @media (max-width:640px) { #tkLoose .board { grid-template-columns:1fr 1fr; gap:10px; } #tkLoose .sticky { min-height:120px; padding:14px 10px 20px; } #tkLoose .sticky-h { font-size:1.15rem; } .tk-wbh em { display:none; } .tk-wbp { padding:12px; } }
   @media (max-width:640px) { .tk-sec { padding-left:56px; } .tk-sec::before { left:20px; } .tk-grp { margin-left:-56px; } .tk-ring { left:-56px; width:42px; height:42px; } .tk-ring b { width:32px; height:32px; } .tk-seal { left:-48px; } .tk-hd .tk-new { padding:9px 12px; } }
 
   .tk-rec { background:#fff; border:2px solid var(--tkg); border-radius:20px; overflow:hidden; text-align:left; box-shadow:0 10px 26px rgba(30,70,50,.12); }
@@ -18918,7 +18928,7 @@ body.av-trip .toolbar:has(#searchInput){display:none !important}
           </div>
         </div>
         <div id="tkWrap"></div>
-        <details class="tk-loose" id="tkLoose" hidden><summary>Loose notes</summary><div class="board" id="board"></div></details>
+        <section class="tk-wb" id="tkLoose" hidden><div class="tk-wbh"><span>My Whiteboard <b id="tkWbN">0</b></span><em>quick notes, half-thoughts</em><button type="button" class="tk-pin" id="tkPin">＋ Pin a note</button></div><div class="tk-wbp"><div class="board" id="board"></div></div></section>
       </div>
 
   <div class="end-wrap"><div class="end-actions">
@@ -21420,7 +21430,7 @@ async function deleteNote(id) {
 // ===== THINK IT THROUGH (TK-1, 5 Dec 2026) =====
 // One question, broken down box by box (why / what if / I know / option / yes-no / answer) until it is clear,
 // then closed as a short decision record. Each question is one wip_notes row with scope 'think':
-// heading = the question, body = the whole flow as JSON. Old whiteboard notes stay in the "Loose notes" fold.
+// heading = the question, body = the whole flow as JSON. Sticky notes stay in "My Whiteboard" at the end of the list.
 let thinks = [], tkErr = null, tkOpenId = null, tkMenu = null, tkShowTree = false, tkTimer = null, tkPend = null;
 const TK_TY = { q:['THE QUESTION','#fff'], why:['WHY?','#3D6A99'], whatif:['WHAT IF?','#6b5b95'], fact:['I KNOW','#2f6f73'],
   option:['OPTION','#5a6b8c'], decide:['YES / NO?','#6b5b95'], answer:['ANSWER','#fff'] };
@@ -21558,10 +21568,11 @@ function renderThink() {
 }
 function tkMeter_(r) { const m = document.querySelector('#tkWrap .tk-meter'); if (!m) return; const p = tkClar_(r._j); m.querySelector('i').style.width = p + '%'; m.querySelector('b').textContent = p + '%';
   const pc = document.querySelector('#tkWrap .tk-rec .pc'); if (pc) pc.textContent = p + '% clear'; }
-function tkLooseSum_() {
+function tkLooseSum_() {   // TK-5 (W1): My Whiteboard - sticky notes, always shown at the end of the list page
   const d = el('tkLoose'); if (!d) return;
-  d.hidden = !notes.length || !!tkRow_();
-  const s = d.querySelector('summary'); if (s) s.innerHTML = 'Loose notes <b>' + notes.length + '</b> from the old whiteboard <span class="op">Open \u203A</span><span class="cl">Close \u00D7</span>';
+  d.hidden = !!tkRow_() || !!tkErr;
+  const n = el('tkWbN'); if (n) n.textContent = notes.length;
+  const pb = el('tkPin'); if (pb && !pb._w) { pb._w = 1; pb.addEventListener('click', addNote); }
 }
 function tkWireList_(w) {
   const nb = el('tkNew'); if (nb) nb.addEventListener('click', tkNew_);
@@ -21660,7 +21671,7 @@ function printIntro_() {
     if (!tl.length && !notes.length) { toast('Nothing to print here yet'); return; }
     let wb = '<h1>Think it through</h1><div class="sub">' + (tr ? 'one question' : tl.length + (tl.length === 1 ? ' question' : ' questions')) + '</div>';
     tl.forEach(r => { wb += '<div class="it">' + tkOutline_(r._j) + '</div>'; });
-    if (!tr && notes.length) wb += '<h1 style="margin-top:30px">Loose notes</h1>';
+    if (!tr && notes.length) wb += '<h1 style="margin-top:30px">My Whiteboard</h1>';
     if (!tr) 
 notes.forEach(n => {
       wb += '<div class="it"><div class="t">' + escHtml(n.heading || 'Untitled') + '</div>'
