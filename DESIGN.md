@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## FV-I · My Favourites: new Audiobook and Article icons (5 Dec 2026)
+- Picked A1 + R2 from A1–A4 / R1–R4.
+- Audiobook is now 🎧 (was a line drawing of a book and headphones, the only non-emoji icon in the row). Article is now 📄 (was 📰).
+- They change everywhere the kind icon shows: filter chips, the K1 "Keep a favourite" picker and the home-screen tiles. LK_ICON_AUDIOBOOK is kept but no longer used.
+
 ## WL-F2 · Wisdom Library quotes in handwriting (5 Dec 2026)
 - Picked Q2 (Kalam) from Q1 Caveat / Q2 Kalam / Q3 Cormorant Garamond / Q4 EB Garamond / Q5 Dancing Script / Q6 mix.
 - Quotes on the Wisdom Library index (wax-seal line) are now Kalam 400, 1.05rem/1.55, ink #2c3550 (was Newsreader italic). Titles, author line and seals are unchanged.
