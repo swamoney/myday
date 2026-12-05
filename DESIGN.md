@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## DH-1 · Decision page: a smaller heading in the same design, and print as the screen (6 Dec 2026)
+- Picked S2 + P2 + U1 from S1 / S2 / S3 (heading size), P1 colour / P2 light ink (print), U1 print unanswered as rows / U2 leave them out.
+- Heading (S2): title 1.375rem (phone 1.1875rem) for every length - the old 2.125rem / 3rem "short" sizes no longer apply on a decision; stamp at 68% (phone 62%); smaller step dots and names; slimmer "Have you decided?" row; the short underline (.dc-sig) is gone; tighter gaps. An open decision's heading went from 388px to 265px on desktop, 534px to 381px on phone. Same colours, same parts, same order.
+- Decisions only: every rule is scoped #dcWin:not(.dm-page), so a dream's boarding pass (My Bucket List) is untouched.
+- Print: a decision now prints as its page looks - heading, the one line, cards in the hand, the story - with every button, bar and tool removed. Light ink: white heading, outlined circles and pills. Unanswered questions print as rows (a sealed page's folded ones too), so the sheet can be written on.
+- Code: dcPrintScreen_() prints the live page: class dcq-print on body, window.print(), class off on afterprint (and on dcClose_). All print rules sit in CSS block DH-1 inside @media print under body.dcq-print, so nothing shows on screen and no other room's print changes. Leaves Edit and closes the writing page first. A dream keeps the old plain print sheet (prOpen_). Copy and .md exports unchanged.
+- Trap: colours and the card edges need the browser's "Background graphics" print option; print-color-adjust:exact is set, but some browsers ignore it.
+
 ## DQ-1 · Decision page: all questions on one line, each written on its own page (6 Dec 2026)
 - Picked Q2 + W2 from Q1 / Q2 / Q3 (line styles) and W1 / W2 (where you write). Answers keep their hand exactly as before: Caveat, 1.25rem on 1.35 ruled lines, pen ink #1f3d7a (measured 20px / 27px on desktop and phone). The first mocks looked wrong only because the mock's web font did not load - mocks now carry the font inside the file.
 - Both groups sit on one dashed vertical line. Each group begins with a pill and its count: "My questions · 4 of 11" (teal #23677a) and "The first ten · 3 of 10" (umber #7a5c2e). A page with one set shows one pill.

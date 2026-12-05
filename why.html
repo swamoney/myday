@@ -5956,6 +5956,50 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
     html body #dcWr .dw-q { font-size:1.1875rem; }
   }
   @media print { html body #dcWr { display:none !important; } }
+  /* ===== DH-1 (6 Dec 2026): the decision page's heading, smaller in the same design (S2) - decisions only, a dream's boarding pass is untouched;
+     and print as the screen in light ink (P2), unanswered questions printed as rows to write on (U1). ===== */
+  html body #dcWin:not(.dm-page) .dc-name, html body #dcWin:not(.dm-page) .dc-name.short { font-size:1.375rem !important; line-height:1.22 !important; }
+  html body #dcWin:not(.dm-page) #dcPlate { padding-top:10px !important; padding-bottom:6px !important; }
+  html body #dcWin:not(.dm-page) #dcEyebrow { margin-bottom:5px !important; }
+  html body #dcWin:not(.dm-page) #dcPts { margin:6px 0 6px !important; }
+  html body #dcWin:not(.dm-page) .dc-sig { display:none !important; }
+  html body #dcWin:not(.dm-page) #dcCd { margin:4px 0 0 !important; }
+  html body #dcWin:not(.dm-page) #dcJourney { margin-top:10px !important; }
+  html body #dcWin:not(.dm-page) .dm-steps { margin:2px 0 2px !important; }
+  html body #dcWin:not(.dm-page) .dm-sp i { transform:scale(.76); }
+  html body #dcWin:not(.dm-page) .dm-sp .nm { margin-top:2px !important; font-size:0.75rem !important; }
+  html body #dcWin:not(.dm-page) .dm-sp em { margin-top:3px !important; }
+  html body #dcWin:not(.dm-page) .dm-q { margin-top:8px !important; padding:4px 6px 4px 14px !important; }
+  html body #dcWin:not(.dm-page) .dm-q h4 { font-size:0.875rem !important; }
+  html body #dcWin:not(.dm-page) .dm-bt.p { padding:5px 12px !important; font-size:0.75rem !important; }
+  html body #dcWin:not(.dm-page) #dcMeta { margin:4px 0 6px !important; }
+  html body #dcWin:not(.dm-page) .dc-hmark .dc-stamp { zoom:.68; }
+  @media (max-width:640px) {
+    html body #dcWin:not(.dm-page) .dc-name, html body #dcWin:not(.dm-page) .dc-name.short { font-size:1.1875rem !important; }
+    html body #dcWin:not(.dm-page) .dc-hmark .dc-stamp { zoom:.62; }
+  }
+  @media print {
+    @page { margin:14mm; }
+    html:has(body.dcq-print ), body.dcq-print  { background:#fff !important; height:auto !important; overflow:visible !important; }
+    body.dcq-print > *:not(#dcWin) { display:none !important; }
+    body.dcq-print #dcWin { position:static !important; inset:auto !important; overflow:visible !important; background:#fff !important; }
+    body.dcq-print #dcWin * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+    body.dcq-print #dcWin .dc-pgbar, body.dcq-print #dcWin .dc-foot, body.dcq-print #dcWin .dc-delrow, body.dcq-print #dcWin #dcDetailsBtn, body.dcq-print #dcWin #dcPts .dpt-ask, body.dcq-print #dcWin #dcPts .dpt-add,
+    body.dcq-print #dcWin .dm-q, body.dcq-print #dcWin .dm-undo, body.dcq-print #dcWin #dcCatch, body.dcq-print #dcWin #dcHPh, body.dcq-print #dcWin .dc-pic-ask, body.dcq-print #dcWin #dcStoryBar, body.dcq-print #dcWin .dc-decrow,
+    body.dcq-print #dcWin .dm-pen, body.dcq-print #dcWin .dc-frommind, body.dcq-print #dcWin .dq-fold, body.dcq-print #dcWin .dq-row em.rw { display:none !important; }
+    body.dcq-print #dcWin .dc-pgwrap { max-width:none !important; padding:0 !important; margin:0 !important; }
+    body.dcq-print #dcWin #dcPlate { margin:0 !important; background:#fff !important; box-shadow:none !important; }
+    body.dcq-print #dcQA { max-width:none !important; }
+    body.dcq-print #dcQA .dc-qa { break-inside:avoid; }
+    body.dcq-print #dcQA .dq-grp { break-after:avoid; background:#fff !important; border:1px solid var(--c); }
+    body.dcq-print #dcQA .dq-grp b { background:#fff !important; color:var(--c) !important; border:1px solid var(--c); }
+    body.dcq-print #dcQA .dc-qa.dq-hid { display:block !important; }
+    body.dcq-print #dcQA .dq-row em.ro { display:inline !important; }
+    body.dcq-print #dcQA .dq-n { background:#fff !important; color:var(--c) !important; }
+    body.dcq-print #dcQA .dc-qa.open .dq-n { color:#5a6478 !important; }
+    body.dcq-print #dcWin #dcCd { background:#fff !important; color:var(--a) !important; border:1px solid var(--a); }
+    body.dcq-print #dcWin .dm-sp em { background:#fff !important; color:var(--dm-ink) !important; border:1px solid var(--dm-ink); }
+  }
 </style>
 </head>
 <body>
@@ -16507,7 +16551,18 @@ function setDcEditing(on) {
 el('dcEditTop').addEventListener('click', () => el('dcEditToggle').click());
 el('dcEditToggle').addEventListener('click', () =>
   setDcEditing(!el('dcWin').classList.contains('dc-editing')));
+// DH-1 (6 Dec 2026): a decision prints as the page looks - the heading, the line, the cards in the hand, the story - in light ink.
+// The live page itself is printed (class dcq-print on body + the print rules in CSS block DH-1); nothing is rebuilt.
+function dcPrintScreen_() {
+  if (dcWr_) dcWrClose_();
+  if (el('dcWin').classList.contains('dc-editing')) setDcEditing(false);
+  const off = () => { document.body.classList.remove('dcq-print'); window.removeEventListener('afterprint', off); };
+  document.body.classList.add('dcq-print');
+  window.addEventListener('afterprint', off);
+  setTimeout(() => window.print(), 80);   // the class comes off on afterprint; its rules live only inside @media print, so a late removal never shows on screen
+}
 function dcClose_() {
+  document.body.classList.remove('dcq-print');
   if (dcWr_) dcWrClose_();
   if (dcRow_()) dcStoryFlush_();
   el('dcWin').classList.add('hidden'); document.body.style.overflow = ''; renderDecisions();
@@ -16570,6 +16625,7 @@ el('dcMdBtn').addEventListener('click', () => {
 });
 el('dcPrintBtn').addEventListener('click', () => {
   const d = dcRow_(); if (!d) return;
+  if (!dcIsDream_(d)) { dcPrintScreen_(); return; }   // DH-1: a decision prints as its page; a dream keeps the plain sheet below
   const qa = Array.isArray(d.answers) ? d.answers : [];
   const sealed = d.status === 'trail';
   const e = escHtml;
