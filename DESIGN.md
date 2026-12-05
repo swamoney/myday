@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## DQ-1 · Decision page: all questions on one line, each written on its own page (6 Dec 2026)
+- Picked Q2 + W2 from Q1 / Q2 / Q3 (line styles) and W1 / W2 (where you write). Answers keep their hand exactly as before: Caveat, 1.25rem on 1.35 ruled lines, pen ink #1f3d7a (measured 20px / 27px on desktop and phone). The first mocks looked wrong only because the mock's web font did not load - mocks now carry the font inside the file.
+- Both groups sit on one dashed vertical line. Each group begins with a pill and its count: "My questions · 4 of 11" (teal #23677a) and "The first ten · 3 of 10" (umber #7a5c2e). A page with one set shows one pill.
+- An answered question is a white card with the group's colour on its left edge and a filled number; an unanswered one is a slim row with a hollow number and "answer ›".
+- Open decision: a tap on any question opens the writing page (no need to press Edit first). The writing page fills the screen: back to the decision, one dash per question (phone: "5 / 21"), "Done for now"; then the question, ruled lines in the hand, Back, "Save · next" ("Save · done" on the last), "skip for now". Typing saves as before (0.7s after the last key, and on every move). Esc closes.
+- Sealed decision (decided / lived): the page is read-only; unanswered questions fold into one line per group ("7 unanswered at the time ›"). Edit unlocks everything as before - an answer can be typed where it sits, or opened on the writing page.
+- Code: openDecision's checklist block became dcQaPaint_() (also run when Edit ends and when the writing page closes); new dcQaOrder_, dcQaSave_, dcWrOpen_/Paint_/Go_/Close_/Flush_; #dcWr is made on first use, a child of body (z-index 900, above #dcWin 880). Every stop keeps class dc-qa and its answer index (data-dqi; textarea data-dcq) - nothing is re-stored. "NEW" marking after "Bring them in" now goes by the answer's index, not page order. CSS block DQ-1. No data change; print and exports untouched (they build their own pages).
+
 ## MK-3 · My Mind knot page: every stop is written on its own full page (5 Dec 2026)
 - Picked P3 + N1 from P1 (centre pop-up) / P2 (bottom sheet) / P3 (full writing page); N1 (save, then the next stop) / N2 (save, then back to the page). Reason: the page is used on a phone, often late and worried - one question with nothing else in view, and the whole screen for the keyboard.
 - A knot now opens on its reading page (the thread), never straight into a form. A tap on any stop - a blank row, a written sheet, a name in a settled knot's fold - opens that stop on the writing page.
