@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## MK-1 · My Mind knot page: clean heading, one thread of stops, the ending last (5 Dec 2026)
+- Picked H1 + S2 + E2 from H1 (centred heading) / H2 (left heading with a seal); S1 (zig-zag thread like the bucket list) / S2 (one-side index); E1 (ending on top) / E2 (ending as the last stop).
+- H1: the heading matches the other My Why rooms. A small label (door, second door, pillar), the knot in large serif, one quiet status row, a short rule. The box, the ring, the "Right now I ..." sentence and the dark NEXT bar are gone from view. The next step, KNOW BY, "living with it", "been here before" and "reopen" stay in the status row as quiet links. The row now also says "open 7 days · 4 of 6 written" (the count the ring carried).
+- S2: every stop sits on one dashed thread at the left with a numbered stamp: filled = written, ringed = the one open, hollow = not yet. The side list and the progress dashes are hidden. Each part (The desk, the second desk, The check, Then) wears a pill with its count. The open stop opens in place; a tap on any other stop opens it, as before. The check is still one row until you enter it.
+- A settled knot keeps no empty boxes: stops never written fold into one quiet line per part ("2 left unwritten: Mine · not mine, Instead"), and an untouched check into "4 left unchecked: ...". Each name in the line is a link that opens that stop.
+- E2: once settled, "how it ended" (what happened, what helped, next time, the look-back, earlier endings) is the last stop on the thread under a green tick stamp. On an open knot, earlier endings stay in the heading.
+- Code: one CSS block (MK-1, scoped to #mmPage) at the end of the first stylesheet; renderMmFlow_ (labels in both views, stamps, the fold); renderMmPage_ (status words, #mmEnd moves into #mmEndSlot when settled). No data change. Print and exports use mmKnotDoc_ and are unchanged.
+
 ## LN-T1 · Pillar page: the long note's editor bar sits above the divider (5 Dec 2026)
 - In Edit the order under "The long note" was heading, short divider, editor bar, text. It is now heading, editor bar, short divider, text.
 - One line moved in the page markup (#rmToolbar now comes before .rm-div.short). Reading view, print and exports are unchanged; the bar still hides when the note is folded.
