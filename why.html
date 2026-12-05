@@ -6022,6 +6022,25 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   html body #dcWin:not(.dc-editing) #dcPts .dpt li { cursor:default; text-decoration:none; }
   html body #dcWin:not(.dc-editing) #dcCd, html body #dcWin:not(.dc-editing) #dcBand { cursor:default; }
   html body #dcWin.dc-editing #dcCd.m1 { cursor:pointer; }
+  /* ===== PA-1 (6 Dec 2026): print as the screen across My Why (P2 light ink, X2 folds opened). Everything here lives inside @media print under body.sx-print. ===== */
+  @media print {
+    @page { margin:13mm; }
+    html:has(body.sx-print), body.sx-print { background:#fff !important; height:auto !important; overflow:visible !important; }
+    body.sx-print * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; box-shadow:none !important; }
+    body.sx-sec > *:not(#app) { display:none !important; }
+    body.sx-sec #app { zoom:.72; }
+    body.sx-sec #app, body.sx-sec .room { padding:0 !important; margin:0 !important; max-width:none !important; background:#fff !important; border:0 !important; }
+    body.sx-sec .rp-bar, body.sx-sec .foot-note, body.sx-sec .end-wrap, body.sx-sec #soulDots, body.sx-sec .soul-colo, body.sx-sec .why-head, body.sx-sec .m3nav, body.sx-sec .xs-bar, body.sx-sec #xsWrap,
+    body.sx-sec .why-seg, body.sx-sec #pchips, body.sx-sec .ci-tools, body.sx-sec .add-row, body.sx-sec .dc-toolrow, body.sx-sec #dcImportBtn { display:none !important; }
+    body.sx-sec .pr-tb, body.sx-sec .pr-sun, body.sx-sec #prArchTg, body.sx-sec .mt-toolrow, body.sx-sec #mxTools, body.sx-sec #mmSos button, body.sx-sec .dcl-empty { display:none !important; }
+    body.sx-sec .sec-panel, body.sx-sec .spine-body, body.sx-sec .sec-panel::before, body.sx-sec .sec-panel::after, body.sx-sec #circleList, body.sx-sec #circleList::before, body.sx-sec .ms-bg { background:none !important; }
+    body.sx-sec .pr-q, body.sx-sec .ci-card, body.sx-sec .mcard, body.sx-sec .bp-card, body.sx-sec .spine-card, body.sx-sec .mm2-card, body.sx-sec .pr-tkrow, body.sx-sec .ci-table { break-inside:avoid; }
+    body.sx-pg .sx-target .dc-pgbar, body.sx-pg .sx-target .pbar, body.sx-pg .sx-target .pfoot, body.sx-pg .sx-target .mm-prk, body.sx-pg .sx-target #mmBeen, body.sx-pg .sx-target #mmSettleBtn, body.sx-pg .sx-target .dc-foot { display:none !important; }
+    body.sx-pg .sx-target .pp-pgwrap, body.sx-pg .sx-target .pp-pgcard, body.sx-pg .sx-target .pw-in, body.sx-pg .sx-target .pcard { background:#fff !important; border-color:#e3e7ef !important; }
+    body.sx-pg .sx-target .mm-stop, body.sx-pg .sx-target .mm-sc { break-inside:avoid; }
+    body.sx-pg > *:not(.sx-target) { display:none !important; }
+    body.sx-pg .sx-target { position:static !important; inset:auto !important; overflow:visible !important; height:auto !important; max-height:none !important; background:#fff !important; transform:none !important; }
+  }
 </style>
 </head>
 <body>
@@ -7976,7 +7995,33 @@ function prOpen_(title, body) {
     + '<div class="meta" style="margin-top:30px">Printed ' + new Date().toLocaleDateString(undefined, { day:'numeric', month:'long', year:'numeric' }) + '</div>'
     + '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},500);};</scr' + 'ipt></body></html>');
 }
+// ===== PA-1 (6 Dec 2026): print as the screen, everywhere in My Why - light ink, every folded group opened for the sheet.
+// One engine: classes on <body> switch on the print rules (CSS block PA-1), the live page is printed, then everything is put back.
+function sxPrint_(cls, prep) {
+  const b = document.body, add = ('sx-print ' + cls).split(' ').filter(Boolean);
+  let undo = null; try { undo = prep ? prep() : null; } catch (e) { console.error(e); }
+  add.forEach(c => b.classList.add(c));
+  const off = () => { window.removeEventListener('afterprint', off); add.forEach(c => b.classList.remove(c)); document.querySelectorAll('.sx-target').forEach(x => x.classList.remove('sx-target')); try { undo && undo(); } catch (e) { console.error(e); } };
+  window.addEventListener('afterprint', off);
+  const go = () => setTimeout(() => window.print(), 90);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+}
+function sxPage_(id, cls, prep) { const t = el(id); if (!t) return false; t.classList.add('sx-target'); sxPrint_('sx-pg ' + (cls || ''), prep); return true; }
+// X2: what is folded on screen is opened for the sheet, then folded again
+function sxUnfold_() {
+  const opened = [];
+  document.querySelectorAll('#app details:not([open])').forEach(d => { if (d.offsetParent) { d.open = true; opened.push(d); } });
+  const arch = activeSec === 'priority' ? document.querySelector('#secPriority .pr-arch:not(.open)') : null;   // "What I closed" opens for the sheet
+  if (arch) priArchToggle_();
+  return () => { opened.forEach(d => { d.open = false; }); if (arch) priArchToggle_(); };
+}
+function sxSection_() {
+  if (!['pillars', 'mantra', 'priority', 'bucket', 'mind', 'decisions', 'dreams', 'circle'].includes(activeSec)) return false;
+  sxPrint_('sx-sec sx-' + activeSec, sxUnfold_);
+  return true;
+}
 function printSection() {
+  if (sxSection_()) return;   // PA-1: every room prints as its page looks; the plain sheets below remain only as the fallback
   const e = prEsc_;
   if (activeSec === 'pillars') {
     const body = '<div class="eyebrow">My Why</div><h1>My Why Pillars</h1>'
@@ -14166,7 +14211,7 @@ function mmKnotDoc_(k, H) {
   (Array.isArray(d.endings) ? d.endings : []).forEach(x => { h += '<p class="meta">Earlier ending \u2014 ' + e(((MM_OUTS[x.outcome] || {}).lbl) || 'Settled') + (x.settled_on ? ', ' + e(mmFmt_(x.settled_on)) : '') + (x.reopened_on ? '; reopened ' + e(mmFmt_(x.reopened_on)) : '') + (x.settled_line ? ' \u2014 \u201C' + e(x.settled_line) + '\u201D' : '') + (x.lesson ? ' \u00B7 next time: ' + e(x.lesson) : '') + '</p>'; });
   return h;
 }
-function mmPrintKnot_() { const k = mmById_(mmPageId_); if (!k) return; prOpen_(k.title || 'A knot', '<div class="eyebrow">My Mind</div>' + mmKnotDoc_(k, 'h1')); }
+function mmPrintKnot_() { if (!mmById_(mmPageId_)) return; sxPage_('mmPage', 'sx-knot'); }   // PA-1: the knot prints as its page
 // AU bug 1 (30 Oct 2026): reopening used to clear the ending while the toast said it was kept. Now the ending - outcome,
 // date, line, lesson, what helped - moves into desk.endings[] first, and the knot shows it as "Earlier ending".
 async function mmReopen_() {
@@ -15243,6 +15288,7 @@ el('mtMd').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 el('mtPrint').addEventListener('click', () => {
+  if (sxPage_('mtWin', 'sx-mt')) return;   // PA-1: the mantra prints as its page
   const m = mtRow() || {};
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const style = "<style>@page{margin:20mm}body{font-family:'Fraunces',Georgia,serif;color:#1c2331;line-height:1.7;max-width:720px;margin:40px auto;padding:0 24px}.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:0.625rem;letter-spacing:.18em;text-transform:uppercase;color:#a0603c}h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.875rem;line-height:1.3;margin:8px 0 6px}.src{font-family:'IBM Plex Mono',monospace;font-size:0.6875rem;letter-spacing:.06em;color:#a0603c;margin-bottom:22px}h2{font-family:'IBM Plex Mono',monospace;font-size:0.6875rem;letter-spacing:.14em;text-transform:uppercase;color:#a0603c;margin:26px 0 10px;font-weight:600}.essay{font-size:1.125rem}mark{background:#fdf0b8}</style>" + '<style>' + NoteEditor.contentCSS('.essay') + '</style>';
@@ -16651,7 +16697,7 @@ el('dcMdBtn').addEventListener('click', () => {
 });
 el('dcPrintBtn').addEventListener('click', () => {
   const d = dcRow_(); if (!d) return;
-  if (!dcIsDream_(d)) { dcPrintScreen_(); return; }   // DH-1: a decision prints as its page; a dream keeps the plain sheet below
+  dcPrintScreen_(); return;   // DH-1 + PA-1: a decision and a dream both print as their page; the plain sheet below is no longer reached
   const qa = Array.isArray(d.answers) ? d.answers : [];
   const sealed = d.status === 'trail';
   const e = escHtml;
@@ -19385,6 +19431,17 @@ body.av-trip .toolbar:has(#searchInput){display:none !important}
     html body.rd-dy.rd-editing #rdSticky .dy-hdpen{top:10px;right:10px}
     html body.rd-dy.rd-editing:not(.rd-hd) .dy-tbslot{margin:0 -10px;padding:8px 10px 4px}
     html body.rd-dy.rd-editing:not(.rd-hd) .reader-inner > #readerBodyInp{margin:0 -10px;padding:16px 18px 24px}
+  }
+
+  /* ===== PA-1 (6 Dec 2026): an Inner Life room prints as the screen, light ink ===== */
+  @media print {
+    @page { margin:13mm; }
+    html:has(body.sx-print), body.sx-print { background:#fff !important; height:auto !important; overflow:visible !important; }
+    body.sx-print * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; box-shadow:none !important; }
+    body.sx-sec > *:not(#app) { display:none !important; }
+    body.sx-sec #app { zoom:.72; }
+    body.sx-sec #app, body.sx-sec .lib-shell, body.sx-sec .lib-body { padding:0 !important; margin:0 !important; max-width:none !important; background:#fff !important; border:0 !important; }
+    body.sx-sec .lib-hero, body.sx-sec .m3nav, body.sx-sec .rp-bar, body.sx-sec .toolbar, body.sx-sec #seg, body.sx-sec .seg, body.sx-sec .dy4-tools, body.sx-sec .wr2-tools, body.sx-sec .foot-note, body.sx-sec .end-wrap, body.sx-sec .dy4-sk, body.sx-sec #soulDots, body.sx-sec .soul-colo, body.sx-sec .dy4-tn, body.sx-sec .lt-tools, body.sx-sec .tp-newbtn, body.sx-sec .wr2-add { display:none !important; }
   }
 </style>
 </head>
@@ -22244,7 +22301,17 @@ el('ibPrint') && el('ibPrint').addEventListener('click', exportEntryPrint);
 el('editToggle').addEventListener('click', function(){ var on = document.body.classList.toggle('editing'); el('editWord').textContent = on ? 'Done' : 'Edit'; });
 // Print mirrors the screen: what the cards show, nothing more.
 // On the WIP board that means the stickies - heading and jotting, note by note.
+// PA-1 (6 Dec 2026): Inner Life rooms print as the screen (light ink) - the same engine as My Why, inside this frame
+function iwSxPrint_(cls) {
+  const b = document.body, add = ('sx-print ' + cls).split(' ').filter(Boolean);
+  add.forEach(c => b.classList.add(c));
+  const off = () => { window.removeEventListener('afterprint', off); add.forEach(c => b.classList.remove(c)); };
+  window.addEventListener('afterprint', off);
+  const go = () => setTimeout(() => window.print(), 90);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+}
 function printIntro_() {
+  if (activeView !== 'wip') { iwSxPrint_('sx-sec'); return; }   // PA-1: a room prints as its page looks
   if (activeView === 'wip') {
     // TK-1: an open question prints as its outline + record; the list prints every question, then the loose notes
     const tr = tkRow_(), tl = tr ? [tr] : thinks;

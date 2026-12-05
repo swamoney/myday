@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## PA-1 · Print as the screen across My Why (6 Dec 2026)
+- Picked P2 + X2 + B1 from P1 colour / P2 light ink; X1 print what is open / X2 open every fold for the sheet; B1 one build / B2 three batches.
+- Section Print now prints the room as it looks, for Priority, Pillars, Circle, Mantras & Musings, Mind, Decisions and Bucket List (dreams): the page chrome, tabs, search boxes and add buttons are left out; the room is scaled to 72% so its desktop layout fits A4; page background white, no shadows; cards are kept whole across page breaks where the browser allows.
+- Pages: a knot (My Mind) and a mantra print as their page; a dream page now prints through the decision page's screen print (DH-1) instead of the plain sheet. Pillar, person and decision pages already printed as the screen (PR-2, PR1, DH-1) and are unchanged.
+- Inner Life rooms (Life Timeline, Diary, Writings, Trips) print as the screen through the same engine inside the frame. "Think it through" keeps its outline print.
+- NOT changed, on purpose: a single diary / timeline / writing page still prints through PR-2 (25 Nov), which was already drawn to follow the screen on A4; a single trip page and the pillar's "print the story" keep their old sheets; the legacy bucket page print (bkPrint) is untouched.
+- X2: priority's "What I closed" and any folded <details> are opened for the sheet and folded again afterwards. The other rooms had nothing folded in testing.
+- Code: sxPrint_(classes, prep), sxPage_(id, cls), sxUnfold_, sxSection_ in why.html; iwSxPrint_ inside #iwSrc. Body classes sx-print + sx-sec / sx-pg (+ sx-<room>); a printed page's overlay gets .sx-target. Everything is put back on afterprint. All rules sit in CSS block PA-1 inside @media print. printSection() and the dream branch of the decision print still hold their old plain-sheet code below an early return - unused now, kept as the fallback to restore if a room prints badly.
+- Traps: colours and card edges need the browser's "Background graphics" option. Tested as PDFs from sample data on desktop Chrome only - not on a real printer, a phone, Safari or Firefox (the 72% scale uses CSS zoom). A long room runs to several sheets. Dark blocks (pillar notes) keep their own print rules.
+
 ## DY-5 · My Diary page: heading on dark slate; Edit opens the body, a pencil unlocks the heading (6 Dec 2026)
 - Picked R2 + S1 from R1 ink / R2 dusk / R3 slate (the heading's colour) and S1 corner pencil / S2 "edit heading" link. Earlier ideas dropped on the way: a dark list-page heading (D1-D3, a misreading of the ask), a slim heading strip (F1) and a hidden heading with a pop-up (F3).
 - A single diary page's heading (label, date seal, title, chips, the facts row) sits on a soft dark blue-slate, #36425f to #44527a, with white and pale-blue text. The writing page below stays cream. Screen only - print keeps its paper.
