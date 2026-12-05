@@ -33,6 +33,10 @@ Written August 2026.
 
 
 
+## LN-T1 · Pillar page: the long note's editor bar sits above the divider (5 Dec 2026)
+- In Edit the order under "The long note" was heading, short divider, editor bar, text. It is now heading, editor bar, short divider, text.
+- One line moved in the page markup (#rmToolbar now comes before .rm-div.short). Reading view, print and exports are unchanged; the bar still hides when the note is folded.
+
 ## DK-A2 · Pillar page: Current focus notes on dark paper (5 Dec 2026)
 - Picked A2 from A1 (dark cinema tiles, serif line) / A2 (the same notes on dark paper) / A3 (one wide dark frame per habit, like the movie dialogues).
 - The Current focus notes keep their pin, tilt, handwriting, steps and big number; only the paper changes: near-black (#141a24, the movie dialogue frame), words in white, underline, tick boxes and number in a pale shade of the pillar colour. Done steps go grey.
