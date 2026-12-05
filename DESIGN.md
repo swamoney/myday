@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## FV-C · My Favourites: Audiobook in bronze (5 Dec 2026)
+- Picked C2 from Now (slate) / C1 plum / C2 bronze / C3 indigo / C4 deep ocean.
+- Audiobook's colour is now bronze #8a6040 (was slate #5a6b8c). It shows on the tile, the filter chip, the legend dot and in the Keep / Edit windows.
+- Its secondary colour (kb) is now #b08866, replacing the old rose #c0707e, which leaned red.
+- It's the only warm colour in the row, which is the point: the dark 🎧 shows up better on it.
+
+## FV-S · My Favourites: ★ Star it in Edit (5 Dec 2026)
+- The Edit favourite window now has the same "★ STAR IT" checkbox as the Keep a favourite window, bottom-left beside Close.
+- Ticking or unticking it stars or unstars the favourite straight away (toggleFav); the ★ badge on the home-screen tile updates.
+
 ## FV-I · My Favourites: new Audiobook and Article icons (5 Dec 2026)
 - Picked A1 + R2 from A1–A4 / R1–R4.
 - Audiobook is now 🎧 (was a line drawing of a book and headphones, the only non-emoji icon in the row). Article is now 📄 (was 📰).
