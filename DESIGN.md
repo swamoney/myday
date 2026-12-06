@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## MF-2 · My Circle: the two sections told apart — switch above the heading, plain paper, soft indigo (6 Dec 2026)
+- **Switch (T3 · S2).** The switch between *My circle* and *Minds I follow* moved above the heading, so you choose the section first and the heading names it. It is a white two-part control: the name in the heading font with the count beside it ("94 people"); the chosen side fills with its own colour, rose for My circle and indigo for Minds I follow. It replaces MF-1's small grey pill under the heading. It still hides while Circle's own Edit is on, and in print.
+- **My circle background (W2).** The soft rose wash and the faint people drawing (CB-3, 25 Nov) are removed; the room sits on the same plain paper as every other Why room. The tables, seats and cream place cards are unchanged.
+- **Minds I follow background (K1).** The index sits on a soft indigo wash; the orbits stay behind the heading.
+
 ## MF-1 · My Circle: Minds I follow — people I admire and have never met (6 Dec 2026)
 - **What it is.** A second view of My Circle for people followed from afar. Picks: N5 the name, P1 a switch under Circle's heading ("My circle · n / Minds I follow · n"), A3 one table with a seat each, G1 a page in parts, B1 a quiet "+ Add" outline button, C2 an ice-blue names card, I2 faint dashed orbits behind the index heading and in the corner of each page heading.
 - **Index.** The table shows up to 14 seats (then "+n"); the card beside it lists every name with what they do. A seat or a name opens the page. Circle's own search, Edit, tags and Rising are hidden in this view.
