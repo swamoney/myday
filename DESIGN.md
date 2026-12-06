@@ -33,6 +33,12 @@ Written August 2026.
 
 
 
+## MF-6 · Minds I follow: their people in plain words, the long note, a lighter index (6 Dec 2026)
+- **Their people (R1).** The pop-up's "THEY… / Learns from / Works with / Also on my list" was unclear and is gone. It now reads "Someone close to Arjun": name, *who they are to Arjun · tap one* (Mentor, Teacher, Partner, Co-founder, Co-host, Friend, Family, Student, + other for your own word), and an optional one line. On the page all of their people sit in one row, each with that word; a name that matches someone in Minds I follow still opens their page. The heading line reads "3 people around Arjun". Earlier entries keep their word; the old group is simply no longer shown.
+- **The long note (N1).** My circle's note box at the foot of the page, after Their people: folded to one line with its word count, opened by a tap on the heading. In Edit it shows the shared writing tools (no photo or video buttons here) and saves as you type. Hidden when reading if nothing is written. Stored as `note_html` in the page; included in Copy / Download .md and in print.
+- **Index shade (S2).** The soft indigo on the Minds I follow index is now about a third as strong, close to My circle's paper.
+- **Build note.** The page's foot (Copy · Download · Print · Remove) and the note box now sit outside the redrawn body, so the note's editor keeps its place while entries are added.
+
 ## MF-5 · Minds I follow: the page made like a My circle page (6 Dec 2026)
 - **Why.** A blank page in Edit showed six large empty headings and lines like "0 questions". The My circle person page was studied in every state and its ways copied, in indigo.
 - **Adding is two steps (as My circle).** Step 1: name, what they do · where, following since, the one-line why → "Next — where I follow them". The person is saved at this point. Step 2: "… is in Minds I follow" with the handles → "Skip for now" or "Open …'s page". Both land on the new page, opened in Edit so the first "+" rows are there. "Edit details" (page and index pencil) is one form with everything.

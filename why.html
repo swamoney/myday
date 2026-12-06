@@ -6253,6 +6253,32 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
     html body .md-pop { padding:16px 16px 18px; } .md-fl { flex-direction:column; gap:4px; } .md-fl label { width:auto; } .md-fl > input { width:100%; } .md-nmr input { font-size:1.25rem; } .md-nmr .t { font-size:1.125rem; }
   }
   @media print { #mdWrite { display:none !important; } body.sx-pg .sx-target .md-part { background:none !important; } }
+  /* ===== MF-6 (6 Dec 2026): their people as one row with who-they-are (R1); the long note (N1); a much lighter indigo on the index (S2) ===== */
+  html body #secCircle.md-on { background:linear-gradient(165deg,#f7f8fd,#f3f5fc 50%,#f7f9fd); }
+  html body .md-tp { justify-content:center; background:#eef0f4; }
+  html body .md-tp span { display:inline-flex; align-items:baseline; flex-wrap:wrap; gap:0 6px; max-width:100%; }
+  html body .md-tp span i { margin-left:0; }
+  html body .md-tp span em { flex-basis:100%; font:italic 400 .6875rem var(--serif); color:#7a869c; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:220px; }
+  .md-modal .md-seg.rel button { font:500 .75rem var(--sans); letter-spacing:0; text-transform:none; color:#28324b; }
+  .md-modal .md-seg.rel button.on { background:#3b4a8c; border-color:#3b4a8c; color:#fff; }
+  .md-ln { margin-top:22px; background:#fff; border:1px solid #dfe5ee; border-top:3px solid #9fb0c8; border-radius:14px; padding:16px 20px 18px; }
+  .md-ln[hidden] { display:none; }
+  .md-ln::before { content:''; display:block; width:20px; height:2px; background:#3d5068; margin:-8px 0 12px; }
+  .md-ln .h { display:flex; align-items:baseline; gap:12px; cursor:pointer; }
+  .md-ln .h b { font:400 1.5rem var(--serif); color:#16213a; }
+  .md-ln .h small { font:500 .625rem var(--mono); letter-spacing:.06em; color:#6b7689; }
+  .md-ln .h u { margin-left:auto; text-decoration:none; color:#9aa5b8; font-size:.6875rem; } .md-ln .h u::before { content:'\25B8'; } .md-ln.open .h u::before { content:'\25BE'; }
+  .md-ln .b { display:none; } .md-ln.open .b { display:block; }
+  #mdLnRO { margin-top:10px; font-family:var(--serif); font-size:.96875rem; line-height:1.6; color:#1c2538; }
+  #mdLnRO:empty::before { content:'Nothing written yet.'; font-style:italic; color:#9aa5b8; }
+  #mdLnBar, #mdLnEd { display:none; }
+  .md-ln.ed #mdLnRO { display:none; }
+  .md-ln.ed #mdLnBar { display:flex; margin:14px 0 4px; }
+  .md-ln.ed #mdLnEd { display:block; min-height:120px; margin-top:8px; padding-bottom:10px; border-bottom:1px dashed #d9b84a; outline:0; font-family:var(--serif); font-size:.96875rem; line-height:1.6; color:#1c2538; }
+  #mdLnEd:empty::before { content:attr(data-placeholder); font-style:italic; color:#9aa5b8; }
+  #mdLnBar [data-nk-act="photos"], #mdLnBar [data-nk-act="video"] { display:none !important; }
+  @media (max-width:640px) { .md-ln { padding:14px 14px 16px; } .md-ln .h b { font-size:1.25rem; } }
+  @media print { body.sx-pg .sx-target .md-ln .b { display:block !important; } body.sx-pg .sx-target #mdLnRO { display:block !important; } body.sx-pg .sx-target #mdLnBar, body.sx-pg .sx-target #mdLnEd, body.sx-pg .sx-target .md-ln .h u { display:none !important; } body.sx-pg .sx-target #mdFoot { display:none !important; } }
   /* ===== KP-1 (6 Dec 2026): key points are given in the pop-ups (K1 new decision, E1 edit this decision); on the page they are read, and a tap opens the pop-up (B). ===== */
   html body #dcNewModal .modal.dcf { overflow-y:auto; }
   html body .modal .kp-list { list-style:none; margin:0 0 6px; padding:0; }
@@ -7469,7 +7495,13 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
     <span class="psave" id="mdSave"></span>
     <button class="eb" id="mdEdit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span id="mdEditLabel">Edit</span></button>
   </div>
-  <div class="pscroll"><div class="pin md-in" id="mdBody"></div></div>
+  <div class="pscroll"><div class="pin md-in"><div id="mdBody"></div>
+    <!-- MF-6: the long note, as on a My circle page - folded until its heading is tapped; the tools show in Edit -->
+    <section class="md-ln" id="mdLn" hidden>
+      <div class="h" id="mdLnHead" role="button" tabindex="0" aria-expanded="false"><b>The long note</b><small id="mdLnSum"></small><u aria-hidden="true"></u></div>
+      <div class="b"><div id="mdLnRO"></div><div id="mdLnBar"></div><div id="mdLnEd" contenteditable="false" data-placeholder="Everything else you want to keep about them&hellip;"></div></div>
+    </section>
+    <div id="mdFoot"></div></div></div>
 </div>
 <div class="modal-overlay hidden" id="mdPersonModal"><div class="modal md-modal" id="mdPersonBox"></div></div>
 <div id="mdWrite" aria-label="Write"></div>
@@ -10493,7 +10525,7 @@ const MD_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const MD_ORB_IDX = '<svg class="md-orb" viewBox="0 0 760 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#3b4a8c" stroke-dasharray="3 6" opacity=".26"><ellipse cx="380" cy="66" rx="200" ry="44"/><ellipse cx="380" cy="66" rx="290" ry="66"/><ellipse cx="380" cy="66" rx="372" ry="90"/></g><g fill="#3b4a8c" opacity=".45"><circle cx="182" cy="58" r="3.5"/><circle cx="664" cy="82" r="4.5"/><circle cx="96" cy="96" r="3"/><circle cx="700" cy="30" r="3"/><circle cx="575" cy="50" r="2.5"/></g></svg>';
 const MD_ORB_PG = '<svg class="md-orb" viewBox="0 0 280 160" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="#3b4a8c" stroke-dasharray="3 6" opacity=".26"><circle cx="220" cy="80" r="70"/><circle cx="220" cy="80" r="110"/><circle cx="220" cy="80" r="150"/></g><g fill="#3b4a8c" opacity=".45"><circle cx="150" cy="80" r="3.5"/><circle cx="125" cy="28" r="3"/><circle cx="84" cy="124" r="4"/></g></svg>';
 function mdParse_(p) { let j = {}; try { j = JSON.parse((p && p.page) || '{}') || {}; } catch (e) { j = {}; }
-  const d = Object.assign({ v:1, role:'', since:'', handles:[], why:[], ask:[], liked:[], learn:[], words:[], people:[] }, j);
+  const d = Object.assign({ v:1, role:'', since:'', note_html:'', handles:[], why:[], ask:[], liked:[], learn:[], words:[], people:[] }, j);
   ['handles', 'why', 'ask', 'liked', 'learn', 'words', 'people'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
   return d; }
 // MF-4 (6 Dec 2026): a mind is a why_circle row with band 'minds'; if the database refuses that band, the row is stored under 'wider'
@@ -10570,16 +10602,16 @@ el('circleList').addEventListener('click', e => {
 // ----- a person's page
 function mdOpen_(id) {
   const p = minds.find(x => String(x.id) === String(id)); if (!p) return;
-  mdId = p.id; mdData = mdParse_(p); mdEditing = false;
+  mdId = p.id; mdData = mdParse_(p); mdEditing = false; mdLnOpen_ = false; mdLnFresh_ = true;
   mdRender_();
   el('mindWin').classList.add('show'); document.body.style.overflow = 'hidden';
   const sc = el('mindWin').querySelector('.pscroll'); if (sc) sc.scrollTop = 0;
   if (!(history.state && history.state.mdw)) { try { history.pushState(Object.assign({}, history.state || {}, { mdw: 1 }), ''); } catch (e) {} }
 }
-function mdClose_() { mdEditing = false; el('mindWin').classList.remove('show'); document.body.style.overflow = ''; mdId = null; mdData = null; renderCircle(); }
+function mdClose_() { mdLnFlush_(); mdEditing = false; el('mindWin').classList.remove('show'); document.body.style.overflow = ''; mdId = null; mdData = null; renderCircle(); }
 window.addEventListener('popstate', () => { if (el('mindWin').classList.contains('show') && !(history.state && history.state.mdw)) mdClose_(); });
 el('mdBack').addEventListener('click', () => { if (history.state && history.state.mdw) history.back(); else mdClose_(); });
-el('mdEdit').addEventListener('click', () => { mdEditing = !mdEditing; mdRender_(); });
+el('mdEdit').addEventListener('click', () => { if (mdEditing) mdLnFlush_(); mdEditing = !mdEditing; mdLnFresh_ = true; mdRender_(); });
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !el('mindWin').classList.contains('show') || document.querySelector('.modal-overlay:not(.hidden)')) return; if (el('mdWrite').classList.contains('show')) mdWrClose_(); else el('mdBack').click(); });
 function mdItem_(k, x) {
   // MF-5: in Edit an entry is a plain line with a small pencil, as on a My circle page; a tap opens its writing page
@@ -10594,11 +10626,28 @@ function mdItem_(k, x) {
     return url ? '<a class="md-lk1" href="' + escHtml(url) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>' : '<div class="md-lk1">' + inner + '</div>'; }
   return '';
 }
+// MF-6 (R1): the three groups are gone - each of their people carries one word for who they are, in a single row
+const MD_REL = ['Mentor', 'Teacher', 'Partner', 'Co-founder', 'Co-host', 'Friend', 'Family', 'Student'];
 function mdPeople_(list) {
-  return Object.keys(MD_GRP).map(g => { const ps = list.filter(x => (x.g || 'learns') === g); if (!ps.length) return '';
-    return '<div class="md-tp"><small>' + MD_GRP[g] + '</small>' + ps.map(x => { const m = g === 'list' ? minds.find(q => String(q.name || '').trim().toLowerCase() === String(x.n || '').trim().toLowerCase() && String(q.id) !== String(mdId)) : null;
-      const at = mdEditing ? ' data-mditem="people:' + x.id + '" role="button" tabindex="0"' : m ? ' data-mdgo="' + m.id + '" role="button" tabindex="0"' : '';
-      return '<span' + at + '>' + escHtml(x.n || '') + (x.r ? '<i>' + escHtml(x.r) + '</i>' : m ? '<i>MINDS I FOLLOW</i>' : '') + '</span>'; }).join('') + '</div>'; }).join('');
+  return '<div class="md-tp">' + list.map(x => { const m = minds.find(q => String(q.name || '').trim().toLowerCase() === String(x.n || '').trim().toLowerCase() && String(q.id) !== String(mdId));
+    const at = mdEditing ? ' data-mditem="people:' + x.id + '" role="button" tabindex="0"' : m ? ' data-mdgo="' + m.id + '" role="button" tabindex="0"' : '';
+    const tag = [x.r, m ? 'minds I follow' : ''].filter(Boolean).join(' · ');
+    return '<span' + at + (x.note ? ' title="' + escHtml(x.note) + '"' : '') + '>' + escHtml(x.n || '') + (tag ? '<i>' + escHtml(tag) + '</i>' : '') + (x.note ? '<em>' + escHtml(x.note) + '</em>' : '') + '</span>'; }).join('') + '</div>';
+}
+function mdPplOpen_(id) {
+  if (!mdData) return;
+  const cur = id ? mdData.people.find(x => String(x.id) === String(id)) : null, f = mdFirst_(mdRow_() || {}), r = (cur && cur.r) || '';
+  const known = MD_REL.find(x => x.toLowerCase() === String(r).trim().toLowerCase()), other = !!r && !known;
+  mdIm_ = { k:'people', id: cur ? cur.id : null, rel: known || (other ? '__o' : '') };
+  el('mdItemBox').innerHTML = '<div class="modal-title">Someone close to ' + escHtml(f) + '</div>'
+    + '<div class="fld"><label>Name</label><input data-mdf="n" maxlength="120" placeholder="e.g. their mentor’s name" value="' + escHtml((cur && cur.n) || '') + '"></div>'
+    + '<div class="fld"><label>Who they are to ' + escHtml(f) + ' · tap one</label><div class="md-seg rel" data-mdseg="rel">' + MD_REL.map(x => '<button type="button" data-v="' + x + '"' + (known === x ? ' class="on"' : '') + '>' + x + '</button>').join('') + '<button type="button" data-v="__o"' + (other ? ' class="on"' : '') + '>+ other</button></div>'
+    + '<input data-mdf="r" maxlength="60" placeholder="who they are, in a word or two" value="' + escHtml(known || r) + '"' + (other ? '' : ' hidden') + ' style="margin-top:8px"></div>'
+    + '<div class="fld"><label>One line (optional)</label><input data-mdf="note" maxlength="200" placeholder="what to remember about them" value="' + escHtml((cur && cur.note) || '') + '"></div>'
+    + '<div class="modal-actions"><button class="btn-primary" type="button" data-mdim="save">Save</button><button class="btn-ghost" type="button" data-mdim="cancel">Cancel</button><span class="spacer"></span>'
+    + (cur ? '<button class="btn-ghost md-del" type="button" data-mdim="del">Delete</button>' : '') + '</div>';
+  el('mdItemModal').classList.remove('hidden');
+  const f0 = el('mdItemBox').querySelector('[data-mdf="n"]'); if (f0 && !cur) setTimeout(() => f0.focus(), 40);
 }
 // MF-5 (6 Dec 2026): the page made like a My circle page - each part a titled card (a soft wash on the first three), one white "+ ..." row per part in Edit,
 // and a full writing page for each entry in place of the small pop-up. Their people keeps its pop-up, as My circle does.
@@ -10621,7 +10670,7 @@ function mdRender_() {
   const ask = { why:'Why I admire ' + first, ask:'Something I’d ask ' + first, liked:'Something of ' + first + '’s I liked', learn:'Something ' + first + ' taught me', words:'Write what ' + first + ' said' };
   let pn = 0;
   MD_PARTS.forEach(x => { const list = d[x.k]; if (!list.length && !mdEditing) return;
-    h += '<section class="md-part ' + (MD_WASH[x.k] || 'g0') + '" id="mdP_' + x.k + '"><div class="md-pt"><small>PART ' + MD_ROMAN[pn++] + '</small><b>' + x.t + '</b>' + (list.length ? '<i>' + escHtml(x.s(list.length)) + '</i>' : '') + '</div>';
+    h += '<section class="md-part ' + (MD_WASH[x.k] || 'g0') + '" id="mdP_' + x.k + '"><div class="md-pt"><small>PART ' + MD_ROMAN[pn++] + '</small><b>' + x.t + '</b>' + (list.length ? '<i>' + escHtml(x.k === 'people' ? list.length + (list.length === 1 ? ' person' : ' people') + ' around ' + first : x.s(list.length)) + '</i>' : '') + '</div>';
     if (list.length) h += x.k === 'people' ? '<div class="md-tpw">' + mdPeople_(list) + '</div>'
       : mdEditing ? '<div class="md-its">' + list.map(i => mdItem_(x.k, i)).join('') + '</div>'
       : x.k === 'why' ? '<div class="md-why">' + list.map(i => mdItem_('why', i)).join('') + '</div>'
@@ -10632,9 +10681,11 @@ function mdRender_() {
     h += '</section>'; });
   const miss = MD_PARTS.filter(x => !d[x.k].length);
   if (!mdEditing && miss.length) h += '<div class="md-miss">' + (has.length ? 'NOT WRITTEN YET · ' : 'NOTHING WRITTEN YET — PRESS EDIT TO START · ') + miss.map(x => escHtml(x.t.toUpperCase())).join(' · ') + '</div>';
-  h += '<div class="pfoot md-foot"><button type="button" data-mdact="copy">Copy</button><button type="button" data-mdact="md">Download .md</button><button type="button" data-mdact="print">Print / PDF</button>'
-    + (mdEditing ? '<button type="button" class="rm" data-mdact="remove">Remove ' + escHtml(first || 'them') + ' from Minds I follow</button>' : '') + '</div>';
   el('mdBody').innerHTML = h;
+  h = '<div class="pfoot md-foot"><button type="button" data-mdact="copy">Copy</button><button type="button" data-mdact="md">Download .md</button><button type="button" data-mdact="print">Print / PDF</button>'
+    + (mdEditing ? '<button type="button" class="rm" data-mdact="remove">Remove ' + escHtml(first || 'them') + ' from Minds I follow</button>' : '') + '</div>';
+  el('mdFoot').innerHTML = h;
+  mdLnPaint_(mdLnFresh_); mdLnFresh_ = false;
 }
 el('mdBody').addEventListener('click', e => {
   const q = s => e.target.closest(s);
@@ -10643,9 +10694,32 @@ el('mdBody').addEventListener('click', e => {
   const act = q('[data-mdact]'); if (act) { mdAct_(act.dataset.mdact); return; }
   if (!mdEditing) return;   // nothing changes until Edit is on
   if (q('[data-mddetails]')) { mdPersonOpen_(mdId); return; }
-  const nw = q('[data-mdnew]'); if (nw) { if (nw.dataset.mdnew === 'people') mdItemOpen_('people', null); else mdWrOpen_(nw.dataset.mdnew, null); return; }
-  const it = q('[data-mditem]'); if (it) { const a = it.dataset.mditem.split(':'); if (a[0] === 'people') mdItemOpen_('people', a[1]); else mdWrOpen_(a[0], a[1]); }
+  const nw = q('[data-mdnew]'); if (nw) { if (nw.dataset.mdnew === 'people') mdPplOpen_(null); else mdWrOpen_(nw.dataset.mdnew, null); return; }
+  const it = q('[data-mditem]'); if (it) { const a = it.dataset.mditem.split(':'); if (a[0] === 'people') mdPplOpen_(a[1]); else mdWrOpen_(a[0], a[1]); }
 });
+// ----- MF-6 (N1): the long note - My circle's own note box. Folded to one line with its word count; the tools and the writing field show in Edit. Saves as you type.
+let mdLnOpen_ = false, mdLnFresh_ = false, mdLnT_ = null;
+function mdLnWords_() { return NoteEditor.toPlain((mdData && mdData.note_html) || '').split(/\s+/).filter(Boolean).length; }
+function mdLnSum_() { const n = mdLnWords_(); el('mdLnSum').textContent = n ? n + (n === 1 ? ' word' : ' words') : 'not written yet'; }
+function mdLnPaint_(fresh) {
+  const s = el('mdLn'); if (!s || !mdData) return;
+  s.hidden = !mdLnWords_() && !mdEditing;
+  s.classList.toggle('open', mdLnOpen_); s.classList.toggle('ed', mdEditing);
+  el('mdLnHead').setAttribute('aria-expanded', mdLnOpen_ ? 'true' : 'false');
+  el('mdLnRO').innerHTML = NoteEditor.toHtml(mdData.note_html || '');
+  if (fresh) el('mdLnEd').innerHTML = NoteEditor.toHtml(mdData.note_html || '');
+  el('mdLnEd').contentEditable = mdEditing ? 'true' : 'false';
+  mdLnSum_();
+}
+function mdLnFlush_() { if (mdLnT_) { clearTimeout(mdLnT_); mdLnT_ = null; mdSavePage_(); } }
+NoteEditor.mount({ toolbar: el('mdLnBar'), editor: el('mdLnEd'), onChange: () => {
+  if (!mdData || !mdEditing) return;
+  mdData.note_html = NoteEditor.sanitize(el('mdLnEd').innerHTML); mdLnSum_();
+  clearTimeout(mdLnT_); mdLnT_ = setTimeout(() => { mdLnT_ = null; mdSavePage_(); }, 800);
+} });
+el('mdLnHead').addEventListener('click', () => { mdLnOpen_ = !mdLnOpen_; mdLnPaint_(false); });
+el('mdLnHead').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el('mdLnHead').click(); } });
+el('mdFoot').addEventListener('click', e => { const act = e.target.closest('[data-mdact]'); if (act) mdAct_(act.dataset.mdact); });
 // ----- the writing page: one entry, one page (Close · Save), as My circle writes
 const MD_WR = {
   why:   { c:'WHY I ADMIRE THEM',  q: f => 'Why do you admire ' + f + '?',                     hint:'One reason at a time, in your own words.', ph:'A reason…' },
@@ -10727,14 +10801,16 @@ function mdItemOpen_(k, id) {
 }
 el('mdItemModal').addEventListener('click', async e => {
   if (e.target === el('mdItemModal')) { el('mdItemModal').classList.add('hidden'); return; }
-  const sg = e.target.closest('.md-seg button'); if (sg && mdIm_) { const w = sg.parentElement; mdIm_[w.dataset.mdseg] = sg.dataset.v; w.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sg)); return; }
+  const sg = e.target.closest('.md-seg button'); if (sg && mdIm_) { const w = sg.parentElement; mdIm_[w.dataset.mdseg] = sg.dataset.v; w.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === sg));
+    if (w.dataset.mdseg === 'rel') { const i = el('mdItemBox').querySelector('[data-mdf="r"]'), o = sg.dataset.v === '__o'; if (i) { i.hidden = !o; if (!o) i.value = sg.dataset.v; else { if (MD_REL.indexOf(i.value) > -1) i.value = ''; i.focus(); } } }   // MF-6
+    return; }
   const a = e.target.closest('[data-mdim]'); if (!a || !mdIm_ || !mdData) return;
   const k = mdIm_.k, list = mdData[k];
   if (a.dataset.mdim === 'cancel') { el('mdItemModal').classList.add('hidden'); return; }
   if (a.dataset.mdim === 'del') { if (!confirm('Delete this? It can’t be undone.')) return; mdData[k] = list.filter(x => String(x.id) !== String(mdIm_.id)); }
   else {
     const rec = {}; el('mdItemBox').querySelectorAll('[data-mdf]').forEach(i => { rec[i.dataset.mdf] = i.value.trim(); });
-    if (k === 'liked') rec.p = mdIm_.p; if (k === 'people') rec.g = mdIm_.g;
+    if (k === 'liked') rec.p = mdIm_.p;
     const main = k === 'people' ? rec.n : k === 'liked' ? (rec.t || rec.url) : rec.t;
     if (!main) { toast(k === 'people' ? 'Give a name' : k === 'liked' ? 'Give a link or say what it is' : 'Write something first'); return; }
     if (k === 'liked' && rec.url && !mdUrl_('other', rec.url)) { toast('That link doesn’t look right'); return; }
@@ -10821,10 +10897,11 @@ function mdMd_() {
   if (d.handles.length) m += d.handles.map(x => '- ' + (MD_PL[x.p] || MD_PL.other)[0] + ': ' + x.h).join('\n') + '\n\n';
   MD_PARTS.forEach(x => { const l = d[x.k]; if (!l.length) return; m += '## ' + x.t + '\n\n';
     l.forEach(i => { m += x.k === 'liked' ? '- [' + (MD_PL[i.p] || MD_PL.other)[0] + '] ' + (i.t || '') + (i.url ? ' — ' + i.url : '') + (i.note ? '\n  ' + i.note : '') + (i.on ? '\n  saved ' + mdDay_(i.on) : '') + '\n'
-      : x.k === 'people' ? '- ' + MD_GRP[i.g || 'learns'] + ': ' + (i.n || '') + (i.r ? ' (' + i.r + ')' : '') + '\n'
+      : x.k === 'people' ? '- ' + (i.n || '') + (i.r ? ' (' + i.r + ')' : '') + (i.note ? ' \u2014 ' + i.note : '') + '\n'
       : x.k === 'words' ? '- “' + (i.t || '') + '”' + (i.about ? ' — on ' + i.about : '') + (i.on ? ', ' + i.on : '') + '\n'
       : '- ' + (i.t || '') + (i.from ? ' (from ' + i.from + ')' : '') + '\n'; });
     m += '\n'; });
+  if (mdLnWords_()) m += '## The long note\n\n' + NoteEditor.toMarkdown(d.note_html || '') + '\n';   // MF-6
   return m;
 }
 async function mdAct_(k) {
