@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## DZ-4 · Decision page: the heading has its own pencil, the thinking board goes last, more room between questions (6 Dec 2026)
+
+- Picked H1 + T1 + G2 from H1 corner pencil / H2 "Edit heading" pill; T1 end of page / T2 a fourth tab / T3 end of The story; G1 24 / G2 32 / G3 44.
+- Heading lock, as on the pillar, diary and mantra pages (HL-1, DY-5): Edit opens the BODY only (questions, the story, the thinking board). The heading keeps its reading look. A round pencil at the heading's bottom-right unlocks it (large picture and its tools, "Add a photo", "Edit details", key points, the date, the stars and the line looking back on a lived decision); the pencil becomes a green tick that locks it again. Done locks everything.
+- This corrects HL-1's note that the decision page did not need the lock.
+- "Yes, I've decided", "Walk away from it" and the other step buttons still work without Edit (EO-1, J1).
+- The thinking board now sits at the end of a decision's page, under whichever tab is open, above "Remove this decision". It still shows only when it has notes, or in Edit.
+- 32px between question cards (was 16).
+- A dream's page is not changed: its heading opens with Edit and its board stays where it was.
+- Code: class dc-hd on #dcWin = heading unlocked; dcHdSet_, #dcHdPen (.hd-pen). 46 heading selectors and 8 handler checks moved from dc-editing to dc-hd; for a dream setDcEditing sets both together. #dcBoardHome / #dcBoardEnd hold the board; openDecision moves it. CSS block DZ-4.
+- Trap: changing the photo, name or dates is now two taps (Edit, then the pencil). In print the board also comes last.
+
 ## DZ-3 · Decision questions as colour cards, bigger type (6 Dec 2026)
 
 - On a decision page each answered question sits on its own soft colour (teal, gold, violet, rose, then repeating) with a large number beside it. An unanswered question stays white with a dashed edge and a grey number.
