@@ -33,6 +33,19 @@ Written August 2026.
 
 
 
+## DZ-5 · Decision page: dark heading with the state's colour; "The first ten" reads as the first ten (6 Dec 2026)
+
+- Picked K3 + F1 + X1 from K1 one slate for all / K2 a dark shade of each state colour / K3 slate with the state's glow; F1 "of 10" under the number / F2 a label in each card / F3 Roman numerals; X1 hide the arrows / X2 keep them.
+- The heading sits on the diary's dark slate (#36425f to #44527a) with the state's own colour glowing from the top-left corner and on the top line: gold = thinking it through, violet = decided, teal = it happened, red = walked away. Text is white; the line under the title, the lit step and the main button take a light tint of the state colour.
+- "The first ten" tab: every card is one warm brown (no rotating colours), and the number carries a small "OF 10" under it.
+- A first-ten question is shown without its typed "3/10:" at the start and without the ">>>" at its end, on the card and on the writing page. Display only: the saved text is not changed, and Copy, Download and Print still give it in full. A question that does not start with "n/10" is shown as typed.
+- Screen only, decisions only. Print stays on white paper. Dream pages are untouched.
+- Code: CSS block DZ-5 (colours come from --dc-sol, so no per-state rules; the journey's --dm-ink is overridden with the light tint --lt); dcQShow_(q, old); data-of on .dq-n.
+
+## MF-8 · Minds I follow index: more room under the Add row (6 Dec 2026)
+
+- Picked R2 from R1 36 / R2 52 / R3 72. The gap between the search / pencil / Add row and the people is 52 (was 18), on computer and phone. My circle is not changed.
+
 ## DZ-4 · Decision page: the heading has its own pencil, the thinking board goes last, more room between questions (6 Dec 2026)
 
 - Picked H1 + T1 + G2 from H1 corner pencil / H2 "Edit heading" pill; T1 end of page / T2 a fourth tab / T3 end of The story; G1 24 / G2 32 / G3 44.
