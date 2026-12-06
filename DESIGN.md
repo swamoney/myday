@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## MF-1 · My Circle: Minds I follow — people I admire and have never met (6 Dec 2026)
+- **What it is.** A second view of My Circle for people followed from afar. Picks: N5 the name, P1 a switch under Circle's heading ("My circle · n / Minds I follow · n"), A3 one table with a seat each, G1 a page in parts, B1 a quiet "+ Add" outline button, C2 an ice-blue names card, I2 faint dashed orbits behind the index heading and in the corner of each page heading.
+- **Index.** The table shows up to 14 seats (then "+n"); the card beside it lists every name with what they do. A seat or a name opens the page. Circle's own search, Edit, tags and Rising are hidden in this view.
+- **A page.** Heading: name, what they do, "following since", the one-line why, handles as chips that open the profile, an initial on a polaroid. Six parts: Why I admire them · If we ever met · What I liked most · What I've learned from them · In their words · Their people (Learns from / Works with / Also on my list — a name that matches another mind opens that page). Empty parts are hidden when reading and listed in one faint line.
+- **Edit only.** Nothing changes until Edit is on. Edit shows an add button under each part, makes each item tappable (change or delete), and shows "Edit details" and "Remove … from Minds I follow".
+- **Pop-ups.** "Someone I admire" (name, what they do · where, following since, handles one per line, the one line). One small pop-up per item; "Something I liked" asks where, link, what it is, my note, saved on.
+- **Links.** Only http(s) links are opened; a bare "@name" becomes the profile link on X, YouTube, Instagram and LinkedIn. Saved items are typed by hand — nothing is pulled from any feed.
+- **Data.** No new table. They are rows of `why_circle` with `band = 'minds'` (band is free text); the one line is the row's `note`; the rest is the row's `page` JSON `{ v, role, since, handles[], why[], ask[], liked[], learn[], words[], people[] }`. `loadCircle` splits them into `minds`, so they never enter the tables, the counts, the tags or the Rising strip.
+- **Also.** Copy, Download .md and Print / PDF (the page as the screen). The one search names these hits "Minds I follow".
+- **Left out on purpose.** Priorities, Conversations, How to deal, rhythm, table number, Rising, photo upload, History, pinning a quote.
+
 ## DZ-1 · My decision page, roomier: fewer pieces in the heading, the body in three tabs (6 Dec 2026)
 - **Heading (H3).** The status was said three times (top line, stamp, "you are here"); now the three steps say it once. The top line, the gold date pill, the stamp and the "you are here / in progress" chips are hidden. One plain line under the title carries the rest: "Decide by 15 Jan 2027 · 40 days left · 7 of 21 answered". Decided pages read "Decided … · to happen by …"; a past page reads "It happened 1 Dec 2026 · target was 15 Jan 2027". Late dates turn the line red.
 - **Heading, air.** More padding, the title back up to 25px (19px on the phone; this replaces DH-1's smaller title), a clear gap before the steps, and "Have you decided?" as a plain row on a dashed line instead of a pill box.
