@@ -7577,7 +7577,7 @@ const XS = (function () {
     { t: 'why_mind', sel: '*', m: () => W('My Mind', '#2b3242', 'mind'), nm: r => r.title, hay: r => [r.title] },
     { t: 'why_decisions', sel: '*', m: r => r.kind === 'dream' ? W('My Bucket List', '#2f6f63', 'dreams') : W('My Decisions', '#2f5187', 'decisions'),
       nm: r => r.title, hay: r => [r.title, strip(r.note_html)] },
-    { t: 'why_circle', sel: '*', m: r => r.band === 'minds' ? W('Minds I follow', '#3b4a8c', 'circle') : W('My Circle', '#98455a', 'circle'), nm: r => r.name, hay: r => [r.name, r.note, r.tag] },
+    { t: 'why_circle', sel: '*', m: r => (r.band === 'minds' || String(r.page || '').indexOf('"kind":"mind"') > -1) ? W('Minds I follow', '#3b4a8c', 'circle') : W('My Circle', '#98455a', 'circle'), nm: r => r.name, hay: r => [r.name, r.note, r.tag] },
     { t: 'why_places', sel: '*', m: () => W('My Explore List', '#1f6a63', 'explore'),
       nm: r => r.name, hay: r => [r.name, r.city, r.note, r.fave] },
     { t: 'iw_entries', sel: '*', skip: r => r.kind === 'moved_mantra',
@@ -10413,6 +10413,10 @@ function mdParse_(p) { let j = {}; try { j = JSON.parse((p && p.page) || '{}') |
   const d = Object.assign({ v:1, role:'', since:'', handles:[], why:[], ask:[], liked:[], learn:[], words:[], people:[] }, j);
   ['handles', 'why', 'ask', 'liked', 'learn', 'words', 'people'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
   return d; }
+// MF-4 (6 Dec 2026): a mind is a why_circle row with band 'minds'; if the database refuses that band, the row is stored under 'wider'
+// and known by the mark kind:'mind' inside its page. Either way it never enters the tables.
+function mdIs_(p) { if (!p) return false; if (p.band === 'minds') return true; if (String(p.page || '').indexOf('"kind":"mind"') < 0) return false; try { return (JSON.parse(p.page) || {}).kind === 'mind'; } catch (e) { return false; } }
+function mdErr_(e) { const m = String((e && (e.message || e.details || e.hint)) || e || '').replace(/\s+/g, ' ').trim(); return m ? ' \u2014 ' + m.slice(0, 140) : ''; }
 function mdUid_() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function mdRow_() { return minds.find(x => String(x.id) === String(mdId)) || null; }
 function mdFirst_(p) { const n = String((p && p.name) || '').trim(); return n.split(/\s+/).filter(w => !/^(dr|prof|mr|mrs|ms|shri|smt|sir)\.?$/i.test(w))[0] || n; }   // a title is not a name
@@ -10470,7 +10474,7 @@ async function mdRemove_(p) {
   if (!p || !confirm('Remove ' + (p.name || 'this person') + ' and their whole page from Minds I follow? This can’t be undone.')) return false;
   try { const { error } = await supa.from('why_circle').delete().eq('id', p.id).eq('user_id', userId); if (error) throw error;
     minds = minds.filter(x => x !== p); toast('Removed'); return true; }
-  catch (e) { console.error(e); toast('Could not remove'); return false; }
+  catch (e) { console.error(e); toast('Could not remove' + mdErr_(e)); return false; }
 }
 el('circleList').addEventListener('click', e => {
   const v = e.target.closest('[data-mdview]'); if (v) { if (v.dataset.mdview !== ciView) { ciView = v.dataset.mdview; renderCircle(); } return; }
@@ -10553,10 +10557,10 @@ el('mdBody').addEventListener('click', e => {
 });
 async function mdSavePage_() {
   const p = mdRow_(); if (!p || !mdData) return false;
-  const page = JSON.stringify(mdData); el('mdSave').textContent = 'Saving…';
+  mdData.kind = 'mind'; const page = JSON.stringify(mdData); el('mdSave').textContent = 'Saving…';
   try { const { error } = await supa.from('why_circle').update({ page }).eq('id', p.id).eq('user_id', userId); if (error) throw error;
     p.page = page; el('mdSave').textContent = 'Saved'; return true; }
-  catch (e) { console.error(e); el('mdSave').textContent = 'Not saved'; toast('Could not save'); return false; }
+  catch (e) { console.error(e); el('mdSave').textContent = 'Not saved'; toast('Could not save' + mdErr_(e)); return false; }
 }
 // ----- pop-up: one item of a part (add, change, delete)
 const MD_FORM = {
@@ -10629,16 +10633,22 @@ el('mdPersonModal').addEventListener('click', async e => {
   const d = (cur && String(cur.id) === String(mdId) && mdData) ? mdData : mdParse_(cur);
   d.role = el('mdFRole').value.trim(); d.since = el('mdFSince').value.trim();
   d.handles = [...el('mdFHandles').querySelectorAll('.md-hr')].map(r => ({ p: r.querySelector('select').value, h: r.querySelector('input').value.trim() })).filter(x => x.h);
+  d.kind = 'mind';
   const rec = { name, note: el('mdFWhy').value.trim(), page: JSON.stringify(d) };
   a.disabled = true;
   try {
     if (cur) { const { error } = await supa.from('why_circle').update(rec).eq('id', cur.id).eq('user_id', userId); if (error) throw error; Object.assign(cur, rec); }
-    else { const res = await supa.from('why_circle').insert(Object.assign({ user_id: userId, band: 'minds' }, rec)).select('*').single(); if (res.error) throw res.error;
-      minds.push(res.data || Object.assign({ id: 'tmp' + Date.now(), band: 'minds' }, rec)); }
-    minds.sort((x, y) => String(x.name || '').localeCompare(String(y.name || '')));
-    el('mdPersonModal').classList.add('hidden'); toast(cur ? 'Saved' : 'Added to Minds I follow');
-    if (el('mindWin').classList.contains('show')) mdRender_(); else { ciView = 'minds'; renderCircle(); }
-  } catch (err) { console.error(err); toast('Could not save'); a.disabled = false; }
+    else {
+      let res = await supa.from('why_circle').insert(Object.assign({ user_id: userId, band: 'minds' }, rec)).select('*').single();
+      if (res.error) { console.warn('minds band refused, storing under wider', res.error); res = await supa.from('why_circle').insert(Object.assign({ user_id: userId, band: 'wider' }, rec)).select('*').single(); }   // MF-4
+      if (res.error) throw res.error;
+      minds.push(res.data || Object.assign({ id: 'tmp' + Date.now(), band: 'minds' }, rec));
+    }
+  } catch (err) { console.error(err); toast('Could not save' + mdErr_(err)); a.disabled = false; return; }
+  // saved; drawing the page is a separate step, so a drawing fault is never reported as a failed save
+  minds.sort((x, y) => String(x.name || '').localeCompare(String(y.name || '')));
+  el('mdPersonModal').classList.add('hidden'); toast(cur ? 'Saved' : 'Added to Minds I follow');
+  try { if (el('mindWin').classList.contains('show')) mdRender_(); else { ciView = 'minds'; renderCircle(); } } catch (err) { console.error(err); toast('Saved, but the page could not redraw' + mdErr_(err)); }
 });
 // ----- copy, download, print, remove
 function mdMd_() {
@@ -10669,8 +10679,9 @@ async function loadCircle() {
     .order('created_at', { ascending: true });
   if (error) { console.error(error); return; }
   if (!loadCircle._tp) { loadCircle._tp = 1; await loadTagPicks_(); }   // CP-1
-  minds = (data || []).filter(p => p.band === 'minds');   // MF-1: Minds I follow share the table, never the tables
-  circle = (data || []).filter(p => p.band !== 'minds');
+  minds = (data || []).filter(mdIs_);   // MF-1: Minds I follow share the table, never the tables
+  minds.sort((x, y) => String(x.name || '').localeCompare(String(y.name || '')));
+  circle = (data || []).filter(p => !mdIs_(p));
   // P1: a row still on the retired 'network' key reads as Outer until the SQL has moved it (keys are law; this is the bridge)
   circle.forEach(p => { if (p.band === 'network') p.band = 'outer'; });
   sortCircle_();          // the DB gives sort_order; the alphabetical bands re-sort here
@@ -20408,7 +20419,7 @@ const XS = (function () {
     { t: 'why_mind', sel: '*', m: () => W('My Mind', '#2b3242', 'mind'), nm: r => r.title, hay: r => [r.title] },
     { t: 'why_decisions', sel: '*', m: r => r.kind === 'dream' ? W('My Bucket List', '#2f6f63', 'dreams') : W('My Decisions', '#2f5187', 'decisions'),
       nm: r => r.title, hay: r => [r.title, strip(r.note_html)] },
-    { t: 'why_circle', sel: '*', m: r => r.band === 'minds' ? W('Minds I follow', '#3b4a8c', 'circle') : W('My Circle', '#98455a', 'circle'), nm: r => r.name, hay: r => [r.name, r.note, r.tag] },
+    { t: 'why_circle', sel: '*', m: r => (r.band === 'minds' || String(r.page || '').indexOf('"kind":"mind"') > -1) ? W('Minds I follow', '#3b4a8c', 'circle') : W('My Circle', '#98455a', 'circle'), nm: r => r.name, hay: r => [r.name, r.note, r.tag] },
     { t: 'why_places', sel: '*', m: () => W('My Explore List', '#1f6a63', 'explore'),
       nm: r => r.name, hay: r => [r.name, r.city, r.note, r.fave] },
     { t: 'iw_entries', sel: '*', skip: r => r.kind === 'moved_mantra',

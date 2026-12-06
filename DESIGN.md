@@ -33,6 +33,12 @@ Written August 2026.
 
 
 
+## MF-4 · Minds I follow: adding a person failed on the live database — a second way to store, and errors that say why (6 Dec 2026)
+- **What happened.** "+ Add mind" answered "Could not save" on the live app. The build had only been tested against a fake database. The likeliest cause: the live `why_circle` table accepts only the six table keys in `band`, so `band = 'minds'` was refused. (Not confirmed — the live database cannot be seen from the build side.)
+- **Fix.** Every mind now carries the mark `"kind":"mind"` inside its `page`. Saving tries `band = 'minds'` first; if the database refuses, it stores the row under `band = 'wider'`. A row is a mind if its band is `minds` **or** its page carries the mark (`mdIs_`), so it still never enters the tables, counts, tags or Rising.
+- **Errors say why.** "Could not save" / "Could not remove" now add the database's own message. A fault in redrawing after a successful save is reported as "Saved, but the page could not redraw", never as a failed save.
+- **Trap.** An old copy of the app (before MF-1) would show a mind stored under `wider` inside The Wider World. Lesson for `ways of working`: anything that writes a new kind of row must be tried once on the live app before it is called done.
+
 ## MF-3 · Minds I follow: the same tool row as My circle (6 Dec 2026)
 - **M3 with M2's pencil.** Under the heading: the short coloured divider, a "search minds…" line, the round pencil, and a solid indigo "+ Add mind" button. This replaces MF-1's quiet "+ Add" outline (B1).
 - **Search** filters the seats and the name list together as you type; it looks at the name, what they do and the one-line why. The table's centre reads "1 of 5" while filtered. It is not saved between visits.
