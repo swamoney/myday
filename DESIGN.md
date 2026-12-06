@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## MF-3 · Minds I follow: the same tool row as My circle (6 Dec 2026)
+- **M3 with M2's pencil.** Under the heading: the short coloured divider, a "search minds…" line, the round pencil, and a solid indigo "+ Add mind" button. This replaces MF-1's quiet "+ Add" outline (B1).
+- **Search** filters the seats and the name list together as you type; it looks at the name, what they do and the one-line why. The table's centre reads "1 of 5" while filtered. It is not saved between visits.
+- **Pencil** turns on a simple edit list (navy with a tick while on): each name shows "Edit details" and "Remove". A name still opens the page. Each person's own page keeps its Edit as before.
+
 ## MF-2 · My Circle: the two sections told apart — switch above the heading, plain paper, soft indigo (6 Dec 2026)
 - **Switch (T3 · S2).** The switch between *My circle* and *Minds I follow* moved above the heading, so you choose the section first and the heading names it. It is a white two-part control: the name in the heading font with the count beside it ("94 people"); the chosen side fills with its own colour, rose for My circle and indigo for Minds I follow. It replaces MF-1's small grey pill under the heading. It still hides while Circle's own Edit is on, and in print.
 - **My circle background (W2).** The soft rose wash and the faint people drawing (CB-3, 25 Nov) are removed; the room sits on the same plain paper as every other Why room. The tables, seats and cream place cards are unchanged.

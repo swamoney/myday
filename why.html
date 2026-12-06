@@ -6153,6 +6153,24 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   html body .md-sw + .ci-head { padding-top:20px; }
   @media (max-width:640px) { html body .md-sw { margin-top:16px; } html body .md-sw button { font-size:.78125rem; padding:9px 4px; } html body .md-sw button small { font-size:.4375rem; margin-left:5px; letter-spacing:.08em; } }
   @media print { .md-sw { display:none !important; } }
+  /* ===== MF-3 (6 Dec 2026): Minds I follow wears My circle's tool row - the divider, a search, the pencil, a solid indigo "+ Add mind" (M3 + M2's pencil) ===== */
+  html body .md-tools { display:flex; justify-content:flex-end; align-items:center; gap:10px; margin:12px 0 18px; flex-wrap:wrap; }
+  html body .md-tools .dc-search { min-width:150px; margin-right:2px; font-family:var(--mono); font-size:.6875rem; padding:7px 2px; color:#182233; }
+  html body .md-pen { all:unset; cursor:pointer; box-sizing:border-box; width:30px; height:30px; border-radius:50%; border:1px solid #e1e6ee; background:rgba(255,255,255,.6); color:#8a94a8; display:grid; place-items:center; }
+  html body .md-pen svg { width:13px; height:13px; }
+  html body .md-pen:hover { color:#1d2b4a; border-color:#c9d1e0; }
+  html body .md-pen.on { background:#16264d; border-color:#16264d; color:#fff; }
+  html body .md-add { display:inline-flex; align-items:center; gap:5px; border:1px solid #3b4a8c; background:#3b4a8c; color:#fff; border-radius:8px; padding:7px 12px; font:600 .75rem var(--sans); cursor:pointer; white-space:nowrap; }
+  html body .md-add svg { width:12px; height:12px; flex-shrink:0; }
+  html body .md-add:hover { filter:brightness(.92); border-color:#3b4a8c; }
+  html body .md-mini .md-tile { box-sizing:border-box; min-width:0; border:1px dashed #bfd5e0; border-radius:9px; background:#fff; }
+  html body .md-mini .md-tile:hover { border-color:#3b4a8c; }
+  html body .md-mini .md-tile button.nm { all:unset; cursor:pointer; box-sizing:border-box; display:flex; gap:10px; align-items:center; width:100%; min-width:0; padding:8px 10px; border:0; background:none; border-radius:9px; }
+  html body .md-mini .ax { display:flex; gap:14px; padding:0 10px 9px 50px; }
+  html body .md-mini .ax button { all:unset; cursor:pointer; font:600 .5625rem var(--mono); letter-spacing:.1em; text-transform:uppercase; color:#3b4a8c; }
+  html body .md-mini .ax button.rm { color:#a8323f; }
+  @media (max-width:640px) { html body .md-tools .dc-search { flex:1; min-width:0; } }
+  @media print { .md-tools { display:none !important; } }
   /* ===== KP-1 (6 Dec 2026): key points are given in the pop-ups (K1 new decision, E1 edit this decision); on the page they are read, and a tap opens the pop-up (B). ===== */
   html body #dcNewModal .modal.dcf { overflow-y:auto; }
   html body .modal .kp-list { list-style:none; margin:0 0 6px; padding:0; }
@@ -10376,6 +10394,7 @@ el('mantraList').addEventListener('click', e => {
 // They are rows of why_circle with band 'minds' (band is free text, so no new table); the one-line why is the row's note; everything else is
 // the page JSON: { v, role, since, handles:[{p,h}], why:[{id,t}], ask:[{id,t}], liked:[{id,p,url,t,note,on}], learn:[{id,t,from}], words:[{id,t,about,on}], people:[{id,n,r,g}] }.
 // Nothing on a page changes until Edit is on. =====
+let mdQ_ = '', mdListEdit_ = false;   // MF-3
 let minds = [], ciView = 'circle', mdId = null, mdData = null, mdEditing = false, mdPm_ = null, mdIm_ = null;
 const MD_PL = { x:['X', '#1c2538'], youtube:['YouTube', '#b33a3a'], instagram:['Instagram', '#a8437a'], linkedin:['LinkedIn', '#2f5f9a'], podcast:['Podcast', '#7a4a9a'], blog:['Blog', '#35786f'], other:['Other', '#5f6a80'] };
 const MD_AV = ['linear-gradient(145deg,#5a6bb0,#2c3a78)', 'linear-gradient(145deg,#4f9a8c,#1f5a52)', 'linear-gradient(145deg,#b8894a,#7a5526)', 'linear-gradient(145deg,#b06a86,#74344e)'];
@@ -10418,27 +10437,47 @@ function mdSwitch_(wrap) {
 // ----- the index: one table, a seat for each mind, the names beside it
 function mdIndex_(wrap) {
   el('secCircle').classList.add('md-on');
-  const n = minds.length;
-  let h = '<div class="ci-head md-head">' + MD_ORB_IDX + '<small>PEOPLE &amp; PLACES</small><b>Minds I follow</b><i>people I admire and have never met</i></div>'
-    + '<div class="md-tools"><button type="button" class="md-add" data-mdadd="1">+ Add</button></div>';
-  if (!n) h += '<div class="c-empty">No one here yet — tap + Add to name the first mind you follow.</div>';
-  else {
-    const MAX = 14, shown = n > MAX ? minds.slice(0, MAX - 1) : minds, extra = n - shown.length, S = shown.length + (extra ? 1 : 0);
-    const sz = S <= 8 ? 38 : S <= 11 ? 32 : 28;
-    let seats = '';
-    for (let k = 0; k < S; k++) { const a = -Math.PI / 2 + 2 * Math.PI * k / S, x = 105 + 86 * Math.cos(a) - sz / 2, y = 105 + 86 * Math.sin(a) - sz / 2, p = shown[k];
-      seats += p ? '<button type="button" class="md-seat" data-mdopen="' + p.id + '" title="' + escHtml(p.name || '') + '" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + sz + 'px;height:' + sz + 'px;background:' + mdAv_(p) + '">' + mdIni_(p) + '</button>'
-        : '<span class="md-seat more" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + sz + 'px;height:' + sz + 'px">+' + extra + '</span>'; }
-    h += '<div class="md-far"><div class="md-ring"><div class="ct"><div>Minds I follow<small>' + n + (n === 1 ? ' person' : ' people') + '</small></div></div>' + seats + '</div>'
-      + '<div class="md-card"><small>NEVER MET</small><h4>People I admire</h4><p>I have never met them. They shape how I think anyway.</p><div class="md-mini">'
-      + minds.map(p => { const d = mdParse_(p); return '<button type="button" data-mdopen="' + p.id + '"><span class="av" style="background:' + mdAv_(p) + '">' + mdIni_(p) + '</span><span class="t">' + escHtml(p.name || '') + (d.role ? '<small>' + escHtml(d.role) + '</small>' : '') + '</span></button>'; }).join('')
-      + '</div></div></div>';
-  }
-  wrap.innerHTML = h; mdSwitch_(wrap);
+  // MF-3 (6 Dec 2026): the same tool row as My circle - the divider, a search, the pencil, a solid "+ Add mind"
+  wrap.innerHTML = '<div class="ci-head md-head">' + MD_ORB_IDX + '<small>PEOPLE &amp; PLACES</small><b>Minds I follow</b><i>people I admire and have never met</i><span class="ci-rule"></span></div>'
+    + '<div class="md-tools"><input type="search" id="mdSearch" class="dc-search" placeholder="search minds&hellip;" aria-label="Search minds" value="' + escHtml(mdQ_) + '">'
+    + '<button type="button" class="md-pen' + (mdListEdit_ ? ' on' : '') + '" data-mdlist="1" title="' + (mdListEdit_ ? 'Done' : 'Edit') + '" aria-label="' + (mdListEdit_ ? 'Done' : 'Edit') + '">'
+    + (mdListEdit_ ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>') + '</button>'
+    + '<button type="button" class="md-add" data-mdadd="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>Add mind</span></button></div>'
+    + '<div id="mdFarBox"></div>';
+  mdFar_(); mdSwitch_(wrap);
+}
+// the table and the names; redrawn alone while you type in the search, so the box keeps its cursor
+function mdFar_() {
+  const box = el('mdFarBox'); if (!box) return;
+  const q = mdQ_.trim().toLowerCase(), all = minds.length;
+  const list = q ? minds.filter(p => [p.name, p.note, mdParse_(p).role].join(' ').toLowerCase().indexOf(q) > -1) : minds, n = list.length;
+  if (!all) { box.innerHTML = '<div class="c-empty">No one here yet — tap + Add mind to name the first mind you follow.</div>'; return; }
+  if (!n) { box.innerHTML = '<div class="c-empty">No one matches.</div>'; return; }
+  const MAX = 14, shown = n > MAX ? list.slice(0, MAX - 1) : list, extra = n - shown.length, S = shown.length + (extra ? 1 : 0);
+  const sz = S <= 8 ? 38 : S <= 11 ? 32 : 28;
+  let seats = '';
+  for (let k = 0; k < S; k++) { const a = -Math.PI / 2 + 2 * Math.PI * k / S, x = 105 + 86 * Math.cos(a) - sz / 2, y = 105 + 86 * Math.sin(a) - sz / 2, p = shown[k];
+    seats += p ? '<button type="button" class="md-seat" data-mdopen="' + p.id + '" title="' + escHtml(p.name || '') + '" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + sz + 'px;height:' + sz + 'px;background:' + mdAv_(p) + '">' + mdIni_(p) + '</button>'
+      : '<span class="md-seat more" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + sz + 'px;height:' + sz + 'px">+' + extra + '</span>'; }
+  box.innerHTML = '<div class="md-far"><div class="md-ring"><div class="ct"><div>Minds I follow<small>' + (q ? n + ' of ' + all : all + (all === 1 ? ' person' : ' people')) + '</small></div></div>' + seats + '</div>'
+    + '<div class="md-card"><small>NEVER MET</small><h4>People I admire</h4><p>I have never met them. They shape how I think anyway.</p><div class="md-mini' + (mdListEdit_ ? ' ed' : '') + '">'
+    + list.map(p => { const d = mdParse_(p); return '<div class="md-tile"><button type="button" class="nm" data-mdopen="' + p.id + '"><span class="av" style="background:' + mdAv_(p) + '">' + mdIni_(p) + '</span><span class="t">' + escHtml(p.name || '') + (d.role ? '<small>' + escHtml(d.role) + '</small>' : '') + '</span></button>'
+      + (mdListEdit_ ? '<span class="ax"><button type="button" data-mdled="' + p.id + '">Edit details</button><button type="button" class="rm" data-mdlrm="' + p.id + '">Remove</button></span>' : '') + '</div>'; }).join('')
+    + '</div></div></div>';
+}
+el('circleList').addEventListener('input', e => { if (e.target && e.target.id === 'mdSearch') { mdQ_ = e.target.value; mdFar_(); } });
+async function mdRemove_(p) {
+  if (!p || !confirm('Remove ' + (p.name || 'this person') + ' and their whole page from Minds I follow? This can’t be undone.')) return false;
+  try { const { error } = await supa.from('why_circle').delete().eq('id', p.id).eq('user_id', userId); if (error) throw error;
+    minds = minds.filter(x => x !== p); toast('Removed'); return true; }
+  catch (e) { console.error(e); toast('Could not remove'); return false; }
 }
 el('circleList').addEventListener('click', e => {
   const v = e.target.closest('[data-mdview]'); if (v) { if (v.dataset.mdview !== ciView) { ciView = v.dataset.mdview; renderCircle(); } return; }
   if (e.target.closest('[data-mdadd]')) { mdPersonOpen_(null); return; }
+  if (e.target.closest('[data-mdlist]')) { mdListEdit_ = !mdListEdit_; renderCircle(); return; }
+  const le = e.target.closest('[data-mdled]'); if (le) { mdPersonOpen_(le.dataset.mdled); return; }
+  const lr = e.target.closest('[data-mdlrm]'); if (lr) { mdRemove_(minds.find(x => String(x.id) === String(lr.dataset.mdlrm))).then(ok => { if (ok) renderCircle(); }); return; }
   const o = e.target.closest('[data-mdopen]'); if (o) mdOpen_(o.dataset.mdopen);
 });
 // ----- a person's page
@@ -10620,10 +10659,7 @@ async function mdAct_(k) {
   if (k === 'copy') { try { await navigator.clipboard.writeText(mdMd_()); toast('Copied'); } catch (e) { toast('Could not copy'); } return; }
   if (k === 'md') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([mdMd_()], { type:'text/markdown' })); a.download = String(p.name || 'mind').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.md'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400); return; }
   if (k === 'print') { if (mdEditing) { mdEditing = false; mdRender_(); } sxPage_('mindWin', 'sx-mindpg'); return; }
-  if (k === 'remove') { if (!mdEditing) return; if (!confirm('Remove ' + (p.name || 'this person') + ' and their whole page from Minds I follow? This can’t be undone.')) return;
-    try { const { error } = await supa.from('why_circle').delete().eq('id', p.id).eq('user_id', userId); if (error) throw error;
-      minds = minds.filter(x => x !== p); toast('Removed'); el('mdBack').click(); if (el('mindWin').classList.contains('show')) mdClose_(); }
-    catch (e) { console.error(e); toast('Could not remove'); } }
+  if (k === 'remove') { if (!mdEditing) return; if (await mdRemove_(p)) { el('mdBack').click(); if (el('mindWin').classList.contains('show')) mdClose_(); } }
 }
 
 // ----- Circle -----
