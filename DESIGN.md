@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## TQ-2 · Think it through: "Close this question" is quiet until it is time (6 Dec 2026)
+- **C3.** On an open question the Close button is a grey outline while any path is still open. It turns solid green by itself, as you type, once every path is settled and at least one ends in an answer.
+- It can be tapped in both states; the existing checks (a question at the top, at least one answer) still apply.
+- The italic caption "when the paths that matter are settled" is removed.
+
 ## TQ-1 · Think it through: the index is a contents page; one Back on the question page (6 Dec 2026)
 - **Index (I1 · R1 · D2).** The list of questions is now a contents page, not cards on a spine: a number, the question, a dotted leader, and the clarity % alone on the right. The state ("2 paths open", "1 waiting" in amber, "Ready to close", "Not started") sits on a quiet line under the question. No rings, no capitals on the right.
 - **Divider.** Two titles in the heading font on a thick rule, with the count: *Still thinking* (violet) and *Closed* (green). Closed rows show the answer in italics and the closed date.

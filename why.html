@@ -19581,6 +19581,11 @@ body.av-trip .toolbar:has(#searchInput){display:none !important}
   #tkLoose:not(.shut) .tk-wbh span::after { content:'\2303'; font:600 .7rem var(--mono); opacity:.55; margin-left:2px; }
   @media (max-width:640px) { .tki-r .t { font-size:.92rem; } .tki-r { gap:8px; } .tki-r > i { width:20px; } .tk-meter .tkf-mt { order:2; } }
   @media print { .tki-x { display:none !important; } }
+
+  /* TQ-2 (6 Dec 2026, C3): Close this question is a grey outline while paths are open, solid green once every path is settled */
+  .tkf-foot .tk-close { border:1.5px solid #2E6640; transition:background .2s, color .2s, border-color .2s; }
+  .tkf-foot .tk-close.q { background:#fff; color:#8a94a8; border-color:#d5dae6; }
+  .tkf-foot .tk-close.q:hover { color:#3f6347; border-color:#a9c7b1; }
 </style>
 </head>
 <body>
@@ -22259,6 +22264,7 @@ function tkEnds_(j) {
 }
 function tkGaps_(j) { return tkEnds_(j).open; }   // the ends of the paths still open
 function tkClar_(j) { const t = tkEnds_(j); if (!t.total) return 0; const p = Math.round(100 * (t.clear + t.dropped) / t.total); return p === 100 && !t.clear ? 90 : p; }
+function tkReady_(j) { const t = tkEnds_(j); return t.total > 0 && !t.open.length && t.clear > 0; }   // TQ-2: every path settled, at least one in an answer
 function tkMeterTxt_(j) { const t = tkEnds_(j), d = t.clear + t.dropped; return d + ' of ' + t.total + (t.total === 1 ? ' path' : ' paths') + ' settled' + (t.waiting ? ' · <em>' + t.waiting + ' waiting</em>' : ''); }
 function tkDay_(v) { const d = v ? new Date(v) : new Date(); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }); }
 async function loadThinks() {
@@ -22347,7 +22353,7 @@ function tkFlow_(n, first, wait) {
 }
 function tkChart_(j, dim) {
   return '<div class="tkf' + (dim ? ' tk-dim' : '') + '"><div class="tkf-fc">' + tkFlow_(j.tree, true, false) + '</div></div>'
-    + (dim ? '' : '<div class="tkf-foot"><button type="button" class="tk-close" data-tkclose>✓ Close this question</button><span>when the paths that matter are settled</span></div>');
+    + (dim ? '' : '<div class="tkf-foot"><button type="button" class="tk-close' + (tkReady_(j) ? '' : ' q') + '" data-tkclose>✓ Close this question</button></div>');   // TQ-2 (C3): quiet until every path is settled
 }
 function tkClosedCard_(r, inList) {
   const j = r._j, c = j.closed || {};
@@ -22387,7 +22393,8 @@ function renderThink() {
   w.innerHTML = h; tkLooseSum_(); tkWire_(w, r);
 }
 function tkMeter_(r) { const m = document.querySelector('#tkWrap .tk-meter'); if (!m) return; const p = tkClar_(r._j); m.querySelector('i').style.width = p + '%'; m.querySelector('b').textContent = p + '%';
-  const mt = document.querySelector('#tkWrap .tkf-mt'); if (mt) mt.innerHTML = tkMeterTxt_(r._j); }
+  const mt = document.querySelector('#tkWrap .tkf-mt'); if (mt) mt.innerHTML = tkMeterTxt_(r._j);
+  const cb = document.querySelector('#tkWrap .tk-close'); if (cb) cb.classList.toggle('q', !tkReady_(r._j)); }
 // TQ-1 (B1): on an open question the bar's button reads BACK and returns to the index; everywhere else it is MY WHY
 function tkBkSync_() { const b = document.querySelector('.rp-bar .rp-bk'); if (b) b.innerHTML = (activeView === 'wip' && tkRow_()) ? '&larr; BACK' : '&larr; MY WHY'; }
 function tkBack_() { if (activeView !== 'wip' || !tkRow_()) return false; tkFlush_(); tkOpenId = null; tkMenu = null; renderThink(); window.scrollTo(0, 0); return true; }
