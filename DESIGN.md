@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## MF-5 · Minds I follow: the page made like a My circle page (6 Dec 2026)
+- **Why.** A blank page in Edit showed six large empty headings and lines like "0 questions". The My circle person page was studied in every state and its ways copied, in indigo.
+- **Adding is two steps (as My circle).** Step 1: name, what they do · where, following since, the one-line why → "Next — where I follow them". The person is saved at this point. Step 2: "… is in Minds I follow" with the handles → "Skip for now" or "Open …'s page". Both land on the new page, opened in Edit so the first "+" rows are there. "Edit details" (page and index pencil) is one form with everything.
+- **The page in Edit.** Each part is a titled card (title between two thin rules) with one white "＋ …" row ("＋ Why I admire Arjun…", "＋ Write what Arjun said…"). Written entries show as plain lines with a small pencil. No count line on an empty part. The heading gains two small chips, "Edit details" and "+ Add a handle".
+- **Washes (W1).** The first three parts — Why I admire them, If we ever met, What I liked most — sit on the same soft colour washes as My circle's first three; the other three on plain paper. Reading and Edit both.
+- **Writing pages replace the pop-ups.** A "＋ …" row or a pencil opens a full page: Close · the part's name · Save, a question as the heading, a hint, a ruled writing field, then that part's extra lines (What I liked most: where, link, my note in the hand, saved on; In their words: on, when; What I've learned: where from). "Delete this" at the foot of an existing entry. Esc and the phone's Back close the writing page only.
+- **Their people** keeps its small pop-up, as My circle does.
+- **Kept out, as before:** photo upload, History, the long note, pinning a quote.
+
 ## MF-4 · Minds I follow: adding a person failed on the live database — a second way to store, and errors that say why (6 Dec 2026)
 - **What happened.** "+ Add mind" answered "Could not save" on the live app. The build had only been tested against a fake database. The likeliest cause: the live `why_circle` table accepts only the six table keys in `band`, so `band = 'minds'` was refused. (Not confirmed — the live database cannot be seen from the build side.)
 - **Fix.** Every mind now carries the mark `"kind":"mind"` inside its `page`. Saving tries `band = 'minds'` first; if the database refuses, it stores the row under `band = 'wider'`. A row is a mind if its band is `minds` **or** its page carries the mark (`mdIs_`), so it still never enters the tables, counts, tags or Rising.
