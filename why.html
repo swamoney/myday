@@ -19548,6 +19548,39 @@ body.av-trip .toolbar:has(#searchInput){display:none !important}
     .tkf-br .tkf-menu { flex-direction:column; border-radius:14px; gap:4px; }
     .tk-meter { flex-wrap:wrap; } .tk-meter .tkf-mt { flex-basis:100%; }
   }
+
+  /* ===== TQ-1 (6 Dec 2026): Think it through - the index as a contents page; one Back on the question page; My Whiteboard as one line ===== */
+  .tki-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:16px 0 4px; }
+  .tki-top .n { font:600 .6rem var(--mono); letter-spacing:.14em; text-transform:uppercase; color:#6b7689; white-space:nowrap; }
+  .tki-top .n b { color:#16213a; margin-right:5px; } .tki-top .n span + span { margin-left:14px; }
+  .tki-top .tk-new { white-space:nowrap; }
+  .tki-d { display:flex; justify-content:space-between; align-items:baseline; margin:24px 0 2px; padding-bottom:6px; border-bottom:2.5px solid #6b5b95; font:600 1.15rem var(--serif); color:#3d2f6b; }
+  .tki-d.g { border-color:#2f6f6a; color:#1f4f4a; margin-top:34px; }
+  .tki-d span { font:600 .62rem var(--mono); letter-spacing:.14em; opacity:.75; }
+  .tki-r { display:flex; align-items:baseline; gap:10px; padding:11px 0; border-bottom:1px solid #eef1f6; cursor:pointer; }
+  .tki-r > i { flex:none; width:24px; font:600 .68rem var(--mono); font-style:normal; color:#9aa5b8; }
+  .tki-r .t { min-width:0; font:600 1.02rem/1.3 var(--serif); color:#16213a; overflow-wrap:anywhere; }
+  .tki-r:hover .t { color:#3d2f6b; }
+  .tki-r .t .un { font-style:italic; font-weight:400; color:#9aa3b5; }
+  .tki-r .t small { display:block; font:500 .72rem 'IBM Plex Sans',sans-serif; color:#7a869c; margin-top:3px; }
+  .tki-r .t small u { text-decoration:none; color:#96690f; }
+  .tki-r .t em { display:block; font:italic 400 .82rem var(--serif); color:#4d7a6f; margin-top:2px; }
+  .tki-r .dots { flex:1; min-width:14px; border-bottom:1.5px dotted #c3ccdb; transform:translateY(-4px); }
+  .tki-r .pc { flex:none; min-width:44px; text-align:right; font:600 1.08rem var(--serif); color:#3d2f6b; }
+  .tki-r .dt { flex:none; font:500 .72rem 'IBM Plex Sans',sans-serif; color:#7a869c; white-space:nowrap; }
+  .tki-r.c .t { font-weight:400; color:#5f6a80; }
+  .tki-x { all:unset; flex:none; align-self:center; cursor:pointer; color:#cfd4df; font-size:1rem; line-height:1; padding:2px 0 2px 4px; }
+  .tki-x:hover { color:#b04a4a; }
+  .tk-meter .tk-sv { margin-left:auto; }
+  #tkLoose .tk-wbh { cursor:pointer; }
+  #tkLoose.shut .tk-wbp, #tkLoose.shut .tk-pin, #tkLoose.shut .tk-wbh em { display:none; }
+  #tkLoose.shut .tk-wbh { margin:0; border:1px dashed #c3ccdb; border-radius:10px; padding:11px 14px; }
+  #tkLoose.shut .tk-wbh span { flex:1; display:flex; justify-content:space-between; align-items:center; background:none; border:0; box-shadow:none; padding:0; transform:none; border-radius:0; font:600 .6rem var(--mono); letter-spacing:.14em; text-transform:uppercase; color:#3f4f7a; }
+  #tkLoose.shut .tk-wbh span b { all:unset; font:600 .6rem var(--mono); letter-spacing:.14em; color:#7a869c; }
+  #tkLoose.shut .tk-wbh span b::after { content:' notes \203A'; }
+  #tkLoose:not(.shut) .tk-wbh span::after { content:'\2303'; font:600 .7rem var(--mono); opacity:.55; margin-left:2px; }
+  @media (max-width:640px) { .tki-r .t { font-size:.92rem; } .tki-r { gap:8px; } .tki-r > i { width:20px; } .tk-meter .tkf-mt { order:2; } }
+  @media print { .tki-x { display:none !important; } }
 </style>
 </head>
 <body>
@@ -21174,6 +21207,7 @@ function wrPageClear_() {
 }
 
 function render() {
+  if (typeof tkBkSync_ === 'function') tkBkSync_();
   if (IW_EMBED) { try { window.parent.iwHere_ && window.parent.iwHere_(activeView); } catch (e) {} }   // IW-S5: My Why's address follows the room
   document.body.classList.toggle('av-trip', activeView === 'trip' || activeView === 'experience');
   document.body.classList.toggle('av-dy', activeView === 'diary');   // NS-2: no search row in My Diary
@@ -21216,7 +21250,7 @@ function render() {
       if (!more.length && !localN) { box.innerHTML = '<div class="empty"><div class="big">No matches</div><div class="small">Nothing anywhere in My Why.</div></div>'; return; }
       box.innerHTML = more.length ? '<div class="xs-h">Elsewhere in My Why \u00B7 ' + more.length + '</div>' + more.map(XS.row).join('') : '';
       box.querySelectorAll('[data-xst="wip_notes"]').forEach(a => a.addEventListener('click', ev => {
-        ev.preventDefault(); searchTerm = ''; el('searchInput').value = ''; activeView = 'wip'; render();
+        ev.preventDefault(); searchTerm = ''; el('searchInput').value = ''; activeView = 'wip'; tkWbOpen = true; render();
       }));
     }).catch(() => {});
   } else if (activeView === 'introspection') renderMusings(list, wrap);
@@ -22330,34 +22364,41 @@ function renderThink() {
   if (!r) {
     tkOpenId = null;
     const open = thinks.filter(x => !x._j.closed), done = thinks.filter(x => x._j.closed);
-    // TK-3 (5 Dec 2026): L1 spine - subtle handwritten section pills, lilac open cards with a clarity ring, small slate closed rows with a sage tick
-    let h = '<div class="tk-head"><small>THINK IT THROUGH</small><b>Until it’s clear</b><i>one question, box by box</i><div class="ul"></div>'   // TK-4 (H1): the room's heading, like Diary / Mind
-      + '<div class="cnt"><span><b>' + open.length + '</b>thinking</span><span><b>' + done.length + '</b>closed</span></div></div>'
-      + '<div class="tk-hd"><button type="button" class="tk-new" id="tkNew">＋ Start thinking</button></div>';
+    // TQ-1 (6 Dec 2026): the index is a contents page (I1 · R1 · D2) - a numbered line per question, a dotted leader, the clarity % alone on the right,
+    // the state on a quiet line under the question; two serif titles on a thick rule divide Still thinking from Closed
+    let h = '<div class="tk-head"><small>THINK IT THROUGH</small><b>Until it’s clear</b></div>'
+      + '<div class="tki-top"><div class="n"><span><b>' + open.length + '</b>thinking</span><span><b>' + done.length + '</b>closed</span></div><button type="button" class="tk-new" id="tkNew">＋ Start thinking</button></div>';
     if (!thinks.length) h += '<div class="tk-empty">Ask yourself one question you want to be clear about.<br>Break it down — why, what if, what I know, yes or no — box by box, until the answer is clear.</div>';
-    if (open.length) h += '<div class="tk-sec o"><div class="tk-grp"><span>Still thinking <b>' + open.length + '</b></span><em>still open on my desk</em></div>' + open.map(x => { const j = x._j, p = tkClar_(j), n = tkCount_(j.tree), g = tkGaps_(j).length;
-      return '<div class="tk-it" role="button" tabindex="0" data-tkopen="' + x.id + '"><span class="tk-ring" style="--p:' + p + '"><b>' + p + '%</b></span><button type="button" class="tk-x" data-tkx="' + x.id + '" title="Delete">×</button>'
-        + '<div class="q">' + (j.tree.text ? escHtml(j.tree.text) : '<span class="un">Untitled — tap to write the question</span>') + '</div>'
-        + '<div class="m"><span>' + n + ' box' + (n === 1 ? '' : 'es') + '</span>' + (g ? '<span class="nc">' + g + (g === 1 ? ' path' : ' paths') + ' open</span>' : '') + '</div></div>'; }).join('') + '</div>';
-    if (done.length) h += '<div class="tk-sec g"><div class="tk-grp g"><span>Closed <b>' + done.length + '</b></span><em>done and decided</em></div>' + done.map(x => { const j = x._j, c = j.closed || {};
-      return '<div class="tk-it c" role="button" tabindex="0" data-tkopen="' + x.id + '"><span class="tk-seal">✓</span><button type="button" class="tk-x" data-tkx="' + x.id + '" title="Delete">×</button>'
-        + '<div class="q">' + escHtml(j.tree.text || 'Untitled question') + '</div><div class="a">' + escHtml(j.final.text || '') + '</div>'
-        + '<div class="m"><span>Closed ' + escHtml(c.on || '') + '</span><span>' + (c.p != null ? c.p : tkClar_(j)) + '% clear</span><span>' + tkCount_(j.tree) + ' boxes</span></div></div>'; }).join('') + '</div>';
+    if (open.length) h += '<div class="tki-d">Still thinking<span>' + open.length + '</span></div>' + open.map((x, ix) => { const j = x._j, t = tkEnds_(j), g = t.open.length - t.waiting, st = [];
+      if (g > 0) st.push(g + (g === 1 ? ' path' : ' paths') + ' open'); if (t.waiting) st.push('<u>' + t.waiting + ' waiting</u>'); if (!st.length) st.push(t.total ? 'Ready to close' : 'Not started');
+      return '<div class="tki-r" role="button" tabindex="0" data-tkopen="' + x.id + '"><i>' + String(ix + 1).padStart(2, '0') + '</i>'
+        + '<div class="t">' + (j.tree.text ? escHtml(j.tree.text) : '<span class="un">Untitled — tap to write the question</span>') + '<small>' + st.join(' · ') + '</small></div>'
+        + '<span class="dots"></span><b class="pc">' + tkClar_(j) + '%</b><button type="button" class="tki-x" data-tkx="' + x.id + '" title="Delete">×</button></div>'; }).join('');
+    if (done.length) h += '<div class="tki-d g">Closed<span>' + done.length + '</span></div>' + done.map(x => { const j = x._j, c = j.closed || {};
+      return '<div class="tki-r c" role="button" tabindex="0" data-tkopen="' + x.id + '"><i>✓</i>'
+        + '<div class="t">' + escHtml(j.tree.text || 'Untitled question') + (j.final.text ? '<em>' + escHtml(j.final.text) + '</em>' : '') + '</div>'
+        + '<span class="dots"></span><span class="dt">' + escHtml(String(c.on || '').replace(/\s\d{4}$/, '')) + '</span><button type="button" class="tki-x" data-tkx="' + x.id + '" title="Delete">×</button></div>'; }).join('');
     w.innerHTML = h; tkLooseSum_(); tkWireList_(w); return;
   }
   const j = r._j; tkIdx_(j);
-  let h = '<div class="tk-top"><button type="button" class="tk-back" id="tkBack">← All questions</button><span class="tk-sv" id="tkSv"></span></div>'
-    + '<div class="tk-meter">Clarity <s><i style="width:' + tkClar_(j) + '%"></i></s> <b>' + tkClar_(j) + '%</b><span class="tkf-mt">' + tkMeterTxt_(j) + '</span></div>';
+  let h = '<div class="tk-meter">Clarity <s><i style="width:' + tkClar_(j) + '%"></i></s> <b>' + tkClar_(j) + '%</b><span class="tkf-mt">' + tkMeterTxt_(j) + '</span><span class="tk-sv" id="tkSv"></span></div>';   // TQ-1 (B1): no chip - the bar's button is Back
   if (j.closed) h += tkClosedCard_(r, false) + (tkShowTree ? tkChart_(j, true) : '');
   else h += tkChart_(j, false);   // FC-1
   w.innerHTML = h; tkLooseSum_(); tkWire_(w, r);
 }
 function tkMeter_(r) { const m = document.querySelector('#tkWrap .tk-meter'); if (!m) return; const p = tkClar_(r._j); m.querySelector('i').style.width = p + '%'; m.querySelector('b').textContent = p + '%';
   const mt = document.querySelector('#tkWrap .tkf-mt'); if (mt) mt.innerHTML = tkMeterTxt_(r._j); }
-function tkLooseSum_() {   // TK-5 (W1): My Whiteboard - sticky notes, always shown at the end of the list page
+// TQ-1 (B1): on an open question the bar's button reads BACK and returns to the index; everywhere else it is MY WHY
+function tkBkSync_() { const b = document.querySelector('.rp-bar .rp-bk'); if (b) b.innerHTML = (activeView === 'wip' && tkRow_()) ? '&larr; BACK' : '&larr; MY WHY'; }
+function tkBack_() { if (activeView !== 'wip' || !tkRow_()) return false; tkFlush_(); tkOpenId = null; tkMenu = null; renderThink(); window.scrollTo(0, 0); return true; }
+let tkWbOpen = false;   // TQ-1: My Whiteboard is one line on the index; a tap opens the board
+function tkLooseSum_() {
+  tkBkSync_();   // TK-5 (W1): My Whiteboard - sticky notes, always shown at the end of the list page
   const d = el('tkLoose'); if (!d) return;
   d.hidden = !!tkRow_() || !!tkErr; if (!d.hidden) requestAnimationFrame(tkFitAll_);
   const n = el('tkWbN'); if (n) n.textContent = notes.length;
+  d.classList.toggle('shut', !tkWbOpen);
+  const hh = d.querySelector('.tk-wbh'); if (hh && !hh._w) { hh._w = 1; hh.addEventListener('click', e => { if (e.target.closest('.tk-pin')) return; tkWbOpen = !tkWbOpen; tkLooseSum_(); }); }
   const pb = el('tkPin'); if (pb && !pb._w) { pb._w = 1; pb.addEventListener('click', addNote); }
 }
 function tkWireList_(w) {
@@ -22368,7 +22409,6 @@ function tkWireList_(w) {
 }
 function tkWire_(w, r) {   // FC-1: one listener on the chart; typing never redraws, a change of shape does
   const j = r._j, redraw = () => { renderThink(); };
-  el('tkBack').addEventListener('click', () => { tkFlush_(); tkOpenId = null; tkMenu = null; renderThink(); window.scrollTo(0, 0); });
   const focus = sel => { const e = el('tkWrap').querySelector(sel); if (!e) return; e.focus(); try { const g = document.createRange(); g.selectNodeContents(e); g.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(g); } catch (x) {} e.scrollIntoView({ block:'nearest', inline:'nearest' }); };
   const chart = w.querySelector('.tkf');
   if (chart && !j.closed) {
@@ -22766,7 +22806,7 @@ boot();
     const rd = e.target.closest('[data-roadmap]'); if (rd) { try { (inner ? parent : window).openRoadmap(rd.dataset.roadmap); } catch (x) {} return; }
     const t = e.target.closest('[data-rk]'); if (t) { if (!t.classList.contains('on')) { const a = nav.querySelector('.m3c[data-k="' + t.dataset.rk + '"]'); if (a) a.click(); } return; }
     if (e.target.closest('.rp-wb')) { if (wbEl) wbEl.click(); return; }
-    if (e.target.closest('.rp-bk')) { if (inner) { try { parent.iwHome_(); } catch (x) {} } else window.rpHome_(); }
+    if (e.target.closest('.rp-bk')) { if (typeof tkBack_ === 'function' && tkBack_()) return; if (inner) { try { parent.iwHome_(); } catch (x) {} } else window.rpHome_(); }
   });
   if (inner) {
     if (window.IW_EMBED) { R.classList.add('rp-in'); new MutationObserver(() => { const on = orig.querySelector(':scope > span.on'); if (on) rpPaint(on.dataset.view); }).observe(orig, { subtree: true, attributes: true, attributeFilter: ['class'] });

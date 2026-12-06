@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## TQ-1 · Think it through: the index is a contents page; one Back on the question page (6 Dec 2026)
+- **Index (I1 · R1 · D2).** The list of questions is now a contents page, not cards on a spine: a number, the question, a dotted leader, and the clarity % alone on the right. The state ("2 paths open", "1 waiting" in amber, "Ready to close", "Not started") sits on a quiet line under the question. No rings, no capitals on the right.
+- **Divider.** Two titles in the heading font on a thick rule, with the count: *Still thinking* (violet) and *Closed* (green). Closed rows show the answer in italics and the closed date.
+- **Top row.** Counts on the left, "＋ Start thinking" on the right. The tagline and the short gradient line under the heading are gone.
+- **Delete** stays as a faint × at the end of each row (asks before deleting).
+- **My Whiteboard** is one dashed line on the index ("MY WHITEBOARD · N NOTES ›"). A tap opens the board with Pin a note; a tap on the title folds it again. A search hit on a whiteboard note opens it.
+- **Question page (B1).** The "← All questions" chip is removed. On an open question the bar's button reads "← BACK" and returns to the index; on the index and in every other room it is "← MY WHY". "Saved" moved onto the clarity line.
+- **Kept.** The strip of pillar dots under the bar is shared by every room and stays. Data shape unchanged. Old `.tk-it / .tk-sec / .tk-ring` styles are left in the file, unused.
+
 ## FC-1 · Think it through: the question page is a free-flow chart (6 Dec 2026)
 - Asked for: free flow, no fixed questions, like a flowchart with yes / no, until it is clear - simple, clean, focused. Picked V1 (the whole chart, top to bottom) from V1 / V2 one path at a time / V3 left to right, after a first round (five fixed steps / outline / three lists) was set aside as the wrong idea. Tried as a live mock before the build. Answer layout: B3 from B1 three boxes in a line / B2 two side by side / B3 boxes only when used.
 - The page: the question on top, then boxes joined by lines. One "+" at the end of each open path offers Thought, Split, Find out, End (End then offers Answer or Drop this path). Tap any box to rewrite it. The small x on a box deletes it and everything under it (two taps).
