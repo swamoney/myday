@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## DZ-3 · Decision questions as colour cards, bigger type (6 Dec 2026)
+
+- On a decision page each answered question sits on its own soft colour (teal, gold, violet, rose, then repeating) with a large number beside it. An unanswered question stays white with a dashed edge and a grey number.
+- The colours only rotate. They carry no meaning; do not start reading meaning into them.
+- Bigger type: the question is about 30% larger, the answer about 35% larger, in the same hand and ink, still on ruled lines.
+- The dashed line down the left and the round number badges are gone on screen. Applies to both "My questions" and "The first ten", with Edit on or off.
+- Screen only, decisions only. Print, exports, the writing page, "The story" tab and dream pages are untouched.
+
 ## MF-7 · A photo on a Minds I follow page (6 Dec 2026)
 
 - A mind's page takes one photo, exactly as a My circle page does: Edit shows "Add a photo"; once added, the big picture carries Change, Fill/Fit, Size, Caption, Remove, and a tap on the picture sets where it centres.

@@ -6315,6 +6315,36 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
     html body #dcWin.dc-haspic:not(.dm-page):not(.dc-editing) #dcNameRow, html body #dcWin.dc-haspic:not(.dm-page):not(.dc-editing) #dcLine { padding-right:112px; }
     html body #dcWin.dc-haspic:not(.dm-page):not(.dc-editing) #dcNameRow { min-height:72px; align-items:flex-start; }
   }
+  /* ===== DZ-3 (6 Dec 2026): decision questions as colour cards (B1). An answered question sits on its own soft colour with a large number; an open one stays white with a dashed edge.
+     Bigger type: question 1.125rem, answer in the same hand at 1.7rem. Colours only rotate (teal, gold, violet, rose) and carry no meaning. Screen only, decisions only; print and dream pages untouched. ===== */
+  @media screen {
+    html body #dcWin:not(.dm-page) #dcQA { padding-left:72px; }
+    html body #dcWin:not(.dm-page) #dcQA::before { display:none; }
+    html body #dcWin:not(.dm-page) #dcQA .dc-qa { --c:#23677a; --bg:#eef6f7; --bd:#cfe1e6; margin:0 0 16px !important; }
+    html body #dcWin:not(.dm-page) #dcQA .dc-qa:nth-of-type(4n+3) { --c:#a8741a; --bg:#fdf6e7; --bd:#efdcb4; }
+    html body #dcWin:not(.dm-page) #dcQA .dc-qa:nth-of-type(4n) { --c:#5b4a86; --bg:#f4f1fa; --bd:#d9d1ea; }
+    html body #dcWin:not(.dm-page) #dcQA .dc-qa:nth-of-type(4n+1) { --c:#9b4a45; --bg:#fbf0ee; --bd:#ecd0cc; }
+    html body #dcWin:not(.dm-page) #dcQA .dc-qa .dq-n, html body #dcWin:not(.dm-page) #dcQA .dc-qa.open .dq-n { left:-72px; top:14px; width:56px; height:auto; border:0; border-radius:0; background:none; color:var(--c); opacity:.85; font-size:0; justify-content:flex-end; }
+    html body #dcWin:not(.dm-page) #dcQA .dc-qa .dq-n::before { content:attr(data-n); font:600 2.3rem/1 var(--serif); }
+    html body #dcWin:not(.dm-page) #dcQA .dc-qa.open .dq-n { color:#b6bfce; opacity:1; }
+    html body #dcWin:not(.dm-page) #dcQA .dq-card { background:var(--bg); border:1px solid var(--bd); border-radius:14px; padding:18px 22px 16px; }
+    html body #dcWin:not(.dm-page) #dcQA .dq-card .q { font-size:1.125rem; line-height:1.35; color:#1c2637; }
+    html body #dcWin:not(.dm-page) #dcQA .dq-card textarea { font-size:1.7rem; margin-top:8px; min-height:36px;
+      background:repeating-linear-gradient(transparent 0 calc(1.35em - 1px), color-mix(in srgb, var(--c) 16%, transparent) calc(1.35em - 1px) 1.35em); background-origin:content-box; background-clip:content-box; }
+    html body #dcWin:not(.dm-page) #dcQA .dq-row { background:#fff; border:1px dashed #c9d2e0; border-radius:14px; padding:17px 22px; min-height:0; }
+    html body #dcWin:not(.dm-page) #dcQA .dq-row .q { font-size:1.0625rem; color:#6b7689; }
+    html body #dcWin:not(.dm-page) #dcQA .dc-qa.fresh .dq-card { border-color:#b9a5d8; }
+  }
+  @media screen and (max-width:640px) {
+    html body #dcWin:not(.dm-page) #dcQA { padding-left:40px; }
+    html body #dcWin:not(.dm-page) #dcQA .dc-qa .dq-n, html body #dcWin:not(.dm-page) #dcQA .dc-qa.open .dq-n { left:-40px; width:30px; top:13px; }
+    html body #dcWin:not(.dm-page) #dcQA .dc-qa .dq-n::before { font-size:1.5rem; }
+    html body #dcWin:not(.dm-page) #dcQA .dq-card { padding:13px 14px 12px; }
+    html body #dcWin:not(.dm-page) #dcQA .dq-card .q { font-size:1rem; }
+    html body #dcWin:not(.dm-page) #dcQA .dq-card textarea { font-size:1.45rem; }
+    html body #dcWin:not(.dm-page) #dcQA .dq-row { padding:13px 14px; }
+    html body #dcWin:not(.dm-page) #dcQA .dq-row .q { font-size:.9375rem; }
+  }
   /* ===== KP-1 (6 Dec 2026): key points are given in the pop-ups (K1 new decision, E1 edit this decision); on the page they are read, and a tap opens the pop-up (B). ===== */
   html body #dcNewModal .modal.dcf { overflow-y:auto; }
   html body .modal .kp-list { list-style:none; margin:0 0 6px; padding:0; }
@@ -17258,10 +17288,10 @@ function dcQaPaint_() {
   const pad = (n) => (n < 10 ? '0' : '') + n;
   const stop = (i, n, old) => {
     const x = qa[i] || {}, cls = 'dc-qa' + (has(i) ? ' answered' : ' open') + (old ? ' old' : '') + (sealed && !has(i) ? ' dq-hid' : '');
-    if (has(i)) return '<div class="' + cls + '" data-dqi="' + i + '"><i class="dq-n">' + pad(n) + '</i><div class="dq-card">'
+    if (has(i)) return '<div class="' + cls + '" data-dqi="' + i + '"><i class="dq-n" data-n="' + n + '">' + pad(n) + '</i><div class="dq-card">'
       + '<div class="q">' + escHtml(x.q || '') + '</div>'
       + '<textarea data-dcq="' + i + '" placeholder="your answer…"' + (sealed ? ' data-sealed="1"' : '') + ' rows="1" readonly>' + escHtml(x.a || '') + '</textarea></div></div>';
-    return '<div class="' + cls + '" data-dqi="' + i + '"><i class="dq-n">' + pad(n) + '</i><button type="button" class="dq-row">'
+    return '<div class="' + cls + '" data-dqi="' + i + '"><i class="dq-n" data-n="' + n + '">' + pad(n) + '</i><button type="button" class="dq-row">'
       + '<span class="q">' + escHtml(x.q || '') + '</span>'
       + (sealed ? '<em class="ro">unanswered</em>' : '') + '<em class="rw">answer ›</em></button></div>';
   };
