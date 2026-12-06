@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## DZ-1 · My decision page, roomier: fewer pieces in the heading, the body in three tabs (6 Dec 2026)
+- **Heading (H3).** The status was said three times (top line, stamp, "you are here"); now the three steps say it once. The top line, the gold date pill, the stamp and the "you are here / in progress" chips are hidden. One plain line under the title carries the rest: "Decide by 15 Jan 2027 · 40 days left · 7 of 21 answered". Decided pages read "Decided … · to happen by …"; a past page reads "It happened 1 Dec 2026 · target was 15 Jan 2027". Late dates turn the line red.
+- **Heading, air.** More padding, the title back up to 25px (19px on the phone; this replaces DH-1's smaller title), a clear gap before the steps, and "Have you decided?" as a plain row on a dashed line instead of a pill box.
+- **Body (M3).** *My questions*, *The first ten* and *The story* are three tabs with their counts; one shows at a time and a page opens on the first. A page with one set of questions shows two tabs. The pill headings above each set are hidden on screen (the tab says it).
+- **Body, air.** The column is as wide as the heading, cards have more padding, and the gaps between questions are larger.
+- **Empty story.** The Story tab says "No story written yet. Press Edit to write it."
+- **Print** is unchanged: all three parts print, with their pill headings.
+- **Scope.** Decisions only. A dream's page (Bucket List) is untouched.
+
+## VB-5 · Pillar page: the long game's goal tiles wear a dark top (6 Dec 2026)
+- **U3.** The top band of each goal tile in "For the long game" is a dark gradient of the goal's own colour (near-dark falling to the deep shade), in place of the mid-tone band. The pale lower part and the board are unchanged.
+
 ## TQ-2 · Think it through: "Close this question" is quiet until it is time (6 Dec 2026)
 - **C3.** On an open question the Close button is a grey outline while any path is still open. It turns solid green by itself, as you type, once every path is settled and at least one ends in an answer.
 - It can be tapped in both states; the existing checks (a question at the top, at least one answer) still apply.
