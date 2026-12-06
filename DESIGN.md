@@ -33,6 +33,21 @@ Written August 2026.
 
 
 
+## MF-7 · A photo on a Minds I follow page (6 Dec 2026)
+
+- A mind's page takes one photo, exactly as a My circle page does: Edit shows "Add a photo"; once added, the big picture carries Change, Fill/Fit, Size, Caption, Remove, and a tap on the picture sets where it centres.
+- When reading, the photo sits inside the small taped print at the top right in place of the initial. No big picture when reading.
+- The photo is kept in the same store as My circle photos (`MyAlbum` room `circle`, the row's id). Removing a mind removes its photo too.
+- Index seats and tiles still show the initial, not the photo.
+- Nothing changes until Edit is on (EO-1).
+
+## DZ-2 · Decision heading: the photo moves to the empty right side (6 Dec 2026)
+
+- When a decision has a photo and Edit is off, the photo shows as a taped print on the right of the heading, a little larger than the old thumbnail, with its caption underneath. The small thumbnail beside the title is hidden.
+- Tap the print to see the photo full size.
+- Phone: a smaller print at the top right; the title and the line wrap beside it.
+- No photo: the heading is exactly as before (right side stays empty). Edit on: the large picture with its tools, as before. Dream pages are untouched.
+
 ## MF-6 · Minds I follow: their people in plain words, the long note, a lighter index (6 Dec 2026)
 - **Their people (R1).** The pop-up's "THEY… / Learns from / Works with / Also on my list" was unclear and is gone. It now reads "Someone close to Arjun": name, *who they are to Arjun · tap one* (Mentor, Teacher, Partner, Co-founder, Co-host, Friend, Family, Student, + other for your own word), and an optional one line. On the page all of their people sit in one row, each with that word; a name that matches someone in Minds I follow still opens their page. The heading line reads "3 people around Arjun". Earlier entries keep their word; the old group is simply no longer shown.
 - **The long note (N1).** My circle's note box at the foot of the page, after Their people: folded to one line with its word count, opened by a tap on the heading. In Edit it shows the shared writing tools (no photo or video buttons here) and saves as you type. Hidden when reading if nothing is written. Stored as `note_html` in the page; included in Copy / Download .md and in print.
