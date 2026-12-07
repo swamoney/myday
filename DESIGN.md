@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## CG-13 · Conversations leave Print, Export and the downloaded copy; old leftovers deleted (8 Dec 2026, why.html)
+Conversations was retired from a person's page on 20 Nov (K1) but still came out on paper. Now it is shown nowhere.
+- **Removed:** "Last spoke" and "Recent conversation" from a person's downloaded copy (.md) and from the My Circle chapter of the Export.
+- **A person's Print** already prints the page as it looks (PR1), so it had no conversations. The old plain print sheet behind it, "kept but no longer used", is deleted with its two helpers (`prMatrix_`, `prLedger_`).
+- **The data is not touched.** Saved conversations stay in each person's record (`page.contacts`) and still go into the raw `circle.json` inside the Export. Editing and saving a person keeps them. **Do not delete `contacts` from the saved record.**
+- **The old `?sec=bucket` link** (the Bucket List's first address) no longer redirects to Dreams. Nothing in the app links to it.
+- Tested: with two saved talks on every person, the downloaded copy and the Export's readable pages contain none; `circle.json` still holds them; save keeps them.
+- why.html: 2,008,843 → 2,000,381 characters (8 KB less; 215 KB less since the clean-up began).
+
 ## CG-12 · Clean-up, stage 6: style rules that name things found nowhere (8 Dec 2026, why.html)
 Nothing on screen changes. Only styling was removed; every other character of why.html is the same as before.
 - **Removed:** 338 style rules in My Why and 311 in the inner page.

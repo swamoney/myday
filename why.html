@@ -488,7 +488,6 @@
   .why-seg > span[data-sec="pillars"] { --t-faint:#fbf6ec; --t-bg:#f0e2c6; --t-acc:#8a6f2f; }   /* spine cream */
   .why-seg > span[data-sec="mantra"]  { --t-faint:#f8f8f1; --t-bg:#eceedd; --t-acc:#63682f; }   /* olive — earthy, away from the bronze */
   .why-seg > span[data-sec="circle"]  { --t-faint:#fdf4f6; --t-bg:#f7e2e7; --t-acc:#98455a; }   /* rose — the people */
-  .why-seg > span[data-sec="bucket"]  { --t-faint:#f6fbfa; --t-bg:#e2eeec; --t-acc:#2F6F6A; }   /* B2 deep teal */
   .why-seg > span[data-sec="priority"] { --t-faint:#f6f4fa; --t-bg:#e9e4f2; --t-acc:#5b4a86; }   /* priority — amethyst */
   .why-seg > span[data-sec="explore"] { --t-faint:#f2f9f8; --t-bg:#dff0ed; --t-acc:#1f6a63; }   /* explore - ocean teal (b) */
   .why-seg > span[data-sec="decisions"] { --t-faint:#eef3fa; --t-bg:#d9e5f5; --t-acc:#2f5187; }   /* decisions — Library blue (V1) */
@@ -3952,7 +3951,7 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   body #personWin .p-pan { display:block !important; position:static !important; transform:none !important; width:auto !important; max-height:none !important; overflow:visible !important;
     background:none !important; border:none !important; box-shadow:none !important; padding:0 !important; margin:38px 0 10px !important; z-index:auto !important; border-radius:0 !important; }
   body #personWin .p-pan.p-none { display:none !important; }
-  /* K1 (20 Nov 2026): Conversations is gone from the page - past talks stay saved (and in Export / Print); the rhythm is a plain word, never red */
+  /* K1 (20 Nov 2026): Conversations is gone from the page; CG-13 (8 Dec): also from Print, Export and the downloaded copy. Past talks stay saved in the data, shown nowhere. */
   
   body #personWin .peyebrow .over { color:inherit !important; }
   body #personWin .p-pan .p-panh { display:grid !important; grid-template-columns:1fr auto 1fr; align-items:center; column-gap:14px; row-gap:4px; padding:20px 0 0 !important; margin:0 0 18px !important; border:none !important; }
@@ -8036,10 +8035,9 @@ async function exportWhy() {
         const open = (pg.intents || []).filter(t => (t.status || 'open') === 'open');
         const closed = (pg.intents || []).filter(t => t.status && t.status !== 'open');
         const moms = (pg.moments || []).filter(m => (m.y || '').trim() || (m.t || '').trim());
-        const talks = (pg.contacts || []).slice().sort((a, b) => String(b.on).localeCompare(String(a.on)));
         const note = pg.essay && xPlain_(pg.essay) ? pg.essay : '';
         const ps = pPersonaParts_(pg);
-        if (!open.length && !closed.length && !moms.length && !talks.length && !note && !ps.any) return;
+        if (!open.length && !closed.length && !moms.length && !note && !ps.any) return;
         body += '<h4>' + xEsc_(c.name) + '</h4>';
         if (ps.facts.length) body += '<p class="meta">' + ps.facts.map(([l, v]) => xEsc_(l) + ': ' + xEsc_(v)).join(' \u00B7 ') + '</p>';
         if (ps.people.length) body += '<p class="meta">Their people</p><ul>' + ps.people.map(x => '<li>' + xEsc_(pPplLine_(x)) + '</li>').join('') + '</ul>';
@@ -8053,10 +8051,6 @@ async function exportWhy() {
         if (ps.learn.length) body += '<p class="meta">My indirect learning and introspection</p><ul>' + ps.learn.map(x => '<li>' + xEsc_(x.t) + (x.seen ? ' <span class="meta">' + xEsc_(x.seen) + '</span>' : '') + '</li>').join('') + '</ul>';
         if (ps.ok.length || ps.no.length) body += '<p class="meta">How to deal with them</p><ul>'
           + ps.ok.map(d => '<li>\u2713 ' + xEsc_(d.t) + '</li>').join('') + ps.no.map(d => '<li>\u2717 ' + xEsc_(d.t) + '</li>').join('') + '</ul>';
-        if (talks.length) {
-          body += '<p class="meta">Last spoke ' + xEsc_(priFmt(talks[0].on))
-                + (talks[0].note ? ' \u00B7 ' + xEsc_(talks[0].note) : '') + '</p>';
-        }
         if (open.length) {
           body += '<p class="meta">What is next</p><ul>';
           ['q1','q2','q3','q4'].forEach(q => open.filter(t => (t.q || 'q2') === q).forEach(t => {
@@ -8076,10 +8070,6 @@ async function exportWhy() {
         if (moms.length) {
           body += '<p class="meta">Important moments</p><ul>' + moms.map(m =>
             '<li>' + xEsc_(moShow_(m.y)) + ' \u2014 ' + xEsc_(m.t || '') + '</li>').join('') + '</ul>';
-        }
-        if (talks.length > 1) {
-          body += '<p class="meta">Recent conversation</p><ul>' + talks.map(t =>
-            '<li>' + xEsc_(priFmt(t.on)) + (t.note ? ' \u2014 ' + xEsc_(t.note) : '') + '</li>').join('') + '</ul>';
         }
         if (note) body += '<div>' + xRich_(note) + '</div>';
       });
@@ -9972,7 +9962,6 @@ let mantras = [], circle = [], places = [], placeCity = 'All', editingPlace = nu
 
 let activeSec = 'priority';
 function showSection(sec) {
-  if (sec === 'bucket') sec = 'dreams';        // BL-1: an old 'bucket' link lands in My Bucket List
   if (window.rpEnsure_) window.rpEnsure_(sec);   // RP-3: a room opens as its own page
   if (window.__whyLand === undefined) window.__whyLand = new URLSearchParams(location.search).get('sec');   // IW-S5: the room you landed on, read once
   // IW-S5 (R1): every My Why room shows its own address (why.html?sec=<room>) - replaced, never pushed, so Back is unchanged
@@ -12541,7 +12530,6 @@ function pMarkdown_() {
   // must gain one too — that is how everything below went missing before.
   const p = pPerson_();
   const b = BANDS.find(x => x.key === p.band) || BANDS[0];
-  const talks = (pData.contacts || []).slice().sort((a, c) => String(c.on).localeCompare(String(a.on)));
   const ints = pData.intents || [];
   const open = ints.filter(t => (t.status || 'open') === 'open');
   const closed = ints.filter(t => t.status && t.status !== 'open')
@@ -12552,8 +12540,6 @@ function pMarkdown_() {
   md += '- **Circle:** ' + b.lbl + ' (' + b.range + ')\n';
   if (p.tag) md += '- **Tag:** ' + p.tag + '\n';
   if (p.note) md += '- **Note:** ' + p.note + '\n';
-  if (talks.length) md += '- **Last spoke:** ' + priFmt(talks[0].on)
-    + (talks[0].note ? ' \u2014 ' + talks[0].note : '') + '\n';
   const ps = pPersonaParts_(pData);
   if (ps.facts.length) md += '\n## Key facts\n\n' + ps.facts.map(([l, v]) => '- **' + l + ':** ' + v).join('\n') + '\n';
   if (ps.people.length) md += '\n## Their people\n\n' + ps.people.map(x => '- ' + pPplLine_(x)).join('\n') + '\n';
@@ -12592,10 +12578,6 @@ function pMarkdown_() {
     md += '\n## Our moments\n\n'
         + ms.slice().sort((a, b) => (moIso_(a.y) || '9999').localeCompare(moIso_(b.y) || '9999')).map(m => '- **' + moShow_(m.y) + '** \u2014 ' + (m.t || '')).join('\n') + '\n';
   }
-  if (talks.length) {
-    md += '\n## Recent conversation\n\n'
-        + talks.map(t => '- ' + priFmt(t.on) + (t.note ? ' \u2014 ' + t.note : '')).join('\n') + '\n';
-  }
   const note = NoteEditor.toMarkdown(pData.essay);
   if (note && note.trim()) md += '\n## The long note\n\n' + note + '\n';
 
@@ -12622,31 +12604,6 @@ el('pMd').addEventListener('click', () => {
 });
 // Print builders. These have to be updated whenever a page gains a section —
 // that is exactly how last spoke, the matrix and the ledger went missing.
-function prMatrix_(items, QMAP, esc) {
-  const open = (items || []).filter(t => (t.status || 'open') === 'open');
-  if (!open.length) return '';
-  let out = '<h2>The matrix</h2>';
-  ['q1','q2','q3','q4'].forEach(k => {
-    const rows = open.filter(t => (t.q || 'q2') === k);
-    if (!rows.length) return;
-    const q = QMAP[k];
-    out += '<h3 style="color:' + q.acc + '">' + esc(q.code + ' \u00B7 ' + String(q.sub).replace(/&amp;/g, '&')) + '</h3><ul>'
-        + rows.map(t => '<li>' + esc(t.t || t.title || '') + '</li>').join('') + '</ul>';
-  });
-  return out;
-}
-function prLedger_(items, QMAP, esc, heading) {
-  const closed = (items || []).filter(t => t.status && t.status !== 'open')
-    .sort((a, b) => String(b.on || '').localeCompare(String(a.on || '')));
-  if (!closed.length) return '';
-  return '<h2>' + heading + '</h2><ul>' + closed.map(t => {
-    const o = PRI_OUT[t.status] || PRI_OUT.done, q = QMAP[t.q || 'q2'];
-    return '<li><strong>' + esc(t.t || '') + '</strong> \u2014 ' + esc(o.lbl)
-      + (t.who ? ' to ' + esc(t.who) : '')
-      + ' \u00B7 ' + esc(q.code) + ' \u00B7 ' + esc(priFmt(t.on))
-      + (t.outcome ? '<br><span class="meta">' + esc(t.outcome) + '</span>' : '') + '</li>';
-  }).join('') + '</ul>';
-}
 // PR1 (20 Nov 2026): Print prints the page as it is on screen - the long note opened, the ledger and the buttons left out
 function pPrintScreen_() {
   const wasOpen = pNoteOpen; pNoteOpen = true; pNoteFold_();
@@ -12656,58 +12613,7 @@ function pPrintScreen_() {
   const go = () => setTimeout(() => { window.print(); setTimeout(() => { if (document.body.classList.contains('p-print')) done(); }, 1500); }, 60);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
 }
-el('pPrint').addEventListener('click', () => {
-  pPrintScreen_(); return;   // PR1: the old plain print below is kept but no longer used
-  const p = pPerson_();
-  const b = BANDS.find(x => x.key === p.band) || BANDS[0];
-  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const ms = (pData.moments || []).map(m => '<li><span class="y">' + esc(moShow_(m.y)) + '</span>' + esc(m.t || '') + '</li>').join('');
-  const talks = (pData.contacts || []).slice().sort((a, b) => String(b.on).localeCompare(String(a.on)));
-  const lastT = talks[0];
-  const style = "<style>@page{margin:20mm}body{font-family:'Fraunces',Georgia,serif;color:#1c2331;line-height:1.7;max-width:720px;margin:40px auto;padding:0 24px}.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:0.625rem;letter-spacing:.18em;text-transform:uppercase;color:#9aa4ba}h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:2rem;margin:6px 0 4px}.meta{font-family:'IBM Plex Sans',sans-serif;font-size:0.8125rem;color:#5a6478;margin-bottom:18px}h2{font-family:'IBM Plex Mono',monospace;font-size:0.5625rem;letter-spacing:.2em;text-transform:uppercase;color:#888;margin:30px 0 10px;font-weight:700;padding-bottom:6px;border-bottom:1px solid #ddd;page-break-after:avoid}.essay{font-size:1.125rem}ul{list-style:none;padding:0}li{font-family:'IBM Plex Sans',sans-serif;font-size:0.9375rem;padding:8px 0;border-bottom:1px solid #eee}.y{font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:#8a6f43;font-weight:600;margin-right:8px}ul{list-style:none;padding:0;margin:0}li{font-family:'IBM Plex Sans',sans-serif;font-size:0.8438rem;padding:5px 0;line-height:1.55;border:none} ul.dt li{display:flex;gap:14px;align-items:baseline}.y{font-family:'IBM Plex Mono',monospace;font-size:0.6875rem;color:#777;min-width:80px;flex-shrink:0} .tagp{font-family:'IBM Plex Sans',sans-serif;font-size:0.8125rem;font-weight:500;color:#666;margin-left:8px} .big{font-family:'Fraunces',Georgia,serif;font-size:1.0625rem;margin-bottom:6px} h3{font-family:'IBM Plex Sans',sans-serif;font-size:0.6875rem;font-weight:700;letter-spacing:.06em;margin:14px 0 3px} .subh{font-family:'IBM Plex Mono',monospace;font-size:0.5312rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#999;margin:18px 0 6px;padding-top:12px;border-top:1px solid #eee} .essay{font-size:0.9375rem}</style>" + '<style>' + NoteEditor.contentCSS('.essay') + '</style>';
-  // A box only when there is something to put in it — a sparse person should
-  // print as half a page, not five empty frames.
-  // No boxes: a small tracked label with a rule beneath, and nothing enclosed.
-  const sec = (label, inner) => inner ? '<h2>' + label + '</h2>' + inner : '';
-  const talkBody = talks.length
-    ? '<ul class="dt">' + talks.map(t =>
-        '<li><span class="y">' + esc(priFmt(t.on)) + '</span>' + esc(t.note || '') + '</li>').join('') + '</ul>'
-    : '';
-  // The ledger belongs inside What is next, as it does on screen.
-  const nextBody = prMatrix_(pData.intents, PERSON_Q, esc).replace(/^<h2>The matrix<\/h2>/, '')
-    + (function () {
-        const l = prLedger_(pData.intents, PERSON_Q, esc, 'x').replace(/^<h2>x<\/h2>/, '');
-        return l ? '<div class="subh">The ledger</div>' + l : '';
-      })();
-  const noteBody = (function () {
-    const note = prTrim_(NoteEditor.toHtml(NoteEditor.sanitize(pData.essay || '')) || '');
-    return note ? '<div class="essay">' + note + '</div>' : '';
-  })();
-  const ps = pPersonaParts_(pData);
-  const li = (t, sub, d) => '<li>' + esc(t) + (sub ? '<br><span class="meta">' + esc(sub) + '</span>' : '') + (d ? ' <span class="y">' + esc(d) + '</span>' : '') + '</li>';
-  const factsBody = ps.facts.length ? '<ul class="dt">' + ps.facts.map(([l, v]) => '<li><span class="y">' + esc(l) + '</span>' + esc(v) + '</li>').join('') + '</ul>' : '';
-  const pplBody = ps.people.length ? '<ul>' + ps.people.map(x => li(pPplLine_(x))).join('') + '</ul>' : '';
-  const whoBody = (ps.read ? '<div class="big">' + esc(pReadPlain_(ps.read)) + '</div>' : '')
-    + ps.who.map(g => '<h3 style="color:' + g.ink + '">' + esc(g.lbl) + '</h3><ul>' + g.items.map(x => li(x.t, x.seen ? 'Seen: ' + x.seen : '', x.on ? pMon_(x.on) : '')).join('') + '</ul>').join('');
-  const advBody = ps.advice.length ? '<ul>' + ps.advice.map(a => '<li><em>\u201C' + esc(a.t) + '\u201D</em><br><span class="meta">' + esc([a.about ? 'On ' + a.about : '', a.on ? pMon_(a.on) : '', a.pin ? 'Pinned' : ''].filter(Boolean).join(' \u00B7 ')) + '</span></li>').join('') + '</ul>' : '';
-  const lrnBody = ps.learn.length ? '<ul>' + ps.learn.map(x => li(x.t, x.seen, x.on ? pMon_(x.on) : '')).join('') + '</ul>' : '';
-  const dealBody = (ps.ok.length ? '<h3 style="color:#4a6b5a">\u2713 Works</h3><ul>' + ps.ok.map(d => li(d.t)).join('') + '</ul>' : '')
-    + (ps.no.length ? '<h3 style="color:#9a6a55">\u2717 Avoid</h3><ul>' + ps.no.map(d => li(d.t)).join('') + '</ul>' : '');
-  const body = '<div class="eyebrow">My Circle</div><h1>' + esc(p.name || '')
-    + (p.tag ? ' <span class="tagp">' + esc(p.tag) + '</span>' : '') + '</h1>'
-    + '<div class="meta">' + esc(b.lbl + ' (' + b.range + ')') + (p.note ? ' &mdash; ' + esc(p.note) : '') + '</div>'
-    + sec('KEY FACTS', factsBody)
-    + sec('THEIR PEOPLE', pplBody)
-    + sec('WHO THEY ARE', whoBody)
-    + sec('DIRECT ADVICE', advBody)
-    + sec('MY INDIRECT LEARNING AND INTROSPECTION', lrnBody)
-    + sec('HOW TO DEAL WITH THEM', dealBody)
-    + sec('LAST SPOKE', talkBody)
-    + sec('WHAT IS NEXT', nextBody)
-    + sec('IMPORTANT MOMENTS', ms ? '<ul class="dt">' + ms + '</ul>' : '')
-    + sec('THE LONG NOTE', noteBody);
-  NoteEditor.openPrint('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(p.name || 'Person') + '</title><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">' + style + '</head><body>' + body + '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},500);};</scr' + 'ipt></body></html>');
-});
+el('pPrint').addEventListener('click', () => pPrintScreen_());   // PR1: a person's page prints as it looks
 
 el('circleSave').addEventListener('click', savePerson);
 el('adTabs').addEventListener('click', e => { const b = e.target.closest('[data-adtab]'); if (b) adTab_(+b.dataset.adtab); });
@@ -17595,7 +17501,7 @@ boot();
       if (window.__rpWantHome) { window.__rpWantHome = false; if (st && st.rp) { window.rpHome_(); return; } }
       if (st && st.rp) { pop = true; try { showSection(st.rp); } finally { pop = false; } } else window.rpShowHome_();
     });
-    const q = new URLSearchParams(location.search).get('sec'), k0 = q === 'bucket' ? 'dreams' : q;
+    const q = new URLSearchParams(location.search).get('sec'), k0 = q;
     if (k0 && nav.querySelector('.m3c[data-f="why"][data-k="' + k0 + '"]')) { try { history.replaceState({ rp: k0, land: 1 }, '', location.href); } catch (x) {} room(k0); }
     else window.rpShowHome_();
   }
