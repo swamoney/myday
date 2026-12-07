@@ -33,6 +33,20 @@ Written August 2026.
 
 
 
+## WL-1 · My Wealth gets the PIN lock (8 Dec 2026, wealth.html)
+- My Wealth was the only page without the app lock: signed in, it opened with no PIN. It now carries the same lock as every other page (the same script as My Day, unchanged), so one PIN and one unlock per session cover it too.
+- `window.__supa` is set in wealth.html so the lock's "Sign out all devices" works from there.
+- **Rule: every page of the app carries the app lock.** A new page is not finished until it has it.
+- Tested: PIN set, page opened in a fresh tab → locked and content covered; wrong PIN stays locked; right PIN opens.
+
+## CG-16 · Clean-up of the Hub and My Wealth; settings-file label (8 Dec 2026, index.html, wealth.html, why.html, favourites.html)
+Both files were audited: no never-reached code, no wiring for missing things. Only old styling.
+- **Hub:** 38 style rules of the old flip-card recall on the front door (`rhc…`), replaced by Today's five. 4 KB.
+- **My Wealth:** 18 style rules of the money-decisions section, which moved to My Decisions. 2 KB.
+- Before-and-after pictures of both pages (desktop and phone, the Hub with its recall cards showing) are identical.
+- **Settings file label.** `config.js` took the new publishable key on 7 Dec, but every page still asked for it with an August label. Moved to `20261208a` on the Hub, My Wealth, My Why (outer and inner) and My Library. The host normally makes browsers re-check files, so this was probably harmless, but it must be right before the old keys are switched off in Supabase. My Day, Audit and Restore ask for it with no label and need nothing.
+- The rule from CG-14 covers `config.js` too.
+
 ## CG-15 · My Library clean-up, stage L2: style rules that name things found nowhere (8 Dec 2026, favourites.html)
 Nothing on screen changes. Only styling was removed; every other character of favourites.html is the same as before.
 - **Removed:** 297 style rules, by the same five-part test as CG-12. Mostly earlier layouts of Music, Learning Diary, My Favourites and Lenses, and the styling of the retired add pop-up.
