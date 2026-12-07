@@ -1,10 +1,12 @@
 Database setup files for MyDay
 
 FOR DISASTER RECOVERY (a new, empty Supabase project):
-  1. myday_setup.sql    - run this first. It rebuilds the ENTIRE database: 22 tables, their locks, the photo cellar.
+  1. myday_setup.sql    - run this first. It rebuilds the ENTIRE database: 23 tables, their locks, the photo cellar.
                           Rewritten 7 Dec 2026 from the live database itself, and checked line by line against it.
   2. restore.html       - (in the app) sign in, give it the backup .json, then the album .zip for the photos.
   3. after_restore.sql  - run once after the restore, so new rows get fresh numbers.
+
+add_why_bin.sql (7 Dec 2026) added the Bin's table to the live database; it is already inside myday_setup.sql.
 
 All other .sql files here are old historical steps. They are already included in myday_setup.sql.
 Keep them; never run them.

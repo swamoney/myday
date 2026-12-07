@@ -3,6 +3,7 @@
 -- =====================================================================
 -- Written 7 Dec 2026 (AUD-3, A2) from the LIVE database's own description of itself
 -- (22 tables, their columns, keys, checks and row rules, and the photo cellar's rules).
+-- 7 Dec 2026: why_bin added (BN-1) - 23 tables now.
 -- It replaces the older file of the same name, which had drifted to 10 tables.
 --
 -- WHEN TO USE: only on a NEW, EMPTY Supabase project (disaster recovery).
@@ -737,6 +738,24 @@ drop policy if exists "money_decisions own rows" on public.money_decisions;
 create policy "money_decisions own rows" on public.money_decisions for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 -- ---------------------------------------------------------------------
+-- why_bin  (My Why - the Bin: deleted items wait here 30 days)   added 7 Dec 2026 (BN-1)
+-- ---------------------------------------------------------------------
+create table if not exists public.why_bin (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  src         text not null,                 -- where the item lived (a table name, or 'pp_item' for a pillar item)
+  src_id      text not null,                 -- its id there
+  kind        text not null default ''::text,   -- what to call it: Decision, Person, Diary page ...
+  title       text not null default ''::text,
+  payload     jsonb not null default '{}'::jsonb,   -- the item itself, whole, and anything that travels with it
+  deleted_at  timestamp with time zone not null default now(),
+  created_at  timestamp with time zone not null default now()
+);
+alter table public.why_bin enable row level security;
+drop policy if exists "why_bin own rows" on public.why_bin;
+create policy "why_bin own rows" on public.why_bin for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- ---------------------------------------------------------------------
 -- The photo cellar (Storage). Private: every file sits in a folder named after its owner's id,
 -- and only that owner can read, add or delete there.
 -- ---------------------------------------------------------------------
@@ -748,4 +767,4 @@ create policy "album_read_own" on storage.objects for select using (((bucket_id 
 drop policy if exists "album_write_own" on storage.objects;
 create policy "album_write_own" on storage.objects for insert with check (((bucket_id = 'myday-album'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text)));
 
--- Done. 22 tables, each locked to its owner; the photo cellar and its three rules.
+-- Done. 23 tables, each locked to its owner; the photo cellar and its three rules.
