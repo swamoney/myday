@@ -7974,6 +7974,70 @@ function loadFail_(what, retry) {
   b.querySelector('button').addEventListener('click', async () => { b.remove(); try { await retry(); } catch (e) { console.error(e); loadFail_(what, retry); } });
 }
 function loadOk_(what) { const b = document.getElementById('lf_' + what.replace(/[^a-z]/gi, '')); if (b) b.remove(); }
+// ===== SN-1 (7 Dec 2026): the safety net. (1) Writing that could not reach the database is ALSO kept on this device until the database confirms it,
+// and offered back the next time its page opens. (2) While something is waiting, a bar stays on screen, retries by itself, and the browser warns before leaving. =====
+function snKey_(k) { return 'myday_unsaved:' + (userId || '') + ':' + k; }
+function snPut_(k, label, value) { try { localStorage.setItem(snKey_(k), JSON.stringify({ t: Date.now(), label: label, v: value })); } catch (e) {} }
+function snClear_(k) { try { localStorage.removeItem(snKey_(k)); } catch (e) {} }
+function snGet_(k) { try { const r = localStorage.getItem(snKey_(k)); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+const snWait_ = new Map(); let snTick_ = null, snBusy_ = false;
+function snFail_(k, label, retry) { snWait_.set(k, { label: label, retry: retry }); snBar_(); }
+function snOk_(k) { snClear_(k); if (snWait_.delete(k)) snBar_(); }
+function snBar_() {
+  let b = document.getElementById('snBar');
+  if (!snWait_.size) { if (b) b.remove(); clearInterval(snTick_); snTick_ = null; return; }
+  if (!b) { b = document.createElement('div'); b.id = 'snBar'; b.setAttribute('role', 'status');
+    b.style.cssText = 'position:fixed; left:50%; transform:translateX(-50%); bottom:18px; z-index:2100; max-width:92vw; background:#7a1f2a; color:#fff; font:500 0.875rem/1.4 system-ui,sans-serif; padding:10px 12px 10px 16px; border-radius:12px; box-shadow:0 10px 30px rgba(20,25,45,.35); display:flex; gap:12px; align-items:center;';
+    b.innerHTML = '<span></span><button type="button" style="flex-shrink:0; border:0; border-radius:8px; padding:6px 12px; background:#fff; color:#7a1f2a; font:600 0.8125rem system-ui,sans-serif; cursor:pointer;">Try now</button>';
+    b.querySelector('button').addEventListener('click', snRetry_); document.body.appendChild(b); }
+  b.firstChild.textContent = 'Not saved yet · ' + snWait_.size + (snWait_.size === 1 ? ' change' : ' changes') + ' waiting · kept on this device';
+  if (!snTick_) snTick_ = setInterval(snRetry_, 10000);
+}
+async function snRetry_() {
+  if (snBusy_ || !snWait_.size) return; snBusy_ = true;
+  for (const [k, w] of Array.from(snWait_)) { try { const r = await w.retry(); if (r === 'drop' && snWait_.delete(k)) snBar_(); } catch (e) { console.error(e); } }
+  snBusy_ = false;
+}
+window.addEventListener('online', snRetry_);
+window.addEventListener('beforeunload', e => { if (snWait_.size) { e.preventDefault(); e.returnValue = ''; } });
+function snText_(v) {
+  if (typeof v === 'string') { const t = v.trim(); if (t[0] === '{' || t[0] === '[') { try { v = JSON.parse(t); } catch (e) { return NoteEditor.toPlain(v); } } else return NoteEditor.toPlain(v); }
+  const out = []; (function w(x) { if (x == null) return; if (typeof x === 'string') { const p = /<[a-z][^>]*>/i.test(x) ? NoteEditor.toPlain(x) : x; if (p.trim() && !/^[0-9a-f-]{8,}$/i.test(p.trim())) out.push(p.trim()); } else if (Array.isArray(x)) x.forEach(w); else if (typeof x === 'object') Object.keys(x).forEach(key => { if (key !== 'id' && key !== 'v' && key !== 'kind') w(x[key]); }); })(v);
+  return out.join('\n');
+}
+// called when a page opens: is there writing on this device that never reached the database? current = what the database has now; apply(value) puts the kept copy back
+const snQ_ = [];   // two copies for one page (a trip's writing and its day book) are asked about one after the other
+function snOffer_(k, current, apply, serverStamp) {
+  const d = snGet_(k); if (!d || snWait_.has(k)) return;
+  if (canon_(d.v) === canon_(current)) { snClear_(k); return; }   // it did arrive after all
+  if (document.getElementById('snAsk')) { if (document.getElementById('snAsk').dataset.k !== k && !snQ_.some(q => q[0] === k)) snQ_.push([k, current, apply, serverStamp]); return; }
+  const when = new Date(d.t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const sv = serverStamp ? new Date(serverStamp).getTime() : NaN, newer = !isNaN(sv) && sv > d.t + 5000;
+  const bg = document.createElement('div'); bg.id = 'snAsk'; bg.dataset.k = k; bg.setAttribute('role', 'dialog');
+  const next = () => { const q = snQ_.shift(); if (q) setTimeout(() => snOffer_(q[0], q[1], q[2], q[3]), 250); }; bg.setAttribute('aria-modal', 'true');
+  bg.style.cssText = 'position:fixed; inset:0; z-index:2200; background:rgba(20,26,44,0.5); display:flex; align-items:center; justify-content:center; padding:16px;';
+  const B = 'border-radius:9px; padding:9px 13px; font:600 0.8125rem system-ui,sans-serif; cursor:pointer;';
+  bg.innerHTML = '<div style="width:100%; max-width:480px; max-height:86vh; overflow:auto; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(20,26,44,0.35); padding:20px 22px;">'
+    + '<div style="font:600 1.1875rem/1.3 Georgia,serif; color:#1c2637;">Unsaved writing found on this device</div>'
+    + '<div style="font:0.875rem/1.5 system-ui,sans-serif; color:#56627a; margin-top:6px;">' + escHtml(d.label || 'This page') + ', from ' + escHtml(when) + '. It never reached the database.'
+    + (newer ? '<br><span style="color:#a8323f">The saved version is newer than this copy (saved ' + escHtml(new Date(sv).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + '). Putting this back replaces it.</span>' : '') + '</div>'
+    + '<pre id="snAskTx" style="display:none; white-space:pre-wrap; overflow-wrap:anywhere; font:0.875rem/1.5 system-ui,sans-serif; color:#1c2637; background:#f4f6fa; border:1px solid #dfe5ef; border-radius:10px; padding:10px 12px; margin:12px 0 0; max-height:40vh; overflow:auto;"></pre>'
+    + '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">'
+    + '<button type="button" data-sn="back" style="' + B + ' border:1px solid #23677a; background:#23677a; color:#fff;">Put it back</button>'
+    + '<button type="button" data-sn="show" style="' + B + ' border:1px solid #cfd6e2; background:#fff; color:#1c2637;">Show me first</button>'
+    + '<button type="button" data-sn="drop" style="' + B + ' border:1px solid #e3c9cc; background:#fff; color:#a8323f;">Throw away</button>'
+    + '<button type="button" data-sn="later" style="' + B + ' border:0; background:none; color:#6b7689; margin-left:auto;">Later</button></div></div>';
+  bg.addEventListener('click', async e => {
+    const a = e.target.closest('[data-sn]'); if (!a) return;
+    if (a.dataset.sn === 'show') { const tx = bg.querySelector('#snAskTx'); tx.textContent = snText_(d.v) || '(nothing readable)'; tx.style.display = 'block'; a.remove(); return; }
+    if (a.dataset.sn === 'drop') { if (!confirm('Throw this unsaved copy away? It cannot be brought back.')) return; snClear_(k); bg.remove(); next(); return; }
+    if (a.dataset.sn === 'later') { bg.remove(); next(); return; }
+    bg.remove();
+    try { await apply(d.v); toast('Put back'); } catch (er) { console.error(er); toast('Could not put it back — the copy is still kept on this device'); }
+    next();
+  });
+  document.body.appendChild(bg);
+}
 // ===== BN-1 (7 Dec 2026): the Bin. A deleted item is first copied, whole, into why_bin; "Put back" returns it exactly; after 30 days it is removed for good with its photos. =====
 // o = { table, id, kind, title, albums:[[room, id]], also:[{ table, col, val | vals, ref }] } or, for something that is not a row of its own, { src, id, kind, title, virtual:{...} }
 // -> true = safely in the Bin (or the user chose to delete for good): go ahead and delete.  false = keep, do nothing.
@@ -9174,7 +9238,10 @@ function openRoadmap(id) {
   el('rmEssay').innerHTML = NoteEditor.toHtml(rmData.essay || '');
   rmNoteFold_();
   rmBaseline = NoteEditor.sanitize(el('rmEssay').innerHTML);
-  { const lp = pillars.find(x => String(x.id) === String(rmId)); rmLoadedUpd = (lp && lp.updated_at) || null; }
+  { const lp = pillars.find(x => String(x.id) === String(rmId)); rmLoadedUpd = (lp && lp.updated_at) || null;
+    if (lp) snOffer_('rm:' + lp.id, lp.roadmap || '', async v => {   // SN-1
+      const r = await supa.from('why_pillars').update({ roadmap: v, updated_at: new Date().toISOString() }).eq('id', lp.id).eq('user_id', userId); if (r.error) throw r.error;
+      snClear_('rm:' + lp.id); rmDirty = false; await loadPillars(); openRoadmap(lp.id); }, lp.updated_at); }
   clearInterval(rmVTimer);
   rmVTimer = setInterval(() => {
     if (rmId === null) return;
@@ -9590,6 +9657,7 @@ async function ppOpenPage(id) {
   if (loadErr) { el('ppPageBody').innerHTML = '<div class="pg-p" style="color:#a8323f">Could not load this story \u2014 check the connection, then close this page and open it again. Nothing has been changed.</div>'; return; }
   ppPageBody_ = body; ppPageStamp_ = stamp;
   ppRenderPage_(body);
+  snOffer_('js:' + id, body, v => { ppOpenWriter_(v); }, stamp);   // SN-1: the kept copy opens in the editor; Save story writes it
 }
 function ppRenderPage_(body) {
   const box = el('ppPageBody');
@@ -9630,6 +9698,7 @@ function ppOpenWriter_(body) {
 async function ppSaveStory_() {
   const id = ppPageEntry_; if (!id) return;
   const body = NoteEditor.sanitize(el('ppWriteBox').innerHTML);
+  const SK = 'js:' + id; snPut_(SK, 'Journey story', body);   // SN-1: kept on this device until the database says yes
   // AUD-3 (B2, 7 Dec 2026): every step is checked - "Story saved" is said only once the database has answered yes; on a failure
   // the writing stays open exactly as it is. (B5) A story changed on another device since it was opened is not written over unasked.
   try {
@@ -9644,7 +9713,7 @@ async function ppSaveStory_() {
         const res = await casWrite_({ table: 'why_journeys', match: [['entry_id', String(id)]], patch: { body: body, pillar_id: String(rmId) }, loaded: ppPageStamp_, field: 'body', base: ppPageBody_, label: 'story',
           onTheirs: t => { ppPageBody_ = t.body || ''; ppPageStamp_ = t.updated_at || null; took = true; } });
         if (res.ok) { done = true; ppPageStamp_ = res.stamp; }
-        else if (res.took) { ppRenderPage_(ppPageBody_); toast('Showing the other device\u2019s version'); return; }
+        else if (res.took) { snOk_(SK); ppRenderPage_(ppPageBody_); toast('Showing the other device\u2019s version'); return; }
       }
       if (!done) {
         const up = await supa.from('why_journeys').upsert({
@@ -9656,8 +9725,8 @@ async function ppSaveStory_() {
       }
       ppPages_.add(String(id));
     }
-    toast('Story saved');
-  } catch (e) { console.error(e); toast('Could not save the story \u2014 it is still open here; try again'); return; }
+    snOk_(SK); toast('Story saved');
+  } catch (e) { console.error(e); toast('Could not save the story \u2014 it is still open here, and kept on this device; try again'); return; }
   ppPageBody_ = body;
   ppRenderPage_(body);
   renderPpLedger();
@@ -10330,13 +10399,15 @@ async function saveRoadmapCore_(force) {
     rmData.essay = newEssay; }
   const payload = JSON.stringify(rmData);
   const local = pillars.find(x => String(x.id) === String(id));
-  if (local && local.roadmap === payload) { rmDirty = false; el('rmSave').textContent = 'Saved'; return; }
+  const SK = 'rm:' + id;
+  if (local && local.roadmap === payload) { rmDirty = false; el('rmSave').textContent = 'Saved'; snOk_(SK); return; }
+  snPut_(SK, 'Pillar page' + (local && (local.label || local.num) ? ' \u2014 ' + (local.label || local.num) : ''), payload);   // SN-1
   NoteEditor.guard.begin();
   try {
     const res = await NoteEditor.casSave({ supa, userId, table: 'why_pillars', field: 'roadmap', id, content: payload, loaded: rmLoadedUpd });
     if (res.ok) {
       if (local) { local.roadmap = payload; local.updated_at = res.stamp; }
-      rmLoadedUpd = res.stamp; rmDirty = false;
+      rmLoadedUpd = res.stamp; rmDirty = false; snOk_(SK);
       el('rmSave').textContent = 'Saved';
     } else {
       const theirs = res.theirs;
@@ -10346,12 +10417,12 @@ async function saveRoadmapCore_(force) {
         source: 'roadmap', id, mine: rmData.essay, theirs: theirData.essay || '',
         onKeepMine: async () => {
           const f2 = await NoteEditor.casSave({ supa, userId, table: 'why_pillars', field: 'roadmap', id, content: payload, loaded: null });
-          if (f2.ok) { if (local) { local.roadmap = payload; local.updated_at = f2.stamp; } rmLoadedUpd = f2.stamp; rmDirty = false; el('rmSave').textContent = 'Saved'; }
+          if (f2.ok) { if (local) { local.roadmap = payload; local.updated_at = f2.stamp; } rmLoadedUpd = f2.stamp; rmDirty = false; snOk_(SK); el('rmSave').textContent = 'Saved'; }
         },
         onTakeTheirs: () => {
           rmData = theirData;
           if (local) { local.roadmap = theirs.roadmap; local.updated_at = theirs.updated_at; }
-          rmLoadedUpd = theirs.updated_at; rmDirty = false;
+          rmLoadedUpd = theirs.updated_at; rmDirty = false; snOk_(SK);
           el('rmEssay').innerHTML = NoteEditor.toHtml(rmData.essay || '');
           rmBaseline = NoteEditor.sanitize(el('rmEssay').innerHTML);
           renderRoadmapRead();
@@ -10363,6 +10434,7 @@ async function saveRoadmapCore_(force) {
   } catch (e) {
     rmDirty = true;
     el('rmSave').textContent = 'Not saved';
+    snFail_(SK, 'Pillar page', () => { if (String(rmId) === String(id)) return saveRoadmap(true); return 'drop'; });   // SN-1: if the page has been closed, the copy waits on the device for its next opening
   }
   finally { NoteEditor.guard.end(); }
 }
@@ -10974,6 +11046,7 @@ function mdOpen_(id) {
   const p = minds.find(x => String(x.id) === String(id)); if (!p) return;
   mdId = p.id; mdData = mdParse_(p); mdEditing = false; mdLnOpen_ = false; mdLnFresh_ = true; mdCover_ = null;
   mdRender_(); mdCoverLoad_();
+  snOffer_('md:' + p.id, p.page || '', v => { mdData = mdParse_({ page: v }); mdRender_(); return mdSavePage_(); }, p.updated_at);   // SN-1
   el('mindWin').classList.add('show'); document.body.style.overflow = 'hidden';
   const sc = el('mindWin').querySelector('.pscroll'); if (sc) sc.scrollTop = 0;
   if (!(history.state && history.state.mdw)) { try { history.pushState(Object.assign({}, history.state || {}, { mdw: 1 }), ''); } catch (e) {} }
@@ -11185,13 +11258,19 @@ el('mdWrite').addEventListener('click', async e => {
 async function mdSavePage_() {
   const p = mdRow_(); if (!p || !mdData) return false;
   mdData.kind = 'mind'; const page = JSON.stringify(mdData); el('mdSave').textContent = 'Saving…';
+  const SK = 'md:' + p.id; snPut_(SK, 'Minds I follow \u2014 ' + (p.name || 'page'), page);   // SN-1
+  const write = () => casWrite_({ table: 'why_circle', match: [['id', p.id]], patch: { page }, loaded: () => p.updated_at, field: 'page', base: () => p.page, label: 'page',
+      onTheirs: t => { p.page = t.page; p.updated_at = t.updated_at; if (String(mdId) === String(p.id)) { mdData = mdParse_(p); mdRender_(); } } });
   try {   // AUD-3 (B5): not written over a newer version from another device without asking
     const res = await casWrite_({ table: 'why_circle', match: [['id', p.id]], patch: { page }, loaded: () => p.updated_at, field: 'page', base: () => p.page, label: 'page',
       onTheirs: t => { p.page = t.page; p.updated_at = t.updated_at; if (String(mdId) === String(p.id)) { mdData = mdParse_(p); mdRender_(); } } });
     if (res.gone) throw new Error('this page is no longer in the database');
-    if (!res.ok) { p.updated_at = res.stamp; el('mdSave').textContent = ''; toast('Showing the other device\u2019s version'); return false; }
-    p.page = page; p.updated_at = res.stamp; el('mdSave').textContent = 'Saved'; return true; }
-  catch (e) { console.error(e); el('mdSave').textContent = 'Not saved'; toast('Could not save' + mdErr_(e)); return false; }
+    if (!res.ok) { p.updated_at = res.stamp; el('mdSave').textContent = ''; snOk_(SK); toast('Showing the other device\u2019s version'); return false; }
+    p.page = page; p.updated_at = res.stamp; el('mdSave').textContent = 'Saved'; { const now = snGet_(SK); if (!now || now.v === page) snOk_(SK); } return true; }
+  catch (e) { console.error(e); el('mdSave').textContent = 'Not saved'; toast('Could not save' + mdErr_(e));
+    snFail_(SK, 'Minds I follow', async () => { const now = snGet_(SK); if (!now || now.v !== page) return 'drop';   // a later save has taken over
+      const r2 = await write(); if (r2.gone) return 'drop'; if (r2.ok) { p.page = page; p.updated_at = r2.stamp; if (String(mdId) === String(p.id)) el('mdSave').textContent = 'Saved'; } snOk_(SK); });
+    return false; }
 }
 // ----- pop-up: one item of a part (add, change, delete)
 const MD_FORM = {
@@ -12784,7 +12863,10 @@ function openPerson(id) {
   el('pNote').textContent = p.note || '';
   el('pEssay').innerHTML = NoteEditor.toHtml(pData.essay || '');
   pBaseline = NoteEditor.sanitize(el('pEssay').innerHTML);
-  { const lc = circle.find(x => String(x.id) === String(pId)); pLoadedUpd = (lc && lc.updated_at) || null; }
+  { const lc = circle.find(x => String(x.id) === String(pId)); pLoadedUpd = (lc && lc.updated_at) || null;
+    if (lc) snOffer_('cp:' + lc.id, lc.page || '', async v => {   // SN-1
+      const r = await supa.from('why_circle').update({ page: v, updated_at: new Date().toISOString() }).eq('id', lc.id).eq('user_id', userId); if (r.error) throw r.error;
+      snClear_('cp:' + lc.id); pDirty = false; await loadCircle(); openPerson(lc.id); }, lc.updated_at); }
   clearInterval(pVTimer);
   pVTimer = setInterval(() => {
     if (pId === null) return;
@@ -12965,13 +13047,15 @@ async function savePersonCore_(force) {
     pData.essay = newEssay; }
   const payload = JSON.stringify(pData);
   const local = circle.find(x => String(x.id) === String(id));
-  if (local && local.page === payload) { pDirty = false; el('pSave').textContent = 'Saved'; return; }
+  const SK = 'cp:' + id;
+  if (local && local.page === payload) { pDirty = false; el('pSave').textContent = 'Saved'; snOk_(SK); return; }
+  snPut_(SK, 'Circle page' + (local && local.name ? ' \u2014 ' + local.name : ''), payload);   // SN-1
   NoteEditor.guard.begin();
   try {
     const res = await NoteEditor.casSave({ supa, userId, table: 'why_circle', field: 'page', id, content: payload, loaded: pLoadedUpd });
     if (res.ok) {
       if (local) { local.page = payload; local.updated_at = res.stamp; }
-      pLoadedUpd = res.stamp; pDirty = false;
+      pLoadedUpd = res.stamp; pDirty = false; snOk_(SK);
       el('pSave').textContent = 'Saved';
     } else {
       const theirs = res.theirs;
@@ -12981,12 +13065,12 @@ async function savePersonCore_(force) {
         source: 'circle', id, mine: pData.essay, theirs: theirData.essay || '',
         onKeepMine: async () => {
           const f2 = await NoteEditor.casSave({ supa, userId, table: 'why_circle', field: 'page', id, content: payload, loaded: null });
-          if (f2.ok) { if (local) { local.page = payload; local.updated_at = f2.stamp; } pLoadedUpd = f2.stamp; pDirty = false; el('pSave').textContent = 'Saved'; }
+          if (f2.ok) { if (local) { local.page = payload; local.updated_at = f2.stamp; } pLoadedUpd = f2.stamp; pDirty = false; snOk_(SK); el('pSave').textContent = 'Saved'; }
         },
         onTakeTheirs: () => {
           pData = theirData;
           if (local) { local.page = theirs.page; local.updated_at = theirs.updated_at; }
-          pLoadedUpd = theirs.updated_at; pDirty = false;
+          pLoadedUpd = theirs.updated_at; pDirty = false; snOk_(SK);
           el('pEssay').innerHTML = NoteEditor.toHtml(pData.essay || '');
           pBaseline = NoteEditor.sanitize(el('pEssay').innerHTML);
           pData = pParse(theirData);
@@ -12995,7 +13079,8 @@ async function savePersonCore_(force) {
         }
       });
     }
-  } catch (e) { pDirty = true; el('pSave').textContent = 'Not saved'; }
+  } catch (e) { pDirty = true; el('pSave').textContent = 'Not saved';
+    snFail_(SK, 'Circle page', () => { if (String(pId) === String(id)) return savePerson_(true); return 'drop'; }); }   // SN-1
   finally { NoteEditor.guard.end(); }
 }
 el('pBack').addEventListener('click', () => { if (history.state && history.state.pw) history.back(); else closePerson(); });   // AU-1
@@ -17577,7 +17662,7 @@ function dcQaOrder_(d) {
 // page loaded, and not touched here, is kept (three-way, answer by answer). Where both changed the same answer, this screen wins.
 // fast = the page is being hidden: no time for the read, write at once.
 async function dcQaSave_(row, after, fast) {
-  let took = 0;
+  let took = 0; const SK = 'dca:' + row.id; snPut_(SK, 'Decision answers', row.answers);   // SN-1
   if (!fast) { try {
     const base = dcAnsBase_.get(String(row.id));
     const { data, error } = await supa.from('why_decisions').select('answers').eq('id', row.id).eq('user_id', userId).maybeSingle();
@@ -17589,7 +17674,8 @@ async function dcQaSave_(row, after, fast) {
   } catch (e) { console.error(e); } }
   const sent = JSON.parse(JSON.stringify(row.answers || []));
   const { error } = await supa.from('why_decisions').update({ answers: row.answers }).eq('id', row.id).eq('user_id', userId);
-  if (error) { console.error(error); toast('Could not save'); return; }
+  if (error) { console.error(error); toast('Could not save'); snFail_(SK, 'Decision answers', () => dcQaSave_(row, null, true)); return; }
+  if (canon_(row.answers) === canon_(sent)) snOk_(SK);   // SN-1: nothing was typed while it was on its way
   dcAnsBase_.set(String(row.id), sent);
   if (took) { toast(took + (took === 1 ? ' answer' : ' answers') + ' written on another device kept'); try { if (dcRow_() === row && !dcWr_) dcQaPaint_(); } catch (e) {} }
   if (after) after();
@@ -17820,8 +17906,18 @@ function openDecision(id) {
   setDcEditing(false);   // every page opens reading; the pen waits in the footer
   el('dcWin').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
+  { const d0 = dcRow_();   // SN-1: writing kept on this device that never reached the database
+    if (d0) { snOffer_('dca:' + d0.id, Array.isArray(d0.answers) ? d0.answers : [], v => { d0.answers = v; return dcQaSave_(d0, () => openDecision(d0.id)); });
+      snOffer_('dcs:' + d0.id, d0.note_html || '', async v => { if (await dcStorySave_(d0, v, true)) openDecision(d0.id); else throw new Error('not saved'); }); } }
 }
 let dcNoteBase = '';
+// SN-1: one way to save a decision's story - kept on the device until the database confirms it
+async function dcStorySave_(d, html, say) {
+  const SK = 'dcs:' + d.id; snPut_(SK, 'Decision story', html);
+  const { error } = await supa.from('why_decisions').update({ note_html: html }).eq('id', d.id).eq('user_id', userId);
+  if (error) { console.error(error); if (say) toast('Could not save the story'); snFail_(SK, 'Decision story', () => dcStorySave_(d, html, false)); return false; }
+  d.note_html = html; const now = snGet_(SK); if (!now || now.v === html) snOk_(SK); return true;
+}
 const dcStoryNk = NoteEditor.mount({
   toolbar: el('dcStoryBar'), editor: el('dcStory'),
   onChange: () => {
@@ -17829,9 +17925,7 @@ const dcStoryNk = NoteEditor.mount({
     dcStoryNk._t = setTimeout(() => {
       const d = dcRow_(); if (!d) return;
       const html = NoteEditor.sanitize(el('dcStory').innerHTML);
-      supa.from('why_decisions').update({ note_html: html }).eq('id', d.id).eq('user_id', userId)
-        .then(({ error }) => { if (error) { console.error(error); toast('Could not save the story'); }
-                               else d.note_html = html; });
+      dcStorySave_(d, html, true);
     }, 700);
   }
 });
@@ -17840,8 +17934,7 @@ function dcStoryFlush_() {
   const html = NoteEditor.sanitize(el('dcStory').innerHTML);
   if (html === dcNoteBase) return;
   NoteEditor.versions.record('decision-note', d.id, dcNoteBase);
-  supa.from('why_decisions').update({ note_html: html }).eq('id', d.id).eq('user_id', userId)
-    .then(({ error }) => { if (error) console.error(error); else d.note_html = html; });
+  dcStorySave_(d, html, false);
   dcNoteBase = html;
 }
 // DZ-4 (6 Dec 2026): heading lock, as on the pillar page (HL-1). Edit opens the body; class dc-hd on #dcWin = heading unlocked (the pencil #dcHdPen).
@@ -21319,6 +21412,70 @@ async function casRun_(o0) {
   try { o.onTheirs && o.onTheirs(cur.data); } catch (e) { console.error(e); }
   return { ok: false, took: true, stamp: cur.data.updated_at };
 }
+// ===== SN-1 (7 Dec 2026): the safety net. (1) Writing that could not reach the database is ALSO kept on this device until the database confirms it,
+// and offered back the next time its page opens. (2) While something is waiting, a bar stays on screen, retries by itself, and the browser warns before leaving. =====
+function snKey_(k) { return 'myday_unsaved:' + (userId || '') + ':' + k; }
+function snPut_(k, label, value) { try { localStorage.setItem(snKey_(k), JSON.stringify({ t: Date.now(), label: label, v: value })); } catch (e) {} }
+function snClear_(k) { try { localStorage.removeItem(snKey_(k)); } catch (e) {} }
+function snGet_(k) { try { const r = localStorage.getItem(snKey_(k)); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+const snWait_ = new Map(); let snTick_ = null, snBusy_ = false;
+function snFail_(k, label, retry) { snWait_.set(k, { label: label, retry: retry }); snBar_(); }
+function snOk_(k) { snClear_(k); if (snWait_.delete(k)) snBar_(); }
+function snBar_() {
+  let b = document.getElementById('snBar');
+  if (!snWait_.size) { if (b) b.remove(); clearInterval(snTick_); snTick_ = null; return; }
+  if (!b) { b = document.createElement('div'); b.id = 'snBar'; b.setAttribute('role', 'status');
+    b.style.cssText = 'position:fixed; left:50%; transform:translateX(-50%); bottom:18px; z-index:2100; max-width:92vw; background:#7a1f2a; color:#fff; font:500 0.875rem/1.4 system-ui,sans-serif; padding:10px 12px 10px 16px; border-radius:12px; box-shadow:0 10px 30px rgba(20,25,45,.35); display:flex; gap:12px; align-items:center;';
+    b.innerHTML = '<span></span><button type="button" style="flex-shrink:0; border:0; border-radius:8px; padding:6px 12px; background:#fff; color:#7a1f2a; font:600 0.8125rem system-ui,sans-serif; cursor:pointer;">Try now</button>';
+    b.querySelector('button').addEventListener('click', snRetry_); document.body.appendChild(b); }
+  b.firstChild.textContent = 'Not saved yet · ' + snWait_.size + (snWait_.size === 1 ? ' change' : ' changes') + ' waiting · kept on this device';
+  if (!snTick_) snTick_ = setInterval(snRetry_, 10000);
+}
+async function snRetry_() {
+  if (snBusy_ || !snWait_.size) return; snBusy_ = true;
+  for (const [k, w] of Array.from(snWait_)) { try { const r = await w.retry(); if (r === 'drop' && snWait_.delete(k)) snBar_(); } catch (e) { console.error(e); } }
+  snBusy_ = false;
+}
+window.addEventListener('online', snRetry_);
+window.addEventListener('beforeunload', e => { if (snWait_.size) { e.preventDefault(); e.returnValue = ''; } });
+function snText_(v) {
+  if (typeof v === 'string') { const t = v.trim(); if (t[0] === '{' || t[0] === '[') { try { v = JSON.parse(t); } catch (e) { return NoteEditor.toPlain(v); } } else return NoteEditor.toPlain(v); }
+  const out = []; (function w(x) { if (x == null) return; if (typeof x === 'string') { const p = /<[a-z][^>]*>/i.test(x) ? NoteEditor.toPlain(x) : x; if (p.trim() && !/^[0-9a-f-]{8,}$/i.test(p.trim())) out.push(p.trim()); } else if (Array.isArray(x)) x.forEach(w); else if (typeof x === 'object') Object.keys(x).forEach(key => { if (key !== 'id' && key !== 'v' && key !== 'kind') w(x[key]); }); })(v);
+  return out.join('\n');
+}
+// called when a page opens: is there writing on this device that never reached the database? current = what the database has now; apply(value) puts the kept copy back
+const snQ_ = [];   // two copies for one page (a trip's writing and its day book) are asked about one after the other
+function snOffer_(k, current, apply, serverStamp) {
+  const d = snGet_(k); if (!d || snWait_.has(k)) return;
+  if (canon_(d.v) === canon_(current)) { snClear_(k); return; }   // it did arrive after all
+  if (document.getElementById('snAsk')) { if (document.getElementById('snAsk').dataset.k !== k && !snQ_.some(q => q[0] === k)) snQ_.push([k, current, apply, serverStamp]); return; }
+  const when = new Date(d.t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const sv = serverStamp ? new Date(serverStamp).getTime() : NaN, newer = !isNaN(sv) && sv > d.t + 5000;
+  const bg = document.createElement('div'); bg.id = 'snAsk'; bg.dataset.k = k; bg.setAttribute('role', 'dialog');
+  const next = () => { const q = snQ_.shift(); if (q) setTimeout(() => snOffer_(q[0], q[1], q[2], q[3]), 250); }; bg.setAttribute('aria-modal', 'true');
+  bg.style.cssText = 'position:fixed; inset:0; z-index:2200; background:rgba(20,26,44,0.5); display:flex; align-items:center; justify-content:center; padding:16px;';
+  const B = 'border-radius:9px; padding:9px 13px; font:600 0.8125rem system-ui,sans-serif; cursor:pointer;';
+  bg.innerHTML = '<div style="width:100%; max-width:480px; max-height:86vh; overflow:auto; background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(20,26,44,0.35); padding:20px 22px;">'
+    + '<div style="font:600 1.1875rem/1.3 Georgia,serif; color:#1c2637;">Unsaved writing found on this device</div>'
+    + '<div style="font:0.875rem/1.5 system-ui,sans-serif; color:#56627a; margin-top:6px;">' + escHtml(d.label || 'This page') + ', from ' + escHtml(when) + '. It never reached the database.'
+    + (newer ? '<br><span style="color:#a8323f">The saved version is newer than this copy (saved ' + escHtml(new Date(sv).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + '). Putting this back replaces it.</span>' : '') + '</div>'
+    + '<pre id="snAskTx" style="display:none; white-space:pre-wrap; overflow-wrap:anywhere; font:0.875rem/1.5 system-ui,sans-serif; color:#1c2637; background:#f4f6fa; border:1px solid #dfe5ef; border-radius:10px; padding:10px 12px; margin:12px 0 0; max-height:40vh; overflow:auto;"></pre>'
+    + '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">'
+    + '<button type="button" data-sn="back" style="' + B + ' border:1px solid #23677a; background:#23677a; color:#fff;">Put it back</button>'
+    + '<button type="button" data-sn="show" style="' + B + ' border:1px solid #cfd6e2; background:#fff; color:#1c2637;">Show me first</button>'
+    + '<button type="button" data-sn="drop" style="' + B + ' border:1px solid #e3c9cc; background:#fff; color:#a8323f;">Throw away</button>'
+    + '<button type="button" data-sn="later" style="' + B + ' border:0; background:none; color:#6b7689; margin-left:auto;">Later</button></div></div>';
+  bg.addEventListener('click', async e => {
+    const a = e.target.closest('[data-sn]'); if (!a) return;
+    if (a.dataset.sn === 'show') { const tx = bg.querySelector('#snAskTx'); tx.textContent = snText_(d.v) || '(nothing readable)'; tx.style.display = 'block'; a.remove(); return; }
+    if (a.dataset.sn === 'drop') { if (!confirm('Throw this unsaved copy away? It cannot be brought back.')) return; snClear_(k); bg.remove(); next(); return; }
+    if (a.dataset.sn === 'later') { bg.remove(); next(); return; }
+    bg.remove();
+    try { await apply(d.v); toast('Put back'); } catch (er) { console.error(er); toast('Could not put it back — the copy is still kept on this device'); }
+    next();
+  });
+  document.body.appendChild(bg);
+}
 // ===== BN-1 (7 Dec 2026): the Bin. A deleted item is first copied, whole, into why_bin; "Put back" returns it exactly; after 30 days it is removed for good with its photos. =====
 // o = { table, id, kind, title, albums:[[room, id]], also:[{ table, col, val | vals, ref }] } or, for something that is not a row of its own, { src, id, kind, title, virtual:{...} }
 // -> true = safely in the Bin (or the user chose to delete for good): go ahead and delete.  false = keep, do nothing.
@@ -22023,7 +22180,7 @@ function tripSaveBook_(r, book, now) {
   clearTimeout(tripSaveTimer_);
   r.days = book;   // the page and Done read the LIVE book, never a stale parse
   const go = async () => {
-    tripPend_ = null;
+    tripPend_ = null; const SK = 'tp:' + r.id; snPut_(SK, 'Trip day book \u2014 ' + (r.title || 'trip'), book);   // SN-1
     try {   // AUD-3 (B5): the stamp the page was opened with travels with the save; it is also handed on to the page's own writing, which shares the row
       const snap = canon_(book);
       const res = await casWrite_({ table: 'iw_entries', match: [['id', r.id]], patch: { days: book }, loaded: () => r.updated_at || null, field: 'days', base: () => tripBase_.get(String(r.id)), label: 'day book',
@@ -22031,7 +22188,8 @@ function tripSaveBook_(r, book, now) {
       if (res.gone) throw new Error('gone');
       r.updated_at = res.stamp; if (readerEntry === r) rdLoadedUpd = res.stamp;
       if (res.ok) { r.days = book; tripBase_.set(String(r.id), snap); } else toast('Showing the other device\u2019s version');
-    } catch (e) { console.error(e); toast('Could not save the day book'); }
+      { const now = snGet_(SK); if (!res.ok || !now || canon_(now.v) === snap) snOk_(SK); }
+    } catch (e) { console.error(e); toast('Could not save the day book'); snFail_(SK, 'Trip day book', () => { const now = snGet_(SK); if (!now || canon_(now.v) !== canon_(book)) return 'drop'; return go(); }); }
   };
   tripPend_ = go;
   if (now) go(); else tripSaveTimer_ = setTimeout(go, 700);
@@ -22887,6 +23045,10 @@ function openReader(id, keepNav) {
   rdBaseline = bodyHtml;
   rdLoadedUpd = r.updated_at || null;
   if (r.kind === 'trip') tripBase_.set(String(r.id), canon_(r.days));   // AUD-3 (B5)
+  snOffer_('iw:' + r.id, r.body || '', async v => {   // SN-1
+    const u = await supa.from('iw_entries').update({ body: v, updated_at: new Date().toISOString() }).eq('id', r.id).eq('user_id', userId); if (u.error) throw u.error;
+    snClear_('iw:' + r.id); rdDirty = false; await loadRows(); openReader(r.id); }, r.updated_at);
+  if (r.kind === 'trip') snOffer_('tp:' + r.id, r.days || {}, v => { tripSaveBook_(r, v, true); tripRenderDays_(r, false); }, r.updated_at);
   clearInterval(rdVTimer);
   rdVTimer = setInterval(() => {
     if (!readerEntry) return;
@@ -23051,24 +23213,26 @@ async function saveRdCore_(force) {
   clearTimeout(rdTimer);
   if (!readerEntry) return;
   const val = NoteEditor.sanitize(el('readerBodyInp').innerHTML);
-  if (readerEntry.body === val) { rdDirty = false; el('rdSave').textContent = 'Saved'; return; }
+  const rid = readerEntry.id, SK = 'iw:' + rid;
+  if (readerEntry.body === val) { rdDirty = false; el('rdSave').textContent = 'Saved'; snOk_(SK); return; }
+  snPut_(SK, (readerEntry.title || 'Inner Life page'), val);   // SN-1
   NoteEditor.guard.begin();
   try {
     const res = await NoteEditor.casSave({ supa, userId, table: 'iw_entries', field: 'body', id: readerEntry.id, content: val, loaded: rdLoadedUpd });
     if (res.ok) {
       readerEntry.body = val; readerEntry.updated_at = res.stamp; rdLoadedUpd = res.stamp;
-      rdDirty = false; el('rdSave').textContent = 'Saved';
+      rdDirty = false; snOk_(SK); el('rdSave').textContent = 'Saved';
     } else {
       const theirs = res.theirs;
       await NoteEditor.resolveConflict({
         source: 'inner', id: readerEntry.id, mine: val, theirs: theirs.body || '',
         onKeepMine: async () => {
           const f2 = await NoteEditor.casSave({ supa, userId, table: 'iw_entries', field: 'body', id: readerEntry.id, content: val, loaded: null });
-          if (f2.ok) { readerEntry.body = val; readerEntry.updated_at = f2.stamp; rdLoadedUpd = f2.stamp; rdDirty = false; el('rdSave').textContent = 'Saved'; }
+          if (f2.ok) { readerEntry.body = val; readerEntry.updated_at = f2.stamp; rdLoadedUpd = f2.stamp; rdDirty = false; snOk_(SK); el('rdSave').textContent = 'Saved'; }
         },
         onTakeTheirs: () => {
           const html = NoteEditor.sanitize(NoteEditor.toHtml(theirs.body || ''));
-          readerEntry.body = theirs.body || ''; readerEntry.updated_at = theirs.updated_at; rdLoadedUpd = theirs.updated_at;
+          snOk_(SK); readerEntry.body = theirs.body || ''; readerEntry.updated_at = theirs.updated_at; rdLoadedUpd = theirs.updated_at;
           rdBaseline = html; rdDirty = false;
           el('readerBodyInp').innerHTML = html;
           el('readerBody').innerHTML = html || '<span class="empty">Nothing written yet \u2014 tap Edit to begin.</span>';
@@ -23076,7 +23240,8 @@ async function saveRdCore_(force) {
         }
       });
     }
-  } catch (e) { rdDirty = true; el('rdSave').textContent = 'Not saved'; }
+  } catch (e) { rdDirty = true; el('rdSave').textContent = 'Not saved';
+    snFail_(SK, 'Inner Life page', () => { if (readerEntry && String(readerEntry.id) === String(rid)) return saveRd_(true); return 'drop'; }); }   // SN-1
   finally { NoteEditor.guard.end(); }
 }
 el('rdPrev').addEventListener('click', () => rdGo_(-1));
@@ -23596,14 +23761,16 @@ function tkSave_(r, now) {
   const j = r._j; r.heading = (j.tree.text || '').trim(); r.body = JSON.stringify(j);
   const patch = { heading:r.heading, body:r.body, updated_at:new Date().toISOString() };
   tkStatus_('Saving…'); clearTimeout(tkTimer);
+  const SK = 'tk:' + r.id; snPut_(SK, 'Think it through \u2014 ' + (r.heading || 'question'), patch.body);   // SN-1
   const go = async () => { tkPend = null;
     try {
       const res = await casWrite_({ table: 'wip_notes', match: [['id', r.id]], patch: { heading: patch.heading, body: patch.body }, loaded: () => r.updated_at, field: 'body', base: () => tkBase_.get(r.id), label: 'question',
         onTheirs: t => { r.body = t.body; r.heading = t.heading; r.updated_at = t.updated_at; r._j = tkParse_(r); tkBase_.set(r.id, r.body); renderThink(); } });
       if (res.gone) throw new Error('this question is no longer in the database');
-      if (!res.ok) { tkStatus_(''); toast('Showing the other device\u2019s version'); return; }
-      r.updated_at = res.stamp; tkBase_.set(r.id, patch.body); tkStatus_('Saved'); setTimeout(() => tkStatus_(''), 1400); }
-    catch (e) { tkStatus_('Not saved — check the connection'); toast('Couldn’t save — check the connection'); console.error(e); } };
+      if (!res.ok) { tkStatus_(''); snOk_(SK); toast('Showing the other device\u2019s version'); return; }
+      r.updated_at = res.stamp; tkBase_.set(r.id, patch.body); { const now = snGet_(SK); if (!now || now.v === patch.body) snOk_(SK); } tkStatus_('Saved'); setTimeout(() => tkStatus_(''), 1400); }
+    catch (e) { tkStatus_('Not saved — check the connection'); toast('Couldn’t save — check the connection'); console.error(e);
+      snFail_(SK, 'Think it through', () => { const now = snGet_(SK); if (!now || now.v !== patch.body) return 'drop'; return go(); }); } };
   tkPend = go; if (now) go(); else tkTimer = setTimeout(go, 700);
 }
 function tkFlush_() { if (tkPend) { clearTimeout(tkTimer); tkPend(); } }
@@ -23736,7 +23903,8 @@ function tkLooseSum_() {
 }
 function tkWireList_(w) {
   const nb = el('tkNew'); if (nb) nb.addEventListener('click', tkNew_);
-  w.querySelectorAll('[data-tkopen]').forEach(c => { const go = () => { tkOpenId = c.dataset.tkopen; tkMenu = null; tkShowTree = false; renderThink(); window.scrollTo(0, 0); };
+  w.querySelectorAll('[data-tkopen]').forEach(c => { const go = () => { tkOpenId = c.dataset.tkopen; tkMenu = null; tkShowTree = false; renderThink(); window.scrollTo(0, 0);
+      { const r0 = thinks.find(x => String(x.id) === String(tkOpenId)); if (r0) snOffer_('tk:' + r0.id, r0.body || '', v => { r0.body = v; r0._j = tkParse_(r0); renderThink(); tkSave_(r0, true); }, r0.updated_at); } };   // SN-1
     c.addEventListener('click', go); c.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); });
   w.querySelectorAll('[data-tkx]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); tkDel_(b.dataset.tkx); }));
 }

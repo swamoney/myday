@@ -33,6 +33,19 @@ Written August 2026.
 
 
 
+## SN-1 · The safety net: unsaved writing is kept on the device (7 Dec 2026)
+
+- Picked O2 from O1 a bar that stays / O2 the bar plus a copy kept on the device / O3 work fully offline. (Step 3 of the audit, item C2. This closes the audit.)
+- **The copy.** Before any of the saves below goes to the database, the writing is also put in the browser's own storage on that device. It is removed the moment the database confirms. If the save fails, or the app is closed or the phone dies first, the copy stays.
+- **The offer.** The next time that page opens, if a copy is there and differs from what the database holds, a box says "Unsaved writing found on this device", with the page's name and the time. Four choices: Put it back, Show me first (shows the words), Throw away (asks once more), Later (asks again next time). If the database's version was saved after the copy, the box says so in red before anything is replaced.
+- **The bar.** While a save is failing, a red bar stays at the foot of the screen: "Not saved yet · N changes waiting · kept on this device", with "Try now". It retries by itself every 10 seconds and the moment the connection returns, and the browser warns before the page is left.
+- **Covered:** decision answers; a decision's story; a Minds I follow page (all of it, long note included); a journey story; a pillar page (essay and lists); a Circle person's page; an Inner Life page's writing (diary, trip, timeline, writings); a trip's day book; a Think it through question.
+- **Not covered:** photos; headings and details edited in pop-ups (names, dates, tags); mantras; priorities; places; My Mind; the whiteboard and thinking-board notes; the decision checklist. These still show "Could not save" and nothing more.
+- **Limits, on purpose:** the copy lives on that one device and in that one browser; clearing the browser's data removes it; anyone who can open the browser on that device can read it; it is not in any backup. "Put it back" replaces the whole page's content with the copy (for a decision: all its answers), not just the changed part.
+- This is not offline working: pages still need a connection to open.
+- Code: `snPut_`, `snOk_`, `snFail_`, `snBar_`, `snRetry_`, `snOffer_`, `snText_` (in both documents); storage keys `myday_unsaved:<user>:<kind>:<id>`; `dcStorySave_` is new (one way to save a decision's story).
+- Rule: a new kind of long writing gets all three: `snPut_` before the save, `snOk_` when the database confirms, `snOffer_` when its page opens.
+
 ## BN-1 · The Bin: deleted things wait 30 days (7 Dec 2026)
 
 - Picked N2 from N1 undo for 10 seconds / N2 a bin emptied after 30 days / N3 a bin kept until emptied. (Step 3 of the audit, item C4.)
