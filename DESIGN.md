@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## CG-6 · Clean-up, stage 1: retired code deleted from why.html (7 Dec 2026)
+**The rule from now on: when a feature is retired, its code is deleted in the same build, not hidden.** Hidden code piles up, and it can be brought back by mistake (on 7 Dec a mock redrew Conversations from code that was still in the file). GitHub keeps every old version, so nothing deleted is lost.
+- Deleted: **Conversations** (the section, its Record pop-up, the days-since count), **Rising** (button, strip, marks, move-inward), **How often** (field, chips, the list of rhythms, the overdue sum), the flat Edit lists for Parts IV and VI, the old ring list that sat after a `return` in the index drawing code, the four lines switched off earlier in the day, and 19 pieces of code that nothing called (found by reading the program's structure, not by text search).
+- Styling removed with them: 61 rules that only styled those things.
+- **Data is untouched.** Saved conversations, rising dates and rhythms stay in the database. The pop-up no longer sends the rhythm column at all, so a saved value is never changed. Saved conversations still appear in Print and in the downloaded copy of a person's page.
+- The Inner Life page inside the file was not touched.
+- why.html: 2,215,545 → 2,181,288 characters (34 KB less). The gain is clarity, not speed.
+- Still to do: stage 2 (the four old buttons and their pop-up panels, old writing rooms, old add-lines, hidden bits on the name card) and stage 3 (styling, one room at a time, by hand).
+
 ## CG-5 · My Circle page: jump buttons in two rows, small ＋ Add on the road, more room (7 Dec 2026, picks J1 + G2, why.html)
 - **Jump buttons on a computer:** five or more sit in two even rows (6 = 3 + 3, 7 = 4 + 3, 5 = 3 + 2). Four or fewer stay on one row. The phone is unchanged.
 - **The road in Edit:** ＋ Add under Soon, Next and Someday is a small pill, the same as Parked.
