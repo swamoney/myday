@@ -549,6 +549,17 @@
   .bk-form label.mono { display:block; font-weight:600; font-size:.6rem; letter-spacing:.14em; color:#8189a0; margin:12px 0 6px; }
   .bk-form input[type=text], .bk-form textarea { width:100%; box-sizing:border-box; background:#f4f6fa; border:1px solid #e1e5ee; border-radius:10px; padding:11px 13px; font-size:1rem; color:#182233; font-family:var(--serif); }
   .bk-form textarea { resize:vertical; min-height:80px; }
+  /* ===== LE-1 (7 Dec 2026, E1 + C1): entries on the book, podcast and movie pages open in place, not as pop-ups ===== */
+  .bk-ov.pe-inl { position:static; inset:auto; z-index:auto; background:none; display:block; padding:0; overflow:visible; margin:10px 0 16px; width:100%; flex:0 0 100%; grid-column:1 / -1; text-align:left; box-sizing:border-box; }
+  .bk-ov.pe-inl.hidden { display:none; }
+  .bk-ov.pe-inl .bk-form { max-width:none; box-sizing:border-box; box-shadow:none; border:1.5px solid var(--bc, #3d5a78); background:color-mix(in srgb, var(--bc, #3d5a78) 6%, #fff); border-radius:14px; padding:16px 18px; }
+  .bk-ov.pe-inl .bk-form input[type=text], .bk-ov.pe-inl .bk-form textarea, .bk-ov.pe-inl .bk-form [contenteditable] { background:#fff; }
+  .bk-ov.pe-inl .bk-fh { font-size:1.1rem; }
+  .pe-hid, html body .bkp .bkfr .pe-hid.pe-hid.pe-hid { display:none !important; }
+  .pe-cap { box-sizing:border-box; width:100%; border:1.5px dashed var(--bc, #3d5a78); border-radius:9px; padding:7px 10px; font-family:var(--serif); font-size:.95rem; color:#182233; background:#fff; }
+  .bkp .mv-mos .t .pe-cap { position:absolute; left:8px; right:8px; bottom:8px; width:auto; z-index:3; }
+  .bkp .mv-mos .t.pe-capping .cpt, .bkp .mv-rc.pe-capping .rt { display:none; }
+  @media print { .bk-ov.pe-inl { display:none !important; } .pe-hid { display:revert !important; } }
   .bk-r2 { display:flex; gap:12px; align-items:flex-end; } .bk-r2 > div { flex:0 0 140px; } .bk-chk { display:flex; align-items:center; gap:8px; font-size:.9rem; color:#3D4866; padding-bottom:12px; cursor:pointer; }
   .bk-hint { font-size:.78rem; color:#8a97b3; margin-top:6px; }
   .bk-tp { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .bk-tp button { display:inline-flex; align-items:center; gap:6px; border:1px solid #e1e5ee; border-radius:999px; padding:5px 12px; font-size:.8rem; font-weight:600; color:#3D4866; background:#fff; cursor:pointer; } .bk-tp button i { width:7px; height:7px; border-radius:50%; background:#8a97b3; } .bk-tp button.on { border-color:#232f45; }
@@ -8754,12 +8765,12 @@ async function mvMediaPaint_(r, pg, editing) {
   const again = async () => { await mvMediaLoad_(id, true); mvMediaPaint_(r, pg, editing); };
   hlS.querySelectorAll('[data-hv]').forEach(t => t.addEventListener('click', ev => { if (ev.target.closest('.tools')) return; mvView_(M, +t.dataset.hv); }));
   hlS.querySelectorAll('[data-hx]').forEach(b => b.addEventListener('click', async () => { if (!confirm('Remove this from the highlights?')) return; await mvMediaDel_(M.hl[+b.dataset.hx]); again(); }));
-  hlS.querySelectorAll('[data-hc]').forEach(b => b.addEventListener('click', async () => { const x = M.hl[+b.dataset.hc], t = prompt('A few words under it:', x.caption || ''); if (t === null) return;
+  hlS.querySelectorAll('[data-hc]').forEach(b => b.addEventListener('click', async () => { const x = M.hl[+b.dataset.hc], tl = b.closest('.t'); tl.classList.add('pe-capping'); const t = await peCap_(tl, x.caption || '', 'A few words under it'); tl.classList.remove('pe-capping'); if (t === null || t.trim() === (x.caption || '')) return;   // LE-1 (C1)
     await supa.from('attachments').update({ caption: t.trim().slice(0, 200) }).eq('id', x.id).eq('user_id', userId); again(); }));
   hlS.querySelectorAll('[data-hf]').forEach(b => b.addEventListener('click', async () => { const L = M.hl.slice(), [x] = L.splice(+b.dataset.hf, 1); L.unshift(x);
     for (let i = 0; i < L.length; i++) await supa.from('attachments').update({ sort_order: i }).eq('id', L[i].id).eq('user_id', userId); again(); }));
   recS.querySelectorAll('[data-rx]').forEach(b => b.addEventListener('click', async () => { if (!confirm('Remove this recording?')) return; await mvMediaDel_(M.rec[+b.dataset.rx]); again(); }));
-  recS.querySelectorAll('[data-rc]').forEach(b => b.addEventListener('click', async () => { const x = M.rec[+b.dataset.rc], t = prompt('Name the recording:', x.caption || ''); if (t === null || !t.trim()) return;
+  recS.querySelectorAll('[data-rc]').forEach(b => b.addEventListener('click', async () => { const x = M.rec[+b.dataset.rc], rw = b.closest('.mv-rc'); rw.classList.add('pe-capping'); const t = await peCap_(rw.querySelector('.rm'), x.caption || '', 'Name the recording'); rw.classList.remove('pe-capping'); if (t === null || !t.trim() || t.trim() === (x.caption || '')) return;   // LE-1 (C1)
     await supa.from('attachments').update({ caption: t.trim().slice(0, 200) }).eq('id', x.id).eq('user_id', userId); again(); }));
   recS.querySelectorAll('.mv-rc').forEach(row => {
     const a = row.querySelector('audio'), pb = row.querySelector('.pb'), bar = row.querySelector('.bar'), fill = bar.querySelector('i'), du = row.querySelector('.du');
@@ -8926,6 +8937,62 @@ async function mbCovers_(list) {
 // MB-3: a book with an uploaded cover marks its card / page cover so mbCovers_ can fill it
 function mbCovCls_(r) { return mbHas_(r) && mbOf_(r).cover ? ' mb-cvr' : ''; }
 function mbCovData_(r) { return mbHas_(r) && mbOf_(r).cover ? ' data-cov="' + escHtml(mbOf_(r).cover) + '"' : ''; }
+
+/* ===== LE-1 (7 Dec 2026, E1 + C1): on a book, podcast or movie page an entry is written in place - a card opens where the line will sit.
+   The forms and their saving are the old ones, untouched; only where they show has changed. No place found = the old pop-up (safe fallback). ===== */
+let peAt_ = null, peUndo_ = null, peSnap_ = '', peDepth_ = 0;
+function peCard_() { return [el('bkItemOv'), el('bkHlOv')].find(o => o && o.isConnected && o.classList.contains('pe-inl') && !o.classList.contains('hidden')) || null; }
+function peVal_(c) { return [...c.querySelectorAll('input,textarea,[contenteditable="true"]')].map(x => x.type === 'checkbox' ? (x.checked ? 1 : 0) : x.isContentEditable ? x.textContent : x.value).join('\u0001'); }
+function peDirty_() { const c = peCard_(); return !!c && peVal_(c) !== peSnap_; }
+function peBtn_(c, save) { const A = [...c.querySelectorAll('.bk-acts button')]; return save ? A.find(b => b.classList.contains('sv')) : A.find(b => !b.classList.contains('sv') && !b.classList.contains('dl')); }
+function peStay_(c, msg) { toast(msg); try { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+function pePre_() { const c = peCard_(); if (c) c.classList.add('hidden'); if (peUndo_) peUndo_(); }
+function peMount_() {
+  const ov = [el('bkHlOv'), el('bkItemOv')].find(o => o && !o.classList.contains('hidden')); let at = peAt_; peAt_ = null;
+  const pg = el('frPage'); if (!ov || !pg || !at || !at.isConnected || !pg.contains(at)) return;
+  if (!at.offsetParent) { const k = at.dataset.new, th = k && pg.querySelector('.mb-thin[data-k="' + k + '"]'); if (!th || !th.offsetParent) return; at = th; }   // an empty part: the thin line stands in
+  const act = document.activeElement, hide = at;
+  ov.classList.add('pe-inl'); at.insertAdjacentElement('afterend', ov); hide.classList.add('pe-hid');
+  peUndo_ = () => { hide.classList.remove('pe-hid'); peUndo_ = null; };
+  const mo = new MutationObserver(() => { if (!ov.classList.contains('hidden')) return; mo.disconnect(); ov.classList.remove('pe-inl'); if (peUndo_) peUndo_(); document.body.appendChild(ov); });
+  mo.observe(ov, { attributes: true, attributeFilter: ['class'] });
+  if (act && ov.contains(act)) { try { act.focus({ preventScroll: true });
+    if (act.isContentEditable) { const rg = document.createRange(); rg.selectNodeContents(act); rg.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); }
+    else if (act.setSelectionRange && act.type !== 'checkbox') act.setSelectionRange(act.value.length, act.value.length); } catch (e) {} }
+  peSnap_ = peVal_(ov);
+  setTimeout(() => { try { const b = ov.getBoundingClientRect(); if (b.top < 70 || b.bottom > innerHeight - 10) ov.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 40);
+}
+(function () {
+  const wrap = f => function () { if (!peDepth_) pePre_(); peDepth_++; try { return f.apply(this, arguments); } finally { peDepth_--; if (!peDepth_) { try { peMount_(); } catch (e) {} } } };
+  bkItemOpen_ = wrap(bkItemOpen_); mvItemOpen_ = wrap(mvItemOpen_);
+})();
+document.addEventListener('click', e => {
+  const T = e.target; if (!T || !T.closest) return;
+  const t = T.closest('#frPage [data-new], #frPage [data-it], #frPage .mb-thin'), c = peCard_();
+  if (c && e.isTrusted && !c.contains(T)) {
+    if (t && peDirty_()) { e.preventDefault(); e.stopPropagation(); peStay_(c, 'Save or cancel this entry first'); return; }
+    if (T.closest('#frEdit, #frBack, .fr-nav') && peDirty_()) {   // Done / Back keep what was typed
+      const sv = peBtn_(c, true); if (sv) sv.click();
+      if (peCard_()) { e.preventDefault(); e.stopPropagation(); peStay_(peCard_(), 'Finish this entry first'); return; }
+    }
+  }
+  if (t) peAt_ = t;
+}, true);
+document.addEventListener('keydown', e => {   // Esc closes the card, never the whole page under it
+  if (e.key !== 'Escape') return; const c = peCard_(); if (!c) return;
+  e.stopPropagation(); if (peDirty_()) return; const no = peBtn_(c, false); if (no) no.click();
+}, true);
+function peCap_(host, val, ph) {   // C1: a caption or a recording's name is typed on the spot
+  return new Promise(res => {
+    const old = host.querySelector('.pe-cap'); if (old) old.remove();
+    const i = document.createElement('input'); i.type = 'text'; i.className = 'pe-cap'; i.maxLength = 200; i.value = val || ''; i.placeholder = ph;
+    host.appendChild(i); let done = false; const fin = v => { if (done) return; done = true; i.remove(); res(v); };
+    ['click', 'mousedown', 'pointerdown', 'touchstart'].forEach(n => i.addEventListener(n, ev => ev.stopPropagation()));
+    i.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); fin(i.value); } if (ev.key === 'Escape') { ev.preventDefault(); fin(null); } });
+    i.addEventListener('blur', () => fin(i.value));
+    i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {}
+  });
+}
 
 /* ---- the sheet: add (U-1 one book / U-2 several) and edit ---- */
 function mbSheet_(kick, title, body) {

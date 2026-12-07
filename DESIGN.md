@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## LE-1 · My Library: entries are written on the page, not in pop-ups (7 Dec 2026, picks E1 + C1, favourites.html)
+- On a book, podcast or movie page, ＋ Add or a tap on a line opens a writing card **in place**, where the line will sit. Covers: big idea / character, highlight, lived it (book); snip, takeaway, lived it (podcast); reason, dialogue, scene (movie).
+- The forms and their saving are the old ones, untouched. Only where they show changed (`peMount_` moves the form into the page; class `pe-inl`). If no place is found it falls back to the old pop-up.
+- One card at a time. With unsaved typing in a card, tapping another line is stopped ("Save or cancel this entry first"). Done and Back save the open card first, so typing is not lost.
+- Esc closes the card only, never the whole page; with unsaved typing Esc does nothing.
+- Movie page: a photo caption and a recording's name are typed on the spot (`peCap_`): Enter or tapping away saves, Esc cancels. The browser's own box is gone.
+- Left as pop-ups on purpose: "Delete this?" confirmations (a safety stop); the note on a line marked inside the book reader (it sits over the book's text); "Add a book / New podcast note / add a movie" on the index.
+
 ## SN-1 · The safety net: unsaved writing is kept on the device (7 Dec 2026)
 
 - Picked O2 from O1 a bar that stays / O2 the bar plus a copy kept on the device / O3 work fully offline. (Step 3 of the audit, item C2. This closes the audit.)
