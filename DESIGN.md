@@ -33,6 +33,20 @@ Written August 2026.
 
 
 
+## CG-10 · Clean-up, stage I1: the Inner Life page inside My Why (8 Dec 2026, why.html)
+Inner Life was merged into My Why (IW-1, 8 Nov). It still carried what it needed when it stood alone. Nothing on screen changes; before-and-after pictures of all five inner rooms (Diary, Life Timeline, Trips, Writings, Think it through) and of an open page of each kind, on desktop and phone, are the same. Only the inner page was touched; the rest of why.html is byte-for-byte as before.
+- **Its own app lock (PIN screen):** deleted. Its first line said "inside My Why, stop", so it never ran. My Why's lock covers the inner page.
+- **"If I'm standing alone" halves:** removed in the address reader, the leave-the-page link, the reload, the room-follows-address hook, the room bar and the glue. **The inner page now assumes it is inside My Why.** It cannot be lifted out and run as its own file again without putting these back.
+- **The room-bar code for My Why's own rooms:** this was a copy of My Why's menu code; the half that serves My Why's rooms could never run here.
+- **Five never-reached pieces of code** (`ilStampSvg_`, `tripCoChip_`, `chInk_`, `allTags`, `chShade`).
+- **The copied button-row helper (BT-1):** kept, trimmed. The audit had called it "likely dead"; reading it showed it places the add-button row in four inner rooms. Only its lines for My Why's rooms, the My Circle wrapper and the My Circle pencil styling were removed.
+- **Left on purpose, do not delete:**
+  - **The hidden room menu (`#m3nav`) and hidden tab row (`#seg`) of the inner page.** The bar you see at the top of every inner room is built by reading them.
+  - The inner page's sign-in card (shown only if the sign-in expires while it is open) and its own copies of shared helpers and styles (a page inside a page cannot borrow from the outer one).
+- **Not done:** the ~380 style rules flagged by the crude scan (unconfirmed, false alarms likely).
+- New test: before-and-after pictures and a click-through (bar tabs, back to My Why, Think it through, leaving links, open a page, write a page) for the inner rooms.
+- why.html: 2,099,491 → 2,083,882 characters (16 KB less; 132 KB less since the clean-up began).
+
 ## CG-9 · Clean-up, stage 5: small hidden pieces in the other rooms (7 Dec 2026, why.html)
 Nothing on screen changes; before-and-after pictures of all eight rooms and of a dream, decision, knot, pillar and place page are the same.
 - **Places:** the hidden add bar, city-chip row and count above the list (the list draws its own add button and city chips).

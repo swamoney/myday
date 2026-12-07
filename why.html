@@ -19962,13 +19962,11 @@ let notes = [];        // wip_notes
 let activeView = 'diary';   // DX-5: evenings open on the nightly door
 // IW-1 (8 Nov 2026): this page can also run inside My Why (why.html), sealed in a frame. There it has no address of
 // its own: what it should show comes from IW_PARAMS, and links that leave Inner Life are handed to My Why.
-const IW_EMBED = !!window.IW_EMBED;
-function iwQ_() { return IW_EMBED ? String(window.IW_PARAMS || '') : location.search; }
+function iwQ_() { return String(window.IW_PARAMS || ''); }
 function iwGoto_(url, replace) {
-  if (IW_EMBED && window.parent && window.parent.iwLeave_) { window.parent.iwLeave_(url); return; }
-  if (replace) location.replace(url); else location.href = url;
+  if (window.parent && window.parent.iwLeave_) window.parent.iwLeave_(url);   // CG-10: this page only ever runs inside My Why
 }
-function iwReload_() { if (IW_EMBED) window.parent.location.reload(); else window.location.reload(); }
+function iwReload_() { window.parent.location.reload(); }
 // M3 (3 Nov 2026): ?view=<room> lands on that room (the grouped nav links here from My Why)
 { const vq = new URLSearchParams(iwQ_()).get('view'); if (vq && ['diary','introspection','experience','trip','writing','wip'].includes(vq)) activeView = vq; }
 // LE-2 (Nov 2026): the old My Musings & Learnings room is retired - musings live in My Why's My Mantras & Musings.
@@ -20408,11 +20406,6 @@ async function deleteEntry() {
 }
 
 // ===== RENDER: cards =====
-function allTags() {
-  const set = new Set();
-  rows.forEach(r => (r.tags || []).forEach(t => set.add(t)));
-  return Array.from(set).sort((a, b) => a.localeCompare(b));
-}
 function favFirst(list) {
   // Favourites float to the top; original (newest-first) order is kept within
   // each group, so starring never loses your chronology.
@@ -20462,7 +20455,6 @@ function renderSeg() {
 // (Restored 26 Aug: a window-cut in the DX round silently swallowed this
 // const; the timeline tab died with a TL_SHADES ReferenceError.)
 const TL_SHADES = ['#3E5C76', '#A4553F', '#5F7355', '#B08A3E', '#6D4E66'];
-function chShade(i) { return TL_SHADES[i % TL_SHADES.length]; }
 // PT (4 Nov 2026): a chapter wears the colour of the decade it began in, from My Trips' postcard inks -
 // 1990s teal, 2000s moss, 2010s indigo, 2020s terracotta, then ochre, aubergine, and round again. No years: slate.
 function chDecShade_(r) {
@@ -20489,7 +20481,6 @@ async function saveChInk_(id, k) {
     if (have) await supa.from('user_prefs').update({ prefs, updated_at: stamp }).eq('user_id', userId);
     else await supa.from('user_prefs').insert({ user_id: userId, prefs, updated_at: stamp }); } catch (e) {}
 }
-function chInk_(r) { const chs = rows.filter(x => displayKind(x.kind) === 'experience').sort(chapterSort); const i = Math.max(0, chs.findIndex(x => x.id === r.id)); return chK_(r, i); }
 // NC-1: the pop-up itself - built once, reused
 let ncS_ = { k: 0, og: false, n: 1 };
 function ncPaint_() {
@@ -20728,11 +20719,6 @@ function ageLabel(r) {
   return a2 === a1 ? 'AGE ' + a1 : 'AGE ' + a1 + '\u2013' + a2;
 }
 // TL-2 (4 Nov 2026, L1b): one summary line, then every chapter as a full card, oldest first.
-function ilStampSvg_(l1, l2, ink, small) {
-  const t = (y, txt, sz) => '<text x="60" y="' + y + '" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="' + sz + '" font-weight="700" letter-spacing="' + (sz >= 11 ? 2 : 1.5) + '" fill="' + ink + '" opacity="0.92">' + txt + '</text>';
-  return '<svg viewBox="0 0 120 70" aria-hidden="true"><rect x="4" y="4" width="112" height="62" rx="4" fill="none" stroke="' + ink + '" stroke-width="3.5" stroke-dasharray="60 2 40 3 80 2" opacity="0.9"/>' +
-    '<rect x="10" y="10" width="100" height="50" rx="2" fill="none" stroke="' + ink + '" stroke-width="1.2" opacity="0.85"/>' + t(34, l1, 11) + t(50, l2, small ? 9 : 11) + '</svg>';
-}
 // Q2 (4 Nov 2026): a chapter's postage stamp - how many years, and the years themselves in handwriting
 function chPost_(r, sh) {
   const nowY = new Date().getFullYear(), live = r.years_from && !r.years_to;
@@ -20944,11 +20930,6 @@ function tripCoStamp_(r, cls) {
   const c = r.company;
   if (!c || !TRIP_COMPANY[c]) return '';
   return '<span class="tp-cost' + (cls || '') + '" style="--c:' + TRIP_COMPANY_INK[c] + ';">' + TRIP_COMPANY[c] + '</span>';
-}
-function tripCoChip_(r, mono) {
-  const c = r.company;
-  if (!c || !TRIP_COMPANY[c]) return '';
-  return '<span class="tp-co" style="background:' + TRIP_COMPANY_INK[c] + ';">' + TRIP_COMPANY[c] + '</span>';
 }
 const TRIP_KINDS = { sights:'SIGHTS', food:'FOOD', stay:'STAY', travel:'TRAVEL', other:'OTHER' };
 const TRIP_KIND_INK = { sights:'#2F6B8A', food:'#A4553F', stay:'#6D4E66', travel:'#5F7355', other:'#6a7690' };
@@ -21518,7 +21499,7 @@ function wrPageClear_() {
 
 function render() {
   if (typeof tkBkSync_ === 'function') tkBkSync_();
-  if (IW_EMBED) { try { window.parent.iwHere_ && window.parent.iwHere_(activeView); } catch (e) {} }   // IW-S5: My Why's address follows the room
+  try { window.parent.iwHere_ && window.parent.iwHere_(activeView); } catch (e) {}   // IW-S5: My Why's address follows the room
   document.body.classList.toggle('av-trip', activeView === 'trip' || activeView === 'experience');
   document.body.classList.toggle('av-dy', activeView === 'diary');   // NS-2: no search row in My Diary
   document.body.classList.toggle('av-wr', activeView === 'writing');   // WR-2: nor in My Writings
@@ -22977,136 +22958,12 @@ document.addEventListener('keydown', e => {
 
 boot();
 <@/script>
-<@!-- App lock (PIN) — unlock once per app session, covers all pages; + sign-out-all -->
-<@script>
-(function(){ if (window.IW_EMBED) return;   // IW-1: inside My Why, My Why's lock covers this frame
-  'use strict';
-  if (window.__applockLoaded) return; window.__applockLoaded = true;
-  var LS_PIN='applock.pin.v1', LS_SALT='applock.salt.v1', LS_IDLE='applock.idlemin.v1';
-  var SS_UNLOCKED='applock.unlocked', GRACE_MS=60000;
-  function idleMin(){ var v=parseInt(localStorage.getItem(LS_IDLE)||'5',10); return isNaN(v)?5:v; }
-  function pinSet(){ return !!localStorage.getItem(LS_PIN); }
-  function hasSession(){
-    try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)){ var v=localStorage.getItem(k)||''; if(v.indexOf('access_token')>=0) return true; } } }catch(e){}
-    return false;
-  }
-  function clearSession(){ try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)) localStorage.removeItem(k); } }catch(e){} }
-  function markUnlocked(){ try{ sessionStorage.setItem(SS_UNLOCKED,'1'); }catch(e){} }
-  function markLocked(){ try{ sessionStorage.removeItem(SS_UNLOCKED); }catch(e){} }
-  function unlockedThisSession(){ try{ return sessionStorage.getItem(SS_UNLOCKED)==='1'; }catch(e){ return false; } }
-  function getSalt(){ var s=localStorage.getItem(LS_SALT); if(!s){ var a=crypto.getRandomValues(new Uint8Array(16)); s=Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join(''); localStorage.setItem(LS_SALT,s);} return s; }
-  async function hashPin(pin){ var enc=new TextEncoder().encode(getSalt()+':'+pin); var buf=await crypto.subtle.digest('SHA-256',enc); return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join(''); }
-
-  var css=""
-    +".al-fab{position:fixed;left:14px;bottom:14px;z-index:2147483000;width:42px;height:42px;border-radius:50%;background:#1c2f5e;color:#fff;border:none;display:none;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(20,30,60,.3);cursor:pointer;}"
-    +".al-fab svg{width:19px;height:19px;}"
-    +".al-ov{position:fixed;inset:0;z-index:2147483600;background:linear-gradient(160deg,#f6f0e4,#e8dcc9);display:none;align-items:center;justify-content:center;flex-direction:column;font-family:'IBM Plex Sans',system-ui,sans-serif;padding:20px;}"
-    +".al-ov.show{display:flex;}"
-    +".al-ring{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffdd6e,#f4c430 62%,#d9a922);display:flex;align-items:center;justify-content:center;margin-bottom:18px;box-shadow:0 6px 16px rgba(180,140,40,.35);}"
-    +".al-ring svg{width:30px;height:30px;color:#4a3410;}"
-    +".al-t{font-family:'Fraunces',Georgia,serif;font-size:1.25rem;font-weight:600;color:#182233;margin-bottom:4px;}"
-    +".al-s{font-size:0.7812rem;color:#6a7690;margin-bottom:16px;}"
-    +".al-in{font-size:1.375rem;letter-spacing:8px;text-align:center;width:190px;max-width:70vw;padding:12px;border:1px solid #d8c7b0;border-radius:12px;background:#fff;color:#182233;outline:none;}"
-    +".al-in:focus{border-color:#c9a94a;}"
-    +".al-err{color:#a8443e;font-size:0.75rem;height:16px;margin-top:8px;}"
-    +".al-go{margin-top:12px;background:#1c2f5e;color:#fff;border:none;border-radius:10px;padding:11px 26px;font-size:0.875rem;font-weight:600;cursor:pointer;}"
-    +".al-forgot{margin-top:16px;background:none;border:none;color:#8a7f6a;font-size:0.7188rem;text-decoration:underline;cursor:pointer;}"
-    +".al-panel{position:fixed;inset:0;z-index:2147483500;background:rgba(15,25,45,.45);display:none;align-items:center;justify-content:center;font-family:'IBM Plex Sans',system-ui,sans-serif;padding:20px;}"
-    +".al-panel.show{display:flex;}"
-    +".al-box{background:#fff;border-radius:16px;padding:20px;width:300px;max-width:92vw;box-shadow:0 20px 50px rgba(0,0,0,.3);}"
-    +".al-box h3{font-family:'Fraunces',Georgia,serif;font-size:1.0625rem;margin:0 0 6px;color:#182233;}"
-    +".al-box label{display:block;font-size:0.6875rem;color:#6a7690;margin:12px 0 4px;font-weight:600;}"
-    +".al-box input,.al-box select{width:100%;padding:9px 10px;border:1px solid #dce3ee;border-radius:9px;font-size:0.875rem;box-sizing:border-box;}"
-    +".al-row{display:flex;gap:8px;margin-top:16px;}"
-    +".al-row button{flex:1;border:none;border-radius:9px;padding:10px;font-size:0.8125rem;font-weight:600;cursor:pointer;}"
-    +".al-save{background:#1c2f5e;color:#fff;}.al-cancel{background:#eef1f6;color:#3a4560;}"
-    +".al-danger{width:100%;margin-top:10px;background:#fff;border:1px solid #e3bfc8;color:#a8443e;border-radius:9px;padding:10px;font-size:0.8125rem;font-weight:600;cursor:pointer;}"
-    +".al-note{font-size:0.6562rem;color:#8a94a8;margin-top:10px;line-height:1.45;}";
-  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
-
-  var LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
-
-  var fab=document.createElement('button'); fab.className='al-fab'; fab.innerHTML=LOCK; fab.title='App lock'; document.body.appendChild(fab);
-
-  var ov=document.createElement('div'); ov.className='al-ov';
-  ov.innerHTML='<div class="al-ring">'+LOCK+'</div><div class="al-t">Locked</div><div class="al-s">Enter your PIN to continue</div>'
-    +'<input class="al-in" id="alIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off">'
-    +'<div class="al-err" id="alErr"></div>'
-    +'<button class="al-go" id="alGo">Unlock</button>'
-    +'<button class="al-forgot" id="alForgot">Forgot PIN? Sign out</button>';
-  document.body.appendChild(ov);
-  var input=ov.querySelector('#alIn'), errEl=ov.querySelector('#alErr');
-
-  var panel=document.createElement('div'); panel.className='al-panel'; document.body.appendChild(panel);
-
-  function showErr(m){ errEl.textContent=m||''; }
-  function lock(){ if(!pinSet())return; markLocked(); ov.classList.add('show'); document.body.style.overflow='hidden'; input.value=''; showErr(''); setTimeout(function(){try{input.focus();}catch(e){}},60); }
-  function unlock(){ markUnlocked(); ov.classList.remove('show'); document.body.style.overflow=''; }
-  async function tryUnlock(){ if(!input.value)return; var h=await hashPin(input.value); if(h===localStorage.getItem(LS_PIN)){ unlock(); resetIdle(); } else { showErr('Wrong PIN'); input.value=''; try{input.focus();}catch(e){} } }
-  ov.querySelector('#alGo').addEventListener('click', tryUnlock);
-  input.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tryUnlock(); } });
-  input.addEventListener('input',function(){ showErr(''); });
-  ov.querySelector('#alForgot').addEventListener('click', async function(){
-    if(!confirm('This signs you out on this device so you can log back in with your account password. Continue?'))return;
-    localStorage.removeItem(LS_PIN); markLocked();
-    try{ if(window.__supa) await window.__supa.auth.signOut({scope:'local'}); }catch(e){}
-    clearSession(); location.reload();
-  });
-
-  var idleT;
-  function resetIdle(){ clearTimeout(idleT); var m=idleMin(); if(m>0 && pinSet() && hasSession()){ idleT=setTimeout(function(){ if(!ov.classList.contains('show')) lock(); }, m*60000); } }
-  ['mousemove','keydown','touchstart','click','scroll'].forEach(function(ev){ document.addEventListener(ev,function(){ if(!ov.classList.contains('show')) resetIdle(); },{passive:true}); });
-  var hiddenAt=0;
-  document.addEventListener('visibilitychange',function(){
-    if(document.visibilityState==='hidden'){ hiddenAt=Date.now(); }
-    else if(document.visibilityState==='visible'){ if(pinSet() && hasSession() && (Date.now()-hiddenAt)>GRACE_MS && !ov.classList.contains('show')) lock(); }
-  });
-
-  function openPanel(){
-    var set=pinSet();
-    panel.innerHTML='<div class="al-box"><h3>App lock</h3>'
-      +'<div class="al-note" style="margin-top:0">A PIN keeps casual snoopers out. You unlock once per app open; moving between sections won&rsquo;t re-prompt. Use &ldquo;Sign out all devices&rdquo; if a device is lost.</div>'
-      +'<label>'+(set?'Change PIN (blank = keep current)':'Set a PIN (4+ digits)')+'</label>'
-      +'<input id="alNew" type="password" inputmode="numeric" maxlength="12" placeholder="New PIN">'
-      +'<input id="alNew2" type="password" inputmode="numeric" maxlength="12" placeholder="Confirm PIN" style="margin-top:8px;">'
-      +'<label>Auto-lock after</label><select id="alIdle"><option value="0">Off</option><option value="1">1 min</option><option value="3">3 min</option><option value="5">5 min</option><option value="15">15 min</option></select>'
-      +'<div class="al-err" id="alPErr" style="height:auto;margin-top:6px;"></div>'
-      +'<div class="al-row"><button class="al-cancel" id="alCancel">Close</button><button class="al-save" id="alSave">Save</button></div>'
-      +(set?'<button class="al-danger" id="alRemove">Remove PIN</button>':'')
-      +'<button class="al-danger" id="alSignoutAll">Sign out all devices</button>'
-      +'</div>';
-    panel.classList.add('show');
-    panel.querySelector('#alIdle').value=String(idleMin());
-    panel.querySelector('#alCancel').onclick=function(){ panel.classList.remove('show'); };
-    panel.querySelector('#alSave').onclick=async function(){
-      var n=panel.querySelector('#alNew').value, n2=panel.querySelector('#alNew2').value, pe=panel.querySelector('#alPErr');
-      localStorage.setItem(LS_IDLE, panel.querySelector('#alIdle').value);
-      if(!n && set){ panel.classList.remove('show'); resetIdle(); return; }
-      if(!/^[0-9]{4,}$/.test(n)){ pe.textContent='PIN must be at least 4 digits.'; return; }
-      if(n!==n2){ pe.textContent='PINs do not match.'; return; }
-      localStorage.setItem(LS_PIN, await hashPin(n)); markUnlocked();
-      panel.classList.remove('show'); resetIdle(); fab.style.display='flex';
-    };
-    var rm=panel.querySelector('#alRemove'); if(rm) rm.onclick=function(){ if(confirm('Remove the PIN lock?')){ localStorage.removeItem(LS_PIN); markLocked(); panel.classList.remove('show'); } };
-    panel.querySelector('#alSignoutAll').onclick=async function(){
-      if(!confirm('Sign out MyDay on ALL your devices? Other devices will need to log in again.'))return;
-      try{ if(window.__supa) await window.__supa.auth.signOut({scope:'global'}); }catch(e){}
-      clearSession(); location.reload();
-    };
-  }
-  fab.addEventListener('click', openPanel);
-
-  if(hasSession()) fab.style.display='flex';
-  if(pinSet() && hasSession() && !unlockedThisSession()) lock();
-  resetIdle();
-})();
-<@/script>
 <@script>
 /* M3 (3 Nov 2026): the grouped room nav. Rooms in this file click the old tab row (kept, hidden); its .on drives ours. */
 (function () {
   const nav = document.getElementById('m3nav'); if (!nav) return;
-  const here = nav.dataset.here, attr = here === 'why' ? 'sec' : 'view';
-  const orig = document.getElementById(here === 'why' ? 'whySeg' : 'seg'); if (!orig) return;
+  const here = nav.dataset.here, attr = 'view';
+  const orig = document.getElementById('seg'); if (!orig) return;
   const sync = () => {
     const on = orig.querySelector(':scope > span.on'), k = on ? on.dataset[attr] : null;
     nav.querySelectorAll('[data-m3]').forEach(a => a.classList.toggle('on', a.dataset.f === here && a.dataset.k === k));
@@ -23120,17 +22977,17 @@ boot();
   }));
   // RP-3 (19 Nov 2026): every room is its own page - a bar on top (← MY WHY, the group, its three rooms as tabs, the Whiteboard note);
   // My Why itself is just the header and the grid. Inner Life rooms (in the frame) always show the bar.
-  const R = document.documentElement, inner = here === 'inner';
-  const host = inner ? document.querySelector('.lib-shell') : nav.parentElement;
+  const R = document.documentElement;
+  const host = document.querySelector('.lib-shell');
   const wbEl = nav.querySelector('.m3wb');
   const rbar = document.createElement('div'); rbar.className = 'rp-bar';
   rbar.innerHTML = '<div class="rp-top"><button type="button" class="rp-bk">&larr; MY WHY</button><span class="rp-gn"></span><button type="button" class="rp-wb">' + (wbEl ? wbEl.innerHTML : 'Think it through') + '</button></div><div class="rp-tabs"></div><div class="rp-dots" aria-label="My why pillars"></div>';
   if (host) host.insertBefore(rbar, host.firstChild);
   // P-B (19 Nov 2026): the why-pillar dots ride in the bar of every room - a copy of My Why's own row (#pchips), kept in step
-  const dotsSrc = () => { try { return (inner ? parent.document : document).getElementById('pchips'); } catch (x) { return null; } };
+  const dotsSrc = () => { try { return parent.document.getElementById('pchips'); } catch (x) { return null; } };
   const rpDots = () => { const s = dotsSrc(), d = rbar.querySelector('.rp-dots'); if (s && d) d.innerHTML = s.innerHTML; };
   rpDots(); { const s0 = dotsSrc(); if (s0) new MutationObserver(rpDots).observe(s0, { childList: true, subtree: true }); }
-  if (inner) document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; try { const w = parent.document.getElementById('roadmapWin'); if (w && w.classList.contains('show')) parent.closeRoadmap(); } catch (x) {} });   // Esc in the frame closes the roadmap too
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; try { const w = parent.document.getElementById('roadmapWin'); if (w && w.classList.contains('show')) parent.closeRoadmap(); } catch (x) {} });   // Esc in the frame closes the roadmap too
   const rpPaint = k => {
     const a = nav.querySelector('.m3c[data-k="' + k + '"]'), g = a && a.closest('.m3g');
     rbar.querySelector('.rp-gn').textContent = g ? g.querySelector('.gt').textContent : (k === 'wip' ? 'Think it through' : '');
@@ -23138,36 +22995,13 @@ boot();
     rbar.querySelector('.rp-wb').hidden = k === 'wip';
   };
   rbar.addEventListener('click', e => {
-    const rd = e.target.closest('[data-roadmap]'); if (rd) { try { (inner ? parent : window).openRoadmap(rd.dataset.roadmap); } catch (x) {} return; }
+    const rd = e.target.closest('[data-roadmap]'); if (rd) { try { parent.openRoadmap(rd.dataset.roadmap); } catch (x) {} return; }
     const t = e.target.closest('[data-rk]'); if (t) { if (!t.classList.contains('on')) { const a = nav.querySelector('.m3c[data-k="' + t.dataset.rk + '"]'); if (a) a.click(); } return; }
     if (e.target.closest('.rp-wb')) { if (wbEl) wbEl.click(); return; }
-    if (e.target.closest('.rp-bk')) { if (typeof tkBack_ === 'function' && tkBack_()) return; if (inner) { try { parent.iwHome_(); } catch (x) {} } else window.rpHome_(); }
+    if (e.target.closest('.rp-bk')) { if (typeof tkBack_ === 'function' && tkBack_()) return; try { parent.iwHome_(); } catch (x) {} }
   });
-  if (inner) {
-    if (window.IW_EMBED) { R.classList.add('rp-in'); new MutationObserver(() => { const on = orig.querySelector(':scope > span.on'); if (on) rpPaint(on.dataset.view); }).observe(orig, { subtree: true, attributes: true, attributeFilter: ['class'] });
-      const on0 = orig.querySelector(':scope > span.on'); if (on0) rpPaint(on0.dataset.view); }
-  } else {
-    let pop = false;
-    const room = k => { R.classList.add('rp-in'); R.classList.remove('rp-home'); rpPaint(k); };
-    window.rpShowHome_ = () => { R.classList.remove('rp-in'); R.classList.add('rp-home'); window.scrollTo(0, 0); };
-    // showSection calls this: entering a room pushes one step (so Back returns to the grid); a tab between sister rooms replaces it
-    window.rpEnsure_ = k => {
-      const st = history.state, wasIn = R.classList.contains('rp-in');
-      if (!pop && !(st && st.rp === k)) {
-        try { if (wasIn && st && st.rp) history.replaceState({ rp: k, land: st.land }, '', '?sec=' + k); else history.pushState({ rp: k }, '', '?sec=' + k); } catch (x) {}
-      }
-      room(k); if (!wasIn) { window.scrollTo(0, 0); setTimeout(() => window.scrollTo(0, 0), 60); }   // a new page starts at its top
-    };
-    window.rpHome_ = () => { const st = history.state; if (st && st.rp && !st.land) { history.back(); return; } try { history.replaceState(null, '', location.pathname); } catch (x) {} window.rpShowHome_(); };
-    window.addEventListener('popstate', () => {
-      const st = history.state; if (st && st.iw !== undefined) return;
-      if (window.__rpWantHome) { window.__rpWantHome = false; if (st && st.rp) { window.rpHome_(); return; } }
-      if (st && st.rp) { pop = true; try { showSection(st.rp); } finally { pop = false; } } else window.rpShowHome_();
-    });
-    const q = new URLSearchParams(location.search).get('sec'), k0 = q === 'bucket' ? 'dreams' : q;
-    if (k0 && nav.querySelector('.m3c[data-f="why"][data-k="' + k0 + '"]')) { try { history.replaceState({ rp: k0, land: 1 }, '', location.href); } catch (x) {} room(k0); }
-    else window.rpShowHome_();
-  }
+  R.classList.add('rp-in'); new MutationObserver(() => { const on = orig.querySelector(':scope > span.on'); if (on) rpPaint(on.dataset.view); }).observe(orig, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      const on0 = orig.querySelector(':scope > span.on'); if (on0) rpPaint(on0.dataset.view);
   new MutationObserver(sync).observe(orig, { subtree: true, attributes: true, attributeFilter: ['class'] });
   sync();
 })();
@@ -23175,7 +23009,7 @@ boot();
 <@script>
 /* IW-1 (8 Nov 2026): inside My Why. My Why asks for a room or a page with iwGo_('?view=..' | '?open=..');
    any link that leaves Inner Life is handed to My Why, so nothing ever loads inside the frame. */
-if (IW_EMBED) {
+{
   window.iwGo_ = function (qs) {
     window.IW_PARAMS = qs || '';
     const p = new URLSearchParams(window.IW_PARAMS), v = p.get('view'), o = p.get('open');
@@ -23209,8 +23043,7 @@ if (IW_EMBED) {
 <@script>
 /* BT-1 (2 Dec 2026): in every Why section the add button row (and its search / Edit) sits just under the heading - under the stats line where there is one - right-aligned, like Mantras & Musings. Renders build the row at the top; this moves it into place each time. */
 (function(){
-  const P = [['.px-tools','#duHead',null],['.pr-tb','#prHead',null],['.dc-toolrow','#bkHead,#dcHead',null],['#mxTools','#mnHead','#mxStats'],
-    ['#ciTools','.ci-head','.ci-sum'],['.tr-tools','.tr-head','.tr-sum'],['.ex-tools','.ex-head','.ex-sum'],['.lt-tools','.lt-head','.lt-sum'],
+  const P = [['.tr-tools','.tr-head','.tr-sum'],['.lt-tools','.lt-head','.lt-sum'],
     ['.dy4-tools','.dy4-hd','.dy4-sum'],['.wr2-tools','.wr2-hd','.wr2-sum']];
   const vis = e => e && e.offsetParent !== null;
   function place(){
@@ -23227,19 +23060,11 @@ if (IW_EMBED) {
   let q = 0; const go = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; place(); }); };
   new MutationObserver(go).observe(document.documentElement, { childList:true, subtree:true });
   document.addEventListener('DOMContentLoaded', place); go();
-  // My Circle: its list re-renders, so park the tool row back outside before each render
-  if (typeof renderCircle === 'function') { const rc = renderCircle; renderCircle = function () { const t = document.getElementById('ciTools'), l = document.getElementById('circleList'); if (t && l && l.contains(t)) l.before(t); const r = rc.apply(this, arguments); place(); return r; }; }
 })();
 <@/script>
 <@style>
   /* BT-1 */
   .bt1-row { display:flex !important; justify-content:flex-end !important; align-items:center; position:relative !important; top:auto !important; right:auto !important; left:auto !important; transform:none !important; margin:12px 0 18px !important; z-index:3; flex-wrap:wrap; }
-  /* CE-2 (2 Dec 2026): My Circle's Edit is a small pale pencil in a faint circle; navy with a tick while editing. On phone the search stays on the same row, before it. */
-  #ciEditBtn { width:30px; height:30px; padding:0 !important; justify-content:center; border-radius:50% !important; border:1px solid #e1e6ee !important; background:rgba(255,255,255,.6) !important; color:#8a94a8 !important; }
-  #ciEditBtn span { display:none; }
-  #ciEditBtn:hover { color:#1d2b4a !important; border-color:#c9d1e0 !important; }
-  body.editing #ciEditBtn { background:#16264d !important; border-color:#16264d !important; color:#fff !important; }
-  @media (max-width:640px) { #ciTools { flex-wrap:nowrap !important; gap:10px !important; } #ciTools .dc-search { order:0 !important; flex:1 1 auto !important; min-width:0 !important; margin-right:0 !important; } }
 <@/style>
 </body>
 </html>
