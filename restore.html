@@ -91,10 +91,22 @@
     <button class="btn pri" id="restoreBtn" type="button">Restore everything</button>
     <div class="log hidden" id="log"></div>
   </div>
+
+  <!-- ============ PHOTOS (AUD-3, 7 Dec 2026) ============ -->
+  <div class="card hidden" id="photoCard">
+    <div class="k">Step 4 · Put the photos back</div>
+    <div class="meta">The backup above holds the words and each photo's record. The photo files themselves are in the
+      <b>album zip</b> (Hub: Download album). Skip this step if the photos were never lost.</div>
+    <div class="drop" id="pdrop">Tap here and pick your <b>myday-album-….zip</b> file</div>
+    <input type="file" id="pInput" accept=".zip,application/zip" class="hidden">
+    <div class="log hidden" id="plog"></div>
+  </div>
 </div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase || document.write('<script src="lib/supabase.min.js"><\/script>');</script>   <!-- AUD-3 (C5): the copy in this folder, if the outside one cannot be reached -->
+<script src="lib/jszip.min.js"></script>
 <script>
 if (!window.MYDAY_CONFIG || !window.MYDAY_CONFIG.SUPABASE_URL) {
   document.body.innerHTML = '<div style="padding:30px;font-family:system-ui;color:#8A1F1A;text-align:center;"><h2>Configuration error</h2><p>config.js is missing or didn\'t load. Upload it next to this page.</p></div>';
@@ -116,6 +128,7 @@ const TABLES = [
   { name: 'why_mantras',   label: 'My Why — mantras & musings', key: 'id' },
   { name: 'why_circle',    label: 'My Circle',                  key: 'id' },
   { name: 'why_priority',  label: 'My Priority',                key: 'id' },
+  { name: 'bucket_items',  label: 'My Why — bucket list & dreams', key: 'id' },   // AUD-3 (A3, 7 Dec 2026): was in every backup, missing here
   { name: 'why_places',    label: 'My Explore List',            key: 'id' },
   { name: 'why_place_visits', label: 'My Explore List — visits', key: 'id' },   // AUD-1 (10 Nov 2026)
   { name: 'wealth_holdings',  label: 'My Wealth — holdings',    key: 'id' },
@@ -211,6 +224,9 @@ el('restoreBtn').addEventListener('click', async () => {
       if ('uber' in r) { r = Object.assign({}, r); r.daily_transport = r.daily_transport != null ? r.daily_transport : r.uber; delete r.uber; }
       return r;
     });
+    // AUD-3 (A3): a photo's place in the cellar starts with the account's id. Restoring into a NEW account, the records are
+    // re-pointed to this account's folder, where step 4 will put the files.
+    if (t.name === 'attachments') mine = mine.map(r => Object.assign({}, r, { path: rePath_(r.path), thumb_path: rePath_(r.thumb_path) }));
     let ok = 0, bad = 0;
     for (let i = 0; i < mine.length; i += 100) {
       const chunk = mine.slice(i, i + 100);
@@ -219,8 +235,13 @@ el('restoreBtn').addEventListener('click', async () => {
         if (error) throw error;
         ok += chunk.length;
       } catch (e) {
-        bad += chunk.length;
-        log('  problem in ' + t.label + ': ' + String(e.message || e), 'bad');
+        // AUD-3 (A3): one bad row no longer sinks the other 99 - the chunk is retried a row at a time
+        let first = '';
+        for (const row of chunk) {
+          try { const { error } = await supa.from(t.name).upsert([row], { onConflict: t.key }); if (error) throw error; ok++; }
+          catch (e2) { bad++; if (!first) first = String(e2.message || e2); }
+        }
+        if (first) log('  problem in ' + t.label + ': ' + first, 'bad');
       }
     }
     totalOk += ok; totalBad += bad;
@@ -231,6 +252,58 @@ el('restoreBtn').addEventListener('click', async () => {
   else log('Finished with problems: ' + totalOk + ' restored, ' + totalBad + ' failed. The messages above say which room. Usually this means myday_setup.sql was not run first — run it, then press Restore again (already-restored rows are safely skipped over).', 'bad');
   el('restoreBtn').textContent = 'Restore again (safe)';
   el('restoreBtn').disabled = false;
+  el('photoCard').classList.remove('hidden');
+});
+
+// ---------- AUD-3 (A3, 7 Dec 2026): photos ----------
+// The words backup holds each photo's RECORD; the files ride the album zip (Hub: Download album). This step puts the files back
+// in the cellar, each at the place its record points to. Safe to run twice: a file already there is left alone.
+const BUCKET = 'myday-album';
+const UUID_ = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function rePath_(p) {
+  p = String(p || ''); if (!p || !userId) return p;
+  const i = p.indexOf('/'); if (i < 0) return p;
+  return UUID_.test(p.slice(0, i)) && p.slice(0, i) !== userId ? userId + p.slice(i) : p;
+}
+function plog(msg, cls) {
+  const L = el('plog'); L.classList.remove('hidden');
+  L.innerHTML += (cls ? '<span class="' + cls + '">' : '') + msg + (cls ? '</span>' : '') + '\n';
+  L.scrollTop = L.scrollHeight;
+}
+el('pdrop').addEventListener('click', () => el('pInput').click());
+el('pInput').addEventListener('change', async () => {
+  const f = el('pInput').files[0]; if (!f || !userId) return;
+  if (!window.JSZip) { plog('The zip reader did not load (lib/jszip.min.js). Upload it next to this page.', 'bad'); return; }
+  let zip, man;
+  try { zip = await JSZip.loadAsync(f); man = JSON.parse(await zip.file('manifest.json').async('string')); if (!man || man.kind !== 'album' || !Array.isArray(man.items)) throw new Error('x'); }
+  catch (e) { plog('This does not look like a MyDay album zip (myday-album-….zip).', 'bad'); return; }
+  const items = man.items.filter(x => x.kind === 'photo' && x.path && x.file && zip.file(x.file));
+  plog('Album of ' + String(man.exported || '').slice(0, 10) + ': ' + items.length + ' photo files to put back.');
+  let ok = 0, there = 0, bad = 0, first = '';
+  const put = async (path, blob) => {
+    const up = await supa.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || 'image/webp' });
+    if (!up.error) return 'ok';
+    if (/exist|duplicate/i.test(String(up.error.message || '')) || String(up.error.statusCode || '') === '409') return 'there';
+    throw up.error;
+  };
+  for (let i = 0; i < items.length; i++) {
+    const x = items[i];
+    try {
+      const raw = await zip.file(x.file).async('blob');
+      const ext = (x.file.split('.').pop() || 'webp').toLowerCase();
+      const blob = new Blob([raw], { type: ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'png' ? 'image/png' : 'image/webp' });
+      const a = await put(rePath_(x.path), blob);
+      // the album zip keeps the full picture only; the small preview is put back as a copy of it
+      if (x.thumb_path && x.thumb_path !== x.path) await put(rePath_(x.thumb_path), blob);
+      if (a === 'ok') ok++; else there++;
+    } catch (e) { bad++; if (!first) first = String(e.message || e); }
+    if ((i + 1) % 20 === 0 || i === items.length - 1) el('pdrop').textContent = 'Putting photos back… ' + (i + 1) + ' of ' + items.length;
+  }
+  if (first) plog('  first problem: ' + first, 'bad');
+  plog(ok + ' put back, ' + there + ' were already there' + (bad ? ', ' + bad + ' failed' : '') + '.', bad ? 'bad' : 'ok');
+  if (bad) plog('If every photo failed, the photo cellar ("' + BUCKET + '" under Storage in Supabase) or its rules are missing in this project.', 'bad');
+  el('pdrop').textContent = 'Done — choose the zip again to retry (safe)';
+  el('pInput').value = '';
 });
 </script>
 </body>

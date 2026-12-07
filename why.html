@@ -6466,8 +6466,8 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
 
 <script>window.__whyLand = new URLSearchParams(location.search).get('sec');   /* LF-1 (3 Dec 2026): the room you LANDED on, read before any room writes its own ?sec= into the address */</script>
 <script src="config.js?v=20260802b"></script>
-<script src="note-editor.js?v=20261110a"></script>
-<script src="attachments.js?v=20261107a"></script>
+<script src="note-editor.js?v=20261207a"></script>
+<script src="attachments.js?v=20261207a"></script>
 <script src="stickies.js?v=20260904a"></script>
 
 <div class="auth-overlay hidden" id="authOverlay">
@@ -7433,8 +7433,10 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase || document.write('<script src="lib/supabase.min.js"><\/script>');</script>   <!-- AUD-3 (C5): the copy in this folder, if the outside one cannot be reached -->
 <!-- The export builds a zip; without this the button can only report failure. -->
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>window.JSZip || document.write('<script src="lib/jszip.min.js"><\/script>');</script>
 <div class="rmw" id="roadmapWin" aria-hidden="true">
   <div class="rm-bar">
     <button class="rm-back" id="rmBack" type="button">&larr; Back</button>
@@ -7889,9 +7891,66 @@ const DEFAULTS = [
   { code:'S',  num:'25+', brk:'',          label:'', current_status:'', notes:'' },
 ];
 
+// ===== AUD-3 (7 Dec 2026): helpers from the audit =====
+// B1: Supabase hands back at most 1,000 rows per request. This reads a list to its end, page by page (id breaks ties so no row is skipped or doubled).
+async function supaAll_(mk) {
+  const out = [];
+  for (let from = 0, guard = 0; guard < 500; guard++, from += 1000) {
+    const { data, error } = await mk().order('id', { ascending: true }).range(from, from + 999);
+    if (error) return { data: null, error };
+    out.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return { data: out, error: null };
+}
+// B3: a calendar date from the device's own clock - never through London time
+function ymdLocal_(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// B5: one text for "the same content", whatever order the database hands the keys back in
+function canon_(v) {
+  if (typeof v === 'string') { const t = v.trim(); if (t[0] === '{' || t[0] === '[') { try { v = JSON.parse(t); } catch (e) { return v; } } else return v; }
+  const walk = x => Array.isArray(x) ? x.map(walk) : (x && typeof x === 'object') ? Object.keys(x).sort().reduce((o, k) => { o[k] = walk(x[k]); return o; }, {}) : x;
+  return JSON.stringify(walk(v == null ? '' : v));
+}
+// B5: write, unless another device changed the same thing since it was opened here. o = { table, match:[[col,val]], patch, loaded, field, base, label, onTheirs(row) }
+// -> { ok:true, stamp } written | { ok:false, took:true, stamp } the other version was kept and shown | { ok:false, gone:true } the row is no longer there. Throws on a real error.
+// Saves to one row go one after another, so a quick second save always sees the stamp the first one left (loaded, base and patch may be functions, read at that moment).
+const casQ_ = {};
+function casWrite_(o) { const key = o.table + ':' + JSON.stringify(o.match || []), run = () => casRun_(o); const p = (casQ_[key] || Promise.resolve()).then(run, run); casQ_[key] = p.catch(() => {}); return p; }
+async function casRun_(o0) {
+  const val = x => typeof x === 'function' ? x() : x, o = Object.assign({}, o0, { loaded: val(o0.loaded), base: val(o0.base), patch: val(o0.patch) });
+  const stamp = new Date().toISOString(), patch = Object.assign({}, o.patch, { updated_at: stamp });
+  const mk = () => { let q = supa.from(o.table).update(patch).eq('user_id', userId); (o.match || []).forEach(m => { q = q.eq(m[0], m[1]); }); return q; };
+  const first = await (o.loaded ? mk().eq('updated_at', o.loaded) : mk()).select('updated_at');
+  if (first.error) throw first.error;
+  if (first.data && first.data.length) return { ok: true, stamp: first.data[0].updated_at || stamp };
+  let rq = supa.from(o.table).select('*').eq('user_id', userId); (o.match || []).forEach(m => { rq = rq.eq(m[0], m[1]); });
+  const cur = await rq.maybeSingle();
+  if (cur.error) throw cur.error;
+  if (!cur.data) return { ok: false, gone: true };
+  const same = canon_(cur.data[o.field]) === canon_(o.base) || canon_(cur.data[o.field]) === canon_(patch[o.field]);
+  if (same || confirm('This ' + (o.label || 'page') + ' was changed on another device after you opened it here.\n\nOK = keep what is on THIS screen (the other version is replaced).\nCancel = keep the other device\u2019s version and show it here.')) {
+    if (canon_(cur.data[o.field]) === canon_(patch[o.field])) return { ok: true, stamp: cur.data.updated_at || stamp };   // already holds exactly this
+    const again = await mk().select('updated_at');
+    if (again.error) throw again.error;
+    return { ok: true, stamp: (again.data && again.data[0] && again.data[0].updated_at) || stamp };   // the row was just read, so it exists
+  }
+  try { o.onTheirs && o.onTheirs(cur.data); } catch (e) { console.error(e); }
+  return { ok: false, took: true, stamp: cur.data.updated_at };
+}
+// C1: a room that could not be read says so, with a way to try again - it never just looks empty
+function loadFail_(what, retry) {
+  const id = 'lf_' + what.replace(/[^a-z]/gi, ''); let b = document.getElementById(id);
+  if (!b) { b = document.createElement('div'); b.id = id; b.setAttribute('role', 'alert');
+    b.style.cssText = 'position:fixed; left:50%; transform:translateX(-50%); bottom:18px; z-index:2000; max-width:92vw; background:#7a1f2a; color:#fff; font:500 0.875rem/1.4 system-ui,sans-serif; padding:10px 12px 10px 16px; border-radius:12px; box-shadow:0 10px 30px rgba(20,25,45,.35); display:flex; gap:12px; align-items:center;';
+    document.body.appendChild(b); }
+  b.innerHTML = '<span></span><button type="button" style="flex-shrink:0; border:0; border-radius:8px; padding:6px 12px; background:#fff; color:#7a1f2a; font:600 0.8125rem system-ui,sans-serif; cursor:pointer;">Try again</button>';
+  b.firstChild.textContent = 'Could not load ' + what + ' \u2014 nothing is lost; check the connection.';
+  b.querySelector('button').addEventListener('click', async () => { b.remove(); try { await retry(); } catch (e) { console.error(e); loadFail_(what, retry); } });
+}
+function loadOk_(what) { const b = document.getElementById('lf_' + what.replace(/[^a-z]/gi, '')); if (b) b.remove(); }
 // ===== DATA =====
 async function loadPillars() {
-  const { data, error } = await supa.from('why_pillars').select('*').eq('user_id', userId).order('sort_order', { ascending: true }).order('id', { ascending: true });   // id breaks ties, so P-numbers never flicker
+  const { data, error } = await supaAll_(() => supa.from('why_pillars').select('*').eq('user_id', userId).order('sort_order', { ascending: true }).order('id', { ascending: true }));   // id breaks ties, so P-numbers never flicker
   if (error) throw error;
   if (!data || data.length === 0) {
     const seed = DEFAULTS.map((d, i) => Object.assign({}, d, { user_id: userId, sort_order: i }));
@@ -8056,14 +8115,15 @@ async function exportWhy() {
   if (wd) wd.textContent = 'Exporting\u2026';
   if (btn) btn.disabled = true;
   try {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = istToday();
     const zip = new JSZip();
 
     // --- the journey pages: fetched once, filed standalone, echoed in the book ---
     const xJourneys = {};
     try {
-      const { data: jrows } = await supa.from('why_journeys')
-        .select('entry_id, body').eq('user_id', userId);
+      const { data: jrows, error: jerr } = await supaAll_(() => supa.from('why_journeys')
+        .select('id, entry_id, body').eq('user_id', userId));
+      if (jerr) throw jerr;
       (jrows || []).forEach(r => { if (r.body && r.body.trim()) xJourneys[String(r.entry_id)] = r.body; });
     } catch (e) { console.error(e); }
     const xSafe_ = s => String(s || '').replace(/[^A-Za-z0-9 _-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'entry';
@@ -8078,6 +8138,9 @@ async function exportWhy() {
       id: m.id, kind: m.kind || 'mantra', text: m.text, text_html: m.text_html, meaning: m.meaning,   // AUD-1: kind, so mantras and musings stay apart
       meaning_html: m.meaning_html, source: m.source, favourite: !!m.favourite, sort_order: m.sort_order == null ? null : m.sort_order, created_at: m.created_at
     })), null, 2));
+    // AUD-3 (B4, 7 Dec 2026): Minds I follow share the Circle's table but were left out of this export when they were split from it
+    zip.file('minds.json', JSON.stringify(minds.map(c => Object.assign({ id: c.id, name: c.name, one_line_why: c.note, created_at: c.created_at }, mdParse_(c))), null, 2));
+    if (minds.length) zip.file('minds-i-follow.md', minds.map(c => mdMdOf_(c, mdParse_(c))).join('\n\n---\n\n'));
     zip.file('circle.json', JSON.stringify(circle.map(c => {
       const pg = pParse(c.page);
       return { id: c.id, name: c.name, band: c.band, rising_since: c.rising_since || null, tag: c.tag, rhythm: c.rhythm, note: c.note,
@@ -8172,6 +8235,21 @@ async function exportWhy() {
       if (mtHasText_(mean)) body += '<div>' + mean + '</div>';
     });
 
+    if (minds.length) {   // AUD-3 (B4)
+      body += '<h2>Minds I follow</h2>';
+      minds.forEach(c => { const d = mdParse_(c);
+        body += '<h3>' + xEsc_(c.name) + '</h3><div class="meta">never met' + (d.role ? ' \u00B7 ' + xEsc_(d.role) : '') + (d.since ? ' \u00B7 following since ' + xEsc_(d.since) : '') + '</div>';
+        if (c.note) body += '<p><em>' + xEsc_(c.note) + '</em></p>';
+        if (d.handles.length) body += '<ul>' + d.handles.map(x => '<li>' + xEsc_((MD_PL[x.p] || MD_PL.other)[0]) + ': ' + xEsc_(x.h) + '</li>').join('') + '</ul>';
+        MD_PARTS.forEach(x => { const l = d[x.k]; if (!l.length) return; body += '<h4>' + xEsc_(x.t) + '</h4><ul>';
+          l.forEach(i => { body += '<li>' + (x.k === 'liked' ? '[' + xEsc_((MD_PL[i.p] || MD_PL.other)[0]) + '] ' + xEsc_(i.t || '') + (i.url ? ' \u2014 ' + xEsc_(i.url) : '') + (i.note ? '<br>' + xEsc_(i.note) : '')
+            : x.k === 'people' ? xEsc_(i.n || '') + (i.r ? ' (' + xEsc_(i.r) + ')' : '') + (i.note ? ' \u2014 ' + xEsc_(i.note) : '')
+            : x.k === 'words' ? '\u201C' + xEsc_(i.t || '') + '\u201D' + (i.about ? ' \u2014 on ' + xEsc_(i.about) : '') + (i.on ? ', ' + xEsc_(i.on) : '')
+            : xEsc_(i.t || '') + (i.from ? ' (from ' + xEsc_(i.from) + ')' : '')) + '</li>'; });
+          body += '</ul>'; });
+        if (NoteEditor.toPlain(d.note_html || '').trim()) body += '<h4>The long note</h4><div>' + NoteEditor.sanitize(d.note_html) + '</div>';
+      });
+    }
     body += '<h2>My Circle</h2>';
     BANDS.forEach(band => {
       const rows = circle.filter(c => c.band === band.key);
@@ -8326,8 +8404,8 @@ async function exportWhy() {
     let ilN = 0;
     try {
       const [{ data: iw }, { data: wn }] = await Promise.all([
-        supa.from('iw_entries').select('*').eq('user_id', userId).order('created_at', { ascending: true }),
-        supa.from('wip_notes').select('*').eq('user_id', userId).order('sort_order', { ascending: true })]);
+        supaAll_(() => supa.from('iw_entries').select('*').eq('user_id', userId).order('created_at', { ascending: true })),
+        supaAll_(() => supa.from('wip_notes').select('*').eq('user_id', userId).order('sort_order', { ascending: true }))]);
       const ent = (iw || []).filter(r => r.kind !== 'moved_mantra');
       const dk = k => k === 'gratitude' ? 'diary' : (k === 'experience' || k === 'diary' || k === 'trip') ? k
         : (k === 'writing' || k === 'essay' || k === 'post' || k === 'thread' || k === 'note') ? 'writing' : 'musing';
@@ -8371,7 +8449,7 @@ async function exportWhy() {
       + '<style>' + NoteEditor.contentCSS('body') + '</style>'
       + '</head><body><h1>My Why</h1><p class="meta">Exported ' + today + ' \u00B7 '
       + pillars.length + ' pillars \u00B7 ' + mantras.length + ' mantras \u00B7 '
-      + circle.length + ' people \u00B7 ' + dcRows.filter(r => dcIsDream_(r)).length + ' dreams \u00B7 ' + places.length + ' places'
+      + circle.length + ' people \u00B7 ' + (minds.length ? minds.length + ' minds I follow \u00B7 ' : '') + dcRows.filter(r => dcIsDream_(r)).length + ' dreams \u00B7 ' + places.length + ' places'
       + (ilN ? ' \u00B7 ' + ilN + ' pages from Trips, Diary, Life Timeline and Writings' : '') + '</p>' + body + '</body></html>';
     zip.file('my-why.html', doc);
 
@@ -8382,6 +8460,8 @@ async function exportWhy() {
       + 'pillars.json   The four pillars, their notes and long-term roadmaps.\n'
       + 'mantras.json   Every mantra, in both plain text and formatted form.\n'
       + 'circle.json    The people, by band.\n'
+      + 'minds.json     Minds I follow: people never met - why, questions, what was liked and learned, their words, their people.\n'
+      + '               minds-i-follow.md is the same, written out to read.\n'
       + 'dreams-and-decisions.json  Every dream and decision: the checklist answers, the verdict, the dates, the stars.\n'
       + 'explore-list.json Places worth going, by city.\n'
       + 'priority.json     The four quadrants, open and closed, with outcomes.\n'
@@ -9297,7 +9377,7 @@ document.addEventListener('click', e => {
 /* ===== Journey pages =====
    The story behind a trail entry lives in why_journeys — one row per page —
    never in the roadmap JSON, so thirty years of essays cannot slow a tap. */
-let ppPages_ = new Set(), ppPageEntry_ = null, ppPageBody_ = '';
+let ppPages_ = new Set(), ppPageEntry_ = null, ppPageBody_ = '', ppPageStamp_ = null;
 async function ppLoadPageIds_() {
   ppPages_ = new Set();
   try {
@@ -9360,14 +9440,17 @@ async function ppOpenPage(id) {
     : (f.kind === 'now' ? 'standing since ' + ppMonth_(pp2.since) : f.kind === 'park' ? 'parked \u00B7 not as of now' : 'lined up');
   el('ppPage').classList.add('on');
   el('ppPageBody').innerHTML = '<div class="pg-p" style="color:#8B97AC">\u2026</div>';
-  let body = '';
+  let body = '', stamp = null, loadErr = null;
   try {
-    const { data } = await supa.from('why_journeys').select('body')
+    const { data, error } = await supa.from('why_journeys').select('body, updated_at')
       .eq('user_id', userId).eq('entry_id', String(id)).maybeSingle();
-    body = (data && data.body) || '';
-  } catch (er) { console.error(er); }
+    if (error) throw error;
+    body = (data && data.body) || ''; stamp = (data && data.updated_at) || null;
+  } catch (er) { console.error(er); loadErr = er; }
   if (ppPageEntry_ !== id) return;   // closed or switched while loading
-  ppPageBody_ = body;
+  // AUD-3 (B2, 7 Dec 2026): a story that could not be READ is never shown as an empty page (writing into that would replace the real one)
+  if (loadErr) { el('ppPageBody').innerHTML = '<div class="pg-p" style="color:#a8323f">Could not load this story \u2014 check the connection, then close this page and open it again. Nothing has been changed.</div>'; return; }
+  ppPageBody_ = body; ppPageStamp_ = stamp;
   ppRenderPage_(body);
 }
 function ppRenderPage_(body) {
@@ -9409,20 +9492,34 @@ function ppOpenWriter_(body) {
 async function ppSaveStory_() {
   const id = ppPageEntry_; if (!id) return;
   const body = NoteEditor.sanitize(el('ppWriteBox').innerHTML);
+  // AUD-3 (B2, 7 Dec 2026): every step is checked - "Story saved" is said only once the database has answered yes; on a failure
+  // the writing stays open exactly as it is. (B5) A story changed on another device since it was opened is not written over unasked.
   try {
     if (!NoteEditor.toPlain(body).trim()) {
-      await supa.from('why_journeys').delete().eq('user_id', userId).eq('entry_id', String(id));
-    if (window.MyAlbum) MyAlbum.deleteAll('journey', id);
-      ppPages_.delete(String(id));
+      const del = await supa.from('why_journeys').delete().eq('user_id', userId).eq('entry_id', String(id));
+      if (del.error) throw del.error;
+      if (window.MyAlbum) MyAlbum.deleteAll('journey', id);
+      ppPages_.delete(String(id)); ppPageStamp_ = null;
     } else {
-      await supa.from('why_journeys').upsert({
-        user_id: userId, pillar_id: String(rmId), entry_id: String(id),
-        body: body, updated_at: new Date().toISOString()
-      }, { onConflict: 'user_id,entry_id' });
+      let done = false, took = false;
+      if (ppPageStamp_) {
+        const res = await casWrite_({ table: 'why_journeys', match: [['entry_id', String(id)]], patch: { body: body, pillar_id: String(rmId) }, loaded: ppPageStamp_, field: 'body', base: ppPageBody_, label: 'story',
+          onTheirs: t => { ppPageBody_ = t.body || ''; ppPageStamp_ = t.updated_at || null; took = true; } });
+        if (res.ok) { done = true; ppPageStamp_ = res.stamp; }
+        else if (res.took) { ppRenderPage_(ppPageBody_); toast('Showing the other device\u2019s version'); return; }
+      }
+      if (!done) {
+        const up = await supa.from('why_journeys').upsert({
+          user_id: userId, pillar_id: String(rmId), entry_id: String(id),
+          body: body, updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id,entry_id' }).select('updated_at');
+        if (up.error) throw up.error;
+        ppPageStamp_ = (up.data && up.data[0] && up.data[0].updated_at) || null;
+      }
       ppPages_.add(String(id));
     }
     toast('Story saved');
-  } catch (e) { console.error(e); toast('Could not save the story'); return; }
+  } catch (e) { console.error(e); toast('Could not save the story \u2014 it is still open here; try again'); return; }
   ppPageBody_ = body;
   ppRenderPage_(body);
   renderPpLedger();
@@ -10190,10 +10287,11 @@ el('whySeg').querySelectorAll(':scope > span').forEach(s =>
 
 // ----- Mantra -----
 async function loadMantras() {
-  const { data, error } = await supa.from('why_mantras').select('*').eq('user_id', userId)
+  const { data, error } = await supaAll_(() => supa.from('why_mantras').select('*').eq('user_id', userId)
     .order('sort_order', { ascending: true, nullsFirst: false })
-    .order('created_at', { ascending: true });
-  if (error) { console.error(error); return; }
+    .order('created_at', { ascending: true }));
+  if (error) { console.error(error); loadFail_('My Mantras', loadMantras); return; }
+  loadOk_('My Mantras');
   mantras = data || [];
   await loadMusings_();
   renderMantras();
@@ -10207,7 +10305,7 @@ async function loadMusings_() {
   if (mantras.length) mmHasKind = Object.prototype.hasOwnProperty.call(mantras[0], 'kind');
   else { try { const { error } = await supa.from('why_mantras').select('kind').limit(1); mmHasKind = !error; } catch (e) { mmHasKind = false; } }
   try {
-    const { data, error } = await supa.from('iw_entries').select('id,kind,title,body,sort_order,created_at,favourite').eq('user_id', userId);
+    const { data, error } = await supaAll_(() => supa.from('iw_entries').select('id,kind,title,body,sort_order,created_at,favourite').eq('user_id', userId));
     if (error) throw error;
     musings = (data || []).filter(r => !MM_NOT_MUSING.has(r.kind));
   } catch (e) { console.error('musings', e); musings = []; }
@@ -10842,6 +10940,10 @@ function mdLnPaint_(fresh) {
   mdLnSum_();
 }
 function mdLnFlush_() { if (mdLnT_) { clearTimeout(mdLnT_); mdLnT_ = null; mdSavePage_(); } }
+// AUD-3 (C8, 7 Dec 2026): a save still waiting on its short timer goes out the moment the page is hidden or closed
+function audFlush_() { try { mdLnFlush_(); } catch (e) {} try { dcWrFlush_(true); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') audFlush_(); });
+window.addEventListener('pagehide', audFlush_);
 NoteEditor.mount({ toolbar: el('mdLnBar'), editor: el('mdLnEd'), onChange: () => {
   if (!mdData || !mdEditing) return;
   mdData.note_html = NoteEditor.sanitize(el('mdLnEd').innerHTML); mdLnSum_();
@@ -10940,8 +11042,12 @@ el('mdWrite').addEventListener('click', async e => {
 async function mdSavePage_() {
   const p = mdRow_(); if (!p || !mdData) return false;
   mdData.kind = 'mind'; const page = JSON.stringify(mdData); el('mdSave').textContent = 'Saving…';
-  try { const { error } = await supa.from('why_circle').update({ page }).eq('id', p.id).eq('user_id', userId); if (error) throw error;
-    p.page = page; el('mdSave').textContent = 'Saved'; return true; }
+  try {   // AUD-3 (B5): not written over a newer version from another device without asking
+    const res = await casWrite_({ table: 'why_circle', match: [['id', p.id]], patch: { page }, loaded: () => p.updated_at, field: 'page', base: () => p.page, label: 'page',
+      onTheirs: t => { p.page = t.page; p.updated_at = t.updated_at; if (String(mdId) === String(p.id)) { mdData = mdParse_(p); mdRender_(); } } });
+    if (res.gone) throw new Error('this page is no longer in the database');
+    if (!res.ok) { p.updated_at = res.stamp; el('mdSave').textContent = ''; toast('Showing the other device\u2019s version'); return false; }
+    p.page = page; p.updated_at = res.stamp; el('mdSave').textContent = 'Saved'; return true; }
   catch (e) { console.error(e); el('mdSave').textContent = 'Not saved'; toast('Could not save' + mdErr_(e)); return false; }
 }
 // ----- pop-up: one item of a part (add, change, delete)
@@ -11061,8 +11167,9 @@ el('mdPersonModal').addEventListener('click', async e => {
   try { if (el('mindWin').classList.contains('show')) mdRender_(); else { ciView = 'minds'; renderCircle(); } } catch (err) { console.error(err); toast('Saved, but the page could not redraw' + mdErr_(err)); }
 });
 // ----- copy, download, print, remove
-function mdMd_() {
-  const p = mdRow_(), d = mdData; if (!p || !d) return '';
+function mdMd_() { return mdMdOf_(mdRow_(), mdData); }
+function mdMdOf_(p, d) {   // AUD-3 (B4): any mind, not only the open one - the export writes them all
+  if (!p || !d) return '';
   let m = '# ' + (p.name || '') + '\n\nMinds I follow · never met' + (d.role ? ' · ' + d.role : '') + (d.since ? ' · following since ' + d.since : '') + '\n\n';
   if (p.note) m += '> ' + p.note + '\n\n';
   if (d.handles.length) m += d.handles.map(x => '- ' + (MD_PL[x.p] || MD_PL.other)[0] + ': ' + x.h).join('\n') + '\n\n';
@@ -11072,7 +11179,7 @@ function mdMd_() {
       : x.k === 'words' ? '- “' + (i.t || '') + '”' + (i.about ? ' — on ' + i.about : '') + (i.on ? ', ' + i.on : '') + '\n'
       : '- ' + (i.t || '') + (i.from ? ' (from ' + i.from + ')' : '') + '\n'; });
     m += '\n'; });
-  if (mdLnWords_()) m += '## The long note\n\n' + NoteEditor.toMarkdown(d.note_html || '') + '\n';   // MF-6
+  if (NoteEditor.toPlain(d.note_html || '').trim()) m += '## The long note\n\n' + NoteEditor.toMarkdown(d.note_html || '') + '\n';   // MF-6
   return m;
 }
 async function mdAct_(k) {
@@ -11085,10 +11192,11 @@ async function mdAct_(k) {
 
 // ----- Circle -----
 async function loadCircle() {
-  const { data, error } = await supa.from('why_circle').select('*').eq('user_id', userId)
+  const { data, error } = await supaAll_(() => supa.from('why_circle').select('*').eq('user_id', userId)
     .order('sort_order', { ascending: true, nullsFirst: false })
-    .order('created_at', { ascending: true });
-  if (error) { console.error(error); return; }
+    .order('created_at', { ascending: true }));
+  if (error) { console.error(error); loadFail_('My Circle', loadCircle); return; }
+  loadOk_('My Circle');
   if (!loadCircle._tp) { loadCircle._tp = 1; await loadTagPicks_(); }   // CP-1
   minds = (data || []).filter(mdIs_);   // MF-1: Minds I follow share the table, never the tables
   minds.sort((x, y) => String(x.name || '').localeCompare(String(y.name || '')));
@@ -13007,7 +13115,7 @@ el('pEdit').addEventListener('click', () => {
   if (on) { pNk.refresh(); pNk.focusEnd(); } else { savePerson_(true); }
 });
 el('pTalkAdd').addEventListener('click', () => {
-  el('fTalkOn').value = new Date().toISOString().slice(0, 10);
+  el('fTalkOn').value = istToday();
   el('fTalkNote').value = '';
   el('pTalkModal').classList.remove('hidden');
 });
@@ -13085,7 +13193,7 @@ el('pIntCloseSave').addEventListener('click', () => {
   } else if (t) {
     t.status = v; t.outcome = el('fIntWhy').value.trim();
     t.who = v === 'delegated' ? el('fIntWho').value.trim() : '';
-    t.on = el('fIntOn').value || new Date().toISOString().slice(0, 10);
+    t.on = el('fIntOn').value || istToday();
   }
   el('pIntCloseModal').classList.add('hidden'); closingInt = null;
   renderIntents(); schedulePersonSave(); renderPersona();
@@ -13101,7 +13209,7 @@ el('pIntMatrix').addEventListener('click', e => {
     el('pIntCloseTitle').textContent = t.t || '';
     el('fIntOutcome').value = 'done'; el('fIntWho').value = t.who || '';
     el('fIntWhy').value = t.outcome || '';
-    el('fIntOn').value = t.on || new Date().toISOString().slice(0, 10);
+    el('fIntOn').value = t.on || istToday();
     el('pIntCloseSave').classList.remove('is-danger');
     pIntOutcomeUi_();
     el('pIntCloseModal').classList.remove('hidden');
@@ -13420,10 +13528,11 @@ function priFmt(d) {
   return isNaN(dt) ? '' : dt.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
 }
 async function loadPriority() {
-  const { data, error } = await supa.from('why_priority').select('*').eq('user_id', userId)
+  const { data, error } = await supaAll_(() => supa.from('why_priority').select('*').eq('user_id', userId)
     .order('sort_order', { ascending: true, nullsFirst: false })
-    .order('created_at', { ascending: true });
-  if (error) { console.error(error); return; }
+    .order('created_at', { ascending: true }));
+  if (error) { console.error(error); loadFail_('My Priority', loadPriority); return; }
+  loadOk_('My Priority');
   priority = data || [];
   await loadPriTags();
   renderPriority();
@@ -13536,7 +13645,7 @@ async function priManageTags_() {
 // TODAY'S TO-DO: 'today' is the Indian calendar day, whatever the phone's zone (finding 1)
 function istToday() {
   try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
-  catch (e) { return new Date().toISOString().slice(0, 10); }
+  catch (e) { return ymdLocal_(new Date()); }
 }
 function istNowHm() {
   try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); }
@@ -13738,7 +13847,7 @@ async function savePri() {
         // only way to see, years later, what you let ripen.
         const log = priMoves(prev);
         log.push({ from: prev.quadrant || 'q2', to: q,
-                   on: new Date().toISOString().slice(0, 10),
+                   on: istToday(),
                    why: el('fPriMoveWhy').value.trim() });
         rec.moves = JSON.stringify(log);
       }
@@ -13883,7 +13992,7 @@ function mmQuickFill_(t) {
   if (/^No step yet/.test(t)) return { step: '', by: '' };
   const days = /^Sit with it/.test(t) ? 30 : /^Decide by/.test(t) ? 14 : /^Sleep on it/.test(t) ? 7 : 0;
   if (!days) return { step: t.replace(/\s*\u2026$/, ' '), by: null };
-  const d = new Date(istToday() + 'T00:00:00'); d.setDate(d.getDate() + days); const by = d.toISOString().slice(0, 10);
+  const d = new Date(istToday() + 'T00:00:00'); d.setDate(d.getDate() + days); const by = ymdLocal_(d);
   return { step: /^Sit with it/.test(t) ? 'Sit with it until ' + mmFmt_(by) : /^Decide by/.test(t) ? 'Decide by ' + mmFmt_(by) : t, by };
 }
 // The check layer: three rows, one tap each; ego's five prompts unfold beneath.
@@ -14149,7 +14258,7 @@ function mmUsual_(door) {
 // N3: knots that have waited a month - open 30+ days with no step, or a step dated over a week ago.
 // A Loss knot sitting with it counts only once its sit-until date has passed by a week.
 function mmWaiting_() {
-  const weekAgo = new Date(new Date(istToday() + 'T00:00:00').getTime() - 7 * 864e5).toISOString().slice(0, 10);
+  const weekAgo = ymdLocal_(new Date(new Date(istToday() + 'T00:00:00').getTime() - 7 * 864e5));
   return mind.filter(k => {
     if (k.status === 'settled' || mmCarry_(k) || mmDays_(k.opened_on) < 30) return false;
     const late = !!(k.next_by && k.next_by < weekAgo);
@@ -14252,7 +14361,7 @@ async function mmSnoozeNudge_() {
 }
 async function loadMind() {
   try {
-    const { data, error } = await supa.from('why_mind').select('*').eq('user_id', userId).order('created_at', { ascending: false });
+    const { data, error } = await supaAll_(() => supa.from('why_mind').select('*').eq('user_id', userId).order('created_at', { ascending: false }));
     if (error) throw error;
     mmLoadErr_ = false;
     mind = (data || []).map(k => { if (typeof k.desk === 'string') { try { k.desk = JSON.parse(k.desk); } catch (e) { k.desk = {}; } }
@@ -15420,13 +15529,14 @@ function plFmt(d) {
   return dt.toLocaleDateString('en-GB', { month:'short', year:'numeric' }).toUpperCase();
 }
 async function loadPlaces() {
-  const { data, error } = await supa.from('why_places').select('*').eq('user_id', userId)
+  const { data, error } = await supaAll_(() => supa.from('why_places').select('*').eq('user_id', userId)
     .order('sort_order', { ascending: true, nullsFirst: false })
-    .order('created_at', { ascending: true });
-  if (error) { console.error(error); return; }
+    .order('created_at', { ascending: true }));
+  if (error) { console.error(error); loadFail_('My Explore List', loadPlaces); return; }
+  loadOk_('My Explore List');
   places = data || [];
   try {
-    const r2 = await supa.from('why_place_visits').select('*').eq('user_id', userId).order('on_date', { ascending: false });
+    const r2 = await supaAll_(() => supa.from('why_place_visits').select('*').eq('user_id', userId).order('on_date', { ascending: false }));
     if (r2.error) throw r2.error;
     plVisits = r2.data || [];
   } catch (e) { console.error('visits', e); plVisits = plVisits || []; }
@@ -15791,7 +15901,7 @@ function spgOpen_(v, isNew, dateFirst) {
   el('plStampSheet').classList.remove('hidden');
 }
 function spgClose_() { el('plStampSheet').classList.add('hidden'); spgEdit_ = null; }
-function spgUntil_(on, n) { if (!on || n <= 1) return null; const d = new Date(on + 'T00:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function spgUntil_(on, n) { if (!on || n <= 1) return null; const d = new Date(on + 'T00:00:00'); d.setDate(d.getDate() + n); return ymdLocal_(d); }
 async function spgStamp_(offset) {
   const p = plById_(plPageId_); if (!p) return;
   const d = new Date(istToday() + 'T00:00:00'); d.setDate(d.getDate() - offset);
@@ -16240,8 +16350,9 @@ function bkFmt(d) {
   return String(x.getDate()).padStart(2,'0') + ' ' + BK_MON[x.getMonth()] + ' ' + x.getFullYear();
 }
 async function loadBuckets() {
-  const { data, error } = await supa.from('bucket_items').select('*').eq('user_id', userId).order('created_at', { ascending: true });
-  if (error) { console.error(error); return; }
+  const { data, error } = await supaAll_(() => supa.from('bucket_items').select('*').eq('user_id', userId).order('created_at', { ascending: true }));
+  if (error) { console.error(error); loadFail_('the bucket list', loadBuckets); return; }
+  loadOk_('the bucket list');
   buckets = data || [];
   renderStamps();
 }
@@ -16435,11 +16546,11 @@ let dreamStat = 'not_yet';
 function dreamStatPaint_() {
   el('fDreamStat').querySelectorAll('[data-st]').forEach(s => s.classList.toggle('on', s.dataset.st === dreamStat));
   el('fLivedWrap').style.display = dreamStat === 'done' ? '' : 'none';
-  if (dreamStat === 'done' && !el('fLivedOn').value) el('fLivedOn').value = new Date().toISOString().slice(0, 10);
+  if (dreamStat === 'done' && !el('fLivedOn').value) el('fLivedOn').value = istToday();
 }
 function openDreamModal_() {
   el('fDream').value = ''; el('fPlannedOn').value = ''; el('fLivedOn').value = '';
-  el('fDreamedOn').value = new Date().toISOString().slice(0, 10);
+  el('fDreamedOn').value = istToday();
   dreamStat = 'not_yet'; dreamStatPaint_();
   el('dreamModal').classList.remove('hidden');
   el('fDream').focus();
@@ -16501,13 +16612,17 @@ const DC_DEFAULT_POINTS = [
 ];
 const DC_RATE_CAP = { 1:'wrong call, and I know it', 2:'rougher than hoped', 3:'it worked out okay',
                       4:'a good call', 5:'one of the best calls I have made' };
+let dcPtsFail_ = false; const dcAnsBase_ = new Map();
 async function loadDecisions() {
   const [d, p] = await Promise.all([
-    supa.from('why_decisions').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
-    supa.from('why_decision_points').select('*').eq('user_id', userId).order('sort_order', { ascending: true })
+    supaAll_(() => supa.from('why_decisions').select('*').eq('user_id', userId).order('created_at', { ascending: false })),
+    supaAll_(() => supa.from('why_decision_points').select('*').eq('user_id', userId).order('sort_order', { ascending: true }))
   ]);
-  if (d.error) { console.error(d.error); return; }
+  if (d.error) { console.error(d.error); loadFail_('My Decisions', loadDecisions); return; }
+  dcPtsFail_ = !!p.error;   // AUD-3 (C3): the checklist could not be read - it must not be saved over with the defaults
+  if (p.error) { console.error(p.error); loadFail_('the decision checklist', loadDecisions); } else { loadOk_('My Decisions'); loadOk_('the decision checklist'); }
   dcRows = d.data || [];
+  dcAnsBase_.clear(); dcRows.forEach(r => dcAnsBase_.set(String(r.id), JSON.parse(JSON.stringify(Array.isArray(r.answers) ? r.answers : []))));   // AUD-3 (B5)
   const prows = p.data || [];
   dcPoints = prows.filter(r => r.qset !== 'ten').map(r => r.text);
   dcTen = prows.filter(r => r.qset === 'ten').map(r => r.text);
@@ -16573,7 +16688,7 @@ function dcSpan_(a) {   // days under a month, weeks under ten weeks, then month
   return a < 31 ? pl(a, 'DAY') : a < 70 ? pl(Math.round(a / 7), 'WEEK') : a < 730 ? pl(Math.round(a / 30.4), 'MONTH') : pl(Math.round(a / 365), 'YEAR');
 }
 function dcLeft_(t) {
-  const k = Math.round((new Date(t + 'T00:00:00') - new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00')) / 864e5);
+  const k = Math.round((new Date(t + 'T00:00:00') - new Date(istToday() + 'T00:00:00')) / 864e5);
   return { k, late: k < 0, txt: k === 0 ? 'DUE TODAY' : k < 0 ? dcSpan_(-k) + ' LATE' : dcSpan_(k) + ' TO GO' };
 }
 function dcLeaf_(d) {
@@ -16609,7 +16724,7 @@ function dcLedgerHtml_() {
   // in the state's ink, the eyebrow, the name, and the page's own rubber stamp (no wax seal). Two V1 dividers:
   // Ongoing decisions (on the desk, then being lived) and Past decisions (the trail, newest first).
   const all = dcRows.filter(d => !dcIsDream_(d));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = istToday();
   const U = t => String(t).toUpperCase();
   const x = d => '<button type="button" class="dc-x" data-dc-x="' + d.id + '" title="Remove">×</button>';
   const days = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
@@ -16672,7 +16787,7 @@ const BP_ROAD = '<svg class="bp-ic" viewBox="0 0 24 24" fill="none" stroke="curr
 const BP_FLAG = '<svg class="bp-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4 2.5 4H6"/></svg>';
 function dcBucketHtml_() {
   const mine = dcRows.filter(d => dcIsDream_(d)).filter(dcKeep_);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = istToday();
   const mon = iso => { const x = iso ? new Date(iso + 'T00:00:00') : null; return x && !isNaN(x) ? BK_MON[x.getMonth()] + ' \u2019' + String(x.getFullYear()).slice(2) : ''; };
   const monLong = iso => { const x = iso ? new Date(iso + 'T00:00:00') : null; return x && !isNaN(x) ? BK_MON[x.getMonth()] + ' ' + x.getFullYear() : ''; };
   const days = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
@@ -16840,7 +16955,7 @@ function dcPaintPlate_(d) {
 }
 // BP-2: the dream's state, eyebrow, countdown and passport stamp - the same words its card uses in the list
 function dcDreamMarks_(d) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = istToday();
   const mon = iso => { const x = iso ? new Date(iso + 'T00:00:00') : null; return x && !isNaN(x) ? BK_MON[x.getMonth()] + ' \u2019' + String(x.getFullYear()).slice(2) : ''; };
   const monLong = iso => { const x = iso ? new Date(iso + 'T00:00:00') : null; return x && !isNaN(x) ? BK_MON[x.getMonth()] + ' ' + x.getFullYear() : ''; };
   const days = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
@@ -17051,7 +17166,7 @@ el('dmPen').addEventListener('click', () => {
 async function dmClick_(e) {
   const t = e.target.closest('[data-dm]'); if (!t) return;
   const d = dcRow_(); if (!d || !dcIsDream_(d)) return;
-  const a = t.dataset.dm, today = new Date().toISOString().slice(0, 10);
+  const a = t.dataset.dm, today = istToday();
   if (a.startsWith('s:')) { dmSheet_ = a.slice(2); dmPaintFlow_(d); const i = el('dmMonth'); if (i) i.focus(); return; }
   const popOpen = !el('dmEditModal').classList.contains('hidden');
   if (a === 'cancel') { if (popOpen) el('dmEditModal').classList.add('hidden'); else { dmSheet_ = ''; dmPaintFlow_(d); } return; }
@@ -17118,7 +17233,7 @@ function dcPaintFlow_(d) {
   }).join('') + '</div>';
   const b = (cls, act, txt) => '<button type="button" class="dm-bt ' + cls + '" data-dcf="' + act + '">' + txt + '</button>';
   const tiny = a => '<div class="dm-undo">' + a.map(x => '<button type="button" data-dcf="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
-  const today = new Date().toISOString().slice(0, 10);
+  const today = istToday();
   let body = '';
   const note = (d.rating_note || '').trim();
   const lineIn = (ph) => '<input class="dm-in dm-noteIn" id="dcfNote" maxlength="240" placeholder="' + ph + '" value="' + escHtml(note) + '">'
@@ -17168,7 +17283,7 @@ el('dcJourney').addEventListener('click', dmClick_);
 el('dcJourney').addEventListener('click', async e => {
   const t = e.target.closest('[data-dcf]'); if (!t) return;
   const d = dcRow_(); if (!d || dcIsDream_(d)) return;
-  const a = t.dataset.dcf, today = new Date().toISOString().slice(0, 10);
+  const a = t.dataset.dcf, today = istToday();
   if (a.startsWith('s:')) { dcfSheet_ = a.slice(2); dcPaintFlow_(d); return; }
   if (a === 'cancel') { dcfSheet_ = ''; dcPaintFlow_(d); return; }
   if (a.startsWith('how:')) { const h = a.slice(4); dcfHow_ = dcfHow_ === h ? '' : h; const keepW = (el('dcfWhen') || {}).value, keepB = (el('dcfBy') || {}).value; dcPaintFlow_(d); if (el('dcfWhen') && keepW) el('dcfWhen').value = keepW; if (el('dcfBy') && keepB) el('dcfBy').value = keepB; return; }
@@ -17308,10 +17423,26 @@ function dcQaOrder_(d) {
   qa.forEach((x, i) => (dcTen.includes(String((x && x.q) || '')) ? ten : now).push(i));
   return { qa: qa, now: now, ten: ten, order: now.concat(ten) };
 }
-function dcQaSave_(row, after) {
-  supa.from('why_decisions').update({ answers: row.answers })
-    .eq('id', row.id).eq('user_id', userId)
-    .then(({ error }) => { if (error) { console.error(error); toast('Could not save'); } else if (after) after(); });
+// AUD-3 (B5, 7 Dec 2026): before the answers are written, the row is read once more. An answer changed on ANOTHER device since this
+// page loaded, and not touched here, is kept (three-way, answer by answer). Where both changed the same answer, this screen wins.
+// fast = the page is being hidden: no time for the read, write at once.
+async function dcQaSave_(row, after, fast) {
+  let took = 0;
+  if (!fast) { try {
+    const base = dcAnsBase_.get(String(row.id));
+    const { data, error } = await supa.from('why_decisions').select('answers').eq('id', row.id).eq('user_id', userId).maybeSingle();
+    const theirs = !error && data && Array.isArray(data.answers) ? data.answers : null, mine = row.answers;
+    const qOf = x => String((x && x.q) || ''), aOf = x => String((x && x.a) || '');
+    if (base && theirs && Array.isArray(mine) && theirs.length === mine.length && theirs.every((x, i) => qOf(x) === qOf(mine[i]))) {
+      theirs.forEach((x, i) => { if (aOf(x) !== aOf(base[i]) && aOf(mine[i]) === aOf(base[i])) { mine[i].a = aOf(x); took++; } });
+    }
+  } catch (e) { console.error(e); } }
+  const sent = JSON.parse(JSON.stringify(row.answers || []));
+  const { error } = await supa.from('why_decisions').update({ answers: row.answers }).eq('id', row.id).eq('user_id', userId);
+  if (error) { console.error(error); toast('Could not save'); return; }
+  dcAnsBase_.set(String(row.id), sent);
+  if (took) { toast(took + (took === 1 ? ' answer' : ' answers') + ' written on another device kept'); try { if (dcRow_() === row && !dcWr_) dcQaPaint_(); } catch (e) {} }
+  if (after) after();
 }
 // DZ-1 (6 Dec 2026, H3): one plain line under a decision's title says the date, what is left and the count - in place of the top line, the pill and the stamp
 function dcLinePaint_(d) {
@@ -17413,7 +17544,7 @@ function dcWrOpen_(i) {
   w.classList.remove('hidden'); dcWrPaint_();
 }
 function dcWrGrow_() { const ta = el('dcWrTa'); if (!ta) return; ta.style.height = 'auto'; ta.style.height = Math.max(124, ta.scrollHeight + 2) + 'px'; }
-function dcWrFlush_() { const row = dcRow_(); clearTimeout(dcWrT_); if (row && dcWrDirty_) { dcWrDirty_ = false; dcQaSave_(row); } }
+function dcWrFlush_(fast) { const row = dcRow_(); clearTimeout(dcWrT_); if (row && dcWrDirty_) { dcWrDirty_ = false; dcQaSave_(row, null, fast); } }
 function dcWrPaint_() {
   const d = dcRow_(), w = el('dcWr'); if (!d || !w || !dcWr_) return;
   const o = dcQaOrder_(d), qa = o.qa, n = o.order.length;
@@ -17476,7 +17607,7 @@ function openDecision(id) {
   // A1: only a dream shows the ahead / needs-deciding row, and only while it is on the rail
   const band = el('dcBand');
   if (!sealed && d.target_on) {
-    const late = d.target_on < new Date().toISOString().slice(0, 10);
+    const late = d.target_on < istToday();
     band.querySelector('.lbl').textContent = late ? (wip ? 'PAST THE DATE' : 'PAST THE TARGET') : dcDateLbl_(d, wip);
     band.querySelector('.dt').textContent = dcFmt_(d.target_on);
     band.classList.toggle('late', late);
@@ -17800,14 +17931,14 @@ async function dcDreamStateSet_(v) {
 }
 el('dcLivedBtn').addEventListener('click', () => {   // DA-11: a small form, not a browser prompt
   const d = dcRow_(); if (!d) return;
-  el('dcHapWhen').value = new Date().toISOString().slice(0, 10);
+  el('dcHapWhen').value = istToday();
   el('dcHapModal').classList.remove('hidden');
 });
 el('dcHapCancel').addEventListener('click', () => el('dcHapModal').classList.add('hidden'));
 el('dcHapModal').addEventListener('click', e => { if (e.target === el('dcHapModal')) el('dcHapModal').classList.add('hidden'); });
 el('dcHapSave').addEventListener('click', async () => {
   const d = dcRow_(); if (!d) return;
-  const hap = el('dcHapWhen').value || new Date().toISOString().slice(0, 10);
+  const hap = el('dcHapWhen').value || istToday();
   el('dcHapModal').classList.add('hidden');
   const { error } = await supa.from('why_decisions').update({ status: 'trail', happened_on: hap }).eq('id', d.id).eq('user_id', userId);
   if (error) { console.error(error); toast('Could not save it'); return; }
@@ -17966,7 +18097,7 @@ function dcParseDate_(s) {
   const MON = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, sept:9, oct:10, nov:11, dec:12 };
   if ((m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})$/)) && MON[m[2].slice(0, 3).toLowerCase()]) return m[3] + '-' + String(MON[m[2].slice(0, 3).toLowerCase()]).padStart(2, '0') + '-' + m[1].padStart(2, '0');
   if ((m = s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/)) && MON[m[1].slice(0, 3).toLowerCase()]) return m[3] + '-' + String(MON[m[1].slice(0, 3).toLowerCase()]).padStart(2, '0') + '-' + m[2].padStart(2, '0');
-  const t = new Date(s); return isNaN(t) ? null : t.toISOString().slice(0, 10);
+  const t = new Date(s); return isNaN(t) ? null : (/^\d{4}-\d{2}-\d{2}/.test(String(s).trim()) ? t.toISOString().slice(0, 10) : ymdLocal_(t));   // AUD-3 (B3): a date written in words is read on the local calendar
 }
 // Quote-aware split of pasted text into a grid: Excel wraps multi-line cells in
 // quotes, so a line break inside a cell must not start a new row.
@@ -18033,7 +18164,7 @@ function dcParseGrid_(grid) {
     const pendingWord = /pending|open|progress|wip|waiting/.test(st);
     // A row with no clear status but a target already behind us is history, not a
     // pending decision: it seals on its target date (the preview lets you flip it).
-    const today = new Date().toISOString().slice(0, 10);
+    const today = istToday();
     const pastTarget = !!(target && target < today) && !pendingWord;
     const sealed = cancelled || said || pastTarget;
     const made = cancelled ? 'cancelled' : /gut|quick/.test(st) ? 'quick' : 'thoughtful';
@@ -18079,7 +18210,7 @@ function dcImportPreviewGrid_(grid) {
     const r = dcImportRows_[Number(b.dataset.impFlip)]; if (!r) return;
     r.sealed = !r.sealed; r.byRule = false;
     if (r.sealed && r.made === 'cancelled') r.made = 'thoughtful';
-    r.when = r.sealed ? (r.target || r.start || new Date().toISOString().slice(0, 10)) : null;
+    r.when = r.sealed ? (r.target || r.start || istToday()) : null;
     dcImportRepaint_();
   }));
   el('dcImportSeal').disabled = !rows.length;
@@ -18120,7 +18251,7 @@ el('dcImportSeal').addEventListener('click', async () => {
   const recs = dcImportRows_.map(r => {
     const rec = { user_id: userId, title: r.title, qset: 'ten', answers: r.answers, target_on: r.target || null,
       note_html: r.outcome ? '<p>' + escHtml(r.outcome) + '</p>' : '' };
-    if (r.sealed) { rec.status = 'trail'; rec.made = r.made; rec.decided_on = r.when || new Date().toISOString().slice(0, 10); }
+    if (r.sealed) { rec.status = 'trail'; rec.made = r.made; rec.decided_on = r.when || istToday(); }
     else rec.status = 'open';
     if (r.start) rec.created_at = r.start + 'T09:00:00';
     return rec;
@@ -18142,12 +18273,20 @@ el('dcPtsSave').addEventListener('click', async () => {
   const pts = dcWPts.map(s => s.trim()).filter(Boolean);
   const ten = dcWTen.map(s => s.trim()).filter(Boolean);
   if (!pts.length && !ten.length) { toast('The checklist needs at least one point'); return; }
-  const del = await supa.from('why_decision_points').delete().eq('user_id', userId);
-  if (del.error) { console.error(del.error); toast('Could not save the checklist'); return; }
+  // AUD-3 (C3, 7 Dec 2026): the new list is written FIRST and the old rows are removed only after it is safely in -
+  // a failure in between can no longer leave the checklist empty.
+  if (dcPtsFail_) { toast('The checklist could not be read just now \u2014 reload the page, then save'); return; }
+  const old = await supa.from('why_decision_points').select('id').eq('user_id', userId);
+  if (old.error) { console.error(old.error); toast('Could not save the checklist'); return; }
   const ins = await supa.from('why_decision_points')
     .insert(pts.map((t, i) => ({ user_id: userId, text: t, sort_order: i, qset: 'new' }))
       .concat(ten.map((t, i) => ({ user_id: userId, text: t, sort_order: 100 + i, qset: 'ten' }))));
-  if (ins.error) { console.error(ins.error); toast('Could not save the checklist'); return; }
+  if (ins.error) { console.error(ins.error); toast('Could not save the checklist \u2014 nothing was changed'); return; }
+  const oldIds = (old.data || []).map(r => r.id);
+  if (oldIds.length) {
+    const del = await supa.from('why_decision_points').delete().eq('user_id', userId).in('id', oldIds);
+    if (del.error) { console.error(del.error); toast('Saved, but the old list is still there too \u2014 press Save once more'); return; }
+  }
   dcPoints = pts; dcTen = ten;
   el('dcPtsModal').classList.add('hidden');
   toast('Checklist saved \u2014 future decisions will walk these ' + pts.length + ' points');
@@ -18346,7 +18485,7 @@ async function bkSetStatus(st) {
   const b = bkRow(); if (!b || b.status === st) return;
   const rec = { status: st, updated_at: new Date().toISOString() };
   // Only Done carries a date; it defaults to today and stays editable.
-  if (st === 'done') { if (!b.lived_on) rec.lived_on = new Date().toISOString().slice(0,10); }
+  if (st === 'done') { if (!b.lived_on) rec.lived_on = istToday(); }
   else rec.lived_on = null;
   const { error } = await supa.from('bucket_items').update(rec).eq('id', bkId).eq('user_id', userId);
   if (error) { console.error(error); toast('Could not save'); return; }
@@ -20530,8 +20669,8 @@ body.av-trip .toolbar:has(#searchInput){display:none !important}
 <body>
 
 <@script src="config.js?v=20260802b"><@/script>
-<@script src="note-editor.js?v=20261110a"><@/script>
-<@script src="attachments.js?v=20261107a"><@/script>
+<@script src="note-editor.js?v=20261207a"><@/script>
+<@script src="attachments.js?v=20261207a"><@/script>
 
 <div class="auth-overlay hidden" id="authOverlay">
   <div class="auth-box">
@@ -20724,7 +20863,9 @@ body.av-trip .toolbar:has(#searchInput){display:none !important}
 <div class="toast" id="toast"></div>
 
 <@script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><@/script>
+<@script>window.supabase || document.write('<script src="lib/supabase.min.js"><\/script>');<@/script>
 <@script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><@/script>
+<@script>window.JSZip || document.write('<script src="lib/jszip.min.js"><\/script>');<@/script>
 <@script>
 // ===== CONFIG GUARD =====
 if (typeof window.MYDAY_CONFIG === 'undefined') {
@@ -20972,7 +21113,7 @@ async function loadAll() {
 }
 async function loadRows() {
   try {
-    const { data, error } = await supa.from('iw_entries').select('*').eq('user_id', userId).order('created_at', { ascending: false });
+    const { data, error } = await supaAll_(() => supa.from('iw_entries').select('*').eq('user_id', userId).order('created_at', { ascending: false }));
     if (error) throw error;
     // R3 (3 Nov 2026): a musing moved into My Mantras & Musings (why_mantras) keeps its old row as kind 'moved_mantra' - kept for undo, never shown
     rows = (data || []).filter(r => r.kind !== 'moved_mantra').map(r => ({ ...r, tags: parseTags(r.tags) }));
@@ -20982,13 +21123,59 @@ async function loadRows() {
     console.error(e);
   }
 }
+// ===== AUD-3 (7 Dec 2026): helpers from the audit =====
+// B1: Supabase hands back at most 1,000 rows per request. This reads a list to its end, page by page (id breaks ties so no row is skipped or doubled).
+async function supaAll_(mk) {
+  const out = [];
+  for (let from = 0, guard = 0; guard < 500; guard++, from += 1000) {
+    const { data, error } = await mk().order('id', { ascending: true }).range(from, from + 999);
+    if (error) return { data: null, error };
+    out.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return { data: out, error: null };
+}
+// B3: a calendar date from the device's own clock - never through London time
+function ymdLocal_(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// B5: one text for "the same content", whatever order the database hands the keys back in
+function canon_(v) {
+  if (typeof v === 'string') { const t = v.trim(); if (t[0] === '{' || t[0] === '[') { try { v = JSON.parse(t); } catch (e) { return v; } } else return v; }
+  const walk = x => Array.isArray(x) ? x.map(walk) : (x && typeof x === 'object') ? Object.keys(x).sort().reduce((o, k) => { o[k] = walk(x[k]); return o; }, {}) : x;
+  return JSON.stringify(walk(v == null ? '' : v));
+}
+// B5: write, unless another device changed the same thing since it was opened here. o = { table, match:[[col,val]], patch, loaded, field, base, label, onTheirs(row) }
+// -> { ok:true, stamp } written | { ok:false, took:true, stamp } the other version was kept and shown | { ok:false, gone:true } the row is no longer there. Throws on a real error.
+// Saves to one row go one after another, so a quick second save always sees the stamp the first one left (loaded, base and patch may be functions, read at that moment).
+const casQ_ = {};
+function casWrite_(o) { const key = o.table + ':' + JSON.stringify(o.match || []), run = () => casRun_(o); const p = (casQ_[key] || Promise.resolve()).then(run, run); casQ_[key] = p.catch(() => {}); return p; }
+async function casRun_(o0) {
+  const val = x => typeof x === 'function' ? x() : x, o = Object.assign({}, o0, { loaded: val(o0.loaded), base: val(o0.base), patch: val(o0.patch) });
+  const stamp = new Date().toISOString(), patch = Object.assign({}, o.patch, { updated_at: stamp });
+  const mk = () => { let q = supa.from(o.table).update(patch).eq('user_id', userId); (o.match || []).forEach(m => { q = q.eq(m[0], m[1]); }); return q; };
+  const first = await (o.loaded ? mk().eq('updated_at', o.loaded) : mk()).select('updated_at');
+  if (first.error) throw first.error;
+  if (first.data && first.data.length) return { ok: true, stamp: first.data[0].updated_at || stamp };
+  let rq = supa.from(o.table).select('*').eq('user_id', userId); (o.match || []).forEach(m => { rq = rq.eq(m[0], m[1]); });
+  const cur = await rq.maybeSingle();
+  if (cur.error) throw cur.error;
+  if (!cur.data) return { ok: false, gone: true };
+  const same = canon_(cur.data[o.field]) === canon_(o.base) || canon_(cur.data[o.field]) === canon_(patch[o.field]);
+  if (same || confirm('This ' + (o.label || 'page') + ' was changed on another device after you opened it here.\n\nOK = keep what is on THIS screen (the other version is replaced).\nCancel = keep the other device\u2019s version and show it here.')) {
+    if (canon_(cur.data[o.field]) === canon_(patch[o.field])) return { ok: true, stamp: cur.data.updated_at || stamp };   // already holds exactly this
+    const again = await mk().select('updated_at');
+    if (again.error) throw again.error;
+    return { ok: true, stamp: (again.data && again.data[0] && again.data[0].updated_at) || stamp };   // the row was just read, so it exists
+  }
+  try { o.onTheirs && o.onTheirs(cur.data); } catch (e) { console.error(e); }
+  return { ok: false, took: true, stamp: cur.data.updated_at };
+}
 async function loadNotes() {
   try {
     // DC-S: the Whiteboard keeps only unscoped notes; before migrate_board.sql the
     // 'scope' column is absent, so a failed filter falls back to the plain read.
-    let { data, error } = await supa.from('wip_notes').select('*').eq('user_id', userId).is('scope', null).order('sort_order', { ascending: true }).order('created_at', { ascending: true });
+    let { data, error } = await supaAll_(() => supa.from('wip_notes').select('*').eq('user_id', userId).is('scope', null).order('sort_order', { ascending: true }).order('created_at', { ascending: true }));
     if (error && /scope|column/i.test(String(error.message || error))) {
-      ({ data, error } = await supa.from('wip_notes').select('*').eq('user_id', userId).order('sort_order', { ascending: true }).order('created_at', { ascending: true }));
+      ({ data, error } = await supaAll_(() => supa.from('wip_notes').select('*').eq('user_id', userId).order('sort_order', { ascending: true }).order('created_at', { ascending: true })));
     }
     if (error) throw error;
     notes = data || [];
@@ -21648,18 +21835,23 @@ function tripDayDate_(r, i) {
   const dt = new Date(a); dt.setDate(dt.getDate() + i);
   return dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
 }
-let tripSaveTimer_ = null;
+let tripSaveTimer_ = null, tripPend_ = null; const tripBase_ = new Map();   // AUD-3 (B5): the day book as the database last held it
+function tripFlush_() { if (tripPend_) { clearTimeout(tripSaveTimer_); tripPend_(); } }
 function tripSaveBook_(r, book, now) {
   clearTimeout(tripSaveTimer_);
   r.days = book;   // the page and Done read the LIVE book, never a stale parse
   const go = async () => {
-    try {
-      const { error } = await supa.from('iw_entries').update({ days: book, updated_at: new Date().toISOString() })
-        .eq('id', r.id).eq('user_id', userId);
-      if (error) throw error;
-      r.days = book;
-    } catch (e) { toast('Could not save the day book'); }
+    tripPend_ = null;
+    try {   // AUD-3 (B5): the stamp the page was opened with travels with the save; it is also handed on to the page's own writing, which shares the row
+      const snap = canon_(book);
+      const res = await casWrite_({ table: 'iw_entries', match: [['id', r.id]], patch: { days: book }, loaded: () => r.updated_at || null, field: 'days', base: () => tripBase_.get(String(r.id)), label: 'day book',
+        onTheirs: t => { r.days = t.days; r.updated_at = t.updated_at; tripBase_.set(String(r.id), canon_(t.days)); if (readerEntry === r) rdLoadedUpd = t.updated_at; tripRenderDays_(r, false); } });
+      if (res.gone) throw new Error('gone');
+      r.updated_at = res.stamp; if (readerEntry === r) rdLoadedUpd = res.stamp;
+      if (res.ok) { r.days = book; tripBase_.set(String(r.id), snap); } else toast('Showing the other device\u2019s version');
+    } catch (e) { console.error(e); toast('Could not save the day book'); }
   };
+  tripPend_ = go;
   if (now) go(); else tripSaveTimer_ = setTimeout(go, 700);
 }
 function tripRenderDays_(r, editing) {
@@ -22512,6 +22704,7 @@ function openReader(id, keepNav) {
   readerEntry = r;
   rdBaseline = bodyHtml;
   rdLoadedUpd = r.updated_at || null;
+  if (r.kind === 'trip') tripBase_.set(String(r.id), canon_(r.days));   // AUD-3 (B5)
   clearInterval(rdVTimer);
   rdVTimer = setInterval(() => {
     if (!readerEntry) return;
@@ -23208,23 +23401,34 @@ function tkMeterTxt_(j) { const t = tkEnds_(j), d = t.clear + t.dropped; return 
 function tkDay_(v) { const d = v ? new Date(v) : new Date(); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }); }
 async function loadThinks() {
   try {
-    const { data, error } = await supa.from('wip_notes').select('*').eq('user_id', userId).eq('scope', 'think').order('updated_at', { ascending:false });
+    const { data, error } = await supaAll_(() => supa.from('wip_notes').select('*').eq('user_id', userId).eq('scope', 'think').order('updated_at', { ascending:false }));
     if (error) throw error;
     thinks = (data || []).map(r => { r._j = tkParse_(r); return r; }); tkErr = null;
   } catch (e) { tkErr = e; thinks = []; console.error(e); }
   if (activeView === 'wip') renderThink();
 }
 function tkStatus_(m) { const s = el('tkSv'); if (s) s.textContent = m; }
+const tkBase_ = new Map();   // AUD-3 (B5): what the database held when this question was read or last saved
 function tkSave_(r, now) {
+  if (!tkBase_.has(r.id)) tkBase_.set(r.id, r.body);
   const j = r._j; r.heading = (j.tree.text || '').trim(); r.body = JSON.stringify(j);
   const patch = { heading:r.heading, body:r.body, updated_at:new Date().toISOString() };
   tkStatus_('Saving…'); clearTimeout(tkTimer);
   const go = async () => { tkPend = null;
-    try { const { error } = await supa.from('wip_notes').update(patch).eq('id', r.id).eq('user_id', userId); if (error) throw error; tkStatus_('Saved'); setTimeout(() => tkStatus_(''), 1400); }
+    try {
+      const res = await casWrite_({ table: 'wip_notes', match: [['id', r.id]], patch: { heading: patch.heading, body: patch.body }, loaded: () => r.updated_at, field: 'body', base: () => tkBase_.get(r.id), label: 'question',
+        onTheirs: t => { r.body = t.body; r.heading = t.heading; r.updated_at = t.updated_at; r._j = tkParse_(r); tkBase_.set(r.id, r.body); renderThink(); } });
+      if (res.gone) throw new Error('this question is no longer in the database');
+      if (!res.ok) { tkStatus_(''); toast('Showing the other device\u2019s version'); return; }
+      r.updated_at = res.stamp; tkBase_.set(r.id, patch.body); tkStatus_('Saved'); setTimeout(() => tkStatus_(''), 1400); }
     catch (e) { tkStatus_('Not saved — check the connection'); toast('Couldn’t save — check the connection'); console.error(e); } };
   tkPend = go; if (now) go(); else tkTimer = setTimeout(go, 700);
 }
 function tkFlush_() { if (tkPend) { clearTimeout(tkTimer); tkPend(); } }
+// AUD-3 (C8, 7 Dec 2026): a save still waiting on its short timer goes out the moment the page is hidden or closed
+function audFlushIw_() { try { tkFlush_(); } catch (e) {} try { tripFlush_(); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') audFlushIw_(); });
+window.addEventListener('pagehide', audFlushIw_);
 async function tkNew_() {
   const j = { v:1, tree:tkNode_('q', ''), final:{ text:'', step:'', when:'' }, closed:null };
   try {
@@ -23436,12 +23640,12 @@ async function exportAll() {
     });
     const doc = '<!doctype html><html><head><meta charset="utf-8"><title>Introspections and Writing</title>' +
       '<style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:0 20px;color:#0A1325;line-height:1.6;}h1{font-size:1.75rem;}h2{margin-top:30px;border-bottom:1px solid #ddd;padding-bottom:4px;color:#0F2D5C;}h3{margin-top:20px;}</style>' +
-      '</head><body><h1>My Inner Life</h1><p style="color:#666;">Exported ' + new Date().toISOString().slice(0,10) + ' \u00B7 ' + rows.length + ' entries</p>' + body + '</body></html>';
+      '</head><body><h1>My Inner Life</h1><p style="color:#666;">Exported ' + localYmd_(new Date()) + ' \u00B7 ' + rows.length + ' entries</p>' + body + '</body></html>';
     zip.file('introspections-and-writing.html', doc);
     const blob = await zip.generateAsync({ type: 'blob' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = 'introspections-writing-' + new Date().toISOString().slice(0,10) + '.zip';
+    a.href = url; a.download = 'introspections-writing-' + localYmd_(new Date()) + '.zip';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     toast('Exported ' + rows.length + ' entries');

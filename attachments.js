@@ -622,9 +622,12 @@
     const tables = Object.assign({}, (pack && pack.tables) || {}); delete tables.attachments;
     const text = JSON.stringify(tables);
     const seen = new Set();
-    const re = /data-at=\\?"([A-Za-z0-9-]+)\\?"/g; let m;
+    // AUD-3 (A1, 7 Dec 2026): a page kept as JSON inside a text column (a pillar's roadmap, a Circle person's page) reaches this text
+    // escaped twice, so the quote has three backslashes before it, not one - any number is accepted now. And a heading photo
+    // (is_cover) is never named in a body at all; it belongs to the page's head and is never an orphan.
+    const re = /data-at=\\*"([A-Za-z0-9-]+)\\*"/g; let m;
     while ((m = re.exec(text))) seen.add(m[1]);
-    const ghosts = rows.filter(r => !seen.has(String(r.id)));
+    const ghosts = rows.filter(r => !r.is_cover && !seen.has(String(r.id)));
     return { ghosts, bytes: ghosts.reduce((s, r) => s + (r.bytes || 0), 0) };
   }
   async function clearGhosts_(ids) {

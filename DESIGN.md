@@ -33,6 +33,36 @@ Written August 2026.
 
 
 
+## AUD-3 · The 40-year audit of My Why: eleven fixes (7 Dec 2026)
+
+A full audit of My Why (saves, deletes, exports, photos, dates, what breaks over decades) found 17 things. Eleven were pure fixes and are built here. Six files change together: `why.html`, `index.html`, `attachments.js`, `restore.html`, `note-editor.js`, `DESIGN.md`.
+
+- **A1 · The Hub's "orphan photos" sweep counted real photos.** Every heading photo (it is never named inside a page's text) and every photo inside a pillar essay or a Circle person's page (those pages are kept as JSON inside a text column, so the token reaches the sweep escaped twice) was listed as an orphan; "Clear them" would have deleted them. Now a heading photo is never an orphan and the token is found at any depth of escaping. `attachments.js` sweepFrom_.
+- **A3 · Restore.** `restore.html` now restores the bucket list (it was in every backup, missing from the restore list); a failed batch of 100 is retried row by row so one bad row cannot sink the rest; photo records are re-pointed to the signed-in account; and a new step 4 puts the photo FILES back from the album zip (safe to run twice). The small preview is put back as a copy of the full picture.
+- **B1 · The 1,000-row limit.** Supabase returns at most 1,000 rows per request and says nothing. Every list in My Why and Inner Life now reads to its end, page by page (`supaAll_`). Before this, a diary written daily would have started hiding its oldest pages in about three years, and My Why's own export would have been short.
+- **B2 · Journey stories.** "Story saved" is said only after the database has confirmed; on failure the writing stays open. A story that could not be READ is no longer shown as an empty page (writing into that would have replaced the real one).
+- **B3 · Dates.** "Today" was taken in London time in 22 places, so anything stamped between midnight and 5:30 am in India got yesterday's date; two "plus N days" sums were one day short. All now use the India date (`istToday`) or the device's own calendar (`ymdLocal_`).
+- **B4 · Minds I follow in the exports.** My Why's export now carries `minds.json`, `minds-i-follow.md` and a chapter in the readable book; the Hub's readable backup has a "Minds I follow" chapter (before, minds showed under My Circle with one line each).
+- **B5 · Two devices.** Decisions, Minds I follow, Think it through, trip day books and journey stories now notice when another device changed the same thing since it was opened. Decision answers merge by themselves, answer by answer (an answer changed elsewhere and not touched here is kept; if both changed the same answer, this screen wins). The others ask: OK keeps this screen, Cancel shows the other version. `casWrite_`, `dcQaSave_`.
+- **C1 · A room that could not load says so**, with "Try again", instead of looking empty (mantras, circle, priority, explore list, bucket list, decisions).
+- **C3 · The decision checklist** is written first and the old rows removed only after; a failure in between can no longer leave it empty. If the checklist could not be read, it cannot be saved over with the defaults.
+- **C5 · No outside site needed.** If jsDelivr cannot be reached, the database library and the zip library load from the app's own `lib` folder (My Why, Inner Life, the Hub, restore).
+- **C8 · Typing is not lost when the app is put away.** Saves waiting on their short timer go out the moment the page is hidden (decision answers, the Minds note, Think it through, trip day books).
+- `note-editor.js` and `attachments.js` changed: their `?v=` stamps in `why.html` and `index.html` are now 20261207a. Any page that loads them must carry the new stamp.
+
+**Still open from the audit (not built):**
+- **A2** `sql/myday_setup.sql` creates 10 of the app's 23 tables and misses columns on the ones it has. The database cannot be rebuilt from this repo until it is replaced with the true schema, taken from the live project.
+- **A4** `config.js` holds Supabase's old-style key; Supabase is retiring those. It must be replaced with the publishable key.
+- **C2** no offline safety net · **C4** deletes are permanent, no bin · **C7** the readable backup still leaves out decisions, the bucket list, priority, places, My Mind, Think it through and journey stories (the data file has them) · **C6** photos are stored shrunk; originals are never kept (by design).
+- Not protected against a second device: a decision's story (it has History instead), mantras, bucket list, priority, places, My Mind.
+
+**Rules that come out of this:**
+- A list is never read with a plain select. Use `supaAll_`.
+- A save is never trusted without reading its `error`. Supabase does not throw; it returns the error.
+- A date for "today" never goes through `toISOString()`.
+- Anything that deletes files must prove, on sample data, that it cannot name a file a page still uses.
+- All of the above was tested against a stand-in database. The first real backup, the first real two-device edit and a trial restore into a scratch project are the true tests.
+
 ## DZ-5 · Decision page: dark heading with the state's colour; "The first ten" reads as the first ten (6 Dec 2026)
 
 - Picked K3 + F1 + X1 from K1 one slate for all / K2 a dark shade of each state colour / K3 slate with the state's glow; F1 "of 10" under the number / F2 a label in each card / F3 Roman numerals; X1 hide the arrows / X2 keep them.

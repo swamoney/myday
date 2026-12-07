@@ -790,6 +790,34 @@
         });
       });
 
+      /* AUD-3 (B4, 7 Dec 2026): Minds I follow share the Circle's table. They get their own chapter, written out in full -
+         before this they showed under My Circle with one line each. */
+      var mindRows = [], isMind = function (p) { if (p.band === 'minds') return true; try { return (JSON.parse(p.page || 'null') || {}).kind === 'mind'; } catch (e) { return false; } };
+      circle = circle.filter(function (p) { if (isMind(p)) { mindRows.push(p); return false; } return true; });
+      if (mindRows.length) {
+        var MP = [['why', 'Why I admire them'], ['ask', 'If we ever met'], ['liked', 'What I liked most'], ['learn', 'What I\u2019ve learned from them'], ['words', 'In their words'], ['people', 'Their people']];
+        md += '\n---\n\n# Minds I follow\n';
+        mindRows.forEach(function (p) {
+          var g = {}; try { g = JSON.parse(p.page || '{}') || {}; } catch (e) {}
+          md += '\n## ' + (p.name || '(mind)') + '\n';
+          var bits = []; if (g.role) bits.push(g.role); if (g.since) bits.push('following since ' + g.since);
+          if (bits.length) md += bits.join(' \u00B7 ') + '\n';
+          if (p.note) md += '_' + p.note + '_\n';
+          (g.handles || []).forEach(function (h) { md += '- ' + (h.p || 'link') + ': ' + (h.h || '') + '\n'; });
+          MP.forEach(function (x) {
+            var l = Array.isArray(g[x[0]]) ? g[x[0]] : []; if (!l.length) return;
+            md += '\n### ' + x[1] + '\n';
+            l.forEach(function (i) {
+              md += x[0] === 'liked' ? '- ' + (i.t || '') + (i.url ? ' \u2014 ' + i.url : '') + (i.note ? ' \u2014 ' + i.note : '') + '\n'
+                : x[0] === 'people' ? '- ' + (i.n || '') + (i.r ? ' (' + i.r + ')' : '') + (i.note ? ' \u2014 ' + i.note : '') + '\n'
+                : x[0] === 'words' ? '- \u201C' + (i.t || '') + '\u201D' + (i.about ? ' \u2014 on ' + i.about : '') + '\n'
+                : '- ' + (i.t || '') + (i.from ? ' (from ' + i.from + ')' : '') + '\n';
+            });
+          });
+          var ln = toMarkdown(g.note_html || ''); if (ln) md += '\n### The long note\n\n' + ln + '\n';
+        });
+      }
+
       md += '\n---\n\n# My Circle\n';
       circle.forEach(function (p) {
         var pg = null; try { pg = JSON.parse(p.page || 'null'); } catch (e) {}
