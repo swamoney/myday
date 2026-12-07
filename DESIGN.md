@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## CG-11 · Clean-up, stage I2: the inner page's own header and menu styling (8 Dec 2026, why.html)
+Nothing on screen changes; the same 30 before-and-after pictures and the click-through from CG-10 are identical. Only the inner page was touched.
+- **Its page header** ("My Why", the Hub link, the entry count): deleted with its styling and the line that filled the count. It was always hidden inside My Why.
+- **Two groups of its hidden room menu** ("Why I live", "How I think"): deleted. They hold no inner room, so the room bar never read them.
+- **All layout styling of the hidden menu:** deleted. The menu is now simply `display:none`.
+- **Left on purpose, do not delete:** the menu itself (`#m3nav`) with its two remaining groups ("People & places", "What I lived") and the Think it through link, plus the six colour lines `.m3-circle … .m3-writing`. The room bar at the top of every inner room copies its group name, tabs, icons and colours from them.
+- why.html: 2,083,882 → 2,074,535 characters (9 KB less; 141 KB less since the clean-up began).
+
 ## CG-10 · Clean-up, stage I1: the Inner Life page inside My Why (8 Dec 2026, why.html)
 Inner Life was merged into My Why (IW-1, 8 Nov). It still carried what it needed when it stood alone. Nothing on screen changes; before-and-after pictures of all five inner rooms (Diary, Life Timeline, Trips, Writings, Think it through) and of an open page of each kind, on desktop and phone, are the same. Only the inner page was touched; the rest of why.html is byte-for-byte as before.
 - **Its own app lock (PIN screen):** deleted. Its first line said "inside My Why, stop", so it never ran. My Why's lock covers the inner page.
