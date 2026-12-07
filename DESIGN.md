@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## CG-3 · My Circle Part VI: parked things are one pale line while reading (7 Dec 2026, pick K2, why.html)
+- Reading: no cards, no ticks, just "parked · A · B" in pale italics under the road. Edit shows them as cards with their ＋ Add, as before; to tick or change one, turn Edit on.
+- Parked things are no longer counted: "N on the list" and the Love to do jump button count SOON, NEXT and SOMEDAY only.
+- If everything is parked, reading shows the pale line alone, not an empty road.
+
 ## CG-2 · My Circle: the pinned line is a paper slip on the dark name card (7 Dec 2026, pick Q2, why.html)
 - CG-1 made the name card dark and turned the pinned line's writing white, but its strip stayed near-white: white on white, unreadable. Missed because the test person had no pinned line. **Lesson: when a background changes, test every piece that can sit on it, including the optional ones.**
 - Now a cream slip taped to the card, tilted a touch, dark handwriting, signed in the circle's colour. Dark on cream reads on every circle colour, and highlighted words keep their marker. CSS only, on screen only.

@@ -6462,6 +6462,7 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   #personWin .rd-pk { display:flex; flex-wrap:wrap; align-items:center; gap:8px; flex:1; min-width:0; }
   #personWin .rd-pk .rd-c { margin-top:0; border-bottom-width:2px; }
   #personWin .rd-pk .rd-add { width:auto; margin-top:0; border-radius:999px; padding:5px 13px; }
+  #personWin .rd-fade { margin:18px 6px 0; text-align:center; font-family:var(--serif); font-style:italic; font-size:0.9rem; color:#a9aebb; overflow-wrap:anywhere; }
   #personWin .rd-pk .w-none { font-family:var(--serif); font-style:italic; font-size:0.9rem; color:#9aa0ad; }
   @media(max-width:640px){ #personWin .rd-road { grid-template-columns:1fr; gap:14px; padding-left:14px; }
     #personWin .rd-road::before { left:8px; right:auto; top:6px; bottom:18px; border-top:0; border-left:3px dotted #b9c0d0; }
@@ -12021,7 +12022,8 @@ function pApplySections() {
   const ints = pData.intents || [];
   const openN = ints.filter(t => (t.status || 'open') === 'open').length;
   const doneN = ints.filter(t => t.status && t.status !== 'open').length;
-  set('pNextSum', ['trips, celebrations, small gestures', openN ? openN + ' on the list' : '', doneN ? doneN + ' closed' : ''].filter(Boolean).join(' \u00B7 '));   // CG-1
+  { const pkN = ints.filter(t => (t.status || 'open') === 'open' && t.q === 'q4').length, onN = openN - pkN;   // CG-3: parked ones are not counted as on the list
+  set('pNextSum', ['trips, celebrations, small gestures', onN ? onN + ' on the list' : '', doneN ? doneN + ' closed' : ''].filter(Boolean).join(' \u00B7 ')); }   // CG-1
   const momN = (pData.moments || []).filter(m => String(m.t || '').trim()).length;
   set('pMomSum', momN ? momN + (momN === 1 ? ' moment' : ' moments') : '');   // H1: the italic line under Our moments
   const words = NoteEditor.toPlain(pData.essay || '').trim().split(/\s+/).filter(Boolean).length;
@@ -12169,7 +12171,7 @@ function renderPersona() {
       ['psMom', '\u2665 Our moments', (pData.moments || []).filter(m => String(m.t || '').trim()).length, shown('mom')],
       ['pPanWho', '\uD83E\uDDED Who they are', (pData.who || []).length + (pData.deal || []).length, pR1Has_('who') || ed],
       ['pPanTp', '\uD83D\uDC6A Their people', (pData.people || []).filter(x => !x.past).length, pR1Has_('tp') || ed],
-      ['pPanPri', '\u2661 Love to do', (pData.intents || []).filter(t => (t.status || 'open') === 'open').length, pR1Has_('pri') || ed],
+      ['pPanPri', '\u2661 Love to do', (pData.intents || []).filter(t => (t.status || 'open') === 'open' && t.q !== 'q4').length, pR1Has_('pri') || ed],
       ['psNote', '\uD83D\uDCDD Long note', 0, !!NoteEditor.toPlain(pData.essay || '').trim()]].filter(x => x[3]);
     [['who', 'pPanWho'], ['tp', 'pPanTp'], ['pri', 'pPanPri'], ['conv', 'pPanConv']].forEach(([k, id]) => el(id).classList.toggle('p-none', !ed && !pR1Has_(k)));
     el('pJump').innerHTML = J.length > 1 ? J.map(x => '<button type="button" data-pjump="' + x[0] + '">' + x[1] + (x[2] ? ' <b>' + x[2] + '</b>' : '') + '</button>').join('') : ''; }
@@ -12721,8 +12723,10 @@ function renderIntents() {
   const park = of('q4');
   { const tt = el('pPanPri').querySelector('.p-pant'), f1 = pFirstName_(); if (tt) tt.textContent = 'Things I\u2019d love to do for ' + (f1 || 'them'); }
   mx.innerHTML = !list.length && !ed ? '<div class="pr-qempty">nothing on the list</div>'
-    : '<div class="rd-road">' + ['q1', 'q2', 'q3'].map(key => '<div class="rd-stop" style="--q:' + PERSON_Q[key].acc + '"><i class="rd-dot"></i><b>' + TAG[key] + '</b>' + of(key).map(t => card(t, key)).join('') + add(key) + '</div>').join('') + '</div>'
-      + (park.length || ed ? '<div class="rd-park" style="--q:' + PERSON_Q.q4.acc + '"><b>' + TAG.q4 + '</b><div class="rd-pk">' + park.map(t => card(t, 'q4')).join('') + (park.length ? '' : '<em class="w-none">nothing parked</em>') + add('q4') + '</div></div>' : '');
+    : (ed || list.length > park.length ? '<div class="rd-road">' + ['q1', 'q2', 'q3'].map(key => '<div class="rd-stop" style="--q:' + PERSON_Q[key].acc + '"><i class="rd-dot"></i><b>' + TAG[key] + '</b>' + of(key).map(t => card(t, key)).join('') + add(key) + '</div>').join('') + '</div>' : '')
+      // CG-3 (K2, 7 Dec 2026): while reading, parked things are one pale line of words - no cards, no ticks; Edit shows them as cards with their ＋ Add
+      + (!ed ? (park.length ? '<div class="rd-fade">parked \u00B7 ' + park.map(t => escHtml(t.t || '')).join(' \u00B7 ') + '</div>' : '')
+        : (true ? '<div class="rd-park" style="--q:' + PERSON_Q.q4.acc + '"><b>' + TAG.q4 + '</b><div class="rd-pk">' + park.map(t => card(t, 'q4')).join('') + (park.length ? '' : '<em class="w-none">nothing parked</em>') + add('q4') + '</div></div>' : ''));
   renderIntArchive();
 }
 let pLedgerOpen_ = false;
