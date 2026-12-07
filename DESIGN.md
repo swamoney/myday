@@ -33,6 +33,20 @@ Written August 2026.
 
 
 
+## CG-12 · Clean-up, stage 6: style rules that name things found nowhere (8 Dec 2026, why.html)
+Nothing on screen changes. Only styling was removed; every other character of why.html is the same as before.
+- **Removed:** 338 style rules in My Why and 311 in the inner page.
+- **The test a rule had to pass to be deleted.** All of these, or it stays:
+  1. Every selector in the rule names a class or id that appears nowhere outside styling: not in the page structure, not in the code, not in any shared script file.
+  2. The name cannot be built by code at run time. Any name that starts or ends with a piece the code joins to something else (`'tk-' + kind`) is treated as in use.
+  3. Names inside `:not(...)` do not count as "naming" (a rule that says "not X" is alive even if X is gone). Rules using `:is(...)` or `:where(...)` are never touched.
+  4. A rule with a mixed selector list (one live name, one dead) is left whole. No selector is ever rewritten.
+  5. **Never touched: anything starting `at-`, `mdf-` or `ne-`** (attachments, pictures inside notes, the note editor). Saved notes carry these names inside their text, so the code not mentioning one does not prove it is unused.
+- **A mistake caught on the way, keep the lesson.** The first run did not read `stickies.js` and so judged the thinking-board styles (`tb-…`) dead. The before-and-after pictures showed the board on a decision page falling apart, and the run was thrown away. **Rule: before judging any name unused, read every script file the page loads, not the ones I remember.** The tool now reads all of them (`note-editor.js`, `attachments.js`, `config.js`, `stickies.js`, `recall.js`). A new shared file must be added to that list.
+- **Checked:** before-and-after pictures of all eight rooms (read and Edit), dream, decision, knot, pillar and place pages, the five inner rooms and an open page of each kind, on desktop and phone; the click-through and all existing test suites give the same output before and after.
+- **Not covered by pictures:** pop-ups, forms and print. They rest on test 1 above (a name the code never writes cannot appear in any pop-up either), not on a picture.
+- why.html: 2,074,535 → 2,008,843 characters (66 KB less; 207 KB less since the clean-up began, about 9%).
+
 ## CG-11 · Clean-up, stage I2: the inner page's own header and menu styling (8 Dec 2026, why.html)
 Nothing on screen changes; the same 30 before-and-after pictures and the click-through from CG-10 are identical. Only the inner page was touched.
 - **Its page header** ("My Why", the Hub link, the entry count): deleted with its styling and the line that filled the count. It was always hidden inside My Why.
