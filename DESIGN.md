@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## CG-5 · My Circle page: jump buttons in two rows, small ＋ Add on the road, more room (7 Dec 2026, picks J1 + G2, why.html)
+- **Jump buttons on a computer:** five or more sit in two even rows (6 = 3 + 3, 7 = 4 + 3, 5 = 3 + 2). Four or fewer stay on one row. The phone is unchanged.
+- **The road in Edit:** ＋ Add under Soon, Next and Someday is a small pill, the same as Parked.
+- **Space between the parts:** 52 on a computer, 34 on a phone (was 22). The same gap applies before Part I and before the long note.
+
 ## CG-4 · My Circle: one pen on the name card, a two-tab edit pop-up; Rising and "How often" retired (7 Dec 2026, why.html)
 Locks: E2, C1 (without How often), S2, H2, A2, Rising removed. No SQL; nothing is deleted from the database.
 - **Name card in Edit:** one round pen in the lower right corner. The "Edit details", "My read & key facts" and "Mark as rising" pills are gone.
