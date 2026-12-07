@@ -33,6 +33,10 @@ Written August 2026.
 
 
 
+## CG-2 · My Circle: the pinned line is a paper slip on the dark name card (7 Dec 2026, pick Q2, why.html)
+- CG-1 made the name card dark and turned the pinned line's writing white, but its strip stayed near-white: white on white, unreadable. Missed because the test person had no pinned line. **Lesson: when a background changes, test every piece that can sit on it, including the optional ones.**
+- Now a cream slip taped to the card, tilted a touch, dark handwriting, signed in the circle's colour. Dark on cream reads on every circle colour, and highlighted words keep their marker. CSS only, on screen only.
+
 ## CG-1 · My Circle page: tinted Parts IV–VI, the road, a deep name card (7 Dec 2026, why.html)
 Locks: B (tints), S1, P1 (pop-up), W1, D3, T2, R1/L1, U1/N1, P1 (name card). No SQL; nothing stored changes shape.
 - **Backgrounds.** Parts IV, V, VI repeat the three tints of Parts I, II, III in the same order. (B2, one tint for all three, was locked and then dropped the same day.)
