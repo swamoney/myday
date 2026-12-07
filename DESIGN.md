@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## CG-8 · Clean-up, stage 4: the old Bucket List room deleted from why.html (7 Dec 2026)
+The old room that read the `bucket_items` table (dropped 22 Sep 2026) had stayed in the file, "asleep". It is gone. **The live room called My Bucket List is untouched**: that one is the dreams side of My Dreams & Decisions, over `why_decisions`.
+- Deleted: the old room's panel and its "Add a dream" pop-up, its own page (title, status, dates, stars, note, history, copy / download / print), the Arrange button, 22 pieces of wiring to those parts, 30 pieces of program that only that room used, and 90 style rules.
+- Two print leftovers went with it: an empty "My Bucket List" heading that sat in the My Priority print code, and a print branch for a room that could no longer be opened.
+- An old link with `?sec=bucket` still lands in the live dreams room, as before.
+- How the dead code was found: by reachability, not by name. The program's structure is read, and anything that nothing live can reach is dead, even when dead pieces call each other. A name search would have been unsafe here, because the short name "bk" is shared with live parts (the dreams room head, the month list, the journey line on a decision).
+- Before-and-after pictures of all eight rooms, in reading and in Edit, on a computer and a phone, are the same.
+- why.html: 2,152,868 → 2,110,725 characters (42 KB less; 104 KB less over stages 1, 2 and 4).
+
 ## CG-7 · Clean-up, stage 2: the old circle-page machinery deleted from why.html (7 Dec 2026)
 Nothing on screen changes; before-and-after pictures of the page (full, blank, phone, the edit pop-up, the index) are identical.
 - **The four old buttons under the name and their pop-up panels** (retired 19 Nov, R1): the buttons, the dimmed backdrop, the open/close state, the Close and Add buttons in each panel head, and the Back-button step they used to add.
