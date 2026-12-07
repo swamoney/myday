@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## CG-4 · My Circle: one pen on the name card, a two-tab edit pop-up; Rising and "How often" retired (7 Dec 2026, why.html)
+Locks: E2, C1 (without How often), S2, H2, A2, Rising removed. No SQL; nothing is deleted from the database.
+- **Name card in Edit:** one round pen in the lower right corner. The "Edit details", "My read & key facts" and "Mark as rising" pills are gone.
+- **Add a photo:** a small camera on the corner of the photo frame, in Edit, only while there is no photo. Once a photo exists, the photo and its tools show in Edit as before.
+- **The pop-up when editing** has two tabs, Details and My read & key facts, and one Save for both. Adding someone new keeps its two steps (AD-1).
+- **Details tab:** the six circles are one row with short names (two rows of three on a phone); tags show only this person's own, with "＋ add a tag" to open the full list and the typing box.
+- **My read & key facts** is no longer a full-page writing room. The small pen beside "My read of them" in Part IV opens the pop-up on that tab. If the person's page is open, the page saves itself the usual careful way; if not, the pop-up writes the page with the details.
+- **"How often" is retired (H2).** The field is gone from the pop-up, the word no longer shows beside the circle name, in print or in the downloaded copy. Saved values stay in `why_circle.rhythm`, untouched: an edit never writes that column.
+- **Rising is retired.** The button, the Rising strip on the index and the ⬆ marks no longer show. Saved `rising_since` values stay; moving someone to another circle still clears it, as before.
+- Fixed on the way: the tag picker was painted before the person's tags were loaded, so their own tags did not show as chosen the first time the pop-up opened.
+
 ## CG-3 · My Circle Part VI: parked things are one pale line while reading (7 Dec 2026, pick K2, why.html)
 - Reading: no cards, no ticks, just "parked · A · B" in pale italics under the road. Edit shows them as cards with their ＋ Add, as before; to tick or change one, turn Edit on.
 - Parked things are no longer counted: "N on the list" and the Love to do jump button count SOON, NEXT and SOMEDAY only.
