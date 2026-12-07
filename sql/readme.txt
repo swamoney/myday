@@ -1,3 +1,12 @@
 Database setup files for MyDay
-For disaster recovery: run myday_setup.sql — it rebuilds the ENTIRE database in one go.
-All other files here are historical steps, already included in it. Keep them; never need them.
+
+FOR DISASTER RECOVERY (a new, empty Supabase project):
+  1. myday_setup.sql    - run this first. It rebuilds the ENTIRE database: 22 tables, their locks, the photo cellar.
+                          Rewritten 7 Dec 2026 from the live database itself, and checked line by line against it.
+  2. restore.html       - (in the app) sign in, give it the backup .json, then the album .zip for the photos.
+  3. after_restore.sql  - run once after the restore, so new rows get fresh numbers.
+
+All other .sql files here are old historical steps. They are already included in myday_setup.sql.
+Keep them; never run them.
+
+Whenever a table or a column is added in Supabase, add it to myday_setup.sql the same day.
