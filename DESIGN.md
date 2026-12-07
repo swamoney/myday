@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## CG-15 · My Library clean-up, stage L2: style rules that name things found nowhere (8 Dec 2026, favourites.html)
+Nothing on screen changes. Only styling was removed; every other character of favourites.html is the same as before.
+- **Removed:** 297 style rules, by the same five-part test as CG-12. Mostly earlier layouts of Music, Learning Diary, My Favourites and Lenses, and the styling of the retired add pop-up.
+- **Two additions to the "never touched" list for this file:**
+  - **The book-reader libraries count as code.** The tool now also reads `lib/epub.min.js`, `lib/pdf.min.js`, `lib/pdf.worker.min.js` and `lib/jszip.min.js` before judging a name unused. They build parts of the page themselves.
+  - **`rc-…` (the margin-quiz chat bubbles) and `endOfContent`** are kept although the code no longer writes them: I cannot see whether a saved note still carries them.
+- **Checked:** before-and-after pictures of the index, ten rooms (read and Edit) and seventeen open pages (read and Edit, at full length), on desktop and phone; the add windows; the page-entry test from LE-1. All the same. The only differences were a 3-pixel scrollbar flicker that also shows when the old file is compared with itself.
+- **Not covered by pictures:** the book reader with a real book file, and Print.
+- favourites.html: 1,124,932 → 1,096,498 characters (28 KB less; 35 KB less in all).
+
 ## CG-14 · My Library clean-up, stage L1, and stale version labels on shared files (8 Dec 2026, favourites.html, why.html)
 Nothing on screen changes in My Library; 43 before-and-after pictures (index, ten rooms read and Edit, eleven open pages read and Edit) are identical on desktop and on phone.
 - **Deleted from favourites.html:** 16 never-reached pieces of code (old cover saving, old music / learning-diary / bookshelf helpers); the old plain print sheet behind Print ("no longer reached" since P1 + PA-2); the wiring for the retired add pop-up's type chips and tag box (LR-5 retired the pop-up, its wiring stayed).
