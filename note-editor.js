@@ -587,7 +587,7 @@
   // that data sits outside every backup ever taken — silently.
   var EXPORT_TABLES = ['entries','user_prefs','bookmarks','iw_entries','wip_notes',
                        'why_pillars','why_mantras','why_circle','why_priority',
-                       'bucket_items','why_places','note_versions',
+                       'why_places','note_versions',
                        'wealth_holdings','wealth_snapshots','wealth_meta','money_decisions',
                        'why_journeys','why_decisions','why_decision_points','day_budgets',
                        'attachments',   /* GD-1: the album's rows (paths, captions) - files ride the album zip */

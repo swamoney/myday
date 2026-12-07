@@ -38,7 +38,7 @@ Written August 2026.
 A full audit of My Why (saves, deletes, exports, photos, dates, what breaks over decades) found 17 things. Eleven were pure fixes and are built here. Six files change together: `why.html`, `index.html`, `attachments.js`, `restore.html`, `note-editor.js`, `DESIGN.md`.
 
 - **A1 · The Hub's "orphan photos" sweep counted real photos.** Every heading photo (it is never named inside a page's text) and every photo inside a pillar essay or a Circle person's page (those pages are kept as JSON inside a text column, so the token reaches the sweep escaped twice) was listed as an orphan; "Clear them" would have deleted them. Now a heading photo is never an orphan and the token is found at any depth of escaping. `attachments.js` sweepFrom_.
-- **A3 · Restore.** `restore.html` now restores the bucket list (it was in every backup, missing from the restore list); a failed batch of 100 is retried row by row so one bad row cannot sink the rest; photo records are re-pointed to the signed-in account; and a new step 4 puts the photo FILES back from the album zip (safe to run twice). The small preview is put back as a copy of the full picture.
+- **A3 · Restore.** (Correction, same day: the audit said the bucket list was missing from restore. That was wrong. `bucket_items` was retired on 22 Sep 2026 and the table no longer exists; dreams live in `why_decisions`. The line added for it was taken out again.) In `restore.html` a failed batch of 100 is retried row by row so one bad row cannot sink the rest; photo records are re-pointed to the signed-in account; and a new step 4 puts the photo FILES back from the album zip (safe to run twice). The small preview is put back as a copy of the full picture.
 - **B1 · The 1,000-row limit.** Supabase returns at most 1,000 rows per request and says nothing. Every list in My Why and Inner Life now reads to its end, page by page (`supaAll_`). Before this, a diary written daily would have started hiding its oldest pages in about three years, and My Why's own export would have been short.
 - **B2 · Journey stories.** "Story saved" is said only after the database has confirmed; on failure the writing stays open. A story that could not be READ is no longer shown as an empty page (writing into that would have replaced the real one).
 - **B3 · Dates.** "Today" was taken in London time in 22 places, so anything stamped between midnight and 5:30 am in India got yesterday's date; two "plus N days" sums were one day short. All now use the India date (`istToday`) or the device's own calendar (`ymdLocal_`).
@@ -51,12 +51,19 @@ A full audit of My Why (saves, deletes, exports, photos, dates, what breaks over
 - `note-editor.js` and `attachments.js` changed: their `?v=` stamps in `why.html` and `index.html` are now 20261207a. Any page that loads them must carry the new stamp.
 
 **Still open from the audit (not built):**
-- **A2** `sql/myday_setup.sql` creates 10 of the app's 23 tables and misses columns on the ones it has. The database cannot be rebuilt from this repo until it is replaced with the true schema, taken from the live project.
-- **A4** `config.js` holds Supabase's old-style key; Supabase is retiring those. It must be replaced with the publishable key.
 - **C2** no offline safety net · **C4** deletes are permanent, no bin · **C7** the readable backup still leaves out decisions, the bucket list, priority, places, My Mind, Think it through and journey stories (the data file has them) · **C6** photos are stored shrunk; originals are never kept (by design).
 - Not protected against a second device: a decision's story (it has History instead), mantras, bucket list, priority, places, My Mind.
 
+**Closed the same day (step 2):**
+- **A4** `config.js` now holds the publishable key (`sb_publishable_...`). Tested live by Rahul: sign-in, save, reload, photos. The old key stays active in Supabase for a few weeks, then can be switched off there. Supabase retires old-style keys in early 2027.
+- **A2** `sql/myday_setup.sql` is rewritten from the LIVE database's own description of itself (Rahul ran a read-only query; the result is the source). It was run twice on a real Postgres 16 and the result compared with the live description: 360 of 360 lines identical (every column, default, key, check and the row-security switch). `sql/after_restore.sql` is new: run once after a restore so the five self-numbering tables hand out fresh numbers.
+- **The live database, as read on 7 Dec 2026:** 22 tables, row security ON for all 22, every rule is "only the owner's rows" (`auth.uid() = user_id`). The photo cellar `myday-album` has three rules (read, add, delete), each limited to the owner's own folder. No table is open.
+- **22 tables, not 23.** `bucket_items` was still named in the backup list (`note-editor.js`) and in `audit.html`; it is removed from both, so backups no longer ask for a table that is not there.
+- `why_circle.band` only accepts six values and "minds" is not one of them; that is why Minds I follow are stored as band `wider` with `"kind":"mind"` in the page (MF-4). Leave it so.
+- `why_decisions`, `why_mantras`, `why_decision_points`, `attachments` and `note_versions` have no `updated_at` column. Never write a save for them that depends on one.
+
 **Rules that come out of this:**
+- Whenever a table or column is added in Supabase, `sql/myday_setup.sql` is updated in the same sitting.
 - A list is never read with a plain select. Use `supaAll_`.
 - A save is never trusted without reading its `error`. Supabase does not throw; it returns the error.
 - A date for "today" never goes through `toISOString()`.
