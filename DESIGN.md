@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## CG-1 · My Circle page: tinted Parts IV–VI, the road, a deep name card (7 Dec 2026, why.html)
+Locks: B (tints), S1, P1 (pop-up), W1, D3, T2, R1/L1, U1/N1, P1 (name card). No SQL; nothing stored changes shape.
+- **Backgrounds.** Parts IV, V, VI repeat the three tints of Parts I, II, III in the same order. (B2, one tint for all three, was locked and then dropped the same day.)
+- **Name card.** A deep shade of the circle's own colour (`--p-acc`), white name. On screen only; print stays light. It follows the band, so it is teal only for the close circle.
+- **Part IV in Edit keeps the reading design** (two notes, three boxes). Each has its own ＋ Add; a tap on a line opens the same small pop-up filled in. Empty boxes show in Edit so you see what is missing. This replaces the flat list of EW-ALL for this part only.
+- **Don't note** is a soft red (#fae4df, label #a0392f). This bends PP-1 ("no red on a person's page") on purpose: that rule was about priority tags making a person look like an emergency. DO / DON'T / TRAITS / BEHAVIOURS / BIASES labels are underlined in their own colour.
+- **Their people.** The add row is the same row as every other part ("＋ Someone close to …"). A blank page in Edit shows the empty Family and Wider circle rings. The pop-up has an olive header; the Who they are pop-up has a teal-violet header that names the box you tapped.
+- **Part VI is "Things I'd love to do for <first name>"** (was "What I want to do for them"); jump button "Love to do". These are joys, not tasks: the stages read SOON / NEXT / SOMEDAY / PARKED (were NOW / NEXT / LONG GAME / NOT NOW). Same stored keys q1–q4.
+- **The road.** SOON, NEXT, SOMEDAY along a dotted line, PARKED below; on a phone it runs top to bottom. Edit keeps the road: ＋ Add under a stop opens the writing room already set to that stop; a tap on a card opens it to change. Reading stays read-only (EO-1).
+- Conversations (K1) stays removed.
+
 ## LE-1 · My Library: entries are written on the page, not in pop-ups (7 Dec 2026, picks E1 + C1, favourites.html)
 - On a book, podcast or movie page, ＋ Add or a tap on a line opens a writing card **in place**, where the line will sit. Covers: big idea / character, highlight, lived it (book); snip, takeaway, lived it (podcast); reason, dialogue, scene (movie).
 - The forms and their saving are the old ones, untouched. Only where they show changed (`peMount_` moves the form into the page; class `pe-inl`). If no place is found it falls back to the old pop-up.
