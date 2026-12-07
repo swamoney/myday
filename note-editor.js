@@ -737,7 +737,7 @@
       var d = function (iso) { try { return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
       var srt = function (arr) { return arr.slice().sort(function (a, b) { return String(a.created_at || '').localeCompare(String(b.created_at || '')); }); };
       var md = '# MyDay \u2014 all notes\n\n_Exported ' + d(new Date().toISOString()) +
-        '. This file is the readable notes book; the matching .json holds the FULL app (daily logs, wisdom, settings, history) losslessly._\n\n';
+        '. This file is the readable book: Favourites, Inner Life and ALL of My Why (pillars, decisions, bucket list, priority, explore list, My Mind, Think it through, minds, circle). The matching .json holds the FULL app losslessly, including the daily logs, My Wealth, settings and history. Photos are in the album zip._\n\n';
 
       md += '\n---\n\n# My Favourites\n';
       ['all-time','books','podcasts','marathi','movies','music'].forEach(function (s) {
@@ -769,6 +769,16 @@
         if (e.essence) md += '\n> ' + e.essence + '\n';
         var body = toMarkdown(e.body);
         if (body) md += '\n' + body + '\n';
+        /* BB-1 (7 Dec 2026): a trip's day book - each day, its lines and what it cost */
+        var bk = e.days; if (typeof bk === 'string') { try { bk = JSON.parse(bk); } catch (x) { bk = null; } }
+        if (bk && Array.isArray(bk.days) && bk.days.length) {
+          if (e.trip_from) md += '\n_' + e.trip_from + (e.trip_to ? ' to ' + e.trip_to : '') + '_\n';
+          bk.days.forEach(function (dy, di) {
+            md += '\n**Day ' + (di + 1) + (dy.title ? ' \u2014 ' + dy.title : '') + '**\n';
+            (dy.lines || []).forEach(function (l) { if (!l || (!l.t && (l.c == null || l.c === ''))) return;
+              md += '- ' + (l.t || '') + (l.c != null && l.c !== '' && !isNaN(parseFloat(l.c)) ? ' \u2014 ' + (bk.currency || '\u20B9') + ' ' + l.c : '') + '\n'; });
+          });
+        }
       });
 
       md += '\n---\n\n# My Why \u2014 mantras\n';
@@ -778,17 +788,135 @@
         if (m.source) md += '>\n> _' + m.source + '_\n';
       });
 
-      md += '\n---\n\n# My Why \u2014 roadmaps\n';
-      pillars.forEach(function (p) {
-        var rd = null; try { rd = JSON.parse(p.roadmap || 'null'); } catch (e) {}
-        if (!rd || (!String(rd.essay || '').trim() && !(rd.milestones || []).length)) return;
-        md += '\n## ' + (p.label || '(why)') + '\n';
-        var body = toMarkdown(rd.essay);
-        if (body) md += '\n' + body + '\n';
-        (rd.milestones || []).forEach(function (m) {
-          md += '- ' + (m.y ? m.y + ' \u2014 ' : '') + (m.t || '') + '\n';
+      /* ===== BB-1 (7 Dec 2026, F1): the readable book carries ALL of My Why. Before this it had the essays, mantras and Circle only. ===== */
+      var decs = by.why_decisions || [], pri = by.why_priority || [], places = by.why_places || [], visits = by.why_place_visits || [],
+          knots = by.why_mind || [], wips = by.wip_notes || [], jrn = by.why_journeys || [];
+      var story = {}; jrn.forEach(function (r) { if (r && String(r.body || '').trim()) story[String(r.entry_id)] = r.body; });
+      var mon = function (m) { if (!m) return ''; var p = String(m).split('-'); try { return new Date(Number(p[0]), Number(p[1]) - 1, 1).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }); } catch (e) { return String(m); } };
+      var day = function (v) { if (!v) return ''; try { var x = new Date(String(v).length === 10 ? v + 'T00:00:00' : v); return isNaN(x) ? String(v) : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return String(v); } };
+      var plain = function (h) { return String(toMarkdown(h || '') || '').trim(); };
+      var withStory = function (id) { var b = story[String(id)]; if (!b) return ''; var t = plain(b); return t ? '\n' + t.split('\n').map(function (l) { return '  ' + l; }).join('\n') + '\n' : ''; };
+
+      md += '\n---\n\n# My Why — pillars\n';
+      pillars.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); }).forEach(function (p, pi) {
+        var rd = null; try { rd = typeof p.roadmap === 'string' ? JSON.parse(p.roadmap || 'null') : p.roadmap; } catch (e) {}
+        md += '\n## ' + (pi + 1) + '. ' + (p.label || p.num || '(pillar)') + '\n';
+        if (p.current_status) md += '_' + p.current_status + '_\n';
+        var nt = plain(p.notes); if (nt) md += '\n' + nt + '\n';
+        var pp = (rd && rd.pp && typeof rd.pp === 'object') ? rd.pp : null;
+        if (pp) {
+          [['now', pp.nowLbl || 'Current focus'], ['toward', pp.toLbl || 'Next'], ['park', pp.parkLbl || 'Parked']].forEach(function (g) {
+            var l = Array.isArray(pp[g[0]]) ? pp[g[0]] : []; if (!l.length) return;
+            md += '\n### ' + g[1] + '\n';
+            l.forEach(function (o) { if (!o) return; var t = typeof o === 'object' ? (o.t || '') : String(o);
+              md += '- ' + t + '\n';
+              if (o && Array.isArray(o.steps)) o.steps.forEach(function (z) { if (z && z.t) md += '  - [' + (z.done ? 'x' : ' ') + '] ' + z.t + '\n'; });
+              if (o && o.id) md += withStory(o.id); });
+          });
+          var lg = (Array.isArray(pp.log) ? pp.log : []).slice().sort(function (a, b) { return String(b.m2 || b.m || '').localeCompare(String(a.m2 || a.m || '')); });
+          if (lg.length) { md += '\n### The trail\n';
+            lg.forEach(function (e) { if (!e) return; md += '- ' + (e.k === 'done' ? '✓ ' : '') + (e.t || '') + ' — ' + (e.m2 ? mon(e.m) + ' – ' + mon(e.m2) : mon(e.m)) + '\n' + withStory(e.id); }); }
+        }
+        if (rd && String(rd.essay || '').trim()) { var body = toMarkdown(rd.essay); if (body) md += '\n### Long-term roadmap\n\n' + body + '\n'; }
+        ((rd && rd.milestones) || []).forEach(function (m) { md += '- ' + (m.y ? m.y + ' — ' : '') + (m.t || '') + '\n'; });
+      });
+
+      /* decisions and dreams: every question and answer, the verdict, the dates, the story */
+      var verdict = function (x) { return x.made === 'cancelled' ? 'Walked away' : x.made === 'quick' ? 'Went with my gut' : 'Took my time'; };
+      var decLine = function (x) { var b = [];
+        if (x.kind === 'dream') { b.push(x.status === 'trail' ? (x.made === 'cancelled' ? 'Let go' : 'Lived') : x.status === 'wip' ? 'On the way' : 'Someday'); }
+        else b.push(x.status === 'trail' ? (x.made === 'cancelled' ? 'Walked away' : 'It happened') : x.status === 'wip' ? 'Decided, waiting for it to happen' : 'Thinking it through');
+        if (x.decided_on && x.made !== 'cancelled') b.push(verdict(x).toLowerCase());
+        if (x.target_on) b.push((x.status === 'trail' ? 'planned for ' : 'by ') + day(x.target_on));
+        if (x.decided_on) b.push('decided ' + day(x.decided_on));
+        if (x.happened_on) b.push((x.made === 'cancelled' ? 'closed ' : 'happened ') + day(x.happened_on));
+        if (Number(x.satisfaction)) b.push(x.satisfaction + ' of 5 stars');
+        return b.join(' · '); };
+      [['decision', 'My Decisions'], ['dream', 'My Bucket List']].forEach(function (g) {
+        var rows = srt(decs.filter(function (x) { return (x.kind || 'decision') === g[0]; })); if (!rows.length) return;
+        md += '\n---\n\n# ' + g[1] + '\n';
+        rows.forEach(function (x) {
+          md += '\n## ' + (x.title || '(untitled)') + '\n_' + decLine(x) + '_\n';
+          if ((x.rating_note || '').trim()) md += '\n> ' + x.rating_note.trim() + '\n';
+          var pts = Array.isArray(x.points) ? x.points.filter(function (t) { return String(t || '').trim(); }) : [];
+          if (pts.length) { md += '\n**Key points**\n'; pts.forEach(function (t) { md += '- ' + t + '\n'; }); }
+          var qa = (Array.isArray(x.answers) ? x.answers : []).filter(function (q) { return q && String(q.a || '').trim(); });
+          qa.forEach(function (q) { md += '\n**' + String(q.q || '').trim() + '**\n' + String(q.a).trim() + '\n'; });
+          var st = plain(x.note_html); if (st) md += '\n**The story**\n\n' + st + '\n';
         });
       });
+
+      /* priority: the four quadrants, then what was closed */
+      if (pri.length) {
+        var PQ = { q1: 'Q1 · Do (urgent and important)', q2: 'Q2 · Decide (important, not urgent)', q3: 'Q3 · Delegate (urgent, not important)', q4: 'Q4 · Park (not as of now)' };
+        var PO = { done: 'completed', delegated: 'delegated', deleted: 'cancelled' };
+        md += '\n---\n\n# My Priority\n';
+        ['q1', 'q2', 'q3', 'q4'].forEach(function (k) {
+          var l = pri.filter(function (t) { return (t.status || 'open') === 'open' && (t.quadrant || 'q2') === k; }); if (!l.length) return;
+          md += '\n## ' + PQ[k] + '\n'; l.forEach(function (t) { md += '- ' + (t.title || '') + (t.note ? ' — ' + t.note : '') + '\n'; }); });
+        var cl = pri.filter(function (t) { return (t.status || 'open') !== 'open'; }).sort(function (a, b) { return String(b.closed_on || '').localeCompare(String(a.closed_on || '')); });
+        if (cl.length) { md += '\n## Closed\n';
+          cl.forEach(function (t) { md += '- ' + (t.title || '') + ' — ' + (PO[t.status] || t.status) + (t.delegated_to ? ' to ' + t.delegated_to : '') + (t.closed_on ? ', ' + day(t.closed_on) : '') + (t.outcome_note ? ' — ' + t.outcome_note : '') + '\n'; }); }
+      }
+
+      /* the explore list: places by city, each with its visits */
+      if (places.length) {
+        var PK = { eat: 'Restaurant', pub: 'Pub & bar', stay: 'Stay', see: 'Sight', event: 'Event' }, PS = { not_yet: 'Not yet', been: 'Been', keeper: 'Keeper' };
+        var byCity = {}; places.forEach(function (p) { var c = String(p.city || '').trim() || 'Elsewhere'; (byCity[c] = byCity[c] || []).push(p); });
+        md += '\n---\n\n# My Explore List\n';
+        Object.keys(byCity).sort().forEach(function (c) {
+          md += '\n## ' + c + '\n';
+          byCity[c].forEach(function (p) {
+            md += '- **' + (p.name || '') + '** — ' + (PK[p.kind] || p.kind || '') + ' · ' + (PS[p.status || 'not_yet'] || p.status) + (p.fave ? ' · ★ ' + p.fave : '') + (p.note ? ' — ' + p.note : '') + (p.map_url ? ' — ' + p.map_url : '') + '\n';
+            visits.filter(function (v) { return String(v.place_id) === String(p.id); }).sort(function (a, b) { return String(b.on_date || '').localeCompare(String(a.on_date || '')); })
+              .forEach(function (v) { md += '  - ' + day(v.on_date) + (v.until_date ? ' to ' + day(v.until_date) : '') + (v.line ? ' — ' + v.line : '') + (v.good ? ' · ★ ' + v.good : '') + (v.who ? ' · with ' + v.who : '') + (v.note ? ' — ' + v.note : '') + '\n'; });
+          });
+        });
+      }
+
+      /* My Mind: every knot - what it is, where it stands, and every answer written at its desk.
+         (My Why's own export prints each answer under the full question it was asked; here the words are kept under short labels.) */
+      if (knots.length) {
+        var MD_ = { anx: 'Anxiety', ins: 'Insecurity', obs: 'Obstacle', cha: 'Challenge', loss: 'Loss', over: 'Overload', conf: 'Conflict', dil: 'Dilemma', gen: 'Something else' };
+        var flat = function (v, depth) { if (v == null || v === '' || depth > 4) return [];
+          if (typeof v === 'string' || typeof v === 'number') return [String(v)];
+          if (typeof v === 'boolean') return v ? ['yes'] : [];
+          if (Array.isArray(v)) { var o = []; v.forEach(function (x) { var f = flat(x, depth + 1); if (f.length) o.push(f.join(' · ')); }); return o; }
+          var out = []; Object.keys(v).forEach(function (k) { var f = flat(v[k], depth + 1); if (f.length) out.push(k.replace(/_/g, ' ') + ': ' + f.join('; ')); }); return out; };
+        md += '\n---\n\n# My Mind\n';
+        knots.slice().sort(function (a, b) { return String(b.opened_on || b.created_at || '').localeCompare(String(a.opened_on || a.created_at || '')); }).forEach(function (k) {
+          var dk = k.desk; if (typeof dk === 'string') { try { dk = JSON.parse(dk); } catch (e) { dk = {}; } } dk = dk || {};
+          md += '\n## ' + (k.title || '(untitled)') + '\n_' + (MD_[k.door] || k.door || '') + (k.door2 ? ' + ' + (MD_[k.door2] || k.door2) : '') + (k.opened_on ? ' · opened ' + day(k.opened_on) : '')
+            + ' · ' + (k.status === 'settled' ? 'settled ' + day(k.settled_on) + (k.outcome ? ' (' + k.outcome + ')' : '') : dk.carry ? 'living with it' : 'open') + (k.reopened ? ' · reopened ' + k.reopened + ' times' : '') + '_\n';
+          if (k.next_step) md += '\n**The next step:** ' + k.next_step + (k.next_by ? ' (by ' + day(k.next_by) + ')' : '') + '\n';
+          if (k.settled_line) md += '\n**What I take from it:** ' + k.settled_line + '\n';
+          var fl = flat(dk, 0); if (fl.length) { md += '\n**At the desk**\n'; fl.forEach(function (l) { md += '- ' + l + '\n'; }); }
+          var hp = k.helped; if (typeof hp === 'string') { try { hp = JSON.parse(hp); } catch (e) { hp = []; } }
+          var hl = flat(hp, 0); if (hl.length) { md += '\n**What helped**\n'; hl.forEach(function (l) { md += '- ' + l + '\n'; }); }
+        });
+      }
+
+      /* Think it through: each question as an outline, with its answer */
+      var thinks = wips.filter(function (n) { return n.scope === 'think'; });
+      if (thinks.length) {
+        var TY = { why: 'WHY?', whatif: 'WHAT IF?', fact: 'I KNOW', option: 'OPTION', decide: 'YES / NO?', answer: 'ANSWER' };
+        md += '\n---\n\n# Think it through\n';
+        thinks.forEach(function (n) { var j = null; try { j = JSON.parse(n.body || ''); } catch (e) {} if (!j || !j.tree) return;
+          md += '\n## ' + (j.tree.text || 'Untitled question') + '\n_' + (j.closed ? 'closed ' + (j.closed.on || '') : 'still thinking') + '_\n\n';
+          (function w(x, dp) { if (x.type !== 'q' && dp > 0) md += new Array(dp).join('  ') + '- ' + (x.branch ? x.branch + ' · ' : '') + (TY[x.type] ? TY[x.type] + ' ' : '') + (x.text || '') + (x.clear ? ' ✓' : '') + '\n';
+            (x.kids || []).forEach(function (c) { w(c, dp + 1); }); })(j.tree, 0);
+          var f = j.final || {};
+          if (f.text) md += '\n**My answer:** ' + f.text + '\n';
+          if (f.step) md += '**First step:** ' + f.step + '\n';
+          if (f.when) md += '**Look again on:** ' + f.when + '\n';
+        });
+      }
+      /* the whiteboard and the thinking boards (notes pinned to a page) */
+      var boards = wips.filter(function (n) { return n.scope !== 'think' && (String(n.heading || '').trim() || String(n.body || '').trim()); });
+      if (boards.length) {
+        md += '\n---\n\n# Whiteboard and thinking boards\n';
+        boards.forEach(function (n) { md += '\n- ' + (n.scope ? '_(' + String(n.scope).split(':')[0] + ' board)_ ' : '') + (n.heading ? '**' + n.heading + '** ' : '') + String(n.body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() + '\n'; });
+      }
 
       /* AUD-3 (B4, 7 Dec 2026): Minds I follow share the Circle's table. They get their own chapter, written out in full -
          before this they showed under My Circle with one line each. */

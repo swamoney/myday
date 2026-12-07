@@ -33,6 +33,22 @@ Written August 2026.
 
 
 
+## BB-1 · The readable backup book carries all of My Why (7 Dec 2026)
+
+- Picked F1 from F1 one book with every chapter / F2 one file per room in a zip. (Step 3 of the audit, item C7.)
+- The Hub's backup makes a data file (complete) and a readable book (`.md`). The book had Favourites, Inner Life, mantras, pillar essays, Minds and Circle only. It now also has:
+  - **Pillars in full**: status, notes, current focus / next / parked with their steps, the trail, and each item's journey story under it.
+  - **My Decisions** and **My Bucket List**: the state, dates, stars, key points, every answered question, the story.
+  - **My Priority**: the four quadrants, then what was closed and how.
+  - **My Explore List**: places by city, each with its visits.
+  - **My Mind**: every knot, where it stands, the next step, what was taken from it, and the answers written at its desk.
+  - **Think it through**: each question as an outline, with the answer, first step and look-again date.
+  - **Whiteboard and thinking boards**, and each **trip's day book** under the trip.
+- Limits, on purpose: photos are named in the album zip, not shown in the book. My Day's daily logs and My Wealth stay in the data file only. In My Mind the desk answers sit under short labels here; My Why's own export prints them under the full question.
+- A "first ten" question appears in the book as it was typed (with its "1/10:"); hiding that is a screen-only thing (DZ-5).
+- Code: `note-editor.js` exportLibrary. `index.html` only carries the new `?v=20261207b` stamp for it.
+- Rule: a new room or table that holds the user's own words gets a chapter here in the same build.
+
 ## AUD-3 · The 40-year audit of My Why: eleven fixes (7 Dec 2026)
 
 A full audit of My Why (saves, deletes, exports, photos, dates, what breaks over decades) found 17 things. Eleven were pure fixes and are built here. Six files change together: `why.html`, `index.html`, `attachments.js`, `restore.html`, `note-editor.js`, `DESIGN.md`.
