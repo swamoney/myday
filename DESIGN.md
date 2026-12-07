@@ -33,6 +33,21 @@ Written August 2026.
 
 
 
+## BN-1 · The Bin: deleted things wait 30 days (7 Dec 2026)
+
+- Picked N2 from N1 undo for 10 seconds / N2 a bin emptied after 30 days / N3 a bin kept until emptied. (Step 3 of the audit, item C4.)
+- Deleting a whole item in My Why no longer destroys it. The item is first copied, whole, into a new table `why_bin`, and only then removed from its room. Its photos are left untouched.
+- **What goes to the Bin:** a pillar; a pillar item or trail entry (with its steps and story page); a mantra or musing; a Circle person; a Mind I follow; a priority; a My Mind knot; a place (with its visits); a decision or dream; an Inner Life page (diary, trip, timeline, writing); a Think it through question.
+- **What still deletes at once:** a single visit, a single answer, a moment, a whiteboard or thinking-board note, a photo, a heading picture, a checklist question. These are parts of an item, not items.
+- **The Bin page:** a bin button with a count appears at the foot of My Why when the Bin holds something. Each item shows what it is, when it was deleted and how many days are left, with "Put back" and "Delete now".
+- **Put back** returns the item exactly as it was (same id, so its photos, history and thinking board reconnect by themselves). A pillar item goes back into its pillar's list; its pillar must exist.
+- **After 30 days** the item is removed for good, together with its photos. This happens when My Why is next opened, not on a timer. "Delete now" does the same at once, after asking.
+- **If the Bin cannot be reached** (no connection, or the table is missing) the delete does NOT go ahead silently: it asks "delete for good instead?". No = nothing happens.
+- The Bin is in the backup (`why_bin` is in the backup list, `audit.html`, `restore.html` and `sql/myday_setup.sql`), so photos of binned items are not counted as orphans by the Hub's sweep.
+- A binned item is not in the readable book or in My Why's export; it is in the data file.
+- Code: `binPut_` (both documents), `binLoad_`, `binSweep_`, `binRestore_`, `binPurge_`, `binPaint_`, `#binBtn`, `#binWin`; BIN_DAYS = 30. `sql/add_why_bin.sql` is the one-time step for the live database. The live database now has 23 tables.
+- Rule: a new kind of whole item gets `binPut_` before its delete, and its photos are never removed at delete time; only `binPurge_` removes photos.
+
 ## BB-1 · The readable backup book carries all of My Why (7 Dec 2026)
 
 - Picked F1 from F1 one book with every chapter / F2 one file per room in a zip. (Step 3 of the audit, item C7.)
