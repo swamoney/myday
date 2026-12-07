@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## CG-7 · Clean-up, stage 2: the old circle-page machinery deleted from why.html (7 Dec 2026)
+Nothing on screen changes; before-and-after pictures of the page (full, blank, phone, the edit pop-up, the index) are identical.
+- **The four old buttons under the name and their pop-up panels** (retired 19 Nov, R1): the buttons, the dimmed backdrop, the open/close state, the Close and Add buttons in each panel head, and the Back-button step they used to add.
+- **Old writing rooms** nothing opened any more: About, the old My read, Who they are / How to deal, Their people.
+- **The old type-and-Enter add lines** and the old table-style edit rows, with the code that kept half-typed text when you left the page. Every part now adds through its own pop-up or writing room, so there was nothing left for it to keep.
+- **Hidden bits on the name card:** the circle pill, the stamp, the two old pills (Edit details, My read & key facts).
+- **The tag-chip row on the index**, hidden since the index was redrawn, and two branches of code that could never run.
+- Styling removed with them: 89 rules. Four names were left alone because another room still uses them.
+- why.html: 2,181,288 → 2,152,868 characters (28 KB less; 62 KB less over both stages).
+- Data untouched. The Inner Life page inside the file untouched.
+- Still to do: stage 3, styling, one room at a time, by hand. The other rooms (Decisions, My Mind, Minds, Places, Pillars) have had only the never-called scan, not this kind of read-through.
+
 ## CG-6 · Clean-up, stage 1: retired code deleted from why.html (7 Dec 2026)
 **The rule from now on: when a feature is retired, its code is deleted in the same build, not hidden.** Hidden code piles up, and it can be brought back by mistake (on 7 Dec a mock redrew Conversations from code that was still in the file). GitHub keeps every old version, so nothing deleted is lost.
 - Deleted: **Conversations** (the section, its Record pop-up, the days-since count), **Rising** (button, strip, marks, move-inward), **How often** (field, chips, the list of rhythms, the overdue sum), the flat Edit lists for Parts IV and VI, the old ring list that sat after a `return` in the index drawing code, the four lines switched off earlier in the day, and 19 pieces of code that nothing called (found by reading the program's structure, not by text search).
