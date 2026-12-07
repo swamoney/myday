@@ -33,6 +33,21 @@ Written August 2026.
 
 
 
+## CG-9 · Clean-up, stage 5: small hidden pieces in the other rooms (7 Dec 2026, why.html)
+Nothing on screen changes; before-and-after pictures of all eight rooms and of a dream, decision, knot, pillar and place page are the same.
+- **Places:** the hidden add bar, city-chip row and count above the list (the list draws its own add button and city chips).
+- **My Mind, a knot's page:** five hidden blocks (the "Right now I…" line and its thread, the ring / stamp / what-helped marks, the progress dashes, the map) and the code that filled them on every open.
+- **Pillars:** the up/down arrows on path entries and their handler (hidden everywhere; entries are dragged).
+- **Priority:** the hidden heading above "What I closed".
+- Styling removed with them: 65 rules.
+- **Left on purpose, do not delete:**
+  - **The old row of room tabs (`#whySeg`).** It is hidden, but the visible room menu reads it and clicks it. It is the engine behind the menu, not dead code. My audit had listed it as removable; reading the code showed otherwise.
+  - Mantras: the hidden "+ New mantra" card (dragging anchors on it) and the two hidden formatting toolbars (the editor needs them).
+  - Pillars: the seal, "since" line, poster and step bars are hidden only in some views.
+  - Two style rules that name a deleted piece inside a bracketed list, e.g. `:is(.a, .b)`: too easy to break by machine.
+- The style-pruning tool now splits selector lists only at top-level commas and never rewrites a bracketed list. (Earlier stages were checked afterwards: no selector was damaged.)
+- why.html: 2,110,725 → 2,099,491 characters (11 KB less; 116 KB less since the clean-up began).
+
 ## CG-8 · Clean-up, stage 4: the old Bucket List room deleted from why.html (7 Dec 2026)
 The old room that read the `bucket_items` table (dropped 22 Sep 2026) had stayed in the file, "asleep". It is gone. **The live room called My Bucket List is untouched**: that one is the dreams side of My Dreams & Decisions, over `why_decisions`.
 - Deleted: the old room's panel and its "Add a dream" pop-up, its own page (title, status, dates, stars, note, history, copy / download / print), the Arrange button, 22 pieces of wiring to those parts, 30 pieces of program that only that room used, and 90 style rules.
