@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## CG-14 · My Library clean-up, stage L1, and stale version labels on shared files (8 Dec 2026, favourites.html, why.html)
+Nothing on screen changes in My Library; 43 before-and-after pictures (index, ten rooms read and Edit, eleven open pages read and Edit) are identical on desktop and on phone.
+- **Deleted from favourites.html:** 16 never-reached pieces of code (old cover saving, old music / learning-diary / bookshelf helpers); the old plain print sheet behind Print ("no longer reached" since P1 + PA-2); the wiring for the retired add pop-up's type chips and tag box (LR-5 retired the pop-up, its wiring stayed).
+- **Left on purpose:** the hidden row of room tabs (`#favSeg`), the engine behind the room menu, as in My Why.
+- **Stale version labels, a real fault, now fixed.** Each page asks for a shared file by a label (`note-editor.js?v=...`). A browser that already holds that label may keep its old copy. My Library still asked for the note editor of 10 Nov and attachments of 16 Nov; My Why asked for the note editor label set at 08:46 on 7 Dec, though the editor changed three more times that morning. Only the Hub had been moved on each time.
+  - **Rule: when a shared file changes (`note-editor.js`, `attachments.js`, `recall.js`, `stickies.js`, `config.js`), every page that loads it gets the new label in the same build.** Check with a search for the file name across all pages before handing over.
+  - Now: note editor `20261208a` in My Library and My Why (both the outer page and the inner one); attachments `20261207a` in both.
+- favourites.html: 1,131,257 → 1,124,932 characters (6 KB less).
+
 ## CG-13 · Conversations leave Print, Export and the downloaded copy; old leftovers deleted (8 Dec 2026, why.html)
 Conversations was retired from a person's page on 20 Nov (K1) but still came out on paper. Now it is shown nowhere.
 - **Removed:** "Last spoke" and "Recent conversation" from a person's downloaded copy (.md) and from the My Circle chapter of the Export.

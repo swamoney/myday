@@ -3004,8 +3004,8 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
 <body>
 
 <script src="config.js?v=20260802b"></script>
-<script src="note-editor.js?v=20261110a"></script>
-<script src="attachments.js?v=20261116a"></script>
+<script src="note-editor.js?v=20261208a"></script>
+<script src="attachments.js?v=20261207a"></script>
 <script src="recall.js?v=20261118a"></script>
 
 <div class="auth-overlay hidden" id="authOverlay">
@@ -3218,7 +3218,6 @@ const LH_GROUPS_ = [['What I read', 'books, articles, words', ['books', 'marathi
 let libHome_ = (() => { try { const q = new URLSearchParams(location.search); const r = q.get('room'); if (r && LH_ROOMS_[r]) { activeSection = r; return false; } return !q.get('open'); } catch (e) { return true; } })();
 function lhIcon_(k) { const s = document.querySelector('#favSeg [data-sec="' + k + '"] svg'); return s ? s.outerHTML : ''; }
 let lhReady_ = false;   // LH-3: counts only once the library has loaded
-function lhCount_(k) { return rows.filter(r => secOf(r) === k && !((k === 'learning' || k === 'podcasts') && ldArch_(r))).length; }
 // ED-1 (5 Dec 2026): Edit belongs to one room - moving to another room or the index turns it off (it used to follow you everywhere)
 function libEditOff_() {
   if (!document.body.classList.contains('editing')) return;
@@ -3644,7 +3643,6 @@ async function ldThreeRefresh_() {
   ldThree_ = await MyRecall.todays(ldLive_());
   if (activeSection === 'learning') render();
 }
-function ldT3Pos_(k, at, N) { const o = (k - at + N) % N; return o === 0 ? 's0' : o === 1 ? 's1' : o === 2 ? 's2' : o === N - 1 ? 'sx' : 'sh'; }
 function ldTodaysHtml_(list) {
   if (!window.MyRecall) return '';
   if (!ldThree_) { ldThreeRefresh_(); return ''; }
@@ -4042,7 +4040,7 @@ async function _doorCreate(sec, two) {
     source_url: '', type: '', tags: [], note: '', essence: '',
     updated_at: new Date().toISOString(),
   };
-  if (sec === 'all-time') { const kp = el('doorForm').querySelector('.kp'); record.type = LK_SAVE[kp ? kp.dataset.kp : 'other'] || ''; record.tags = lkTags_((el('doorTags') || {}).value); }   // LK-S2
+  if (sec === 'all-time') { const kp = el('doorForm').querySelector('.kp'); record.type = LK_SAVE[kp ? kp.dataset.kp : 'other'] || ''; }   // LK-S2
   if (sec === 'learning') { record.learned_on = new Date().toISOString().slice(0, 10); record.category = ''; }
   try {
     const { data, error } = await supa.from('bookmarks').insert(record).select();
@@ -4127,20 +4125,6 @@ function hostOf(u) {
   try { return new URL(normalizeUrl(u)).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
 }
 // Icon + color for any (custom) category.
-function typeVisual(type) {
-  const t = (type || '').toLowerCase();
-  let icon = '\u{1F517}';
-  if (/music|song|playlist|album|spotify|track|tune/.test(t)) icon = '\u266A';
-  else if (/podcast|episode|show/.test(t)) icon = '\u{1F399}';
-  else if (/audiobook|audio book/.test(t)) icon = '\u{1F3A7}';
-  else if (/video|youtube|watch|film|movie|documentary|clip/.test(t)) icon = '\u25B6';
-  else if (/article|read|blog|essay|post|news/.test(t)) icon = '\u270E';
-  else if (/book/.test(t)) icon = '\u{1F4D6}';
-  const palette = ['#356B4E','#2f6f73','#0F2D5C','#7a5a1a','#4a3a7a','#1a6a6a','#8a4a1a','#5a2e40'];
-  let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
-  const color = palette[t ? (h % palette.length) : 2];
-  return { icon, color };
-}
 
 // ===== AUTH =====
 async function boot() {
@@ -4570,8 +4554,6 @@ const LK_ICON_AUDIOBOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentC
 const LK_ORDER = ['music', 'podcast', 'audiobook', 'ebook', 'article', 'travel', 'movie', 'other'];
 // NP-N2 (13 Nov 2026): Now Playing in Music's soft style, one My Why colour per kind
 const NP_KH = { music:4, podcast:5, audiobook:6, ebook:1, other:3 };   // NP-A2: blue, indigo, violet, orange, green (MU_HUES)
-function npHue_(k) { return MU_HUES[NP_KH[k] != null ? NP_KH[k] : 4]; }
-function npVars_(k) { const h = npHue_(k); return '--lt:' + h[0] + ';--m:' + h[1] + ';--d:' + h[2] + ';--ink:' + h[3] + ';--pl:' + muPill_(h); }
 const LK_KINDS = {   // FV-K (5 Dec 2026): eight kinds, no red / yellow - Podcast now "Podcast & talk"; Article, Travel, Movie & doc added
   music:     { l:'Music',          p:'Music',           c:'#2f6f73', kb:'#5f938c', i:'♪',      a:'PLAY' },
   podcast:   { l:'Podcast & talk', p:'Podcasts & talks', c:'#6b5b95', kb:'#96789e', i:'\u{1F399}', a:'PLAY' },
@@ -4889,7 +4871,6 @@ function bkHlOpen_(i, r, pg) {   // the highlight editor: a small rich box (B, I
   };
 }
 function bkPageRef_(t) { const m = String(t).match(/\s*[—–-]+\s*(p\.?\s*\d+[\w\s.,-]*|page\s*\d+[\w\s.,-]*|ch(apter)?\.?\s*\d+[\w\s.,-]*)$/i); return m ? [t.slice(0, m.index).trim(), m[1].trim()] : [t, '']; }
-function bkMonth_(d) { const m = String(d || '').match(/^(\d{4})-(\d{2})/); return m ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1] + ' ' + m[1] : ''; }
 function bkRender_() {
   const pg = el('bkPage'); if (!pg) return;
   const r = rows.find(x => String(x.id) === String(frId));
@@ -5300,18 +5281,6 @@ const BK_KIND_RE = /^(non[\s-]*fic\w*|fiction)$/i;
 function bkKind_(r) { const t = (r.tags || []).find(x => BK_KIND_RE.test(String(x).trim())); return t ? (/^non/i.test(t) ? 'n' : 'f') : ''; }
 function bkTagsShown_(r) { return (r.tags || []).filter(x => x !== '__arch' && !BK_KIND_RE.test(String(x).trim())); }
 function bkWithKind_(tags, k) { return (tags || []).filter(x => !BK_KIND_RE.test(String(x).trim())).concat(k === 'f' ? ['Fiction'] : k === 'n' ? ['Non-fiction'] : []); }
-async function bkCoversLoad_() {
-  if (bkCovers_) return; bkCovers_ = {};
-  try { const q = await supa.from('user_prefs').select('prefs').eq('user_id', userId).maybeSingle(); bkCovers_ = (q && q.data && q.data.prefs && q.data.prefs.book_covers) || {}; } catch (e) {}
-}
-async function bkCoverSave_(id, c) {
-  bkCovers_ = bkCovers_ || {}; bkCovers_[id] = c;
-  try {
-    const q = await supa.from('user_prefs').select('prefs').eq('user_id', userId).maybeSingle();
-    const prefs = Object.assign({}, (q && q.data && q.data.prefs) || {}); prefs.book_covers = Object.assign({}, prefs.book_covers || {}, bkCovers_);
-    await supa.from('user_prefs').upsert({ user_id: userId, prefs, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-  } catch (e) { toast('Could not save the colour'); }
-}
 function frNoteHtml_() { const n = NoteEditor.sanitize(el('frBodyInp').innerHTML); return bkEd_ ? NoteEditor.sanitize(bkCompose_(n)) : n; }
 function bkEditSplit_() {
   const r0 = rows.find(x => String(x.id) === String(frId)); if (isMv_(r0)) return mvSplit_();   // MV-1
@@ -5911,16 +5880,10 @@ async function _ldHeadCommit(h) {   // Done on a learning page: save the plain t
     r.title = title; r.essence = essence; ldHeadFmt_(); toast('Title saved'); render();
   } catch (e) { console.error(e); ldHeadFmt_(); toast('Could not save the title'); }
 }
-function ldHeadText_(h) {   // LD-P: the heading's text with your breaks (a typed newline, <br> or a new block all count)
-  const c = h.cloneNode(true);
-  c.querySelectorAll('br').forEach(x => x.replaceWith('\n'));
-  c.querySelectorAll('div, p').forEach(x => x.prepend('\n'));
-  return c.textContent;
-}
 // LD-H3 (13 Nov 2026): one way to lay out a learning's heading, used by the diary's cards and the page alike -
 // your own line breaks become paragraphs; lines starting with - • * or 1. become a bullet / numbered list;
 // one long run (over ~260 characters, 3+ sentences) shows as paragraphs of two sentences
-function ldHeadCls_(t) { const n = String(t || '').length; return n > 260 ? ' ln-l' : n > 140 ? ' ln-m' : ''; }   // longer headings step down a size, as on the page
+   // longer headings step down a size, as on the page
 function ldHeadHtml_(t) {
   t = String(t || '');
   const own = t.split('\n').map(x => x.trim()).filter(Boolean);
@@ -6220,18 +6183,7 @@ async function frLearnCatSave_() {
 el('frLearnCatIn').addEventListener('change', frLearnCatSave_);
 el('frLearnCatIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); frLearnCatSave_(); } if (e.key === 'Escape') el('frLearnCatIn').classList.add('hidden'); });
 
-el('frPrint').addEventListener('click', () => {
-  const r = rows.find(x => x.id === frId) || {};
-  bkPrint_(); return;   // P1 + PA-2: every page of the Library prints as it looks (the plain sheet below is no longer reached)
-  const sec = SECTIONS[secOf(r)] || {};
-  const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const src = (r.source_url || '').trim();
-  const style = "<style>@page{margin:20mm}body{font-family:'Fraunces',Georgia,serif;color:#1c2331;line-height:1.75;max-width:720px;margin:40px auto;padding:0 24px}.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:0.625rem;letter-spacing:.18em;text-transform:uppercase;color:#9aa4ba}h1{font-weight:600;font-size:1.875rem;margin:6px 0 4px}.meta{font-family:'IBM Plex Sans',sans-serif;font-size:0.8125rem;color:#5a6478;margin-bottom:20px}.body{font-size:1.125rem}.body h3{font-size:1.3125rem;margin:18px 0 6px}.body blockquote{border-left:3px solid #e0c98a;padding-left:16px;color:#5a6478;font-style:italic;margin:12px 0}.body ul{padding-left:24px}.body img{max-width:100%;height:auto;border-radius:8px;margin:12px 0;display:block}</style>" + '<style>' + NoteEditor.contentCSS('.body') + '</style>';
-  const meta = [sec.learning ? ('Learned ' + esc(ldFmt_(ldDate_(r), true))) : '', sec.learning && ldCats_(r).length ? esc(ldCats_(r).join(' \u00B7 ')) : '', esc(r.type||''), src ? esc(normalizeUrl(src)) : '', sec.learning && (r.url || '').trim() ? esc(normalizeUrl(r.url)) : ''].filter(Boolean).join(' &middot; ');
-  const body = '<div class="eyebrow">' + esc(sec.eyebrow || sec.lbl || '') + '</div><h1>' + esc(r.title||'').replace(/\n/g, '<br>') + '</h1>' +
-    (meta ? '<div class="meta">' + meta + '</div>' : '') + '<div class="body">' + (NoteEditor.toHtml(NoteEditor.sanitize(r.note)) || '') + '</div>';
-  NoteEditor.openPrint('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(r.title||'Note') + '</title><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">' + style + '</head><body>' + body + '<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();},400);};</scr'+'ipt></body></html>');
-});
+el('frPrint').addEventListener('click', () => bkPrint_());   // P1 + PA-2: every page of the Library prints as it looks
 
 function openLink(url) {
   const u = normalizeUrl(url);
@@ -6350,7 +6302,6 @@ function lnUses_(r) { const u = lnOf_(r).uses; return Array.isArray(u) ? u : [];
 function lnLast_(r) { return lnUses_(r).map(u => u.on || '').sort().pop() || ''; }
 function lnByName_(name) { return rows.find(x => secOf(x) === 'lenses' && String(x.title || '').toLowerCase() === String(name || '').toLowerCase()); }
 function lnSort_(a, b) { const oa = lnOf_(a).ord, ob = lnOf_(b).ord; return (oa == null ? 999 : oa) - (ob == null ? 999 : ob) || String(a.title || '').localeCompare(String(b.title || '')); }
-function lnChip_(s) { return '<span class="ln-st ' + escHtml(s || 'draft') + '">' + lnStLbl_(s) + '</span>'; }
 function renderLenses_(list, wrap) {
   const all = rows.filter(r => secOf(r) === 'lenses');
   if (!all.length) {
@@ -6824,15 +6775,6 @@ el('frDel').addEventListener('click', async () => {
   } catch (e) { toast('Could not delete'); }
 });
 
-function syncTypeChips() {
-  const v = (el('fType') ? (el('fType').value || '') : '').trim().toLowerCase();
-  document.querySelectorAll('#typeChips .type-chip').forEach(c => c.classList.toggle('active', c.dataset.type.toLowerCase() === v));
-}
-(function(){
-  const tc = el('typeChips'); const ft = el('fType');
-  if (tc) tc.addEventListener('click', e => { const b = e.target.closest('.type-chip'); if (!b) return; if (ft) ft.value = b.dataset.type; syncTypeChips(); });
-  if (ft) ft.addEventListener('input', syncTypeChips);
-})();
 el('searchInput').addEventListener('input', e => { searchTerm = e.target.value; render(); });
 
 // ===== PD-1 (11 Nov 2026): Podcasts - episode cards (A2), Snipd PDF import with review (B1), the book page made for podcasts (C1), round + menu (D2) =====
@@ -8420,11 +8362,6 @@ function mvDlCard_(x, i, ink, edit) {
     '<div class="q">' + e(x.t) + '</div>' + (edit ? '<span class="hlb"><button type="button" class="hb-st' + (x.star ? ' on' : '') + '" data-mvst="' + i + '" title="Bookmark (★)" aria-label="Bookmark">' + (x.star ? '★' : '☆') + '</button>' +
       '<button type="button" class="hb-pn' + (x.pin ? ' on' : '') + '" data-pin="dl:' + i + '" title="Use as the heading line" aria-label="Heading line">📌</button></span>' + (x.pin ? '<span class="hb-hd mono">HEADING</span>' : '') : '') + '</div>';   // MV-S1
 }
-function mvShelfLine_(r) {
-  if (isDoc(r.note)) return '';
-  const P = mvParse_(r.note || ''), p = mvPinned_(P);
-  return !p ? '' : p.k === 'dl' ? p.d.t : p.k === 'sc' ? p.s.t + (p.s.d ? ' — ' + p.s.d : '') : p.t;
-}
 
 // ---- A1: the shelf ----
 function renderMv_(list, wrap) {
@@ -9896,8 +9833,6 @@ async function mbShareOpen_(r, id) {
 let bkPart_ = '';   // '' = the reading page with pencils; 'head' | 'hl' | 'lv' | 'long' = that part open in the editor
 const MB_E2L_ = { head: 'heading', hl: 'highlights', in: 'the intro', lv: 'lived it', long: 'the long note' };
 function mbE2On_(r) { return false && !!(bkEd_ && document.body.classList.contains('fr-editing') && r && secOf(r) === 'books' && !isPod_(r) && !isMr_(r) && !isMv_(r) && !frHasDoc); }
-function mbE2Chip_(part, label) { return '<button type="button" class="mb-e2c" data-e2="' + part + '">' + label + '</button>'; }
-function mbE2Ph_(part, title, sub, label) { return '<div class="mb-e2ph" data-e2ph="' + part + '"><div class="hd"><h3>' + title + '</h3><span class="m">' + sub + '</span></div><div class="box"><i>Nothing here yet</i>' + mbE2Chip_(part, label) + '</div></div>'; }
 function mbE2Go_(part) {
   const was = bkPart_; bkPart_ = part || ''; bkLnOpen_ = bkPart_ === 'long';
   if (was === 'head' && bkPart_ !== 'head') { const t = (el('frH1').textContent || '').replace(/\s+/g, ' ').trim(); const r = rows.find(x => String(x.id) === String(frId)); if (r && t && t !== r.title) { _frTitleCommit(t, false); r.title = t; } }   // the new title shows at once
@@ -10049,8 +9984,8 @@ const MU_MQ = window.matchMedia ? window.matchMedia('(min-width: 641px)') : null
 function muWide_() { return !!(MU_MQ && MU_MQ.matches); }
 if (MU_MQ && MU_MQ.addEventListener) MU_MQ.addEventListener('change', () => { if (activeSection === 'music' && typeof render === 'function') render(); });   // MU-3: re-lay on crossing phone/desktop
 const MU_BLUE2 = ['#C7DBF2','#9DBDE5','#6A93C8','#10294A'];   // MU-5 (C2): a lighter step of My Why's blue
-function muHue_(i) { return i % 2 ? MU_BLUE2 : MU_HUES[4]; }   // MU-5 (C2): singles in Now Playing's music blue, two shades taking turns (was MU_P1 rainbow)
-function muPill_(h) { return h[2] === '#D3AC2C' ? '#B8921F' : h[2]; }   // yellow's label one step darker, as on My Why
+   // MU-5 (C2): singles in Now Playing's music blue, two shades taking turns (was MU_P1 rainbow)
+   // yellow's label one step darker, as on My Why
 function muHasOrder_() { return rows.some(r => secOf(r) === 'music' && ('sort_order' in r)); }
 function muOrd_(arr) {   // saved order first-class; anything never ordered sits on top, newest first
   return arr.slice().sort((a, b) => {
