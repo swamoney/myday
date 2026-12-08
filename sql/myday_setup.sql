@@ -632,6 +632,7 @@ create table if not exists public.wealth_holdings (
   kind                   text default 'mf'::text not null,
   name                   text default ''::text not null,
   sort_order             integer,
+  target_amount          numeric,
   target_units           numeric,
   created_at             timestamp with time zone default now() not null,
   updated_at             timestamp with time zone default now() not null

@@ -7,6 +7,7 @@ FOR DISASTER RECOVERY (a new, empty Supabase project):
   3. after_restore.sql  - run once after the restore, so new rows get fresh numbers.
 
 add_why_bin.sql (7 Dec 2026) added the Bin's table to the live database; it is already inside myday_setup.sql.
+wealth_target_amount.sql (8 Dec 2026) added one column, target_amount, to wealth_holdings on the live database; it is already inside myday_setup.sql.
 
 All other .sql files here are old historical steps. They are already included in myday_setup.sql.
 Keep them; never run them.
