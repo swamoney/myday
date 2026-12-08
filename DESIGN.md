@@ -33,6 +33,19 @@ Written August 2026.
 
 
 
+## WL-5 · My Wealth: a fund's SIP, and funds without one rest behind a pill (8 Dec 2026, wealth.html + one SQL paste; picks S3, H3, N3, T yes)
+- **A mutual fund may carry a running SIP:** on / off, an amount, and how often: **Daily (Mon–Fri)**, Weekly, Monthly, Quarterly. Mutual funds only; Global Investment and Direct equity have no SIP.
+- **On the fund (S3):** one small grey line under the invested figure: "+₹10,000 every month", "+₹500 every weekday", "+₹2,500 every week", "+₹15,000 every quarter". A fund with a SIP and no target shows the line and no bar.
+- **Where it is typed:** a block in the fund's pop-up with a switch. On: SIP amount, four "how often" choices, and a preview ("Shows on the fund as: …"). Off: "Resting — no SIP on this fund". A SIP switched on needs an amount. **Switched off, the amount and rhythm are kept**, so switching on again brings them back.
+- **Resting (H3 + N3).** Funds with a SIP running are shown. The others sit behind one pill at the end of the list: "3 resting · show" / "3 resting · hide". Open or closed is remembered until the page is reloaded.
+  - **While no fund has a SIP, every fund is shown** and there is no pill: there is nothing to tell apart, and the section must not open looking empty.
+  - The section total, the holdings count, the main card and the stamp **always count every fund**, resting or not.
+- **Monthly total in the header (T):** "SIPs ₹25,000 / month" when every running SIP is monthly; **"SIPs about ₹36,700 / month"** (rounded to the hundred) when a rhythm had to be converted: weekday × 260/12, weekly × 52/12, quarterly ÷ 3. Market holidays are not removed, so a daily SIP reads about 5% high. Only running SIPs count.
+- **Reorder works inside each group:** a SIP fund moves among SIP funds, a resting fund among resting funds. A fund changes group only by switching its SIP on or off.
+- **Database:** `wealth_holdings.sip_on boolean, sip_amount numeric, sip_freq text` ('daily' | 'weekly' | 'monthly' | 'quarterly'), added by `sql/wealth_sip.sql`, which also adds `target_amount` if WL-2's step was skipped. **Until it is run the page works as before:** the switch is greyed with a note, every fund is shown, and saving saves everything else. The missing-column fallback from WL-2 now covers both steps.
+- **Output paths:** screen = Print (the pill prints as "3 resting", without "· show"; resting funds print only if opened), Export .json (`sip_on`, `sip_amount`, `sip_freq`), Export .md ("SIP ₹500 every weekday").
+- Tested on a stand-in database: 43 new checks plus the 74 earlier ones; the screen with no SIP recorded is pixel-for-pixel what it was.
+
 ## WL-4 · My Wealth: Print is the page as it looks (8 Dec 2026, wealth.html)
 - **Print now prints the screen**, as My Why and My Library do: the dark main card with the gold total and the three kinds, the history if it is open, the line, the stamps, the three coloured sections with their targets and bars. Colours are kept on paper.
 - **Not printed** (things you press, not read): the Hub link, the rate / history / Add row, each section's Reorder and its arrows, the bottom bar, the lock button, any open pop-up (Print closes it first).

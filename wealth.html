@@ -105,6 +105,18 @@
   .sec-r { text-align:right; margin-left:auto; }
   .sec-b { padding:2px 18px 8px; }
   .sec-b > :last-child { border-bottom:none; }
+  /* WL-5 (8 Dec 2026): a mutual fund's SIP, kept quiet - one small grey line under what is already in */
+  .sip-ln { display:block; font-family:var(--mono); font-size:0.5625rem; font-weight:400; letter-spacing:0; color:var(--faint);
+            margin-top:3px; white-space:nowrap; }
+  .etf.has-sip .etf-top { align-items:flex-start; } .etf.has-sip .row-v { text-align:right; }
+  .sec-sip { font-family:var(--mono); font-size:0.5625rem; letter-spacing:0.08em; color:rgba(255,255,255,0.72); margin-top:4px; }
+  /* funds with no SIP running rest behind one pill */
+  .rest-bar { display:flex; justify-content:center; padding:10px 0 8px; border-top:1px dashed #e3dac2; border-bottom:none !important; }
+  .rest-bar button { background:#f5f0e1; border:none; border-radius:999px; padding:6px 14px; font-family:var(--mono); font-size:0.5625rem;
+                     letter-spacing:0.12em; text-transform:uppercase; color:var(--mut); cursor:pointer; }
+  .rest-bar button:hover { background:#efe8d3; }
+  .rest .row-n, .rest .row-v { color:var(--mut); }
+  .sec-b > .rest-bar + .rest { border-top:1px solid var(--line); }
   /* WL-3 (8 Dec 2026): each section has its own Reorder, at its foot */
   .sec-foot { border-top:1px dashed #e3dac2; padding:9px 18px; display:flex; justify-content:center; }
   .sec-foot button { background:none; border:none; color:var(--acc); font-family:var(--mono); font-size:0.5625rem; letter-spacing:0.12em;
@@ -246,6 +258,22 @@
   .amt input { padding-left:30px; font-weight:600; font-size:1.125rem; font-variant-numeric:tabular-nums; }
   .fld .calc { background:var(--tint); border-radius:10px; padding:11px 13px; font-size:0.875rem; color:var(--acc); font-weight:600; }
   .fld .hint { font-size:0.75rem; color:#8A5A12; margin-top:6px; line-height:1.4; }
+  /* WL-5: the SIP block in a mutual fund's pop-up */
+  .sipbox { border:1.5px dashed #ddd5bd; border-radius:12px; padding:11px 13px; margin-bottom:14px; }
+  .sipbox.on { border-style:solid; border-color:#cfd3b3; background:#fafbf3; }
+  .sip-top { display:flex; align-items:center; justify-content:space-between; gap:10px; font-family:var(--mono); font-size:0.625rem;
+             letter-spacing:0.12em; text-transform:uppercase; color:var(--mut); }
+  .sip-top span { display:inline-flex; align-items:center; gap:7px; } .sip-top svg { width:13px; height:13px; flex:0 0 auto; }
+  .sip-sw { width:40px; height:22px; border-radius:999px; border:none; background:#d8d2c0; position:relative; cursor:pointer; padding:0; flex:0 0 auto; }
+  .sip-sw i { position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:left .15s; }
+  .sipbox.on .sip-sw { background:var(--mfc); } .sipbox.on .sip-sw i { left:21px; }
+  .sip-sw:disabled { opacity:0.5; cursor:default; }
+  .sip-in { display:none; margin-top:12px; } .sipbox.on .sip-in { display:block; } .sip-in .fld:last-child { margin-bottom:0; }
+  .sip-freq { display:flex; gap:5px; flex-wrap:wrap; }
+  .sip-freq button { border:1.5px solid #e6e0d0; background:#fffefb; border-radius:999px; padding:9px 12px; font-family:inherit;
+                     font-size:0.75rem; color:var(--mut); cursor:pointer; }
+  .sip-freq button u { text-decoration:none; opacity:0.75; }
+  .sip-freq button.on { background:var(--mfc); border-color:var(--mfc); color:#fff; }
   .p-ft { display:flex; align-items:center; gap:10px; padding:8px 22px 22px; }
   .btn-primary { flex:1; background:var(--acc); color:#fff; border:none; border-radius:11px; padding:13px 18px;
                  font-family:inherit; font-size:0.9375rem; font-weight:600; cursor:pointer; }
@@ -323,6 +351,7 @@
     .row, .etf { break-inside:avoid; page-break-inside:avoid; cursor:default; }
     .row:hover, .etf:hover { background:none; }
     .sec.flash { animation:none !important; }
+    .rest-bar .ps { display:none; }          /* "3 resting" prints; "· show" is a thing you press */
     .hist-svg { overflow:hidden; }
   }
 </style>
@@ -396,6 +425,17 @@
           <div class="amt"><span id="fCur">&#8377;</span><input id="fInv" type="number" inputmode="decimal" step="any" placeholder="0"></div></div>
         <div class="fld" id="fAvgWrap"><label>Average cost per unit</label><div class="calc" id="fAvg">&mdash;</div></div>
         <div class="fld" id="fFarWrap"><label>How far along</label><div class="calc" id="fFar">&mdash;</div></div>
+        <div class="sipbox" id="sipBox">
+          <div class="sip-top"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><b id="sipLbl" style="font-weight:400">Resting</b></span>
+            <button type="button" class="sip-sw" id="sipSw" role="switch" aria-checked="false" aria-label="SIP running on this fund"><i></i></button></div>
+          <div class="sip-in">
+            <div class="fld"><label for="fSipAmt">SIP amount</label><div class="amt"><span>&#8377;</span><input id="fSipAmt" type="number" inputmode="decimal" step="any" placeholder="10000"></div></div>
+            <div class="fld"><label>How often</label><div class="sip-freq" id="sipFreq">
+              <button type="button" data-freq="daily">Daily <u>Mon&ndash;Fri</u></button><button type="button" data-freq="weekly">Weekly</button><button type="button" data-freq="monthly">Monthly</button><button type="button" data-freq="quarterly">Quarterly</button></div></div>
+            <div class="fld"><div class="calc" id="sipSay">&mdash;</div></div>
+          </div>
+          <div class="hint hidden" id="sipHint">SIPs are not switched on yet: one database step is still to be run (see DESIGN.md, WL-5).</div>
+        </div>
       </div>
       <div class="p-ft">
         <button class="btn-danger hidden" id="hmDel" type="button">Delete</button>
@@ -466,6 +506,31 @@ function secId(kind) { return 'sec' + kind.charAt(0).toUpperCase() + kind.slice(
 // The column arrives with one line of SQL; until it has, the page works as before and says so.
 let hasTgtCol = null;      // true / false once a row has been seen; null while there are no rows to tell from
 function tgtOf(h) { return h && h.kind !== 'etf' ? (Number(h.target_amount) || 0) : 0; }
+// WL-5: a mutual fund may carry a running SIP - how much, how often. perMonth turns any rhythm into
+// a monthly figure for the one-line total: 260 weekdays or 52 weeks in a year, over 12; a quarter is three months.
+let hasSipCol = null;      // as hasTgtCol: are the three SIP columns there yet?
+const SIP_F = {
+  daily:     { say:'every weekday', perMonth:260 / 12 },
+  weekly:    { say:'every week',    perMonth:52 / 12 },
+  monthly:   { say:'every month',   perMonth:1 },
+  quarterly: { say:'every quarter', perMonth:1 / 3 }
+};
+function sipF(f) { return SIP_F[f] || SIP_F.monthly; }
+function sipOn(h) { return !!h && h.kind === 'mf' && !!h.sip_on && Number(h.sip_amount) > 0; }
+function sipSay(amount, freq) { return '+' + inr(amount) + ' ' + sipF(freq).say; }
+// Funds with a SIP running are shown; the rest are "resting", behind one pill.
+// While no fund has a SIP there is nothing to tell apart, so every fund is shown.
+let restOpen = false;
+function mfGroups() {
+  const rows = ofKind('mf'), act = rows.filter(sipOn);
+  if (!act.length) return { split:false, act:rows, rest:[] };
+  return { split:true, act, rest:rows.filter(h => !sipOn(h)) };
+}
+function sipMonthly() {
+  let t = 0, exact = true;
+  ofKind('mf').filter(sipOn).forEach(h => { const f = sipF(h.sip_freq); t += Number(h.sip_amount) * f.perMonth; if (f.perMonth !== 1) exact = false; });
+  return { t, exact };
+}
 
 /* ---------- money ---------- */
 // Indian grouping: the last three digits, then pairs. Written out rather than
@@ -560,32 +625,49 @@ function renderSection(kind) {
     }).join('');
   } else {
     // WL-2: a fund or a share with a target reads as a Global holding does - put in / target, the share, a bar.
-    // Without one it stays the plain line it always was.
-    body = rows.map((h, i) => {
-      const tgt = tgtOf(h), inv = Number(h.invested) || 0;
-      if (!(tgt > 0)) return '<div class="row' + (justMoved === h.id ? ' moved' : '')
+    // WL-5: a fund with a SIP running says so under its amount. Without either it stays the plain line it always was.
+    const one = (h, i, n) => {
+      const tgt = tgtOf(h), inv = Number(h.invested) || 0, sip = sipOn(h);
+      if (!(tgt > 0) && !sip) return '<div class="row' + (justMoved === h.id ? ' moved' : '')
         + '" data-edit="' + h.id + '" data-hid="' + h.id + '">'
         + '<span class="row-n">' + escHtml(h.name) + '</span>'
-        + mvBtns(h.id, i, rows.length)
+        + mvBtns(h.id, i, n)
         + '<span class="row-v">' + inr(inv) + '</span></div>';
-      const pct = Math.round(inv / tgt * 100);
-      return '<div class="etf' + (justMoved === h.id ? ' moved' : '') + '" data-edit="' + h.id + '" data-hid="' + h.id + '">'
+      const pct = tgt > 0 ? Math.round(inv / tgt * 100) : 0;
+      return '<div class="etf' + (sip ? ' has-sip' : '') + (justMoved === h.id ? ' moved' : '') + '" data-edit="' + h.id + '" data-hid="' + h.id + '">'
         + '<div class="etf-top"><span class="row-n">' + escHtml(h.name) + '</span>'
-        + mvBtns(h.id, i, rows.length)
-        + '<span class="row-v">' + inr(inv) + '</span></div>'
-        + '<div class="row-meta"><span><b>' + inr(inv) + '</b> / ' + inr(tgt) + '</span><span>' + pct + '%</span></div>'
-        + '<span class="bar"><span style="width:' + Math.max(0, Math.min(pct, 100)) + '%"></span></span>'
+        + mvBtns(h.id, i, n)
+        + '<span class="row-v">' + inr(inv) + (sip ? '<span class="sip-ln">' + sipSay(h.sip_amount, h.sip_freq) + '</span>' : '') + '</span></div>'
+        + (tgt > 0 ? '<div class="row-meta"><span><b>' + inr(inv) + '</b> / ' + inr(tgt) + '</span><span>' + pct + '%</span></div>'
+            + '<span class="bar"><span style="width:' + Math.max(0, Math.min(pct, 100)) + '%"></span></span>' : '')
         + '</div>';
-    }).join('');
+    };
+    if (kind === 'mf') {
+      const g = mfGroups();
+      body = g.act.map((h, i) => one(h, i, g.act.length)).join('');
+      if (g.split && g.rest.length) {
+        body += '<div class="rest-bar"><button type="button" data-rest aria-expanded="' + (restOpen ? 'true' : 'false') + '">'
+              + g.rest.length + ' resting<span class="ps"> &middot; ' + (restOpen ? 'hide' : 'show') + '</span></button></div>';
+        if (restOpen) body += '<div class="rest">' + g.rest.map((h, i) => one(h, i, g.rest.length)).join('') + '</div>';
+      }
+    } else {
+      body = rows.map((h, i) => one(h, i, rows.length)).join('');
+    }
   }
   const conv = (kind === 'etf' && rows.length)
     ? '<div class="conv"><span>In rupees at ' + inr(meta.usd_rate) + '</span><b>'
       + inr(tot * (Number(meta.usd_rate) || 0)) + '</b></div>' : '';
+  // WL-5: what all running SIPs put in, in a month. Exact when every SIP is monthly; "about" when a rhythm had to be converted.
+  let sipLine = '';
+  if (kind === 'mf') {
+    const m = sipMonthly();
+    if (m.t > 0) sipLine = '<div class="sec-sip">SIPs ' + (m.exact ? inr(m.t) : 'about ' + inr(Math.round(m.t / 100) * 100)) + ' / month</div>';
+  }
   el(secId(kind)).innerHTML =
     '<div class="sec-h"><div><div class="sec-k">' + k.eyebrow + '</div>'
     + '<div class="sec-t">' + k.lbl + '</div></div>'
     + '<div class="sec-r"><div class="sec-n">' + rows.length + (rows.length === 1 ? ' HOLDING' : ' HOLDINGS') + '</div>'
-    + '<div class="sec-v">' + money(tot, k.cur) + '</div></div></div>'
+    + '<div class="sec-v">' + money(tot, k.cur) + '</div>' + sipLine + '</div></div>'
     + '<div class="sec-b">' + body + conv + '</div>'
     // WL-3: Reorder lives at the foot of its own section; with fewer than two holdings there is nothing to move
     + (rows.length > 1 ? '<div class="sec-foot"><button type="button" data-reorder="' + kind + '" aria-pressed="' + (reordering[kind] ? 'true' : 'false') + '">'
@@ -745,7 +827,7 @@ async function loadAll() {
   ]);
   if (h.error) { toast('Could not load holdings'); console.error(h.error); }
   holdings = (h.data) || [];
-  if (holdings.length) hasTgtCol = ('target_amount' in holdings[0]);
+  if (holdings.length) { hasTgtCol = ('target_amount' in holdings[0]); hasSipCol = ('sip_on' in holdings[0]); }
   if (m && m.data) meta = m.data;
   snaps = (s && s.data) || [];
   renderAll();
@@ -784,6 +866,10 @@ function hmKind(kind) {
   el('fFarWrap').classList.toggle('hidden', isEtf);
   el('fTgtAmt').disabled = hasTgtCol === false;
   el('fTgtHint').classList.toggle('hidden', hasTgtCol !== false);
+  el('sipBox').classList.toggle('hidden', kind !== 'mf');
+  el('sipSw').disabled = hasSipCol === false;
+  el('sipHint').classList.toggle('hidden', hasSipCol !== false);
+  sipPaint();
   el('hmSave').textContent = h ? 'Save changes' : 'Save ' + k.one.toLowerCase();
   updateAvg();
 }
@@ -795,6 +881,16 @@ function hmStep(n) {
   else setTimeout(() => { try { if (!el('hmForm').contains(document.activeElement)) el('fName').focus(); } catch (e) {} }, 30);
 }
 function hmClose() { el('holdModal').classList.add('hidden'); editing = null; }
+const sipState = { on:false, freq:'monthly' };
+function sipPaint() {
+  const on = sipState.on && hasSipCol !== false;
+  el('sipBox').classList.toggle('on', on);
+  el('sipSw').setAttribute('aria-checked', on ? 'true' : 'false');
+  el('sipLbl').textContent = on ? 'SIP running' : 'Resting \u2014 no SIP on this fund';
+  el('sipFreq').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.freq === sipState.freq));
+  const a = parseFloat(el('fSipAmt').value);
+  el('sipSay').textContent = a > 0 ? 'Shows on the fund as: ' + sipSay(a, sipState.freq) : 'Give it an amount';
+}
 function openHold(kind, id) {
   editing = id || null;
   const h = id ? holdings.find(x => String(x.id) === String(id)) : null;
@@ -804,6 +900,9 @@ function openHold(kind, id) {
   el('fTarget').value = h && h.target_units != null ? h.target_units : '';
   el('fUnits').value = h && h.acc_units != null ? h.acc_units : '';
   el('fTgtAmt').value = h && h.target_amount != null ? h.target_amount : '';
+  sipState.on = !!(h && h.sip_on);
+  sipState.freq = (h && SIP_F[h.sip_freq]) ? h.sip_freq : 'monthly';
+  el('fSipAmt').value = h && h.sip_amount != null ? h.sip_amount : '';
   el('hmDel').classList.toggle('hidden', !h);
   el('hmBack').classList.toggle('hidden', !!h);
   el('hmDots').classList.toggle('hidden', !!h);
@@ -823,6 +922,12 @@ function updateAvg() {
 el('fUnits').addEventListener('input', updateAvg);
 el('fInv').addEventListener('input', updateAvg);
 el('fTgtAmt').addEventListener('input', updateAvg);
+el('fSipAmt').addEventListener('input', sipPaint);
+el('sipSw').addEventListener('click', () => {
+  sipState.on = !sipState.on; sipPaint();
+  if (sipState.on) setTimeout(() => { try { if (!el('fSipAmt').value) el('fSipAmt').focus(); } catch (e) {} }, 30);
+});
+el('sipFreq').addEventListener('click', e => { const b = e.target.closest('[data-freq]'); if (b) { sipState.freq = b.dataset.freq; sipPaint(); } });
 el('hmCancel').addEventListener('click', hmClose);
 el('hmBack').addEventListener('click', () => hmStep(1));
 document.addEventListener('keydown', e => {      // Escape closes whichever pop-up is open
@@ -838,17 +943,22 @@ el('holdModal').addEventListener('click', e => {
 
 // A missing column is the one failure worth surviving here: the page may be
 // uploaded before the database step is run. Save everything else, and say so.
-function isTgtColError(e) { return !!e && /target_amount/.test(String(e.message || '') + ' ' + String(e.details || '') + ' ' + String(e.hint || '')); }
+const SIP_COLS = ['sip_on', 'sip_amount', 'sip_freq'];
+function errText(e) { return String((e && e.message) || '') + ' ' + String((e && e.details) || '') + ' ' + String((e && e.hint) || ''); }
 async function writeHold(rec) {
   const go = r => editing
     ? supa.from('wealth_holdings').update(r).eq('id', editing).eq('user_id', userId).select().single()
     : supa.from('wealth_holdings').insert(r).select().single();
-  let res = await go(rec), dropped = false;
-  if (res.error && 'target_amount' in rec && isTgtColError(res.error)) {
-    hasTgtCol = false;
-    const r2 = Object.assign({}, rec); delete r2.target_amount;
-    dropped = rec.target_amount != null;
-    res = await go(r2);
+  let r = Object.assign({}, rec), res = await go(r);
+  const dropped = [];
+  for (let i = 0; i < 2 && res.error; i++) {
+    const t = errText(res.error);
+    if ('target_amount' in r && /target_amount/.test(t)) {
+      hasTgtCol = false; if (r.target_amount != null) dropped.push('target'); delete r.target_amount;
+    } else if ('sip_on' in r && /sip_(on|amount|freq)/.test(t)) {
+      hasSipCol = false; if (r.sip_on) dropped.push('SIP'); SIP_COLS.forEach(c => delete r[c]);
+    } else break;
+    res = await go(r);
   }
   if (res.error) throw res.error;
   return { saved: res.data, dropped };
@@ -866,13 +976,21 @@ el('hmSave').addEventListener('click', async () => {
     updated_at: new Date().toISOString()
   };
   if (hasTgtCol !== false) rec.target_amount = kind === 'etf' ? null : (parseFloat(el('fTgtAmt').value) || null);
+  if (hasSipCol !== false) {
+    const on = kind === 'mf' && sipState.on, amt = parseFloat(el('fSipAmt').value);
+    if (on && !(amt > 0)) { toast('Give the SIP an amount'); try { el('fSipAmt').focus(); } catch (e) {} return; }
+    // switched off, the amount and rhythm are kept: switching back on brings them back
+    rec.sip_on = on;
+    rec.sip_amount = kind === 'mf' && amt > 0 ? amt : null;
+    rec.sip_freq = kind === 'mf' ? sipState.freq : null;
+  }
   if (!editing) rec.sort_order = (ofKind(kind).length + 1) * 10;
   try {
     const out = await writeHold(rec);
     await snapshot(out.saved);
     hmClose();
     await loadAll();
-    toast(out.dropped ? 'Saved, but not the target: the database step is still to be run' : 'Saved');
+    toast(out.dropped.length ? 'Saved, but not the ' + out.dropped.join(' or ') + ': the database step is still to be run' : 'Saved');
   } catch (e) { console.error(e); toast('Could not save'); }
 });
 
@@ -895,13 +1013,15 @@ let justMoved = null, moveT = null;
 async function moveHolding(id, dir) {
   const me = holdings.find(x => String(x.id) === String(id));
   if (!me) return;
-  const list = ofKind(me.kind);
+  // WL-5: a fund moves among its own group - running SIPs, or resting. Other kinds have one group.
+  const g = me.kind === 'mf' ? mfGroups() : { act: ofKind(me.kind), rest: [] };
+  const list = g.act.some(x => String(x.id) === String(id)) ? g.act : g.rest;
   const at = list.findIndex(x => String(x.id) === String(id));
   const to = dir === 'up' ? at - 1 : at + 1;
-  if (to < 0 || to >= list.length) return;
+  if (at < 0 || to < 0 || to >= list.length) return;
   list.splice(to, 0, list.splice(at, 1)[0]);
   // Rewrite every position, so the order stays evenly spaced however often you move things.
-  const rows = list.map((x, i) => ({ id: x.id, n: (i + 1) * 10 }));
+  const rows = g.act.concat(g.rest).map((x, i) => ({ id: x.id, n: (i + 1) * 10 }));
   rows.forEach(r => { const x = holdings.find(y => String(y.id) === String(r.id)); if (x) x.sort_order = r.n; });
   justMoved = id;
   renderAll();
@@ -917,6 +1037,7 @@ async function moveHolding(id, dir) {
 document.addEventListener('click', e => {
   const mv = e.target.closest('[data-mv]');
   if (mv) { e.stopPropagation(); moveHolding(mv.dataset.id, mv.dataset.mv); return; }
+  if (e.target.closest('[data-rest]')) { restOpen = !restOpen; renderSection('mf'); return; }
   const ro = e.target.closest('[data-reorder]');
   if (ro) { reordering[ro.dataset.reorder] = !reordering[ro.dataset.reorder]; renderSection(ro.dataset.reorder); return; }
   const a = e.target.closest('[data-add]');
@@ -1048,6 +1169,7 @@ el('exportBtn').addEventListener('click', () => {
       kind: x.kind, name: x.name, invested: x.invested,
       target_units: x.target_units, acc_units: x.acc_units,
       target_amount: x.target_amount == null ? null : x.target_amount,
+      sip_on: !!x.sip_on, sip_amount: x.sip_amount == null ? null : x.sip_amount, sip_freq: x.sip_freq || null,
       avg_cost: (x.kind === 'etf' && Number(x.acc_units) > 0)
         ? (Number(x.invested) || 0) / Number(x.acc_units) : null,
       created_at: x.created_at
@@ -1065,7 +1187,8 @@ el('exportBtn').addEventListener('click', () => {
     md += '\n## ' + k.lbl + '\n\n' + rows.map(x => {
       const amt = k.cur === 'usd' ? usd(x.invested) : inr(x.invested);
       if (kind !== 'etf') return '- ' + x.name + ' — ' + amt + (tgtOf(x) > 0
-        ? '  \n  _' + inr(x.invested) + ' / ' + inr(tgtOf(x)) + ' · ' + Math.round((Number(x.invested) || 0) / tgtOf(x) * 100) + '% of target_' : '');
+        ? '  \n  _' + inr(x.invested) + ' / ' + inr(tgtOf(x)) + ' · ' + Math.round((Number(x.invested) || 0) / tgtOf(x) * 100) + '% of target_' : '')
+        + (sipOn(x) ? '  \n  _SIP ' + sipSay(x.sip_amount, x.sip_freq).slice(1) + '_' : '');
       const a = Number(x.acc_units) || 0, t = Number(x.target_units) || 0;
       const avg = a > 0 ? ', avg ' + usd((Number(x.invested) || 0) / a) + '/unit' : '';
       return '- ' + x.name + ' — ' + amt + '  \n  _' + a + ' / ' + t + ' units' + avg + '_';
