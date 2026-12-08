@@ -83,8 +83,9 @@
      left / right / left, with its share of the total stamped on the line. ---- */
   .vx { position:relative; display:grid; grid-template-columns:1fr 84px 1fr; row-gap:22px; align-items:center; padding:26px 0 10px; }
   .vx::before { content:''; position:absolute; left:50%; top:0; bottom:0; width:0; border-left:2px dashed #b9ad8c; transform:translateX(-1px); }
-  .vx > .vl { grid-column:1; min-width:0; } .vx > .vr { grid-column:3; min-width:0; }
-  .vx > .vc { grid-column:2; justify-self:center; position:relative; z-index:2; }
+  .vrow { display:contents; }      /* WL-4: invisible on screen; on paper each row is its own block (see @media print) */
+  .vx .vl { grid-column:1; min-width:0; } .vx .vr { grid-column:3; min-width:0; }
+  .vx .vc { grid-column:2; justify-self:center; position:relative; z-index:2; }
   .vx > .vend { grid-column:1 / -1; justify-self:center; position:relative; z-index:2; font-family:var(--mono); font-size:0.5625rem;
                 letter-spacing:0.16em; text-transform:uppercase; color:var(--faint); background:#f1f4f9; padding:4px 10px; }
   .seal { width:74px; height:74px; border-radius:50%; background:var(--acc); color:#fff; display:flex; flex-direction:column;
@@ -276,8 +277,8 @@
   @media (max-width:700px) {
     .vx { grid-template-columns:52px 1fr; row-gap:14px; grid-auto-flow:row dense; padding-top:18px; }
     .vx::before { left:26px; }
-    .vx > .vl, .vx > .vr { grid-column:2; } .vx > .vc { grid-column:1; } .vx > .vend { justify-self:start; }
-    .vx > div:empty { display:none; }
+    .vx .vl, .vx .vr { grid-column:2; } .vx .vc { grid-column:1; } .vx > .vend { justify-self:start; }
+    .vx .vl:empty, .vx .vr:empty { display:none; }
     .seal { width:48px; height:48px; } .seal b { font-size:0.8125rem; } .seal small { display:none; }
   }
   @media (max-width:640px) {
@@ -288,6 +289,42 @@
     .m-top, .m-nm { padding-left:16px; padding-right:16px; }
   }
   @media (max-width:380px) { .m-v { font-size:2.5rem; } }
+
+  /* ---- WL-4 (8 Dec 2026): Print = the page as it looks ---- */
+  @page { margin:12mm; }
+  @media print {
+    html, body { background:#fff !important; }
+    body { padding:0; min-height:0; }
+    *, *::before, *::after { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+                             animation:none !important; transition:none !important; }
+    /* what you press, not what you read */
+    .end-wrap, .soul-dots, .soul-colo, .toast, .modal-overlay, .auth-overlay, .loading,
+    .m-top, .m-ft, .mv, .sec-foot, .al-fab, .al-ov, .al-panel { display:none !important; }
+    .wrap { max-width:none; }
+    .mast, .sec, .hist { box-shadow:none !important; }
+    .mast, .hist, .sec-h { break-inside:avoid; page-break-inside:avoid; }   /* a long section may run over the page; a holding never splits */
+    .sec { overflow:visible; } .sec-h { border-radius:14px 14px 0 0; break-after:avoid; page-break-after:avoid; }
+    .mast { padding-top:20px; padding-bottom:4px; }
+    .m-eq { margin-bottom:22px; }
+    .m-p { transform:none !important; }
+    /* gold ink: a plain colour prints on every browser; the screen's gradient text does not */
+    .m-v { background:none !important; -webkit-text-fill-color:#e9cf78 !important; color:#e9cf78 !important; }
+    .seal { box-shadow:0 0 0 5px #fff !important; }
+    .vx > .vend { background:#fff; }
+    /* On paper the line is not a grid: a grid row will not start on a page it cannot finish on,
+       and a long section left most of page one empty. Each row is a block; its stamp sits on the line
+       level with the section's heading. */
+    .vx { display:block; padding-bottom:0; }
+    .vrow { display:block; position:relative; margin-bottom:22px; }
+    .vx .vl, .vx .vr { width:calc(50% - 42px); } .vx .vr { margin-left:calc(50% + 42px); }
+    .vx .vl:empty, .vx .vr:empty { display:none; }
+    .vx .vc { position:absolute; left:50%; top:0; transform:translateX(-50%); }
+    .vx > .vend { display:table; margin:0 auto; }
+    .row, .etf { break-inside:avoid; page-break-inside:avoid; cursor:default; }
+    .row:hover, .etf:hover { background:none; }
+    .sec.flash { animation:none !important; }
+    .hist-svg { overflow:hidden; }
+  }
 </style>
 </head>
 <body>
@@ -313,9 +350,9 @@
     <div class="hist hidden" id="histCard"></div>
 
     <div class="vx">
-      <div class="vl"><div class="sec" id="secMf" style="--acc:var(--mfc)"></div></div><div class="vc"><div class="seal" id="sealMf" style="--acc:var(--mfc)"></div></div><div class="vr"></div>
-      <div class="vl"></div><div class="vc"><div class="seal" id="sealEtf" style="--acc:var(--etfc)"></div></div><div class="vr"><div class="sec" id="secEtf" style="--acc:var(--etfc)"></div></div>
-      <div class="vl"><div class="sec" id="secEq" style="--acc:var(--eqc)"></div></div><div class="vc"><div class="seal" id="sealEq" style="--acc:var(--eqc)"></div></div><div class="vr"></div>
+      <div class="vrow"><div class="vl"><div class="sec" id="secMf" style="--acc:var(--mfc)"></div></div><div class="vc"><div class="seal" id="sealMf" style="--acc:var(--mfc)"></div></div><div class="vr"></div></div>
+      <div class="vrow"><div class="vl"></div><div class="vc"><div class="seal" id="sealEtf" style="--acc:var(--etfc)"></div></div><div class="vr"><div class="sec" id="secEtf" style="--acc:var(--etfc)"></div></div></div>
+      <div class="vrow"><div class="vl"><div class="sec" id="secEq" style="--acc:var(--eqc)"></div></div><div class="vc"><div class="seal" id="sealEq" style="--acc:var(--eqc)"></div></div><div class="vr"></div></div>
       <div class="vend" id="vEnd"></div>
     </div>
 
@@ -981,68 +1018,18 @@ window.addEventListener('resize', () => {   // the climb is drawn to the card's 
 });
 
 /* ---------- print ----------
-   A separate rendering from the screen. When a section is added here, it must
-   be added to the export too — see DESIGN.md on the four output paths. */
-function prEsc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function buildPrint() {
-  const rate = Number(meta.usd_rate) || 0;
-  let body = '<div class="eyebrow">My Wealth</div><h1>' + inr(grandTotal()) + '</h1>'
-    + '<div class="meta">Total invested &middot; ' + fmtDate(today())
-    + ' &middot; $1 = ' + inr(rate) + (meta.rate_on ? ' (set ' + fmtDate(meta.rate_on) + ')' : '') + '</div>';
-  ['mf','etf','eq'].forEach(kind => {
-    const k = KINDS[kind], rows = ofKind(kind);
-    if (!rows.length) return;
-    body += '<h2>' + prEsc(k.lbl).toUpperCase() + '</h2><ul>' + rows.map(x => {
-      const amt = k.cur === 'usd' ? usd(x.invested) : inr(x.invested);
-      let extra = '';
-      if (kind === 'etf') {
-        const a = Number(x.acc_units) || 0, t = Number(x.target_units) || 0;
-        const avg = a > 0 ? usd((Number(x.invested) || 0) / a) : null;
-        extra = '<br><span class="m">' + a + ' / ' + t + ' units'
-              + (avg ? ' &middot; avg ' + avg + ' per unit' : '') + '</span>';
-      } else if (tgtOf(x) > 0) {
-        extra = '<br><span class="m">' + inr(x.invested) + ' / ' + inr(tgtOf(x)) + ' &middot; '
-              + Math.round((Number(x.invested) || 0) / tgtOf(x) * 100) + '% of target</span>';
-      }
-      return '<li><span>' + prEsc(x.name) + extra + '</span><b>' + amt + '</b></li>';
-    }).join('') + '</ul>'
-      + '<div class="tot"><span>Total</span><b>'
-      + (k.cur === 'usd' ? usd(totalOf(kind)) + ' &middot; ' + inr(totalOf(kind) * rate) : inr(totalOf(kind)))
-      + '</b></div>';
-  });
-  const style = "<style>@page{margin:20mm}body{font-family:'Fraunces',Georgia,serif;color:#1c2331;line-height:1.7;"
-    + "max-width:720px;margin:40px auto;padding:0 24px}"
-    + ".eyebrow{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#999}"
-    + "h1{font-family:'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums;font-size:34px;font-weight:600;margin:6px 0 3px}"
-    + ".meta{font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:#777}"
-    + "h2{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;color:#888;margin:28px 0 8px;"
-    + "padding-bottom:6px;border-bottom:1px solid #ddd;page-break-after:avoid}"
-    + "ul{list-style:none;padding:0;margin:0}"
-    + "li{display:flex;justify-content:space-between;gap:16px;font-family:'IBM Plex Sans',sans-serif;font-size:13.5px;"
-    + "padding:6px 0;line-height:1.5}"
-    + "li b{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}"
-    + ".m{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#777}"
-    + ".gone{text-decoration:line-through;color:#777}"
-    + ".tot{display:flex;justify-content:space-between;font-family:'IBM Plex Sans',sans-serif;font-size:13px;"
-    + "font-weight:600;padding:9px 0 0;margin-top:4px;border-top:1px solid #eee}"
-    + ".tot b{font-variant-numeric:tabular-nums}"
-    + ".foot{font-family:'IBM Plex Sans',sans-serif;font-size:10.5px;color:#999;margin-top:34px;"
-    + "padding-top:10px;border-top:1px solid #eee}</style>";
-  const w = window.open('', '_blank');
-  if (!w) { toast('Allow pop-ups to print'); return; }
-  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>My Wealth</title>'
-    + '<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">'
-    + style + '</head><body>' + body
-    + '<div class="foot">Printed ' + fmtDate(today()) + '</div>'
-    + '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},500);};</scr' + 'ipt>'
-    + '</body></html>');
-  w.document.close();
-}
-el('printBtn').addEventListener('click', buildPrint);
+   WL-4: Print is the page as it looks (the rules are under "@media print" in the
+   styles). There is no second rendering to keep in step: what is on the screen,
+   targets and all, is what goes on paper. An open history prints; a closed one does not. */
+el('printBtn').addEventListener('click', () => {
+  el('holdModal').classList.add('hidden'); el('rateModal').classList.add('hidden'); editing = null;
+  window.print();
+});
 
 /* ---------- export ----------
    Holdings AND the dated history. The history is the part that cannot be
-   reconstructed later, so it must never be left out of an export. */
+   reconstructed later, so it must never be left out of an export.
+   When something new is shown on a holding, add it here too (.json and .md). */
 function dl(name, text, type) {
   const b = new Blob([text], { type }), u = URL.createObjectURL(b);
   const a = document.createElement('a'); a.href = u; a.download = name;
