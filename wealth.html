@@ -110,13 +110,16 @@
             margin-top:3px; white-space:nowrap; }
   .etf.has-sip .etf-top { align-items:flex-start; } .etf.has-sip .row-v { text-align:right; }
   .sec-sip { font-family:var(--mono); font-size:0.5625rem; letter-spacing:0.08em; color:rgba(255,255,255,0.72); margin-top:4px; }
-  /* funds with no SIP running rest behind one pill */
+  /* funds with no SIP running rest behind one pill. WL-6: once open the pill is gone - the list simply continues in softer grey */
   .rest-bar { display:flex; justify-content:center; padding:10px 0 8px; border-top:1px dashed #e3dac2; border-bottom:none !important; }
   .rest-bar button { background:#f5f0e1; border:none; border-radius:999px; padding:6px 14px; font-family:var(--mono); font-size:0.5625rem;
                      letter-spacing:0.12em; text-transform:uppercase; color:var(--mut); cursor:pointer; }
   .rest-bar button:hover { background:#efe8d3; }
   .rest .row-n, .rest .row-v { color:var(--mut); }
-  .sec-b > .rest-bar + .rest { border-top:1px solid var(--line); }
+  .rest-end { display:flex; justify-content:center; padding:8px 0 4px; }
+  .rest-end button { background:none; border:none; padding:6px 14px; font-family:var(--mono); font-size:0.5rem; letter-spacing:0.16em;
+                     text-transform:uppercase; color:#c9c2ad; cursor:pointer; }
+  .rest-end button:hover, .rest-end button:focus-visible { color:var(--mut); }
   /* WL-3 (8 Dec 2026): each section has its own Reorder, at its foot */
   .sec-foot { border-top:1px dashed #e3dac2; padding:9px 18px; display:flex; justify-content:center; }
   .sec-foot button { background:none; border:none; color:var(--acc); font-family:var(--mono); font-size:0.5625rem; letter-spacing:0.12em;
@@ -351,7 +354,7 @@
     .row, .etf { break-inside:avoid; page-break-inside:avoid; cursor:default; }
     .row:hover, .etf:hover { background:none; }
     .sec.flash { animation:none !important; }
-    .rest-bar .ps { display:none; }          /* "3 resting" prints; "· show" is a thing you press */
+    .rest-bar .ps, .rest-end { display:none; }   /* "3 resting" prints; "· show" and "hide resting" are things you press */
     .hist-svg { overflow:hidden; }
   }
 </style>
@@ -646,9 +649,10 @@ function renderSection(kind) {
       const g = mfGroups();
       body = g.act.map((h, i) => one(h, i, g.act.length)).join('');
       if (g.split && g.rest.length) {
-        body += '<div class="rest-bar"><button type="button" data-rest aria-expanded="' + (restOpen ? 'true' : 'false') + '">'
-              + g.rest.length + ' resting<span class="ps"> &middot; ' + (restOpen ? 'hide' : 'show') + '</span></button></div>';
-        if (restOpen) body += '<div class="rest">' + g.rest.map((h, i) => one(h, i, g.rest.length)).join('') + '</div>';
+        if (restOpen) body += '<div class="rest">' + g.rest.map((h, i) => one(h, i, g.rest.length)).join('') + '</div>'
+              + '<div class="rest-end"><button type="button" data-rest aria-expanded="true">hide resting</button></div>';
+        else body += '<div class="rest-bar"><button type="button" data-rest aria-expanded="false">'
+              + g.rest.length + ' resting<span class="ps"> &middot; show</span></button></div>';
       }
     } else {
       body = rows.map((h, i) => one(h, i, rows.length)).join('');

@@ -33,6 +33,13 @@ Written August 2026.
 
 
 
+## WL-6 · My Wealth: once open, nothing divides resting funds from SIP funds (8 Dec 2026, wealth.html only; pick D3)
+- **Closed is unchanged:** the pill "3 resting · show" at the end of the SIP funds.
+- **Open:** the pill, the dashed line and the extra line are gone. The list simply continues; resting funds are told apart only by their softer grey. A very pale "hide resting" sits after the last resting fund.
+- **Known trade-off, accepted:** with many resting funds the way to hide them is at the bottom of the list, and nothing but the grey marks where resting begins.
+- **On paper:** "hide resting" does not print. With resting open, the paper shows every fund with no marker between the groups; closed, it still prints "3 resting".
+- No database change. Reorder, the pop-up and the SIP figures work as in WL-5.
+
 ## WL-5 · My Wealth: a fund's SIP, and funds without one rest behind a pill (8 Dec 2026, wealth.html + one SQL paste; picks S3, H3, N3, T yes)
 - **A mutual fund may carry a running SIP:** on / off, an amount, and how often: **Daily (Mon–Fri)**, Weekly, Monthly, Quarterly. Mutual funds only; Global Investment and Direct equity have no SIP.
 - **On the fund (S3):** one small grey line under the invested figure: "+₹10,000 every month", "+₹500 every weekday", "+₹2,500 every week", "+₹15,000 every quarter". A fund with a SIP and no target shows the line and no bar.
