@@ -33,6 +33,24 @@ Written August 2026.
 
 
 
+## WL-4 · My Wealth: Print is the page as it looks (8 Dec 2026, wealth.html)
+- **Print now prints the screen**, as My Why and My Library do: the dark main card with the gold total and the three kinds, the history if it is open, the line, the stamps, the three coloured sections with their targets and bars. Colours are kept on paper.
+- **Not printed** (things you press, not read): the Hub link, the rate / history / Add row, each section's Reorder and its arrows, the bottom bar, the lock button, any open pop-up (Print closes it first).
+- **The old plain print sheet is deleted** (`buildPrint`, `prEsc`, the pop-up window). One rendering fewer to keep in step: there are now three output paths for a holding, not four (screen = print, Export .json, Export .md).
+- **How the line prints.** On screen the line is a grid; on paper each row is a plain block (`.vrow`, invisible on screen) and its stamp sits on the line level with the section's heading, not half-way down the card.
+  - Why: a grid row will not start on a page it cannot finish on, so a long section jumped to page two and left page one mostly empty. As blocks, a long section runs on across pages; a single holding is never split, and a section's heading is never left alone at the foot of a page.
+- **Gold on paper** is a plain colour: the screen's gradient-filled text does not print on every browser.
+- An open history prints; a closed one does not. That is "as per screen", on purpose.
+- Tested: PDFs made from the page (7 holdings: 2 pages; with history: 2 pages; 29 holdings: 3 pages) and looked at; the screen is pixel-for-pixel unchanged, desktop and phone; 74 checks.
+
+## WL-3 · My Wealth: each section has its own Reorder; the bottom Edit is gone (8 Dec 2026, wealth.html, picks E2 + B1)
+- **Reorder at the foot of each section (E2).** A small "⇅ Reorder" under the last holding of Mutual funds, Global Investment and Direct equity. Tap it: that section's up / down arrows appear and it reads "Done". The other sections stay as they are; two can be on at once. A section with fewer than two holdings has no Reorder (nothing to move). `reordering[kind]`, `.sec.on .mv`, `data-reorder`.
+- **The Edit button in the bottom bar is deleted (B1)** with its code (`#editToggle`, `body.editing`). Its only job was to switch on every section's arrows at once. The bar is Print · Export · Sign out.
+- **My Wealth has no Edit mode.** Tapping a holding opens it to edit, Add adds, Reorder reorders, each asked for at the place it happens. EO-1 ("nothing changes until Edit is on") is about the reading rooms; here every change already passes through a pop-up with Save, or an arrow you had to switch on.
+- Reorder stays on after a move and after the moved row's highlight fades; opening and closing a pop-up does not switch it off.
+- Deleted with it: the unused round-button styles (`.fb…`, `.cap`), leftovers from an older bottom bar.
+- Tested on a stand-in database: 72 checks.
+
 ## WL-2 · My Wealth rebuilt for ease: one main card, one Add, sections on a line, targets (8 Dec 2026, wealth.html + one SQL line)
 Picks, in order: L1 → V1, A1, P3, M1, G1 (funds, then shares too), line A1. Ten mocks, all deleted.
 - **One main card (M1).** The navy heading card and the brown total card are one card: Hub link, "What I put in, quietly", My Wealth, the line, then **Total invested · the sum of everything below** in gold. Under it the three kinds as tiles joined by plus signs, each with its rupee total and share. The thin proportion bar and the list under it are gone. `renderCrown` draws the whole card into `#crown`.
