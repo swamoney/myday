@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## KEY-1 · The old Supabase keys are switched off (8 Dec 2026, done by Rahul in Supabase; config.js comment only)
+- **Done:** Settings → API Keys → Legacy API Keys → "Disable JWT-based API keys". The old `anon` and `service_role` keys no longer work. Tested by Rahul after the switch: sign out, sign in, all five pages, computer and phone, a line saved in My Day.
+- **Checked before the switch:** the only key in the repository is the publishable one, in `config.js`; every page reads it from that file; a publishable key and a secret key both exist in Supabase (the dashboard needs both).
+- **The app runs on the publishable key alone.** The secret key (`sb_secret_...`) exists in Supabase only. It is never put in any file of the app and never sent to Claude.
+- **If a sign-in or loading error ever points at keys:** the same box in Supabase can re-enable the old pair. That is a stopgap to find what still uses them, not a fix.
+- **Date corrected:** AUD-3 and `config.js` said Supabase retires the old keys in "early 2027". Supabase's documentation says they are deprecated by the end of 2026. Both lines now say so.
+- **`config.js` changed in its comment only, so its version label was not moved.** CG-14's rule is about changes a browser would run differently; a comment is not one. Any change to a value in `config.js` moves the label on every page.
+
 ## WL-1 · My Wealth gets the PIN lock (8 Dec 2026, wealth.html)
 - My Wealth was the only page without the app lock: signed in, it opened with no PIN. It now carries the same lock as every other page (the same script as My Day, unchanged), so one PIN and one unlock per session cover it too.
 - `window.__supa` is set in wealth.html so the lock's "Sign out all devices" works from there.
@@ -266,7 +274,7 @@ A full audit of My Why (saves, deletes, exports, photos, dates, what breaks over
 - Not protected against a second device: a decision's story (it has History instead), mantras, bucket list, priority, places, My Mind.
 
 **Closed the same day (step 2):**
-- **A4** `config.js` now holds the publishable key (`sb_publishable_...`). Tested live by Rahul: sign-in, save, reload, photos. The old key stays active in Supabase for a few weeks, then can be switched off there. Supabase retires old-style keys in early 2027.
+- **A4** `config.js` now holds the publishable key (`sb_publishable_...`). Tested live by Rahul: sign-in, save, reload, photos. The old keys were switched off in Supabase on 8 Dec 2026 (see KEY-1). Supabase deprecates old-style keys by the end of 2026 (corrected 8 Dec; this line first said early 2027).
 - **A2** `sql/myday_setup.sql` is rewritten from the LIVE database's own description of itself (Rahul ran a read-only query; the result is the source). It was run twice on a real Postgres 16 and the result compared with the live description: 360 of 360 lines identical (every column, default, key, check and the row-security switch). `sql/after_restore.sql` is new: run once after a restore so the five self-numbering tables hand out fresh numbers.
 - **The live database, as read on 7 Dec 2026:** 22 tables, row security ON for all 22, every rule is "only the owner's rows" (`auth.uid() = user_id`). The photo cellar `myday-album` has three rules (read, add, delete), each limited to the owner's own folder. No table is open.
 - **22 tables, not 23.** `bucket_items` was still named in the backup list (`note-editor.js`) and in `audit.html`; it is removed from both, so backups no longer ask for a table that is not there.
