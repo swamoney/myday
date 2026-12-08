@@ -33,6 +33,12 @@ Written August 2026.
 
 
 
+## CG-17 · My Wealth: dead-code sweep after WL-2 to WL-6 (8 Dec 2026, wealth.html only)
+- **Checked:** functions never called (0 of 45), style rules that match nothing (0), names declared and never read (0), unused colour variables and animations (0), page ids nothing refers to (0 real ones).
+- **Deleted, the only leftovers found:** a second id tag on every holding row that nothing in the app read (`data-hid`, a twin of `data-edit`), and two unused colours on each of the seven why-dot shades (`ink`, `solid`). One section comment that sat on the wrong block was corrected.
+- **Kept on purpose:** the safety net that lets a save go through when the target / SIP database columns are missing. It does nothing once the SQL paste has been run, but it protects a fresh database set up later.
+- Nothing visible changes. About 0.3 KB.
+
 ## WL-6 · My Wealth: once open, nothing divides resting funds from SIP funds (8 Dec 2026, wealth.html only; pick D3)
 - **Closed is unchanged:** the pill "3 resting · show" at the end of the SIP funds.
 - **Open:** the pill, the dashed line and the extra line are gone. The list simply continues; resting funds are told apart only by their softer grey. A very pale "hide resting" sits after the last resting fund.
