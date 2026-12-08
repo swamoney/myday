@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## WL-2 · My Wealth rebuilt for ease: one main card, one Add, sections on a line, targets (8 Dec 2026, wealth.html + one SQL line)
+Picks, in order: L1 → V1, A1, P3, M1, G1 (funds, then shares too), line A1. Ten mocks, all deleted.
+- **One main card (M1).** The navy heading card and the brown total card are one card: Hub link, "What I put in, quietly", My Wealth, the line, then **Total invested · the sum of everything below** in gold. Under it the three kinds as tiles joined by plus signs, each with its rupee total and share. The thin proportion bar and the list under it are gone. `renderCrown` draws the whole card into `#crown`.
+- **The line now reads:** "Not what it is worth today — what I have actually put in. Wealth is built over the long term." ("over thirty years" is retired.)
+- **A tile leads to its section.** Tap Mutual funds, Global Investment or Direct equity on the main card: the page scrolls there and the card pulses twice (`data-jump`, `.sec.flash`). No arrow on the tile; it lifts on hover.
+- **One Add button (A1),** gold, in the main card's footer beside the rate and history buttons. The three "+ Add" buttons under the sections are deleted.
+- **Add is two steps (P3).** Step 1 asks one question, "What did you put money into?", with three coloured cards. Step 2 is that kind's form, its header in that kind's colour, with "‹ Change type" to go back. **Edit opens straight on step 2**, kind fixed, title = the holding's name, Delete on the left. The dollar-rate pop-up wears the same look. ✕ and Escape close; a tap outside does not (a half-typed figure should not vanish).
+- **Sections on a line (V1),** as the Bucket List is: a dashed line down the middle, Mutual funds left, Global Investment right, Direct equity left, a round stamp on the line for each with its share of the total, and "N holdings · one total" at the foot. Each section is one card with a filled header in its colour. Phone: the line on the left, cards full width, small stamps.
+- **Targets (G1).** A mutual fund or a share may carry a **target amount** in rupees (optional). With one it reads as a Global holding does: "₹4,20,000 / ₹10,00,000 · 42%" and a bar (capped at 100%). Without one it stays a plain line. The pop-up shows "42% of target · ₹5,80,000 to go" as you type. Global Investment is unchanged (target units).
+- **Database:** `wealth_holdings.target_amount numeric`, added by `sql/wealth_target_amount.sql` (one line, run once on the live project; also inside `myday_setup.sql`). **Until it is run the page still works:** the Target amount field is greyed with a note, and saving a holding saves everything else. If there are no holdings yet to tell from, the first save tries, and on "no such column" saves without the target and says so.
+- **All four output paths carry the target:** screen, Print, Export .json (`target_amount`), Export .md. Backup and Restore copy whole rows, so they needed nothing.
+- **Unchanged:** every saved figure, the dated history and its chart, the dollar rate, reorder arrows in Edit, the PIN lock.
+- **Two traps met in the build, keep them:**
+  - A pop-up class named after the kind (`.pop.etf`) collided with the row class `.etf` and picked up its padding and hover colour. The pop-up's kind classes are `k-mf / k-etf / k-eq`. **Never name a new class after a short word already used on the page; search first.**
+  - The form focused the name field 30 ms after opening, and stole the cursor back from a field already being typed in (the target landed in the name). The focus now happens only if nothing in the form has it.
+- Tested on a stand-in database: 63 checks (render, add for each kind, edit, cancel, delete, rate, history, reorder, print, export, the missing-column cases, empty page, phone), run three times.
+
 ## KEY-1 · The old Supabase keys are switched off (8 Dec 2026, done by Rahul in Supabase; config.js comment only)
 - **Done:** Settings → API Keys → Legacy API Keys → "Disable JWT-based API keys". The old `anon` and `service_role` keys no longer work. Tested by Rahul after the switch: sign out, sign in, all five pages, computer and phone, a line saved in My Day.
 - **Checked before the switch:** the only key in the repository is the publishable one, in `config.js`; every page reads it from that file; a publishable key and a secret key both exist in Supabase (the dashboard needs both).
