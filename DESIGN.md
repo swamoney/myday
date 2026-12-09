@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## LD-P1c · My Learning Diary always opens on its notebook (9 Dec 2026, favourites.html only; bug fix)
+- Bug: since LD-P1 the Archive opens without Edit, but it was only ever closed by leaving Edit. Going from the Archive straight back to the Library and into the diary again showed the Archive.
+- Fix: leaving the diary room in any way (to the Library, to another room, by the browser's Back) closes the Archive and clears its search words, category filter and picks. `libEditOff_` does this now before its Edit check.
+- Unchanged: inside the Archive, opening an archived learning and pressing "← Archive" returns to the Archive's list; "← Diary" returns to the notebook.
+
 ## LD-V3 · A learning from a link: choose what to keep before it is saved (9 Dec 2026, favourites.html only; pick V3)
 - After Fetch, the pop-up turns into **"Choose what to keep"**, the article rooms' check window in the diary's purple. Each line of the page can be tapped: a tap removes it (struck out), a tap on a struck line brings it back. The reader's guesses at clutter and the page's own title line start struck out.
 - **One switch on top: Keep all / Remove all.** Start from whichever is closer, then tap lines. With nothing kept, Save is off. The heading line counts words and removed lines.
