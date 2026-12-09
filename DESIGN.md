@@ -33,6 +33,13 @@ Written August 2026.
 
 
 
+## LD-SH3 · Learning diary index: tags on their own row, SHARE on the row after (9 Dec 2026, favourites.html only; pick R2)
+- Bug in LD-SH2: tags and SHARE shared one line that could not wrap, so a learning with three or more tags pushed SHARE out of the notebook on a phone. (LD-SH2 was tested with one tag per row only.)
+- Now, the same on a phone and a computer: the words; under them the tags on their own row, wrapping when long; under that SHARE, at the right end of its own row. A learning with no tags has just the words and the SHARE row. The computer's right-hand tag column is gone.
+- Tap area of SHARE: 81 x 36 px on both views. On a row with no tags it reaches about 10 px up into the last line of the words.
+- Cost: every row is one line taller (about 20 px on a phone, about 38 px on a computer for a one-line learning).
+- Lesson: test a row with no tag, one tag and four tags before delivering anything that sits on the tag line.
+
 ## LD-SH2 · Learning diary index: Share is a word on the tag line (9 Dec 2026, favourites.html only; pick T3)
 - Bug: the margin arrow of LD-SH1 answered only in a 36 x 36 px square at the top corner of a row; a thumb slightly off opened the page instead.
 - Now: the arrow in the right margin is gone. Each row ends with a pale "SHARE" word (small arrow before it): on a phone at the right end of the tag line, on a computer after the tag. A row with no tag still has it. It darkens when pointed at, is hidden in Edit and on paper.
