@@ -1,4 +1,4 @@
-// recall.js - the daily three (LD-13, Sep 2026); + the front door's own five (hubTodays), kept apart from the diary's three; T5-TW1 (10 Dec 2026): the door's two learnings are starred ones
+// recall.js - the daily three (LD-13, Sep 2026); + the front door's own five (hubTodays), kept apart from the diary's three; T5-TW2 (10 Dec 2026): the door draws four from everything and a fifth from what is starred
 // One law, shared by the front door and the Learning Diary shelf:
 //   - seeded by the date, so the same three hold all day on every device
 //   - three DIFFERENT categories, drawn with weight by size
@@ -104,14 +104,14 @@
     };
   }
 
-  // ===== The front door's five. T5-TW1 (10 Dec 2026): one starred book highlight, one starred podcast snip or Replay pick, one starred movie dialogue,
-  // and TWO STARRED learnings (favourite), whatever their tag. Before: one tagged "Mental model" and one tagged "Timeless truth". =====
-  // learn: the Learning Diary rows (archived already left out by the page); hls: [{ key, kind:'book'|'pod'|'mv', ... }] from the page.
-  // Learnings: the starred one recalled longest ago (never-recalled first), then fewest recalls, seeded tie-break; the second is never the first, nor the very same words.
-  // Highlights: a seeded pick, none shown in the last ~120 picks. A slot with nothing to show stays empty and the page leaves that card out.
-  const normT_ = r => String((r && r.title) || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  function starBest_(rows, seed, ex, not) {
-    const ok = r => r.favourite && !r.recall_off && !(not && (String(r.id) === String(not.id) || normT_(r) === normT_(not)));
+  // ===== The front door's five. T5-TW2 (10 Dec 2026): four cards drawn from EVERYTHING - one book highlight, one podcast snip or Replay pick,
+  // one movie dialogue, one learning - and a fifth drawn only from what is STARRED, in any of the four rooms. =====
+  // learn: the Learning Diary rows (archived already left out by the page); hls: [{ key, kind:'book'|'pod'|'mv', star, ... }] - every line, starred or not.
+  // Highlights: a seeded pick, none shown in the last ~120 picks. The learning: recalled longest ago (never-recalled first), then fewest recalls, seeded tie-break.
+  // The starred card: all starred lines + starred learnings take turns - never-shown first, then the one shown longest ago (its own last-120 list),
+  // and never one of today's other four. Retired learnings (recall_off) are in neither. A slot with nothing to show stays empty; the page leaves that card out.
+  function bestLearn_(rows, seed, ex) {
+    const ok = r => !r.recall_off;
     let cand = rows.filter(r => ok(r) && !ex.has(String(r.id)));
     if (!cand.length) cand = rows.filter(ok);   // all shown already: start the sweep again
     cand.sort((a, b) => { const la = a.recalled_on || '', lb = b.recalled_on || ''; if (la !== lb) return la < lb ? -1 : 1;
@@ -119,36 +119,50 @@
     return cand[0] || null;
   }
   function anyOf(items, seed, ex) { const c = items.filter(x => !ex.has(x.key)); const pool = c.length ? c : items; if (!pool.length) return null; return pool[Math.floor(rng(seed)() * pool.length)]; }
-  function hubDraw(learn, hls, seed, ex, keep1) {   // keep1: today's first learning, when only the second is being drawn
-    const l1 = keep1 || starBest_(learn, seed, ex, null), l2 = l1 ? starBest_(learn, seed, ex, l1) : null;
-    return { bk: (anyOf(hls.filter(x => x.kind === 'book'), seed + '|bk', ex) || {}).key || '', pd: (anyOf(hls.filter(x => x.kind === 'pod'), seed + '|pd', ex) || {}).key || '',
-      mv: (anyOf(hls.filter(x => x.kind === 'mv'), seed + '|mv', ex) || {}).key || '',
-      l1: String((l1 || {}).id || ''), l2: String((l2 || {}).id || '') };
+  // the starred card takes turns: never-shown first, then whichever was shown longest ago (sth = its own running list, newest last); today's shown wait if anything else can go
+  function starPick_(pool, seed, exStar) {
+    const sth = exStar.__sth || [], fresh = pool.filter(x => !exStar.__today.has(x.key)), cand = fresh.length ? fresh : pool; if (!cand.length) return null;
+    return cand.slice().sort((a, b) => { const ia = sth.lastIndexOf(a.key), ib = sth.lastIndexOf(b.key); return ia !== ib ? ia - ib : hash32(seed + '|' + a.key) - hash32(seed + '|' + b.key); })[0];
+  }
+  function starPool_(learn, hls) { return hls.filter(x => x.star).concat(learn.filter(r => r.favourite && !r.recall_off).map(r => ({ key: 'L:' + r.id, learn: r }))); }
+  function hubDraw(learn, hls, seed, ex, exStar, keep) {   // keep: slots already filled today (only the empty ones are drawn)
+    keep = keep || {};
+    const ids = { bk: keep.bk || (anyOf(hls.filter(x => x.kind === 'book'), seed + '|bk', ex) || {}).key || '', pd: keep.pd || (anyOf(hls.filter(x => x.kind === 'pod'), seed + '|pd', ex) || {}).key || '',
+      mv: keep.mv || (anyOf(hls.filter(x => x.kind === 'mv'), seed + '|mv', ex) || {}).key || '', l1: keep.l1 || String((bestLearn_(learn, seed, ex) || {}).id || '') };
+    const four = new Set([ids.bk, ids.pd, ids.mv, 'L:' + ids.l1]), pool = starPool_(learn, hls).filter(x => !four.has(x.key));
+    ids.st = keep.st || (starPick_(pool, seed + '|st', exStar) || {}).key || '';
+    return ids;
   }
   function hubResolve(learn, hls, ids) {
-    const L = id => learn.find(r => String(r.id) === String(id) && !r.recall_off && r.favourite), H = k => hls.find(x => x.key === k);   // a learning un-starred during the day drops out
-    return [['bk', H(ids.bk)], ['pd', H(ids.pd)], ['mv', H(ids.mv)], ['l1', L(ids.l1)], ['l2', L(ids.l2)]];
+    const L = id => learn.find(r => String(r.id) === String(id) && !r.recall_off), H = k => hls.find(x => x.key === k);
+    const S = k => { if (!k) return undefined; if (String(k).slice(0, 2) === 'L:') { const r = learn.find(x => 'L:' + x.id === k && x.favourite && !x.recall_off); return r ? { learn: r } : undefined; } const h = H(k); return h && h.star ? h : undefined; };   // un-starred during the day: it drops out
+    return [['bk', H(ids.bk)], ['pd', H(ids.pd)], ['mv', H(ids.mv)], ['l1', L(ids.l1)], ['st', S(ids.st)]];
   }
+  // a learning is known by its id in the fourth card and by 'L:' + id in the starred card: one shown today in either is kept out of both
+  const bare_ = a => a.map(String).concat(a.map(String).filter(x => x.slice(0, 2) === 'L:').map(x => x.slice(2)));
+  const starred_ = a => a.map(String).concat(a.map(x => 'L:' + x));
   async function hubTodays(learn, hls, fresh) {
-    let s = await readToday('hub'); const ids0 = s && s.ids ? s.ids : null;
+    let s = await readToday('hub'); const ids0 = s && s.ids ? s.ids : null, SLOTS = ['bk', 'pd', 'mv', 'l1', 'st'];
     if (!fresh && ids0) {
       const got = hubResolve(learn, hls, ids0);
       if (got.every(([k, v]) => v || !ids0[k])) {
-        // a slot that is empty in today's saved set (nothing starred when it was drawn, or a set saved under the old rule) is filled now if it can be
+        // a slot that is empty in today's saved set (nothing to show when it was drawn, or a set saved under an older rule) is filled now if it can be
         const miss = got.filter(([k, v]) => !v && !ids0[k]).map(([k]) => k);
         if (!miss.length) return got;
-        const ex = new Set(((s.hist || []).concat(s.shown || [])).map(String)), keep1 = miss.includes('l1') ? null : got.find(([k]) => k === 'l1')[1];
-        const add = hubDraw(learn, hls, today() + '#hub' + (s.n || 0) + '+' + miss.join(''), ex, keep1), ids = Object.assign({}, ids0);
+        const ex = new Set(bare_((s.hist || []).concat(s.shown || []))), exStar = { __sth: (s.sth || []).map(String), __today: new Set(starred_(s.shown || [])) }, keep = {};
+        SLOTS.forEach(k => { if (!miss.includes(k) && ids0[k]) keep[k] = ids0[k]; });
+        const add = hubDraw(learn, hls, today() + '#hub' + (s.n || 0) + '+' + miss.join(''), ex, exStar, keep), ids = {};
+        SLOTS.forEach(k => { ids[k] = ids0[k] || ''; });
         let changed = false; miss.forEach(k => { if (add[k]) { ids[k] = add[k]; changed = true; } });
         if (!changed) return got;
-        await writeToday(Object.assign({}, s, { ids, shown: (s.shown || []).concat(miss.map(k => ids[k]).filter(Boolean)), hist: (s.hist || []).concat(['bk', 'pd', 'mv'].filter(k => miss.includes(k) && ids[k]).map(k => ids[k])).slice(-120) }), 'hub');
+        await writeToday(Object.assign({}, s, { ids, shown: (s.shown || []).concat(miss.map(k => ids[k]).filter(Boolean)), hist: (s.hist || []).concat(['bk', 'pd', 'mv'].filter(k => miss.includes(k) && ids[k]).map(k => ids[k])).slice(-120),
+          sth: (s.sth || []).concat(miss.includes('st') && ids.st ? [ids.st] : []).slice(-120) }), 'hub');
         return hubResolve(learn, hls, ids);
       }
     }
-    const n = s ? (s.n || 0) + (fresh ? 1 : 0) : 0, hist = (s && s.hist) || [], ex = new Set(hist.concat(s && s.shown ? s.shown : []).map(String));
-    const ids = hubDraw(learn, hls, today() + '#hub' + n, ex);
-    const keys = [ids.bk, ids.pd, ids.mv, ids.l1, ids.l2].filter(Boolean);
-    await writeToday({ date: today(), n, ids, shown: ((s && s.shown) || []).concat(keys), hist: hist.concat([ids.bk, ids.pd, ids.mv].filter(Boolean)).slice(-120) }, 'hub');
+    const n = s ? (s.n || 0) + (fresh ? 1 : 0) : 0, hist = (s && s.hist) || [], sth = (s && s.sth) || [], shown = (s && s.shown) || [];
+    const ids = hubDraw(learn, hls, today() + '#hub' + n, new Set(bare_(hist.concat(shown))), { __sth: sth.map(String), __today: new Set(starred_(shown)) });
+    await writeToday({ date: today(), n, ids, shown: shown.concat(SLOTS.map(k => ids[k]).filter(Boolean)), hist: hist.concat([ids.bk, ids.pd, ids.mv].filter(Boolean)).slice(-120), sth: sth.concat(ids.st ? [ids.st] : []).slice(-120) }, 'hub');
     return hubResolve(learn, hls, ids);
   }
   function ago(iso) {

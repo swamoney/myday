@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## T5-TW2 · T5-N5 · Today's five: four from everything, a fifth from what is starred; a pale foot band on every card (10 Dec 2026, index.html, recall.js, favourites.html label only)
+- This replaces T5-TW1's rule the same day (two starred learnings). The look of T5-TW1 (slim line, ruled cards, SHUFFLE, CLOSE) stays.
+- The five cards, in order: (1) a book highlight; (2) a podcast snip or Replay pick; (3) a movie dialogue; (4) a learning; (5) STARRED: one starred highlight, snip, dialogue or learning, from any of the four rooms.
+- Cards 1 to 4 draw from everything that is not archived, starred or not. Cards 1 to 3: a random line, avoiding the last ~120 shown. Card 4: the learning recalled longest ago (never-recalled first), then fewest recalls.
+- Card 5: every starred line and starred learning takes turns - one never shown comes first, then whichever was shown longest ago (its own list of the last 120). It is never one of that day's other four. It reads "★ STARRED · FROM A BOOK" (or podcast, movie, my learning diary) and wears gold. So a star is what brings something round sooner.
+- Left out everywhere: archived items; learnings retired from the daily picks (card 4 and card 5 both). Replay picks have no star, so they can fill card 2 but not card 5.
+- Nothing starred anywhere: card 5 is left out and the heading reads "Today's four" (S-OUT). An item un-starred during the day leaves card 5.
+- "I KNEW IT" is on card 4, and on card 5 when it is a learning.
+- T5-N5, the foot band: every card ends in a pale strip across its bottom. Book / podcast / movie: the short name only (the book, the show - not the episode, the film), on one line, cut with three dots if long, with OPEN at the right. Learning: when it was learnt and recalled, with I KNEW IT. The old grey line that joined episode, show and guest (and wrapped to three lines) is gone; author, page, guest and episode are seen after OPEN. There is at least one ruled line of space between the words and the strip.
+- A set saved earlier the same day under T5-TW1 keeps its first learning and gains the rest. recall.js changed again, so the Hub and My Library load it as 20261210b (CG-14).
+
 ## T5-TW1 · The Hub's Today's five: the twin of My Library's Today's three, and a new rule for its learnings (10 Dec 2026, index.html, recall.js, favourites.html label only; picks F1 · L2 · S-OUT · C-HIDE)
 - Look: one slim dashed line on load ("Today's five", five coloured dots, OPEN). A tap unfolds ruled index cards with SHUFFLE and CLOSE: three and two on a computer, one under another on a phone. It is folded again on every fresh load. No "n OF n" count (C-HIDE).
 - Deleted with their code (CG-6): the title-page heading (T5-H1), the row of five little decks (T5-R1), the pop-up stack you paged through (T5-P1, T5-S1), the old print-style cards (T4).
