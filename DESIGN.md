@@ -33,6 +33,11 @@ Written August 2026.
 
 
 
+## LD-TG1 · Learning diary index: tags sit clear of the words, in pale grey, no dot (9 Dec 2026, favourites.html only; pick G2 without the dot)
+- Before: the tag row sat 3 px under the words and looked stuck to them; each tag was in its category colour with a coloured dot in front.
+- Now: 8 px between the words and the tag row. Tags are pale grey lettering (#a3abbb); the coloured dot is deleted (CG-6). Each row is 5 px taller.
+- The index no longer shows a category's colour; the category chips above the notebook and the faint row tint under the pointer are unchanged.
+
 ## LD-SH3 · Learning diary index: tags on their own row, SHARE on the row after (9 Dec 2026, favourites.html only; pick R2)
 - Bug in LD-SH2: tags and SHARE shared one line that could not wrap, so a learning with three or more tags pushed SHARE out of the notebook on a phone. (LD-SH2 was tested with one tag per row only.)
 - Now, the same on a phone and a computer: the words; under them the tags on their own row, wrapping when long; under that SHARE, at the right end of its own row. A learning with no tags has just the words and the SHARE row. The computer's right-hand tag column is gone.
