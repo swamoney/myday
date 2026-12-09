@@ -33,6 +33,13 @@ Written August 2026.
 
 
 
+## LD-SH2 · Learning diary index: Share is a word on the tag line (9 Dec 2026, favourites.html only; pick T3)
+- Bug: the margin arrow of LD-SH1 answered only in a 36 x 36 px square at the top corner of a row; a thumb slightly off opened the page instead.
+- Now: the arrow in the right margin is gone. Each row ends with a pale "SHARE" word (small arrow before it): on a phone at the right end of the tag line, on a computer after the tag. A row with no tag still has it. It darkens when pointed at, is hidden in Edit and on paper.
+- Tap area: the word plus padding, 77 x 39 px on a phone and 71 x 35 px on a computer. On a phone it reaches about 10 px up into the last line of the words, so a tap on the very end of that line shares.
+- The phone notebook's right margin goes back from 30 to 12 px (LD-SH1 had widened it for the arrow), so the words get their width back. The row's pencil still shows only under the pointer.
+- Deleted (CG-6): `.ld-shb` and its styles. Share on a learning's own page (top bar and foot) is unchanged.
+
 ## LH-9 · The Library count is a faint italic line in the heading's lower right corner (9 Dec 2026, favourites.html only; pick C2)
 - Before: a solid blue 36px circle at the top right of the blue heading. Four digits no longer fitted inside it.
 - Now: "1,235 kept so far" in the description's italic, fainter (45% white, 14px), on the description line at the right edge. On a phone it drops to its own line under the description, right-aligned. The circle and its sizes are deleted (CG-6); the top right corner is empty.
