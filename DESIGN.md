@@ -33,6 +33,12 @@ Written August 2026.
 
 
 
+## LH-9 · The Library count is a faint italic line in the heading's lower right corner (9 Dec 2026, favourites.html only; pick C2)
+- Before: a solid blue 36px circle at the top right of the blue heading. Four digits no longer fitted inside it.
+- Now: "1,235 kept so far" in the description's italic, fainter (45% white, 14px), on the description line at the right edge. On a phone it drops to its own line under the description, right-aligned. The circle and its sizes are deleted (CG-6); the top right corner is empty.
+- The number is unchanged: every item in every room, archived ones included; the bin and the screenshot review tray are not counted. It is blank until the Library has loaded (no dash).
+- `.lib-foot` is the new line holding description + count; `.lib-count` keeps its name.
+
 ## PD-PR1 · The Podcasts index prints every episode (9 Dec 2026, favourites.html only; pick P1)
 - Bug: on screen each show lists its newest five episodes and keeps the rest behind "+ N MORE EPISODES". Print copies the screen (PA-2), so the folded episodes never reached the paper, and the "more" button itself was printed.
 - Fix (P1, the screen's look): for the sheet, every show is unfolded (`sxUnfold_` opens each "+ N more" and folds them back after printing; a show you had opened by hand stays open). The "more / show fewer" button does not print.
