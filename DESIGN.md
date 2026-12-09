@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## CG-18 · My Library audit: one bug fixed, dead code removed (10 Dec 2026, favourites.html only)
+- BUG fixed (mine, from LD-V3): two functions were both named `ldLinkSave_`. The later one (save a fetched link as a new learning) silently replaced the earlier one (save the + LINK / + ANOTHER LINK pills on a learning's own page), so changing a link there did nothing and threw an error. The fetch one is now `ldLinkKeep_`. Lesson: before naming a new function, search the page for the name; the audit lint now runs `no-redeclare`.
+- Retired with their code (CG-6): the type-tabs strip (`#typeTabs`, `renderTabs`, `allTypes`, `activeType`: always empty since tags took over); the old one-card-at-a-time Today's three (swipe, next-card timer, `ldAt_`, `.t4c`, `.t4d`, `.ldc` cards); `mbActsRow_`, `readDoc`, the unused `force` argument of `saveFr_`; about 30 constants and variables that were set and never read (`MU_HUES`, `MU_P1`, `SECTION_CATS`, `LK_STAR`, `LD_LEAF`, `bkCovers_` and others); handlers for things no longer drawn (`[data-muo]`, `[data-mbj]`, `[data-t3]`, `.tapme`).
+- Style rules: 159 rules or selectors deleted because they name a class or id found nowhere in the page or the shared files (`.lk-row`, `.mb-pin`, `.mb-cont`, `.mb-acts-r`, `.mb-e2ph`, `.field`, `.upload-*`, `.btn-save`, `.btn-delete`, `.ld-mc`, `#readerBody` and others).
+- Size: 1,153,604 to 1,131,375 bytes (22 KB less), 212 lines fewer.
+- Kept on purpose: the `.sky` / `.lilac` highlight colours (old saved highlights use them); classes that live inside saved notes (`at-`, `mdf-`, `md-`, `ne-`, `rc-`); the base palette names in `:root` even where unused; the plain `.tab` rule (the pinned-highlight tab leans on it).
+- Not attempted: rules whose every class exists but which may never meet in that combination. That cannot be proved from the code, so they stay.
+- Checked: 305 tests pass (the 299 before plus 6 new ones for the link pills); 110 pictures of every room, computer and phone, are identical before and after; 243 page states have no sideways scroll and no errors.
+- Found, not changed (another page): the Hub loads `note-editor.js` under the label 20261207c while My Why and My Library use 20261208a (CG-14 says one label everywhere).
+
 ## LD-TG1 · Learning diary index: tags sit clear of the words, in pale grey, no dot (9 Dec 2026, favourites.html only; pick G2 without the dot)
 - Before: the tag row sat 3 px under the words and looked stuck to them; each tag was in its category colour with a coloured dot in front.
 - Now: 8 px between the words and the tag row. Tags are pale grey lettering (#a3abbb); the coloured dot is deleted (CG-6). Each row is 5 px taller.
