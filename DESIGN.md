@@ -33,6 +33,13 @@ Written August 2026.
 
 
 
+## PD-PR1 · The Podcasts index prints every episode (9 Dec 2026, favourites.html only; pick P1)
+- Bug: on screen each show lists its newest five episodes and keeps the rest behind "+ N MORE EPISODES". Print copies the screen (PA-2), so the folded episodes never reached the paper, and the "more" button itself was printed.
+- Fix (P1, the screen's look): for the sheet, every show is unfolded (`sxUnfold_` opens each "+ N more" and folds them back after printing; a show you had opened by hand stays open). The "more / show fewer" button does not print.
+- Page breaks: a show's box becomes a plain block on paper (the microphone floated left), so a long show runs on to the next page without splitting a line. A show of up to eight episodes is never split (`.pdmc.sm`).
+- Unchanged: print covers what the index shows, so search still applies and archived episodes are not printed. Long titles are cut to one line, as on screen.
+- Checked with a 25-episode and a 95-episode shelf: every title is in the PDF; no "MORE EPISODES" text.
+
 ## LD-SH1 · LD-T1b · LD-R2 · My Learning Diary: Share within reach, a quiet tag, Today's three folded (9 Dec 2026, favourites.html only; picks H3, T1, R2)
 - **Share (pick H3; coded LD-SH1, since LD-H3 was already used on 13 Nov).** The notebook's share button used to appear only under the pointer, so never on a phone. Now a faint arrow stands at the end of every row, in the notebook's right margin, on both views; it darkens when pointed at. A learning's own page has Share too: an icon in the top bar beside the star and a Share button at the foot beside Print. All three open the same "Share this learning" window. The row's pencil still shows only under the pointer. On a phone the notebook's right margin grew from 12 to 30 px to hold the arrow.
 - **The tag on a learning's page (T1).** No pill. The categories are tiny pale spaced lettering, 30 px below the heading, with a dot between two. The "＋ chip" of LD-P1 is removed (and its prompt code deleted): the category is changed in the unlocked heading, as the date and links are. A learning with no category shows nothing there.

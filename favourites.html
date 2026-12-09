@@ -2906,6 +2906,15 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
     body.sx-sec #app, body.sx-sec .lib-shell, body.sx-sec .lib-body { padding:0 !important; margin:0 !important; max-width:none !important; background:#fff !important; border:0 !important; }
     body.sx-sec #lhBar, body.sx-sec .toolbar, body.sx-sec .end-wrap, body.sx-sec #soulDots, body.sx-sec .soul-colo, body.sx-sec .sh-plus, body.sx-sec .pd-srt, body.sx-sec .shelf-door, body.sx-sec .bb-ed { display:none !important; }
     body.sx-sec .wl-it, body.sx-sec .ld-row, body.sx-sec .tc, body.sx-sec .mv-po, body.sx-sec .pdme, body.sx-sec .bb { break-inside:avoid; }
+    /* PD-PR1 (9 Dec 2026): the Podcasts index prints every episode. sxUnfold_ opens each show's "+ N more" for the sheet; here the "more"
+       button is kept off the paper, and a show's box becomes a plain block (mic floated left) so a long show can run on to the next page
+       without splitting a line. A show of up to eight episodes is never split (.sm). */
+    body.sx-podcasts .pdmore { display:none !important; }
+    body.sx-podcasts .pdmics { display:block !important; }
+    body.sx-podcasts .pdmc { display:block !important; break-inside:auto !important; margin-bottom:14px; } body.sx-podcasts .pdmc::after { content:''; display:block; clear:both; }
+    body.sx-podcasts .pdmc.sm { break-inside:avoid !important; }
+    body.sx-podcasts .pdmk { float:left; width:120px; break-inside:avoid; } body.sx-podcasts .pdme { margin-left:136px; break-inside:auto !important; }
+    body.sx-podcasts .pdml { break-inside:avoid; }
     body.sx-pg > *:not(.sx-target) { display:none !important; }
     body.sx-pg .sx-target { position:static !important; display:block !important; inset:auto !important; overflow:visible !important; height:auto !important; max-height:none !important; background:#fff !important; transform:none !important; }
     body.sx-pg .sx-target .fr-scroll { overflow:visible !important; height:auto !important; max-height:none !important; }
@@ -6598,9 +6607,11 @@ function sxPrint_(cls, prep) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
 }
 function sxUnfold_() {
+  let mics = [];   // PD-PR1: on the Podcasts index every show's "+ N more" is opened for the sheet, and folded again afterwards
+  if (activeSection === 'podcasts') { mics = [...document.querySelectorAll('#rowsWrap .pdmore[data-pm]')].map(b => b.dataset.pm).filter(k => !pdMicOpen_.has(k)); if (mics.length) { mics.forEach(k => pdMicOpen_.add(k)); render(); } }
   const opened = [];
   document.querySelectorAll('#app details:not([open])').forEach(d => { if (d.offsetParent) { d.open = true; opened.push(d); } });
-  return () => opened.forEach(d => { d.open = false; });
+  return () => { opened.forEach(d => { d.open = false; }); if (mics.length) { mics.forEach(k => pdMicOpen_.delete(k)); render(); } };
 }
 // Print the section as you see it - active filters respected, listings not full pages.
 function printLibrary_() {
@@ -6849,7 +6860,7 @@ function renderPods_(list, wrap) {
     const keys = Object.keys(G).sort((a, b) => (a === 'No show') - (b === 'No show') || G[b].length - G[a].length || a.localeCompare(b));
     h = h.replace(/<div class="pd-shows">[\s\S]*$/, '');   // the show chips go - the mics are the shows
     h += '<div class="pdmics">' + keys.map(k => { const L = G[k], all = pdMicOpen_.has(k), sh = all ? L : L.slice(0, 5), col = pdShowCol_(k);
-      return '<div class="pdmc" style="--k:' + col + '"><div class="pdmk">' + pdMicHtml_(k) + '<div class="pdmt"><div class="sn">' + escHtml(k) + '</div><div class="sc">' + L.length + (L.length === 1 ? ' EPISODE' : ' EPISODES') + '</div></div></div><div class="pdme">'
+      return '<div class="pdmc' + (L.length <= 8 ? ' sm' : '') + '" style="--k:' + col + '"><div class="pdmk">' + pdMicHtml_(k) + '<div class="pdmt"><div class="sn">' + escHtml(k) + '</div><div class="sc">' + L.length + (L.length === 1 ? ' EPISODE' : ' EPISODES') + '</div></div></div><div class="pdme">'
         + sh.map(r => { const [ep, no] = pdNum_(r.title), P = bkParse_(isDoc(r.note) ? '' : (r.note || '')), sid = bbHash_(r.id);
           return '<div class="pdml" data-open="' + escHtml(r.id) + '" role="button" tabindex="0"><span class="wv">' + [0, 1, 2, 3].map(i => '<i style="height:' + (6 + ((sid + i * 5) % 12)) + 'px"></i>').join('') + '</span>'
             + (no ? '<span class="no">#' + escHtml(no) + '</span>' : '') + '<span class="tt">' + escHtml(ep) + (r.favourite ? ' <span class="fv">\u2605</span>' : '') + '</span>'
