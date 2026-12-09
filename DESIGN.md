@@ -33,6 +33,13 @@ Written August 2026.
 
 
 
+## LD-SH1 · LD-T1b · LD-R2 · My Learning Diary: Share within reach, a quiet tag, Today's three folded (9 Dec 2026, favourites.html only; picks H3, T1, R2)
+- **Share (pick H3; coded LD-SH1, since LD-H3 was already used on 13 Nov).** The notebook's share button used to appear only under the pointer, so never on a phone. Now a faint arrow stands at the end of every row, in the notebook's right margin, on both views; it darkens when pointed at. A learning's own page has Share too: an icon in the top bar beside the star and a Share button at the foot beside Print. All three open the same "Share this learning" window. The row's pencil still shows only under the pointer. On a phone the notebook's right margin grew from 12 to 30 px to hold the arrow.
+- **The tag on a learning's page (T1).** No pill. The categories are tiny pale spaced lettering, 30 px below the heading, with a dot between two. The "＋ chip" of LD-P1 is removed (and its prompt code deleted): the category is changed in the unlocked heading, as the date and links are. A learning with no category shows nothing there.
+- **Today's three (R2).** One slim dashed line above the notebook: "Today's three · ✓ n OF 3 · OPEN ›". A tap unfolds the three cards in place (with Shuffle and CLOSE on the line); another tap folds them. Folded on every fresh load. On a phone the notebook now starts on the first screen. The Hub's daily learnings are untouched.
+- Code: LD_SHR (the arrow), #ldPgShare, #ldPgShare2, `.ld-pgsh`; `ldT3Open_`, #ldT3Tog, `.ld-today.fold / .open`. No data change, no SQL.
+- Traps: one more small mark on every notebook row. Adding a category now needs Edit and the heading's pencil. Folded by default, Today's three is easy to stop opening.
+
 ## LD-P1c · My Learning Diary always opens on its notebook (9 Dec 2026, favourites.html only; bug fix)
 - Bug: since LD-P1 the Archive opens without Edit, but it was only ever closed by leaving Edit. Going from the Archive straight back to the Library and into the diary again showed the Archive.
 - Fix: leaving the diary room in any way (to the Library, to another room, by the browser's Back) closes the Archive and clears its search words, category filter and picks. `libEditOff_` does this now before its Edit check.
