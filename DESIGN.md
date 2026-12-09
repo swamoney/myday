@@ -33,6 +33,12 @@ Written August 2026.
 
 
 
+## WL-7 · My Wealth: a small Add in each section (9 Dec 2026, wealth.html only; pick B1-S)
+- **A 16 px pale ring with a + sits beside each section's name** (Mutual funds, Global Investment, Direct equity). It opens the pop-up already set to that section's type, so the "which type?" step is skipped; Back in the pop-up still leads to the type choice.
+- **The gold "Add an investment" in the main card stays.** WL-2 deleted the three large per-section Add buttons; this is a deliberate, much smaller return of that idea, not a contradiction.
+- The ring is small on purpose; an invisible area around it keeps it easy to tap on a phone. It is there whether the section is full or empty. It does not print.
+- No database change.
+
 ## CG-17 · My Wealth: dead-code sweep after WL-2 to WL-6 (8 Dec 2026, wealth.html only)
 - **Checked:** functions never called (0 of 45), style rules that match nothing (0), names declared and never read (0), unused colour variables and animations (0), page ids nothing refers to (0 real ones).
 - **Deleted, the only leftovers found:** a second id tag on every holding row that nothing in the app read (`data-hid`, a twin of `data-edit`), and two unused colours on each of the seven why-dot shades (`ink`, `solid`). One section comment that sat on the wrong block was corrected.
