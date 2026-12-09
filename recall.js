@@ -1,4 +1,4 @@
-// recall.js - the daily three (LD-13, Sep 2026); T4 (17 Nov 2026): + the front door's own four (hubTodays), kept apart from the diary's three
+// recall.js - the daily three (LD-13, Sep 2026); + the front door's own five (hubTodays), kept apart from the diary's three; T5-TW1 (10 Dec 2026): the door's two learnings are starred ones
 // One law, shared by the front door and the Learning Diary shelf:
 //   - seeded by the date, so the same three hold all day on every device
 //   - three DIFFERENT categories, drawn with weight by size
@@ -52,7 +52,7 @@
 
   // Where today's picks are kept: the ACCOUNT (user_prefs.prefs.recall_today) so phone and
   // desktop show the same three; the device keeps a copy for the moment before prefs load.
-  // T4 (17 Nov 2026): two separate day-states - 'diary' (prefs.recall_today, the Learning Diary's three) and 'hub' (prefs.recall_hub, the front door's four)
+  // two separate day-states - 'diary' (prefs.recall_today, the Learning Diary's three) and 'hub' (prefs.recall_hub, the front door's five)
   const stores = {}, KEYS = { diary: KEY, hub: 'myday_recall_hub' };
   function setStore(s, ns) { stores[ns || 'diary'] = s; }
   function readCache(ns) { try { const s = JSON.parse(localStorage.getItem(KEYS[ns || 'diary']) || 'null'); return s && s.date === today() ? s : null; } catch (e) { return null; } }
@@ -104,52 +104,42 @@
     };
   }
 
-  // ===== T4 (17 Nov 2026): the front door's four - one book highlight, one podcast snip, one Mental model, one Timeless truth; T5: + one ★ movie dialogue =====
-  // learn: the Learning Diary rows (archived already left out by the page); hls: [{ key, kind:'book'|'pod', ... }] from the page.
-  // Learnings: the least recently recalled in that category (as draw); highlights: a seeded pick, none shown in the last ~60 days of picks.
-  function inCat(r, name) { return cats(r).some(c => c.toLowerCase() === name); }
-  function bestIn(rows, name, seed, ex) {
-    let cand = rows.filter(r => !r.recall_off && !ex.has(String(r.id)) && inCat(r, name));
-    if (!cand.length && ex.size) return bestIn(rows, name, seed, new Set());   // all shown already: start the sweep again
+  // ===== The front door's five. T5-TW1 (10 Dec 2026): one starred book highlight, one starred podcast snip or Replay pick, one starred movie dialogue,
+  // and TWO STARRED learnings (favourite), whatever their tag. Before: one tagged "Mental model" and one tagged "Timeless truth". =====
+  // learn: the Learning Diary rows (archived already left out by the page); hls: [{ key, kind:'book'|'pod'|'mv', ... }] from the page.
+  // Learnings: the starred one recalled longest ago (never-recalled first), then fewest recalls, seeded tie-break; the second is never the first, nor the very same words.
+  // Highlights: a seeded pick, none shown in the last ~120 picks. A slot with nothing to show stays empty and the page leaves that card out.
+  const normT_ = r => String((r && r.title) || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  function starBest_(rows, seed, ex, not) {
+    const ok = r => r.favourite && !r.recall_off && !(not && (String(r.id) === String(not.id) || normT_(r) === normT_(not)));
+    let cand = rows.filter(r => ok(r) && !ex.has(String(r.id)));
+    if (!cand.length) cand = rows.filter(ok);   // all shown already: start the sweep again
     cand.sort((a, b) => { const la = a.recalled_on || '', lb = b.recalled_on || ''; if (la !== lb) return la < lb ? -1 : 1;
       const na = Number(a.recall_count) || 0, nb = Number(b.recall_count) || 0; if (na !== nb) return na - nb; return hash32(seed + '|' + a.id) - hash32(seed + '|' + b.id); });
     return cand[0] || null;
   }
   function anyOf(items, seed, ex) { const c = items.filter(x => !ex.has(x.key)); const pool = c.length ? c : items; if (!pool.length) return null; return pool[Math.floor(rng(seed)() * pool.length)]; }
-  // D2 (18 Nov 2026): an entry that is both Mental model and Timeless truth takes turns - Model on odd days, Truth on even days - so it never fills both cards;
-  // and Truth never repeats Model's entry or the very same words (a quote saved twice).
-  const normT_ = r => String((r && r.title) || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  function dayOdd_() { return Math.floor(Date.parse(today() + 'T00:00:00Z') / 86400000) % 2 === 1; }
-  function hubLearn_(learn, ex, mmId) {
-    const both = r => inCat(r, 'mental model') && inCat(r, 'timeless truth'), odd = dayOdd_();
-    const mmRows = learn.filter(r => !both(r) || odd), mm = mmId !== undefined ? learn.find(r => String(r.id) === String(mmId)) : bestIn(mmRows, 'mental model', ex.__seed, ex);
-    const ttRows = learn.filter(r => (!both(r) || !odd) && !(mm && (String(r.id) === String(mm.id) || normT_(r) === normT_(mm))));
-    return { mm: mm || null, tt: bestIn(ttRows, 'timeless truth', ex.__seed, ex) };
-  }
-  function hubDraw(learn, hls, seed, ex) {
-    ex.__seed = seed; const LT = hubLearn_(learn, ex);
+  function hubDraw(learn, hls, seed, ex, keep1) {   // keep1: today's first learning, when only the second is being drawn
+    const l1 = keep1 || starBest_(learn, seed, ex, null), l2 = l1 ? starBest_(learn, seed, ex, l1) : null;
     return { bk: (anyOf(hls.filter(x => x.kind === 'book'), seed + '|bk', ex) || {}).key || '', pd: (anyOf(hls.filter(x => x.kind === 'pod'), seed + '|pd', ex) || {}).key || '',
-      mv: (anyOf(hls.filter(x => x.kind === 'mv'), seed + '|mv', ex) || {}).key || '',   // T5: a ★ movie / show dialogue
-      mm: String((LT.mm || {}).id || ''), tt: String((LT.tt || {}).id || '') };
+      mv: (anyOf(hls.filter(x => x.kind === 'mv'), seed + '|mv', ex) || {}).key || '',
+      l1: String((l1 || {}).id || ''), l2: String((l2 || {}).id || '') };
   }
   function hubResolve(learn, hls, ids) {
-    const L = id => learn.find(r => String(r.id) === String(id) && !r.recall_off), H = k => hls.find(x => x.key === k);
-    return [['bk', H(ids.bk)], ['pd', H(ids.pd)], ['mv', H(ids.mv)], ['mm', L(ids.mm)], ['tt', L(ids.tt)]];
+    const L = id => learn.find(r => String(r.id) === String(id) && !r.recall_off && r.favourite), H = k => hls.find(x => x.key === k);   // a learning un-starred during the day drops out
+    return [['bk', H(ids.bk)], ['pd', H(ids.pd)], ['mv', H(ids.mv)], ['l1', L(ids.l1)], ['l2', L(ids.l2)]];
   }
   async function hubTodays(learn, hls, fresh) {
     let s = await readToday('hub'); const ids0 = s && s.ids ? s.ids : null;
     if (!fresh && ids0) {
       const got = hubResolve(learn, hls, ids0);
       if (got.every(([k, v]) => v || !ids0[k])) {
-        // T5 fix (17 Nov 2026): a slot that is empty in today's saved set - new (the movie card) or nothing ★ when it was drawn - is filled now if it can be
+        // a slot that is empty in today's saved set (nothing starred when it was drawn, or a set saved under the old rule) is filled now if it can be
         const miss = got.filter(([k, v]) => !v && !ids0[k]).map(([k]) => k);
-        // D2: a set saved before the fix may hold the same line as Model and Truth - Truth is drawn again
-        const gm = got.find(([k]) => k === 'mm')[1], gt = got.find(([k]) => k === 'tt')[1];
-        if (gm && gt && (String(gm.id) === String(gt.id) || normT_(gm) === normT_(gt))) { ids0.tt = ''; miss.push('tt'); }
         if (!miss.length) return got;
-        const ex = new Set(((s.hist || []).concat(s.shown || [])).map(String)), add = hubDraw(learn, hls, today() + '#hub' + (s.n || 0) + '+' + miss.join(''), ex), ids = Object.assign({}, ids0);
-        if (miss.includes('tt') && ids.mm) { ex.__seed = today() + '#hub' + (s.n || 0) + '+tt'; add.tt = String((hubLearn_(learn, ex, ids.mm).tt || {}).id || ''); }
-        let changed = false; miss.forEach(k => { if (add[k] || k === 'tt') { ids[k] = add[k] || ''; changed = true; } });
+        const ex = new Set(((s.hist || []).concat(s.shown || [])).map(String)), keep1 = miss.includes('l1') ? null : got.find(([k]) => k === 'l1')[1];
+        const add = hubDraw(learn, hls, today() + '#hub' + (s.n || 0) + '+' + miss.join(''), ex, keep1), ids = Object.assign({}, ids0);
+        let changed = false; miss.forEach(k => { if (add[k]) { ids[k] = add[k]; changed = true; } });
         if (!changed) return got;
         await writeToday(Object.assign({}, s, { ids, shown: (s.shown || []).concat(miss.map(k => ids[k]).filter(Boolean)), hist: (s.hist || []).concat(['bk', 'pd', 'mv'].filter(k => miss.includes(k) && ids[k]).map(k => ids[k])).slice(-120) }), 'hub');
         return hubResolve(learn, hls, ids);
@@ -157,7 +147,7 @@
     }
     const n = s ? (s.n || 0) + (fresh ? 1 : 0) : 0, hist = (s && s.hist) || [], ex = new Set(hist.concat(s && s.shown ? s.shown : []).map(String));
     const ids = hubDraw(learn, hls, today() + '#hub' + n, ex);
-    const keys = [ids.bk, ids.pd, ids.mv, ids.mm, ids.tt].filter(Boolean);
+    const keys = [ids.bk, ids.pd, ids.mv, ids.l1, ids.l2].filter(Boolean);
     await writeToday({ date: today(), n, ids, shown: ((s && s.shown) || []).concat(keys), hist: hist.concat([ids.bk, ids.pd, ids.mv].filter(Boolean)).slice(-120) }, 'hub');
     return hubResolve(learn, hls, ids);
   }

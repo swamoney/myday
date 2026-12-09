@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## T5-TW1 · The Hub's Today's five: the twin of My Library's Today's three, and a new rule for its learnings (10 Dec 2026, index.html, recall.js, favourites.html label only; picks F1 · L2 · S-OUT · C-HIDE)
+- Look: one slim dashed line on load ("Today's five", five coloured dots, OPEN). A tap unfolds ruled index cards with SHUFFLE and CLOSE: three and two on a computer, one under another on a phone. It is folded again on every fresh load. No "n OF n" count (C-HIDE).
+- Deleted with their code (CG-6): the title-page heading (T5-H1), the row of five little decks (T5-R1), the pop-up stack you paged through (T5-P1, T5-S1), the old print-style cards (T4).
+- The five cards, in order: (1) a starred highlight from My Books; (2) a starred podcast snip, or a Replay pick; (3) a starred movie dialogue; (4) and (5) two STARRED learnings from the Learning Diary, whatever their tag.
+- Rule change for the learnings: before, one learning tagged "Mental model" and one tagged "Timeless truth" (with an odd-day / even-day turn for a learning carrying both). Now tags do not matter; the star does. Among starred learnings the one recalled longest ago comes first (never-recalled first), then fewest recalls; the second is never the first, nor the very same words.
+- Too few starred (S-OUT): a learning card with nothing starred to show is left out, and the heading counts what is there ("Today's four", "Today's three"). The block hides when fewer than two cards can be filled. A learning un-starred during the day drops out; one starred during the day can fill an empty slot the same day.
+- Unchanged: the same set all day on every device (saved to the account); book / podcast / movie lines avoid the last ~120 shown; archived items and learnings retired from the daily picks never come up; SHUFFLE draws five more, none shown today; "I KNEW IT" only on the learning cards (adds one recall, the card is stamped, all cards stay).
+- A card's words and OPEN lead to that item in My Library. Learning cards read "FROM MY LEARNING DIARY" with the learning's first tag small beside it and a star before the date line.
+- A set saved earlier the same day under the old rule is upgraded in place (its learning slots are drawn again).
+- My Library's own Today's three is not touched. recall.js changed, so the Hub and My Library both load it as 20261210a (CG-14).
+- Lesson: check a DESIGN code is unused before building with it (T5-S1 was taken; this is T5-TW1).
+
 ## LD-TG2 · Learning diary: a tag picker, opened from the page and from the index (10 Dec 2026, favourites.html only; picks T-A + T-C)
 - Before: tags could only be changed three taps deep (Edit, the heading's pencil, the tag pill), and the box that opened showed white text on white, so it looked empty. That pill, its box and its list are deleted (CG-6); the link boxes beside it had the same white-on-white fault and are fixed.
 - T-A, on a learning's page: the pale tag line is a button with a small pencil after it; no Edit needed. A learning with no tag reads "+ ADD TAG" (the line used to vanish). On paper the pencil and "+ ADD TAG" do not print.
