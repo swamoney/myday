@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## LD-V3 · A learning from a link: choose what to keep before it is saved (9 Dec 2026, favourites.html only; pick V3)
+- After Fetch, the pop-up turns into **"Choose what to keep"**, the article rooms' check window in the diary's purple. Each line of the page can be tapped: a tap removes it (struck out), a tap on a struck line brings it back. The reader's guesses at clutter and the page's own title line start struck out.
+- **One switch on top: Keep all / Remove all.** Start from whichever is closer, then tap lines. With nothing kept, Save is off. The heading line counts words and removed lines.
+- **Back** returns to the link box with the link still in it. **Save · open the page** creates the learning from the kept lines only and opens its page, heading empty and unlocked (LD-K3). Nothing is added to the diary before Save.
+- Code: ldLinkFetch_, ldLinkReview_, ldLinkSave_ (LD-K3's ldLinkAdd_ split in two); `.ld-lrev`, `.ld-lsw`.
+- Side finding, fixed here only: a quote line in a check window picked up My Books' `.mb-q` button styling (small capitals in a box). "Choose what to keep" overrides it. The same glitch is still in the article rooms' "Check & save" window.
+- Trap: a "line" is whatever the reader splits the page into, so one line may be a whole long paragraph; trimming inside it is done on the page in Edit.
+
 ## LD-K3 · My Learning Diary: the + asks how; a learning from a link; the page opens after adding (9 Dec 2026, favourites.html only; picks K3, N1)
 - **One + (K3).** The diary's + (and "New learning" in Edit) opens "A new learning" with three choices: **Write it** (the "What did you learn?" pop-up, unchanged), **From a link**, **Screenshots** (the LD-S3 tray). The separate camera button of LD-S3 is removed and its styles deleted. Pasting a picture on the diary page still works.
 - **From a link.** Paste a link, Fetch (Enter works; "https://" is added if missing). The page's text is fetched by the same outside reader the article rooms use (r.jina.ai) and saved as the learning's writing; the page's own title line is dropped; the link is kept as the learning's source. **The heading is left empty.** A site that refuses the reader gets a plain message and nothing is added. A learning accepts short pages too (40 characters or more; articles still need 200).

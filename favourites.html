@@ -1433,6 +1433,11 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .ld-addw .url button { border:none; background:#7a4fa0; color:#fff; border-radius:10px; padding:0 18px; font:600 0.875rem var(--sans); cursor:pointer; } .ld-addw .url button:disabled { opacity:0.55; cursor:default; }
   .ld-addw .msg { font-size:0.8125rem; color:#8a5a14; background:#fff6dd; border-radius:8px; padding:8px 10px; margin-top:10px; }
   .ld-addw .tiny { text-align:left; }
+  /* LD-V3: "Choose what to keep" wears the article rooms' check window, in the diary's purple, with a Keep all / Remove all switch */
+  .ld-lsw { display:inline-flex; border:1px solid #dcd6ea; border-radius:999px; overflow:hidden; margin:0 0 10px; } .ld-lsw button { border:none; background:#fff; padding:7px 14px; font:600 0.75rem var(--sans); color:#6b7488; cursor:pointer; }
+  .ld-lsw button + button { border-left:1px solid #dcd6ea; } .ld-lsw button:hover { background:#f6f1fb; color:#5b3d80; }
+  .ld-lrev .mr-prev { font-family:'Newsreader', 'Noto Serif Devanagari', var(--serif); } .ld-lrev .mr-prev .mb:hover { background:#f6f1fb; } .ld-lrev .mr-prev .mb-q { font:inherit; font-style:italic; letter-spacing:0; text-transform:none; background:none; border:none; border-left:3px solid #7a4fa0; border-radius:0 8px 8px 0; padding:4px 8px 4px 12px; color:#5b3d80; }
+  .ld-lrev .mr-prev .mb.cut { font-family:var(--sans); } .ld-lrev .pd-bar button.sv { background:#7a4fa0; border-color:#7a4fa0; color:#fff; }
   /* a learning with no heading yet (from a link): a faint word while reading, a prompt while the heading is open */
   body.fr-learning:not(.fr-ldhd) .fr-h1:empty::before { content:'No heading yet'; color:#aab6d0; font-style:italic; font-weight:400; font-size:1rem; }
   body.fr-ldhd .fr-h1 { position:relative; } body.fr-ldhd .fr-h1.ld-noh::before { content:'Add your heading\2026'; position:absolute; color:#aab6d0; font-style:italic; font-weight:400; pointer-events:none; }
@@ -10254,9 +10259,10 @@ function ldRevForget_(r) { const u = ldRevSrc_[r.id]; if (u && /^blob:/.test(u))
 document.addEventListener('click', ev => { if (ev.target.closest('#ldTray')) { const l = ldRevReady_(); if (l.length) ldRevOpen_(l[0]); } });
 // ===== LD-K3 (9 Dec 2026): the diary's + asks how. Write it: the "What did you learn?" pop-up. From a link: the page's text is fetched
 // into the learning's writing, the heading left empty for you, the link kept as its source; the page opens with the heading unlocked.
-// Screenshots: the tray (LD-S3). A learning with no heading stays out of the daily three until it has one.
+// Screenshots: the tray (LD-S3). A learning with no heading stays out of the daily three until it has one. LD-V3: after Fetch you
+// choose what to keep before anything is saved.
 const LD_LNK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
-function ldAddOpen_() {
+function ldAddOpen_(link) {   // link: come back from "Choose what to keep" with the link still in its box
   const ov = pdOv_('ldAddOv');
   ov.innerHTML = '<div class="bk-form ld-new ld-addw"><div class="h">A new learning</div><div class="pks">' +
     '<button type="button" class="pk" data-how="write">' + LD_PEN + 'Write it<small>in a line or two</small></button>' +
@@ -10275,17 +10281,42 @@ function ldAddOpen_() {
   const go = async () => {
     let u = el('ldAdU').value.trim(); if (!u) { el('ldAdU').focus(); return; } if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
     const b = el('ldAdGo'), msg = el('ldAdMsg'); b.disabled = true; b.textContent = 'Fetching\u2026'; msg.classList.add('hidden');
-    try { const id = await ldLinkAdd_(u); ov.classList.add('hidden'); openReader(id); setFrEditing(true); ldHdSet_(true); }
+    try { const B = await ldLinkFetch_(u); if (ov.contains(b)) ldLinkReview_(u, B); }
     catch (x) { console.error(x); if (!ov.contains(b)) return; b.disabled = false; b.textContent = 'Fetch';
-      msg.innerHTML = x && x.message === 'save' ? 'The page was fetched but could not be saved. Please try again.'
-        : 'This site did not let the reader in' + (/Failed to fetch|NetworkError|load/i.test(String(x && x.message)) ? ' (or the reader could not be reached)' : '') + '. Open the page, copy the text, and use <b>Write it</b>; you can paste the rest on the learning\u2019s page.';
+      msg.innerHTML = 'This site did not let the reader in' + (/Failed to fetch|NetworkError|load/i.test(String(x && x.message)) ? ' (or the reader could not be reached)' : '') + '. Open the page, copy the text, and use <b>Write it</b>; you can paste the rest on the learning\u2019s page.';
       msg.classList.remove('hidden'); }
   };
   el('ldAdGo').onclick = go; el('ldAdU').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+  if (link) { el('ldAdU').value = link; ov.querySelector('[data-how="link"]').click(); }
 }
-async function ldLinkAdd_(u) {   // fetch the page, keep its text as the learning's writing, leave the heading empty; returns the new row's id
+// LD-V3 (9 Dec 2026): between Fetch and the page - choose what to keep, as in the article rooms (tap a line to remove it, tap a struck
+// line to bring it back), with one switch on top: Keep all / Remove all. Nothing is saved until Save.
+function ldLinkReview_(u, B) {
+  const ov = pdOv_('ldAddOv');
+  const paint = top => {
+    const kept = B.filter(b => !b.junk && b.plain), w = kept.reduce((n, b) => n + (b.plain.match(/\S+/g) || []).length, 0), cut = B.filter(b => b.junk && b.plain).length;
+    ov.innerHTML = '<div class="bk-form mr-form mr-rev ld-lrev"><div class="bk-fh">Choose what to keep</div><div class="bk-fs mono">' + w.toLocaleString('en-IN') + (w === 1 ? ' WORD' : ' WORDS') +
+      (cut ? ' \u00B7 ' + cut + (cut === 1 ? ' LINE' : ' LINES') + ' REMOVED \u2014 TAP ONE TO BRING IT BACK' : ' \u00B7 TAP A LINE TO REMOVE IT') + '</div>' +
+      '<div class="ld-lsw"><button type="button" data-all="keep">Keep all</button><button type="button" data-all="none">Remove all</button></div>' +
+      '<div class="mr-prev" id="ldLrP">' + B.map((b, i) => b.k === 'hr' ? '<div class="orn">\u273B \u273B \u273B</div>' : !b.plain ? '' : '<div class="mb mb-' + b.k + (b.junk ? ' cut' : '') + '" data-b="' + i + '" title="' + (b.junk ? 'Tap to keep this line' : 'Tap to remove this line') + '">' + b.html + '</div>').join('') + '</div>' +
+      '<div class="pd-bar"><button type="button" id="ldLrB">\u2039 Back</button><span style="flex:1"></span><button type="button" class="sv" id="ldLrOk"' + (kept.length ? '' : ' disabled') + '>Save \u00B7 open the page</button></div></div>';
+    el('ldLrP').scrollTop = top || 0;
+    ov.querySelectorAll('[data-b]').forEach(n => n.addEventListener('click', () => { const b = B[+n.dataset.b]; b.junk = !b.junk; paint(el('ldLrP').scrollTop); }));
+    ov.querySelectorAll('[data-all]').forEach(n => n.addEventListener('click', () => { B.forEach(b => { if (b.plain) b.junk = n.dataset.all === 'none'; }); paint(el('ldLrP').scrollTop); }));
+    el('ldLrB').onclick = () => ldAddOpen_(u);
+    el('ldLrOk').onclick = async () => { const ok = el('ldLrOk'); ok.disabled = true; ok.textContent = 'Saving\u2026';
+      try { const id = await ldLinkSave_(u, B); ov.classList.add('hidden'); openReader(id); setFrEditing(true); ldHdSet_(true); }
+      catch (x) { console.error(x); toast('Could not save'); if (ov.contains(ok)) { ok.disabled = false; ok.textContent = 'Save \u00B7 open the page'; } } };
+  };
+  paint(0);
+}
+async function ldLinkFetch_(u) {   // the page as lines; the reader's guesses at clutter, and the page's own title line, start struck out
   const got = await mrFetch_(u, 40), B = mrBlocks_(got.text, true);
   if (got.title) { const t0 = B.findIndex(b => b.plain === got.title || b.plain === got.title.replace(/\s*[|-].*$/, '')); if (t0 > -1 && t0 < 4) B[t0].junk = true; }
+  if (!B.some(b => b.plain)) throw new Error('empty');
+  return B;
+}
+async function ldLinkSave_(u, B) {   // the kept lines become the learning's writing, the heading stays empty; returns the new row's id
   const html = NoteEditor.sanitize(mrHtmlFromBlocks_(B)); if (!NoteEditor.toPlain(html).trim()) throw new Error('empty');
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const rec = { user_id: userId, section: 'learning', title: '', url: '', source_url: u, type: '', tags: [], note: html, essence: '', learned_on: today, category: '', recall_off: true, updated_at: new Date().toISOString() };
