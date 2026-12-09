@@ -1423,8 +1423,19 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   }
   /* ===== LD-S3 (9 Dec 2026): screenshots into a "to review" tray. A waiting screenshot is a bookmarks row in the hidden section
      'ldrev' (its picture kept like any photo); it reaches the diary only on Save. The tray sits above the notebook whenever it holds something. ===== */
-  .ld-shot { width:28px; height:28px; border-radius:50%; border:1.5px solid #7a4fa0; background:#fff; color:#7a4fa0; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
-  .ld-shot svg { width:15px; height:15px; } .ld-shot:hover { background:#f6f1fb; }
+  /* LD-K3 (9 Dec 2026): the diary's + asks how - write it, from a link, or screenshots */
+  .ld-addw .pks { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px; }
+  .ld-addw .pk { border:1.5px solid #dcd6ea; border-radius:14px; padding:16px 8px; text-align:center; background:#fff; cursor:pointer; font-family:var(--serif); font-size:1rem; color:#2a2440; }
+  .ld-addw .pk svg { width:22px; height:22px; display:block; margin:0 auto 8px; color:#7a4fa0; } .ld-addw .pk small { display:block; font-family:var(--sans); font-size:0.6875rem; color:#8a93a6; margin-top:4px; }
+  .ld-addw .pk:hover, .ld-addw .pk.on { border-color:#7a4fa0; }
+  .ld-addw .url { display:flex; gap:8px; margin-top:12px; } .ld-addw .url.hidden { display:none; }
+  .ld-addw .url input { flex:1; min-width:0; border:1.5px solid #c9c3dc; border-radius:10px; padding:11px 12px; font:500 0.9rem var(--sans); } .ld-addw .url input:focus { border-color:#7a4fa0; outline:none; }
+  .ld-addw .url button { border:none; background:#7a4fa0; color:#fff; border-radius:10px; padding:0 18px; font:600 0.875rem var(--sans); cursor:pointer; } .ld-addw .url button:disabled { opacity:0.55; cursor:default; }
+  .ld-addw .msg { font-size:0.8125rem; color:#8a5a14; background:#fff6dd; border-radius:8px; padding:8px 10px; margin-top:10px; }
+  .ld-addw .tiny { text-align:left; }
+  /* a learning with no heading yet (from a link): a faint word while reading, a prompt while the heading is open */
+  body.fr-learning:not(.fr-ldhd) .fr-h1:empty::before { content:'No heading yet'; color:#aab6d0; font-style:italic; font-weight:400; font-size:1rem; }
+  body.fr-ldhd .fr-h1 { position:relative; } body.fr-ldhd .fr-h1.ld-noh::before { content:'Add your heading\2026'; position:absolute; color:#aab6d0; font-style:italic; font-weight:400; pointer-events:none; }
   .ld-tray { display:flex; align-items:center; gap:12px; width:100%; background:#fff; border:1.5px dashed #b9a9d6; border-radius:12px; padding:10px 14px; margin:0 0 10px; cursor:pointer; text-align:left; font:inherit; color:inherit; }
   .ld-tray.busy { cursor:default; }
   .ld-tray .th3 { display:flex; flex:none; } .ld-tray .th3 i { width:26px; height:34px; border-radius:4px; border:1px solid #cfc6e2; margin-left:-10px; box-shadow:0 1px 2px rgba(0,0,0,0.1); background:#f3effa center/cover no-repeat; }
@@ -1445,7 +1456,8 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .ld-revw .bk-acts { flex-wrap:wrap; }
   .ld-zoom { position:fixed; inset:0; z-index:1200; background:rgba(10,14,26,0.88); display:flex; align-items:center; justify-content:center; padding:16px; cursor:zoom-out; } .ld-zoom img { max-width:100%; max-height:100%; border-radius:8px; }
   @media (max-width:640px) { .ld-revw .two { grid-template-columns:1fr; } .ld-revw .pic img { max-height:30vh; } .ld-revw .bk-acts button { padding:11px 13px; } }
-  @media print { .ld-tray, .ld-shot { display:none !important; } }
+  @media print { .ld-tray { display:none !important; } }
+  @media (max-width:640px) { .ld-addw .pk { padding:14px 4px; font-size:0.9375rem; } }
   .fr-learn { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0 10px; }
   .fr-learn.hidden { display:none; }
   .fr-lpill { font-family:var(--mono); font-size:0.5313rem; font-weight:700; letter-spacing:0.1em; border-radius:6px; padding:4px 9px; border:none; cursor:pointer; }
@@ -3754,7 +3766,7 @@ function ldNewOpen_() {
     ldNtbHtml_() +
     '<div class="lab">CATEGORY</div><div class="cs" id="ldnC"></div>' +
     '<div class="bk-acts"><span style="flex:1"></span><button type="button" id="ldnNo">Cancel</button><button type="button" class="sv" id="ldnOk">Save</button></div>' +
-    '<div class="tiny">Saved straight into the diary. Open it later to add notes.</div></div>';
+    '<div class="tiny">Saved into the diary. Its page opens next, for more details.</div></div>';
   ov.classList.remove('hidden');
   ldCatChips_(el('ldnC'), cats, () => pick, v => { pick = v; });
   const box = el('ldnT'); document.execCommand('defaultParagraphSeparator', false, 'p');
@@ -3768,8 +3780,9 @@ function ldNewOpen_() {
     const rec = { user_id: userId, section: 'learning', title, url: '', source_url: '', type: '', tags: [], note: '', essence: ldHasInline_(html) ? LDH + html : '',
       learned_on: el('ldnD').value || today, category: pick, updated_at: new Date().toISOString() };
     el('ldnOk').disabled = true;
-    try { const { error } = await supa.from('bookmarks').insert(rec).select(); if (error) throw error;
-      ov.classList.add('hidden'); toast('Saved'); ldCat_ = ''; await loadRows(); }
+    try { const { data, error } = await supa.from('bookmarks').insert(rec).select(); if (error) throw error;
+      ov.classList.add('hidden'); toast('Saved'); ldCat_ = ''; await loadRows();
+      const nw = data && data[0] && rows.find(x => String(x.id) === String(data[0].id)); if (nw) openReader(nw.id); }   // LD-K3: its page opens straight away
     catch (x) { console.error(x); toast('Could not save'); el('ldnOk').disabled = false; }
   };
 }
@@ -3865,7 +3878,7 @@ function _openShelfDoor(ev) {
   const sec = activeSection;
   if (sec === 'all-time') { if (ev && ev.stopPropagation) ev.stopPropagation(); fvAddOpen_(); return; }   // FV-P1: Keep a favourite is a window
   if (sec === 'books' && !mbNoteGo_) { if (ev && ev.stopPropagation) ev.stopPropagation(); mbChoice_(); return; }   // MB-2: upload the book, or write notes on one
-  if (sec === 'learning') { ldNewOpen_(); return; }   // LD-W1: a new learning starts with the question
+  if (sec === 'learning') { ldAddOpen_(); return; }   // LD-K3: the + asks how - write it, from a link, or screenshots
   if (sec === 'music') { muAddOpen_(null, 's'); return; }   // MU-1
   if (sec === 'podcasts' || sec === 'marathi' || sec === 'english') { if (ev && ev.stopPropagation) ev.stopPropagation(); pdMenuOpen_((ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect) ? ev.currentTarget : el('shelfDoor')); return; }   // PD-1 (D2)
   // LR-8: the wisdom door takes the FILE itself - pick the saved page and
@@ -4278,7 +4291,7 @@ function _wirePlus_() {
     if (activeSection === 'podcasts' || activeSection === 'marathi' || activeSection === 'english') { ev.stopPropagation(); pdMenuOpen_(b); return; }   // PD-1 (D2)
     if (activeSection === 'movies') { ev.stopPropagation(); mvAddOpen_(); return; }   // MV-1
     if (activeSection === 'music') { ev.stopPropagation(); muAddOpen_(null, 's'); return; }   // MU-1
-    if (activeSection === 'learning') { ev.stopPropagation(); ldNewOpen_(); return; }   // LD-W1
+    if (activeSection === 'learning') { ev.stopPropagation(); ldAddOpen_(); return; }   // LD-K3
     if (activeSection === 'all-time') { ev.stopPropagation(); fvAddOpen_(); return; }   // FV-P1
     if (activeSection === 'mybooks') { ev.stopPropagation(); mbAddOpen_(); return; }   // MB-1
     const door = el('shelfDoor');
@@ -5691,7 +5704,7 @@ function setFrEditing(on) {
 }
 function frH1Wire_(h1) {
   if (h1._frTitleWired) return; h1._frTitleWired = true;
-  h1.addEventListener('input', () => ldHeadSize_(h1, h1.textContent));
+  h1.addEventListener('input', () => { ldHeadSize_(h1, h1.textContent); h1.classList.toggle('ld-noh', document.body.classList.contains('fr-ldhd') && !h1.textContent.trim()); });
   h1.addEventListener('keydown', ev => {
     if (ev.key === 'Enter') { ev.preventDefault();
       if (document.body.classList.contains('fr-learning')) { document.execCommand('insertParagraph'); return; }   // LD-T1: Enter = new paragraph (or list item)
@@ -5720,7 +5733,7 @@ function ldPagePaint_() {   // the heading's label, date line, chips and facts; 
   el('ldChips').innerHTML = ldCats_(r).map(c => '<span class="ldpc">' + e(c) + '</span>').join('') + '<button type="button" class="ldpc" id="ldChipAdd">\uFF0B chip</button>';
   const n = Number(r.recall_count) || 0, a = (r.source_url || '').trim(), b = (r.url || '').trim();
   const lk = (u, w) => '<a href="' + e(normalizeUrl(u)) + '" target="_blank" rel="noopener noreferrer">' + e(hostOf(u) || w) + ' \u2197</a>';
-  el('ldFacts').innerHTML = '<div><small>RECALLED</small><b>' + (r.recall_off ? 'retired' : !n ? 'never' : n === 1 ? 'once' : n + ' times') + '</b></div>' +
+  el('ldFacts').innerHTML = '<div><small>RECALLED</small><b>' + (!(r.title || '').trim() ? 'not yet' : r.recall_off ? 'retired' : !n ? 'never' : n === 1 ? 'once' : n + ' times') + '</b></div>' +
     '<div><small>SOURCE</small><b>' + (a || b ? [a && lk(a, 'source'), b && lk(b, 'also')].filter(Boolean).join(' \u00B7 ') : 'none') + '</b></div>';
   const card = (id, lt) => { const x = rows.find(z => String(z.id) === String(id)); if (!x) return ''; const d = seal(x);
     const u = '<u style="--k:' + ink(x) + '">' + (d ? d.getDate() : '\u2013') + '</u>', tx = '<span><small>' + (lt ? 'LATER \u2192' : '\u2190 EARLIER') + '</small><em>' + e(ldFirstLine_(x).first) + '</em></span>';
@@ -5735,9 +5748,10 @@ function ldHdSet_(open) {   // the heading's own lock: the pencil opens it (the 
   if (open) {
     h1.setAttribute('contenteditable', 'true'); h1.classList.add('fr-h1-edit');
     document.execCommand('defaultParagraphSeparator', false, 'p'); ldHtbWire_(); ldHeadFmt_(); frH1Wire_(h1);
+    if (!h1.textContent.trim()) h1.innerHTML = '<p><br></p>'; h1.classList.toggle('ld-noh', !h1.textContent.trim());   // LD-K3: a heading that starts empty shows its prompt
     try { h1.focus(); const rg = document.createRange(); rg.selectNodeContents(h1); rg.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); } catch (x) {}
   } else {
-    h1.contentEditable = 'false'; h1.classList.remove('fr-h1-edit');
+    h1.contentEditable = 'false'; h1.classList.remove('fr-h1-edit', 'ld-noh');
     ['frLearnDateIn', 'frLearnCatIn', 'frLearnLinkIn', 'frLearnLink2In'].forEach(id => el(id).classList.add('hidden'));
     if (was) _ldHeadCommit(h1);
   }
@@ -5862,9 +5876,10 @@ async function _ldHeadCommit(h) {   // Done on a learning page: save the plain t
   const essence = ldHasInline_(html) ? LDH + html : (ldRich_(r) ? '' : (r.essence || ''));
   if (title === r.title && essence === (r.essence || '')) { ldHeadFmt_(); return; }
   try {
-    const { error } = await supa.from('bookmarks').update({ title, essence }).eq('id', frId).eq('user_id', userId);
+    const upd = { title, essence }; if (!(r.title || '').trim() && r.recall_off) upd.recall_off = false;   // LD-K3: its first heading lets it join the daily three
+    const { error } = await supa.from('bookmarks').update(upd).eq('id', frId).eq('user_id', userId);
     if (error) throw error;
-    r.title = title; r.essence = essence; ldHeadFmt_(); toast('Title saved'); render();
+    Object.assign(r, upd); ldHeadFmt_(); ldRecallPills_(r); ldPagePaint_(); toast('Title saved'); render();
   } catch (e) { console.error(e); ldHeadFmt_(); toast('Could not save the title'); }
 }
 // LD-H3 (13 Nov 2026): one way to lay out a learning's heading, used by the diary's cards and the page alike -
@@ -7946,11 +7961,11 @@ function mrBlocks_(text, isMd) {   // text → [{h,html,junk}]
 function mrHtmlFromBlocks_(B) {
   return B.filter(b => !b.junk && (b.k === 'hr' || b.plain)).map(b => b.k === 'h' ? '<h3>' + b.html + '</h3>' : b.k === 'q' ? '<blockquote>' + b.html + '</blockquote>' : b.k === 'hr' ? '<hr>' : '<p>' + b.html + '</p>').join('');
 }
-async function mrFetch_(url) {   // the reader service: returns { title, text (markdown), date }
+async function mrFetch_(url, min) {   // the reader service: returns { title, text (markdown), date }; min = the least text that counts (200, or less for a learning)
   const res = await fetch('https://r.jina.ai/' + url, { headers: { 'Accept': 'application/json', 'X-Retain-Images': 'none' } });
   if (!res.ok) throw new Error('reader ' + res.status);
   const j = await res.json(), d = (j && j.data) || {};
-  if (!d.content || d.content.trim().length < 200) throw new Error('empty');
+  if (!d.content || d.content.trim().length < (min || 200)) throw new Error('empty');
   return { title: (d.title || '').trim(), text: d.content, date: (d.publishedTime || '').slice(0, 10), site: d.url || url };
 }
 function mrGuessAuthor_(B) {
@@ -10124,12 +10139,9 @@ async function ldRevPic_(r) {   // the picture's address: this session's own fil
     return (ldRevSrc_[r.id] = (sg && sg.data && sg.data.signedUrl) || '');
   } catch (e) { console.error(e); return ''; }
 }
-function ldShotMount_() {   // the camera beside the diary's +, and the tray above the notebook - after every draw of the room
+function ldShotMount_() {   // the tray above the notebook - after every draw of the room
   const wrap = el('rowsWrap'), old = el('ldTray'); if (old) old.remove(); if (!wrap) return;
   const onDiary = activeSection === 'learning' && !ldArView_ && !(typeof libHome_ !== 'undefined' && libHome_);
-  const plus = wrap.querySelector('.shelf-head #shelfPlus'), cam = el('ldShotBtn');
-  if (onDiary && plus && !cam) plus.insertAdjacentHTML('beforebegin', '<button type="button" class="ld-shot" id="ldShotBtn" title="Add screenshots" aria-label="Add screenshots">' + LD_CAM + '</button>');
-  if (!onDiary && cam) cam.remove();
   if (!onDiary || !revRows_.length) return;
   const n = revRows_.length, busy = revRows_.filter(r => ldRevBusy_[r.id]).length, ready = n - busy;
   const h = '<button type="button" class="ld-tray' + (ready ? '' : ' busy') + '" id="ldTray"><span class="th3">' + revRows_.slice(0, 4).map(r => '<i' + (ldRevSrc_[r.id] ? ' style="background-image:url(&quot;' + escHtml(ldRevSrc_[r.id]) + '&quot;)"' : '') + '></i>').join('') + '</span>' +
@@ -10239,10 +10251,51 @@ function ldRevOpen_(r) {
   });
 }
 function ldRevForget_(r) { const u = ldRevSrc_[r.id]; if (u && /^blob:/.test(u)) { try { URL.revokeObjectURL(u); } catch (e) {} } delete ldRevSrc_[r.id]; delete ldRevFile_[r.id]; delete ldRevBusy_[r.id]; }
-document.addEventListener('click', ev => {
-  if (ev.target.closest('#ldShotBtn')) { ldShotOpen_(); return; }
-  if (ev.target.closest('#ldTray')) { const l = ldRevReady_(); if (l.length) ldRevOpen_(l[0]); }
-});
+document.addEventListener('click', ev => { if (ev.target.closest('#ldTray')) { const l = ldRevReady_(); if (l.length) ldRevOpen_(l[0]); } });
+// ===== LD-K3 (9 Dec 2026): the diary's + asks how. Write it: the "What did you learn?" pop-up. From a link: the page's text is fetched
+// into the learning's writing, the heading left empty for you, the link kept as its source; the page opens with the heading unlocked.
+// Screenshots: the tray (LD-S3). A learning with no heading stays out of the daily three until it has one.
+const LD_LNK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+function ldAddOpen_() {
+  const ov = pdOv_('ldAddOv');
+  ov.innerHTML = '<div class="bk-form ld-new ld-addw"><div class="h">A new learning</div><div class="pks">' +
+    '<button type="button" class="pk" data-how="write">' + LD_PEN + 'Write it<small>in a line or two</small></button>' +
+    '<button type="button" class="pk" data-how="link">' + LD_LNK + 'From a link<small>fetch the page</small></button>' +
+    '<button type="button" class="pk" data-how="shots">' + LD_CAM + 'Screenshots<small>read the words</small></button></div>' +
+    '<div class="url hidden" id="ldAdUrl"><input type="url" id="ldAdU" inputmode="url" placeholder="https://\u2026" maxlength="1000"><button type="button" id="ldAdGo">Fetch</button></div>' +
+    '<div class="msg hidden" id="ldAdMsg"></div>' +
+    '<div class="tiny hidden" id="ldAdTip" style="margin-top:10px">The page\u2019s text goes into the learning\u2019s writing. You add the heading on its page, which opens next.</div>' +
+    '<div class="bk-acts"><span style="flex:1"></span><button type="button" id="ldAdNo">Cancel</button></div></div>';
+  ov.classList.remove('hidden');
+  el('ldAdNo').onclick = () => ov.classList.add('hidden');
+  ov.querySelectorAll('[data-how]').forEach(b => b.onclick = () => { const how = b.dataset.how;
+    if (how === 'write') { ov.classList.add('hidden'); ldNewOpen_(); return; }
+    if (how === 'shots') { ov.classList.add('hidden'); ldShotOpen_(); return; }
+    ov.querySelectorAll('.pk').forEach(x => x.classList.toggle('on', x === b)); el('ldAdUrl').classList.remove('hidden'); el('ldAdTip').classList.remove('hidden'); el('ldAdU').focus(); });
+  const go = async () => {
+    let u = el('ldAdU').value.trim(); if (!u) { el('ldAdU').focus(); return; } if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    const b = el('ldAdGo'), msg = el('ldAdMsg'); b.disabled = true; b.textContent = 'Fetching\u2026'; msg.classList.add('hidden');
+    try { const id = await ldLinkAdd_(u); ov.classList.add('hidden'); openReader(id); setFrEditing(true); ldHdSet_(true); }
+    catch (x) { console.error(x); if (!ov.contains(b)) return; b.disabled = false; b.textContent = 'Fetch';
+      msg.innerHTML = x && x.message === 'save' ? 'The page was fetched but could not be saved. Please try again.'
+        : 'This site did not let the reader in' + (/Failed to fetch|NetworkError|load/i.test(String(x && x.message)) ? ' (or the reader could not be reached)' : '') + '. Open the page, copy the text, and use <b>Write it</b>; you can paste the rest on the learning\u2019s page.';
+      msg.classList.remove('hidden'); }
+  };
+  el('ldAdGo').onclick = go; el('ldAdU').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
+}
+async function ldLinkAdd_(u) {   // fetch the page, keep its text as the learning's writing, leave the heading empty; returns the new row's id
+  const got = await mrFetch_(u, 40), B = mrBlocks_(got.text, true);
+  if (got.title) { const t0 = B.findIndex(b => b.plain === got.title || b.plain === got.title.replace(/\s*[|-].*$/, '')); if (t0 > -1 && t0 < 4) B[t0].junk = true; }
+  const html = NoteEditor.sanitize(mrHtmlFromBlocks_(B)); if (!NoteEditor.toPlain(html).trim()) throw new Error('empty');
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const rec = { user_id: userId, section: 'learning', title: '', url: '', source_url: u, type: '', tags: [], note: html, essence: '', learned_on: today, category: '', recall_off: true, updated_at: new Date().toISOString() };
+  let ins = await supa.from('bookmarks').insert(rec).select();
+  if (ins.error && /recall_off/i.test(ins.error.message || '')) { delete rec.recall_off; ins = await supa.from('bookmarks').insert(rec).select(); }   // a database without the recall columns
+  if (ins.error || !ins.data || !ins.data[0]) { console.error(ins.error); throw new Error('save'); }
+  ldCat_ = ''; await loadRows();
+  const r = rows.find(x => String(x.id) === String(ins.data[0].id)); if (!r) throw new Error('save');
+  return r.id;
+}
 document.addEventListener('paste', ev => {   // on the diary's own page a pasted picture is a screenshot to read (in the script chosen last)
   if (activeSection !== 'learning' || ldArView_ || (typeof libHome_ !== 'undefined' && libHome_) || el('frPage').classList.contains('show') || document.querySelector('.bk-ov:not(.hidden)')) return;
   const t = ev.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) return;
@@ -10263,7 +10316,7 @@ openReader = (function (o) { return function () {
     else if (lrn) ['frDel', 'frHist', 'frEdit', 'frStar'].forEach(id => box.appendChild(el(id)));   // LD-P1
     else if (el('frDel').parentNode === box) ['frDel', 'frHist', 'frEdit', 'frStar'].forEach(id => hb.appendChild(el(id)));
   } catch (e) { console.error(e); }
-  try { const r0 = rows.find(z => String(z.id) === String(frId)); el('frBodyInp').setAttribute('data-placeholder', r0 && secOf(r0) === 'books' ? 'What this book meant to me. Where I read it. What I\u2019d tell a friend\u2026' : r0 && isPod_(r0) ? 'What this episode left me with. Where I was when I heard it\u2026' : r0 && isMv_(r0) ? 'A longer note \u2014 anything else worth keeping\u2026' : r0 && isEn_(r0) ? 'Write or paste the article here\u2026' : r0 && isMr_(r0) ? '\u0932\u0947\u0916 \u0907\u0925\u0947 \u0932\u093f\u0939\u093e \u0915\u093f\u0902\u0935\u093e \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e\u2026' : r0 && secOf(r0) === 'learning' ? 'Write what you took from it\u2026' : 'Your highlight or note\u2026'); } catch (e) {} try { bkRender_(); } catch (e) { console.error(e); } return x; }; })(openReader);
+  try { const r0 = rows.find(z => String(z.id) === String(frId)); el('frBodyInp').setAttribute('data-placeholder', r0 && secOf(r0) === 'books' ? 'What this book meant to me. Where I read it. What I\u2019d tell a friend\u2026' : r0 && isPod_(r0) ? 'What this episode left me with. Where I was when I heard it\u2026' : r0 && isMv_(r0) ? 'A longer note \u2014 anything else worth keeping\u2026' : r0 && isEn_(r0) ? 'Write or paste the article here\u2026' : r0 && isMr_(r0) ? '\u0932\u0947\u0916 \u0907\u0925\u0947 \u0932\u093f\u0939\u093e \u0915\u093f\u0902\u0935\u093e \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e\u2026' : r0 && secOf(r0) === 'learning' ? 'Add more details\u2026' : 'Your highlight or note\u2026'); } catch (e) {} try { bkRender_(); } catch (e) { console.error(e); } return x; }; })(openReader);
 setFrEditing = (function (o) { return function (on) {
   bkPart_ = ''; if (!on) document.body.classList.remove('mb-e2');   // MB-11
   if (!on && bkEd_) { el('frBodyInp').innerHTML = bkCompose_(NoteEditor.sanitize(el('frBodyInp').innerHTML)); bkEd_ = null; }   // BP-E1: sections back into the one note

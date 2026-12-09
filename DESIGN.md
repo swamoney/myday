@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## LD-K3 · My Learning Diary: the + asks how; a learning from a link; the page opens after adding (9 Dec 2026, favourites.html only; picks K3, N1)
+- **One + (K3).** The diary's + (and "New learning" in Edit) opens "A new learning" with three choices: **Write it** (the "What did you learn?" pop-up, unchanged), **From a link**, **Screenshots** (the LD-S3 tray). The separate camera button of LD-S3 is removed and its styles deleted. Pasting a picture on the diary page still works.
+- **From a link.** Paste a link, Fetch (Enter works; "https://" is added if missing). The page's text is fetched by the same outside reader the article rooms use (r.jina.ai) and saved as the learning's writing; the page's own title line is dropped; the link is kept as the learning's source. **The heading is left empty.** A site that refuses the reader gets a plain message and nothing is added. A learning accepts short pages too (40 characters or more; articles still need 200).
+- **The page opens after adding.** After Write it, the new learning's page opens for reading. After From a link, it opens in Edit with the heading unlocked, the cursor in it, and the prompt "Add your heading…". Saving from the screenshot tray does not open the page; "Save & next" keeps moving through the tray.
+- **A learning with no heading:** reads "No heading yet" on its page; the notebook row shows the first words of its writing; its RECALLED fact reads "not yet". It is kept out of the daily three (saved with `recall_off`) and joins by itself when its first heading is saved. A database without the recall columns still saves it.
+- **N1: "more details".** The writing under a learning is no longer called "what you took from it". The faint prompt on an empty page in Edit reads "Add more details…"; the add pop-up's hint reads "Saved into the diary. Its page opens next, for more details." The page itself stays plain, with no label.
+- Code: ldAddOpen_, ldLinkAdd_; `mrFetch_(url, min)` takes the least text that counts; `_ldHeadCommit` clears `recall_off` on a first heading; `.fr-h1.ld-noh` is the unlocked empty heading. No SQL.
+- Traps: posts on X, Instagram and LinkedIn, and pages behind a login or paywall, usually cannot be fetched. The link is sent to the reader service. A long article becomes a long page. One extra tap for every plain learning (accepted with K3).
+
 ## LD-S3 · My Learning Diary: screenshots into a "to review" tray (9 Dec 2026, favourites.html only; picks S3, 1A, 2A, English + Devanagari)
 - **Add screenshots:** a small round camera button beside the diary's +. It asks which script the words are in (English, or देवनागरी for Marathi and Hindi; the last choice is remembered), then takes one or many pictures. On the diary's own page a pasted picture is taken too.
 - **Read on the device:** the same reader the Library uses for PDF pages (Tesseract.js, loaded once from the internet). Devanagari uses the Marathi and Hindi data together. Lines are joined into paragraphs by the gaps between them. Everything in the picture is read, names and "likes" lines included; that is what the review step is for.
