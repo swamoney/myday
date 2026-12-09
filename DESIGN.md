@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## LD-TG2 · Learning diary: a tag picker, opened from the page and from the index (10 Dec 2026, favourites.html only; picks T-A + T-C)
+- Before: tags could only be changed three taps deep (Edit, the heading's pencil, the tag pill), and the box that opened showed white text on white, so it looked empty. That pill, its box and its list are deleted (CG-6); the link boxes beside it had the same white-on-white fault and are fixed.
+- T-A, on a learning's page: the pale tag line is a button with a small pencil after it; no Edit needed. A learning with no tag reads "+ ADD TAG" (the line used to vanish). On paper the pencil and "+ ADD TAG" do not print.
+- T-C, in the notebook's Edit: every row has a "Tags" button beside Archive. It opens the picker without opening the page, and the notebook stays in Edit.
+- The picker (`ldTagsOpen_`): every tag of the diary as a chip, this learning's own switched on; tap to add or remove, several allowed; type a new tag and Add (a comma becomes a space, 40 letters at most). Nothing is saved until Done; Cancel changes nothing; a tag typed but not yet added is kept by Done.
+- Manage tags (inside the picker): each tag with how many learnings carry it, the Archive included. Rename changes it on every one of them; renaming to a name that already exists joins the two, never doubling a tag on one learning; Remove takes it off every learning and deletes none. Each asks for confirmation first, naming the count.
+- Tags are still stored as before (one comma-joined line in `category`), so nothing in the database changes shape.
+
 ## MR-Q1 · CG-19 · Quoted lines in "Check & save"; the Hub's editor label (10 Dec 2026, favourites.html, index.html)
 - MR-Q1 (favourites.html): in the Marathi / English "Check & save" window, a quoted line of the fetched article looked like a small grey capital-letter button. Cause: the window marks it `mb-q`, the same class name as My Books' quote button, so it took that button's lettering, box and padding. It now reads as a line of the article (same font and size as its neighbours) with the green bar at its left; indigo in English. Hover is unchanged; a struck-out quoted line in English now turns grey like every other struck-out line (it stayed indigo). The learning diary's own window had already been fixed in LD-V3.
 - CG-19 (index.html): the Hub loaded `note-editor.js` under the label 20261207c; My Why and My Library use 20261208a. It is 20261208a on all three now (CG-14: one label everywhere).
