@@ -33,6 +33,12 @@ Written August 2026.
 
 
 
+## LD-P1b · A learning's page: no date circle, a quiet date line (9 Dec 2026, favourites.html only; pick D2)
+- The round date seal of LD-P1 is removed. In its place, under the label, one small italic line with the full date ("12 October 2026") between two short hairlines.
+- LEARNED leaves the facts row, so the date shows once. The row is now two facts: RECALLED · SOURCE.
+- The learning's category colour keeps the thin line along the top of the heading and the small date dots on the earlier / later cards. An archived page is told apart by its grey heading and banner (the hollow seal went with the circle).
+- The seal's styles are deleted. Print carries the date line in grey. No data change.
+
 ## LD-P1 · My Learning Diary: a learning's page in the My Diary theme; the Archive opens without Edit (9 Dec 2026, favourites.html only; picks P1, G2, R3-style page)
 - **The page (P1).** A learning's page now wears the My Diary page of My Why (DY-5): a dark slate heading (#36425f to #44527a) with the label "MY LEARNING DIARY · NO. n OF N", a round date seal in the learning's notebook ink, the learning itself as the white title, its category chips, and three facts: LEARNED · RECALLED · SOURCE. Under it a plain cream ruled page carries whatever was already written under that learning (paragraphs, lists, photos), unchanged. The "WHAT I TOOK FROM IT" label and the cream quote card (LD-H2, LD-M1 page part) are retired and their styles deleted. Earlier / later cards sit at the foot, as under a diary page. Delete, History, Edit and the star ride in the top bar.
 - **An unwritten page is simply open:** blank ruled lines, no label, no "nothing written" line. A faint "Write what you took from it…" shows only in Edit.
