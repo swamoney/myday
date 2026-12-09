@@ -33,6 +33,10 @@ Written August 2026.
 
 
 
+## MR-Q1 · CG-19 · Quoted lines in "Check & save"; the Hub's editor label (10 Dec 2026, favourites.html, index.html)
+- MR-Q1 (favourites.html): in the Marathi / English "Check & save" window, a quoted line of the fetched article looked like a small grey capital-letter button. Cause: the window marks it `mb-q`, the same class name as My Books' quote button, so it took that button's lettering, box and padding. It now reads as a line of the article (same font and size as its neighbours) with the green bar at its left; indigo in English. Hover is unchanged; a struck-out quoted line in English now turns grey like every other struck-out line (it stayed indigo). The learning diary's own window had already been fixed in LD-V3.
+- CG-19 (index.html): the Hub loaded `note-editor.js` under the label 20261207c; My Why and My Library use 20261208a. It is 20261208a on all three now (CG-14: one label everywhere).
+
 ## CG-18 · My Library audit: one bug fixed, dead code removed (10 Dec 2026, favourites.html only)
 - BUG fixed (mine, from LD-V3): two functions were both named `ldLinkSave_`. The later one (save a fetched link as a new learning) silently replaced the earlier one (save the + LINK / + ANOTHER LINK pills on a learning's own page), so changing a link there did nothing and threw an error. The fetch one is now `ldLinkKeep_`. Lesson: before naming a new function, search the page for the name; the audit lint now runs `no-redeclare`.
 - Retired with their code (CG-6): the type-tabs strip (`#typeTabs`, `renderTabs`, `allTypes`, `activeType`: always empty since tags took over); the old one-card-at-a-time Today's three (swipe, next-card timer, `ldAt_`, `.t4c`, `.t4d`, `.ldc` cards); `mbActsRow_`, `readDoc`, the unused `force` argument of `saveFr_`; about 30 constants and variables that were set and never read (`MU_HUES`, `MU_P1`, `SECTION_CATS`, `LK_STAR`, `LD_LEAF`, `bkCovers_` and others); handlers for things no longer drawn (`[data-muo]`, `[data-mbj]`, `[data-t3]`, `.tapme`).
