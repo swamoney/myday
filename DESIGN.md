@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## LD-S3 · My Learning Diary: screenshots into a "to review" tray (9 Dec 2026, favourites.html only; picks S3, 1A, 2A, English + Devanagari)
+- **Add screenshots:** a small round camera button beside the diary's +. It asks which script the words are in (English, or देवनागरी for Marathi and Hindi; the last choice is remembered), then takes one or many pictures. On the diary's own page a pasted picture is taken too.
+- **Read on the device:** the same reader the Library uses for PDF pages (Tesseract.js, loaded once from the internet). Devanagari uses the Marathi and Hindi data together. Lines are joined into paragraphs by the gaps between them. Everything in the picture is read, names and "likes" lines included; that is what the review step is for.
+- **Where a waiting screenshot lives (1A):** a `bookmarks` row in a hidden section, `ldrev`, with its picture kept like any photo (`attachments`, room `library`) and named in the row's note. It follows you from phone to laptop. `loadRows` keeps these rows apart (`revRows_`), so they are in no room, list, chip, search, count, Today's three or the Hub. Because the picture is named in a note, the Hub's sweep never counts it as an orphan. No SQL: `section` is free text, as it was for 'english' and 'bookch'.
+- **The tray (2A):** a dashed strip above the notebook, "n TO REVIEW", shown whenever it holds something, with or without Edit; gone when empty. It is not shown inside the Archive or in other rooms.
+- **The review window:** the picture beside its text (stacked on a phone; tap to enlarge), the date, the diary's small toolbar, category chips, and "Keep the screenshot as a photo on this learning's page" (off by default). **Save** moves the row into the diary (section 'learning') and opens the next; without "keep", the picture is deleted. **Later** saves your corrections and leaves it waiting. **Discard** removes the row and its picture for good (not to the Bin). **Read again · English / देवनागरी** re-reads a picture, for a wrong script or a tray filled on another device.
+- A picture with no words, or a reader that failed, still opens with its picture and an empty box to type in.
+- Export: waiting rows are written to `to-review.json`.
+- Code: LD_REV, revRows_, ldShotMount_ (runs after every `render`), ldShotOpen_, ldShotAdd_, ldRevOpen_, ldRevPic_, ldOcrWorker_, ldOcrParas_. The "What did you learn?" pop-up's toolbar and category chips became shared helpers (ldNtbHtml_, ldBoxTb_, ldCatChips_); the pop-up saves exactly what it saved before (same keystrokes, same row, checked against the previous build).
+- Traps: stylised fonts, words over photos and handwriting read badly. A screenshot mixing English and Devanagari reads less well than one script alone. The first screenshot is slow while the reader loads, and it needs the internet for that. Every screenshot is uploaded when added, also one you later discard. Reading a picture that was added on another device depends on the signed link being readable by the reader; tested here only with a stand-in.
+
 ## LD-P1b · A learning's page: no date circle, a quiet date line (9 Dec 2026, favourites.html only; pick D2)
 - The round date seal of LD-P1 is removed. In its place, under the label, one small italic line with the full date ("12 October 2026") between two short hairlines.
 - LEARNED leaves the facts row, so the date shows once. The row is now two facts: RECALLED · SOURCE.

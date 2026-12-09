@@ -1421,6 +1421,31 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
     body.bk-print.fr-learning .ld-chips2 button, body.bk-print .ld-arcban, body.bk-print .ld-pnav, body.bk-print .ld-hdpen { display:none !important; }
     body.bk-print.fr-learning #frBody { box-shadow:none !important; }
   }
+  /* ===== LD-S3 (9 Dec 2026): screenshots into a "to review" tray. A waiting screenshot is a bookmarks row in the hidden section
+     'ldrev' (its picture kept like any photo); it reaches the diary only on Save. The tray sits above the notebook whenever it holds something. ===== */
+  .ld-shot { width:28px; height:28px; border-radius:50%; border:1.5px solid #7a4fa0; background:#fff; color:#7a4fa0; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .ld-shot svg { width:15px; height:15px; } .ld-shot:hover { background:#f6f1fb; }
+  .ld-tray { display:flex; align-items:center; gap:12px; width:100%; background:#fff; border:1.5px dashed #b9a9d6; border-radius:12px; padding:10px 14px; margin:0 0 10px; cursor:pointer; text-align:left; font:inherit; color:inherit; }
+  .ld-tray.busy { cursor:default; }
+  .ld-tray .th3 { display:flex; flex:none; } .ld-tray .th3 i { width:26px; height:34px; border-radius:4px; border:1px solid #cfc6e2; margin-left:-10px; box-shadow:0 1px 2px rgba(0,0,0,0.1); background:#f3effa center/cover no-repeat; }
+  .ld-tray .th3 i:first-child { margin-left:0; }
+  .ld-tray .tx { min-width:0; flex:1; } .ld-tray .tx b { display:block; font-family:var(--mono); font-size:0.625rem; letter-spacing:0.12em; color:#4a3a68; } .ld-tray .tx small { display:block; font-size:0.75rem; color:#7a7390; margin-top:2px; }
+  .ld-tray .go { font-family:var(--mono); font-size:0.5625rem; letter-spacing:0.1em; color:#7a4fa0; white-space:nowrap; }
+  .bk-form.ld-revw { max-width:780px; }
+  .ld-revw .q { display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:0.625rem; font-weight:600; letter-spacing:0.14em; color:#7a4fa0; margin-bottom:4px; }
+  .ld-revw .q button { border:none; background:none; font-size:1.3rem; line-height:1; color:#8a93a6; cursor:pointer; padding:0 2px; }
+  .ld-revw .two { display:grid; grid-template-columns:minmax(0, 260px) minmax(0, 1fr); gap:14px; align-items:start; }
+  .ld-revw .pic { background:#f1f3f8; border-radius:12px; padding:8px; text-align:center; } .ld-revw .pic img { max-width:100%; max-height:52vh; border-radius:8px; display:block; margin:0 auto; cursor:zoom-in; }
+  .ld-revw .pic small { display:block; font-family:var(--mono); font-size:0.5rem; letter-spacing:0.12em; color:#8a93a6; margin-top:6px; }
+  .ld-revw .pic .again { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:8px; }
+  .ld-revw .pic .again button { font:600 0.6875rem var(--sans); border:1px solid #d5dbe6; border-radius:999px; padding:4px 10px; background:#fff; color:#5a4a78; cursor:pointer; } .ld-revw .pic .again button:disabled { opacity:0.5; cursor:default; }
+  .ld-revw .box { min-height:150px; max-height:52vh; }
+  .ld-revw .warn { font-size:0.78rem; color:#8a5a14; background:#fff6dd; border-radius:8px; padding:7px 10px; margin-bottom:8px; }
+  .ld-revw .keep { display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; color:#6b7488; margin-top:12px; cursor:pointer; }
+  .ld-revw .bk-acts { flex-wrap:wrap; }
+  .ld-zoom { position:fixed; inset:0; z-index:1200; background:rgba(10,14,26,0.88); display:flex; align-items:center; justify-content:center; padding:16px; cursor:zoom-out; } .ld-zoom img { max-width:100%; max-height:100%; border-radius:8px; }
+  @media (max-width:640px) { .ld-revw .two { grid-template-columns:1fr; } .ld-revw .pic img { max-height:30vh; } .ld-revw .bk-acts button { padding:11px 13px; } }
+  @media print { .ld-tray, .ld-shot { display:none !important; } }
   .fr-learn { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0 10px; }
   .fr-learn.hidden { display:none; }
   .fr-lpill { font-family:var(--mono); font-size:0.5313rem; font-weight:700; letter-spacing:0.1em; border-radius:6px; padding:4px 9px; border:none; cursor:pointer; }
@@ -3684,32 +3709,14 @@ function ldArchiveRender_(wrap) {
   };
   const ab = el('ldArAll'); if (ab) ab.onclick = () => ldMoveConfirm_(live, true);
 }
-// LD-W1 (14 Nov 2026): "What did you learn?" - a new learning starts in a popup: one box with the heading's toolbar,
-// the date (today, changeable), category chips (or a new one). Save puts it on top of the diary; notes come later on its page.
-function ldNewOpen_() {
-  const ov = pdOv_('ldNewOv'), e = escHtml;
-  const live = ldLive_(), cnt = {}; live.forEach(r => ldCats_(r).forEach(c => { cnt[c] = (cnt[c] || 0) + 1; }));
-  let cats = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b)), pick = '';
-  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+// LD-S3: the small toolbar of the "What did you learn?" box, shared with the screenshot review window
+function ldNtbHtml_() {
   const btn = (c, l) => '<button type="button" data-ldnc="' + c + '">' + l + '</button>';
-  ov.innerHTML = '<div class="bk-form ld-new"><div class="h">What did you learn?</div>' +
-    '<label class="dt"><input type="date" id="ldnD" value="' + today + '"></label>' +
-    '<div class="box" id="ldnT" contenteditable="true" data-ph="Write it in a line or two…"></div>' +
-    '<div class="ld-htb ld-ntb">' + btn('bold', '<b>B</b>') + btn('italic', '<i>I</i>') + btn('underline', '<u>U</u>') + btn('hl', '<span class="hlx">A</span>') + '<span class="sep"></span>' +
-      btn('insertUnorderedList', '&bull;&#8801;') + btn('insertOrderedList', '1&#8801;') + btn('quote', '&#8220;') + '<span class="sep"></span>' + btn('clear', 'T<sub>x</sub>') + '</div>' +
-    '<div class="lab">CATEGORY</div><div class="cs" id="ldnC"></div>' +
-    '<div class="bk-acts"><span style="flex:1"></span><button type="button" id="ldnNo">Cancel</button><button type="button" class="sv" id="ldnOk">Save</button></div>' +
-    '<div class="tiny">Saved straight into the diary. Open it later to add notes.</div></div>';
-  ov.classList.remove('hidden');
-  const paintC = () => { el('ldnC').innerHTML = cats.map(c => '<button type="button" class="c' + (c === pick ? ' on' : '') + '" data-ldcc="' + e(c) + '">' + e(c) + '</button>').join('') + '<button type="button" class="c add" id="ldnAdd">＋ new</button>';
-    el('ldnC').querySelectorAll('[data-ldcc]').forEach(b => b.onclick = () => { pick = pick === b.dataset.ldcc ? '' : b.dataset.ldcc; paintC(); });
-    el('ldnAdd').onclick = () => { const n = (prompt('New category') || '').replace(/\s+/g, ' ').trim(); if (!n) return; const ex = cats.find(c => c.toLowerCase() === n.toLowerCase()); if (!ex) cats.push(n); pick = ex || n; paintC(); }; };
-  paintC();
-  const box = el('ldnT'); document.execCommand('defaultParagraphSeparator', false, 'p');
-  box.innerHTML = '<p><br></p>'; box.focus(); { const rg = document.createRange(); rg.setStart(box.firstChild, 0); rg.collapse(true); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); }
-  const emp = () => box.classList.toggle('emp', !box.textContent.trim() && !box.querySelector('li')); emp(); box.addEventListener('input', emp);
-  ov.querySelector('.ld-ntb').addEventListener('mousedown', ev => ev.preventDefault());
-  ov.querySelector('.ld-ntb').addEventListener('click', ev => {
+  return '<div class="ld-htb ld-ntb">' + btn('bold', '<b>B</b>') + btn('italic', '<i>I</i>') + btn('underline', '<u>U</u>') + btn('hl', '<span class="hlx">A</span>') + '<span class="sep"></span>' + btn('insertUnorderedList', '&bull;&#8801;') + btn('insertOrderedList', '1&#8801;') + btn('quote', '&#8220;') + '<span class="sep"></span>' + btn('clear', 'T<sub>x</sub>') + '</div>';
+}
+function ldBoxTb_(tb, box, emp) {
+  tb.addEventListener('mousedown', ev => ev.preventDefault());
+  tb.addEventListener('click', ev => {
     const b = ev.target.closest('[data-ldnc]'); if (!b) return; box.focus(); const c = b.dataset.ldnc, sel = getSelection();
     if (c === 'hl') { if (!sel.rangeCount || sel.isCollapsed) return; const n0 = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentNode), on = n0 && n0.closest && n0.closest('span.hl-yellow');
       if (on && box.contains(on)) { while (on.firstChild) on.parentNode.insertBefore(on.firstChild, on); on.remove(); return; }
@@ -3726,6 +3733,34 @@ function ldNewOpen_() {
     else { const tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const i = n.textContent.indexOf('\u200b'); if (i >= 0) { n.textContent = n.textContent.replace('\u200b', ''); try { sel.collapse(n, i); } catch (x) {} break; } } }
     emp();
   });
+}
+function ldCatChips_(host, cats, get, set) {   // category chips: tap one (tap again to clear), or "+ new"
+  const e = escHtml, paint = () => { const pick = get();
+    host.innerHTML = cats.map(c => '<button type="button" class="c' + (c === pick ? ' on' : '') + '" data-ldcc="' + e(c) + '">' + e(c) + '</button>').join('') + '<button type="button" class="c add" data-ldcadd>\uFF0B new</button>';
+    host.querySelectorAll('[data-ldcc]').forEach(b => b.onclick = () => { set(get() === b.dataset.ldcc ? '' : b.dataset.ldcc); paint(); });
+    host.querySelector('[data-ldcadd]').onclick = () => { const n = (prompt('New category') || '').replace(/\s+/g, ' ').trim(); if (!n) return; const ex = cats.find(c => c.toLowerCase() === n.toLowerCase()); if (!ex) cats.push(n); set(ex || n); paint(); }; };
+  paint();
+}
+// LD-W1 (14 Nov 2026): "What did you learn?" - a new learning starts in a popup: one box with the heading's toolbar,
+// the date (today, changeable), category chips (or a new one). Save puts it on top of the diary; notes come later on its page.
+function ldNewOpen_() {
+  const ov = pdOv_('ldNewOv');
+  const live = ldLive_(), cnt = {}; live.forEach(r => ldCats_(r).forEach(c => { cnt[c] = (cnt[c] || 0) + 1; }));
+  let cats = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b)), pick = '';
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  ov.innerHTML = '<div class="bk-form ld-new"><div class="h">What did you learn?</div>' +
+    '<label class="dt"><input type="date" id="ldnD" value="' + today + '"></label>' +
+    '<div class="box" id="ldnT" contenteditable="true" data-ph="Write it in a line or two…"></div>' +
+    ldNtbHtml_() +
+    '<div class="lab">CATEGORY</div><div class="cs" id="ldnC"></div>' +
+    '<div class="bk-acts"><span style="flex:1"></span><button type="button" id="ldnNo">Cancel</button><button type="button" class="sv" id="ldnOk">Save</button></div>' +
+    '<div class="tiny">Saved straight into the diary. Open it later to add notes.</div></div>';
+  ov.classList.remove('hidden');
+  ldCatChips_(el('ldnC'), cats, () => pick, v => { pick = v; });
+  const box = el('ldnT'); document.execCommand('defaultParagraphSeparator', false, 'p');
+  box.innerHTML = '<p><br></p>'; box.focus(); { const rg = document.createRange(); rg.setStart(box.firstChild, 0); rg.collapse(true); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); }
+  const emp = () => box.classList.toggle('emp', !box.textContent.trim() && !box.querySelector('li')); emp(); box.addEventListener('input', emp);
+  ldBoxTb_(ov.querySelector('.ld-ntb'), box, emp);
   el('ldnNo').onclick = () => ov.classList.add('hidden');
   el('ldnOk').onclick = async () => {
     const html = NoteEditor.sanitize(box.innerHTML).replace(/​/g, '').replace(/<p>\s*(<br>)?\s*<\/p>/g, '').replace(/<li>\s*(<br>)?\s*<\/li>/g, '').trim();
@@ -4112,7 +4147,8 @@ async function loadRows() {
       data.push(...(d || [])); if (!d || d.length < PG) break;
     }
     const all_ = data.map(r => ({ ...r, tags: parseTags(r.tags) }));
-    binRows_ = all_.filter(r => r.section === BIN_SEC); rows = all_.filter(r => r.section !== BIN_SEC); lhReady_ = true;   // AU-4: the Bin stays out of every room
+    binRows_ = all_.filter(r => r.section === BIN_SEC); rows = all_.filter(r => r.section !== BIN_SEC && r.section !== LD_REV); lhReady_ = true;
+    revRows_ = all_.filter(r => r.section === LD_REV).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));   // LD-S3: the "to review" tray, oldest first   // AU-4: the Bin stays out of every room
     binPaint_(); setTimeout(() => { try { binPurge_(); } catch (e) {} }, 4000);
     try { mbPendRetry_(); } catch (e) {}   // MB-26: anything this device could not save last time
     setTimeout(() => { try { frPendFlush_(); } catch (e) {} }, 1200);   // AU-3: notes kept while offline
@@ -6174,6 +6210,7 @@ async function exportAll() {
     zip.file('bookmarks.json', JSON.stringify(data, null, 2));
     // AU-6: what is in the Bin (restorable for 30 days) and every photo's record (where it lives, its caption, which entry) - the
     // photos themselves stay in storage; this list is what lets them be found and joined back.
+    if (revRows_.length) zip.file('to-review.json', JSON.stringify(revRows_.map(r => ({ id: r.id, text: r.title, note: r.note, category: r.category, learned_on: r.learned_on, created_at: r.created_at })), null, 2));   // LD-S3
     if (binRows_.length) zip.file('bin.json', JSON.stringify(binRows_.map(r => ({ id: r.id, title: r.title, from: binFrom_(r), deleted_on: binOn_(r), note: r.note, essence: r.essence, type: r.type, url: r.url, tags: (r.tags || []).filter(t => !/^__bin/.test(t)), lens: r.lens || null, created_at: r.created_at })), null, 2));
     try { const { data: att } = await supa.from('attachments').select('*').eq('user_id', userId).in('room', ['library', 'library-hl', 'library-rec']); if (att && att.length) zip.file('photos-index.json', JSON.stringify(att, null, 2)); } catch (e) { console.warn('photos index', e); }
     // AU-6: one readable page per room - every entry with its whole note - that opens in any browser without this app
@@ -10055,6 +10092,164 @@ function muAddOpen_(r, mode) {
     } catch (x) { toast('Could not save'); el('muOk').disabled = false; }
   };
 }
+
+// ===== LD-S3 (9 Dec 2026): screenshots into a "to review" tray =====
+// "Add screenshots" (beside the diary's +) takes one or many pictures. Each becomes a waiting row - section 'ldrev', outside every
+// room, list, search and the Hub - with its picture kept like any photo (named in the row's note, so the Hub's sweep never takes it).
+// The words are read on this device (Tesseract, English or Devanagari) and wait in the tray above the notebook. In the review window
+// the picture sits beside its text: Save moves it into the diary, Later keeps it waiting, Discard removes it for good.
+const LD_REV = 'ldrev', LD_REV_T = '(screenshot — not read yet)', LD_BUCKET = 'myday-album';
+const LD_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/></svg>';
+let revRows_ = [], ldRevLang_ = 'eng'; try { if (localStorage.getItem('ld.shot.lang') === 'dev') ldRevLang_ = 'dev'; } catch (e) {}
+const ldRevSrc_ = {}, ldRevFile_ = {}, ldRevBusy_ = {}, ldOcrW_ = {};   // by row id: the picture's address, its file (this session), "being read"; by language: the reader
+function ldOcrWorker_(lang) {
+  if (!ldOcrW_[lang]) ldOcrW_[lang] = mrLoadTess_().then(T => T.createWorker(lang === 'dev' ? 'mar+hin' : 'eng')).catch(e => { ldOcrW_[lang] = null; throw e; });
+  return ldOcrW_[lang];
+}
+function ldOcrParas_(data) {   // every line with its place on the picture; a gap clearly taller than a line starts a new paragraph
+  const Ls = []; ((data && data.lines) || []).forEach(l => { const t = String(l.text || '').replace(/[|_]{1,}\s*/g, ' ').replace(/\s+/g, ' ').trim(); if (t && l.bbox) Ls.push({ t, y0: l.bbox.y0, y1: l.bbox.y1 }); });
+  const keep = t => (t.match(/[A-Za-zऀ-ॿ]/g) || []).length >= 3;
+  if (!Ls.length) return String((data && data.text) || '').split(/\n\s*\n/).map(t => t.replace(/\s+/g, ' ').trim()).filter(keep);
+  const hs = Ls.map(l => l.y1 - l.y0).sort((a, b) => a - b), h = hs[Math.floor(hs.length / 2)] || 20, P = []; let buf = [];
+  Ls.forEach((l, i) => { buf.push(l.t); const nx = Ls[i + 1]; if (!nx || nx.y0 - l.y1 > h * 0.9) { P.push(buf.reduce((acc, x) => !acc ? x : /[A-Za-z]-$/.test(acc) ? acc + x : acc + ' ' + x, '')); buf = []; } });
+  return P.filter(keep);
+}
+async function ldOcrRead_(src, lang) { const w = await ldOcrWorker_(lang); const res = await w.recognize(src); return ldOcrParas_(res.data); }
+async function ldRevPic_(r) {   // the picture's address: this session's own file, else a signed link to the kept photo
+  if (ldRevSrc_[r.id]) return ldRevSrc_[r.id];
+  try {
+    const { data } = await supa.from('attachments').select('path').eq('user_id', userId).eq('room', 'library').eq('entry_id', String(r.id)).limit(1);
+    const p = data && data[0] && data[0].path; if (!p) return '';
+    const sg = await supa.storage.from(LD_BUCKET).createSignedUrl(p, 3600);
+    return (ldRevSrc_[r.id] = (sg && sg.data && sg.data.signedUrl) || '');
+  } catch (e) { console.error(e); return ''; }
+}
+function ldShotMount_() {   // the camera beside the diary's +, and the tray above the notebook - after every draw of the room
+  const wrap = el('rowsWrap'), old = el('ldTray'); if (old) old.remove(); if (!wrap) return;
+  const onDiary = activeSection === 'learning' && !ldArView_ && !(typeof libHome_ !== 'undefined' && libHome_);
+  const plus = wrap.querySelector('.shelf-head #shelfPlus'), cam = el('ldShotBtn');
+  if (onDiary && plus && !cam) plus.insertAdjacentHTML('beforebegin', '<button type="button" class="ld-shot" id="ldShotBtn" title="Add screenshots" aria-label="Add screenshots">' + LD_CAM + '</button>');
+  if (!onDiary && cam) cam.remove();
+  if (!onDiary || !revRows_.length) return;
+  const n = revRows_.length, busy = revRows_.filter(r => ldRevBusy_[r.id]).length, ready = n - busy;
+  const h = '<button type="button" class="ld-tray' + (ready ? '' : ' busy') + '" id="ldTray"><span class="th3">' + revRows_.slice(0, 4).map(r => '<i' + (ldRevSrc_[r.id] ? ' style="background-image:url(&quot;' + escHtml(ldRevSrc_[r.id]) + '&quot;)"' : '') + '></i>').join('') + '</span>' +
+    '<span class="tx"><b>' + n + ' TO REVIEW</b><small>' + (busy ? 'Reading ' + Math.min(ready + 1, n) + ' of ' + n + '…' + (ready ? ' the first ' + ready + ' can be opened now' : '') : 'Not in the notebook yet. Check each one, then save.') + '</small></span>' +
+    (ready ? '<span class="go">OPEN →</span>' : '') + '</button>';
+  const head = wrap.querySelector('.shelf-head'); if (head) head.insertAdjacentHTML('afterend', h); else wrap.insertAdjacentHTML('afterbegin', h);
+}
+function ldShotOpen_() {   // which script, then the pictures
+  const ov = pdOv_('ldShotOv'); let lang = ldRevLang_;
+  ov.innerHTML = '<div class="bk-form ld-new"><div class="h">Add screenshots</div>' +
+    '<div class="tiny" style="text-align:left;margin:6px 0 2px">One or many. The words are read on this device and wait in a tray above the notebook. Nothing reaches the diary until you check it and press Save.</div>' +
+    '<div class="lab">THE WORDS ARE IN</div><div class="cs" id="ldShLg"></div>' +
+    '<div class="bk-acts"><span style="flex:1"></span><button type="button" id="ldShNo">Cancel</button><button type="button" class="sv" id="ldShOk">Choose screenshots</button></div>' +
+    '<div class="tiny">The first one takes longer: the reader loads once.</div></div>';
+  ov.classList.remove('hidden');
+  const paint = () => { el('ldShLg').innerHTML = [['eng', 'English'], ['dev', 'देवनागरी · मराठी / हिंदी']].map(x => '<button type="button" class="c' + (x[0] === lang ? ' on' : '') + '" data-lg="' + x[0] + '">' + x[1] + '</button>').join('');
+    el('ldShLg').querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { lang = b.dataset.lg; paint(); }); };
+  paint();
+  el('ldShNo').onclick = () => ov.classList.add('hidden');
+  el('ldShOk').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.multiple = true;
+    f.onchange = () => { ov.classList.add('hidden'); ldRevLang_ = lang; try { localStorage.setItem('ld.shot.lang', lang); } catch (e) {} ldShotAdd_(f.files, lang); }; f.click(); };
+}
+async function ldShotAdd_(files, lang) {
+  const list = Array.from(files || []).filter(f => /^image\//.test(f.type)); if (!list.length) { toast('Choose pictures (screenshots)'); return; }
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), mine = []; let bad = 0;
+  for (const f of list) {   // the waiting rows first, so the tray shows them at once
+    try {
+      const rec = { user_id: userId, section: LD_REV, title: LD_REV_T, url: '', source_url: '', type: lang, tags: [], note: '', essence: '', learned_on: today, category: '', updated_at: new Date().toISOString() };
+      const { data, error } = await supa.from('bookmarks').insert(rec).select(); if (error || !data || !data[0]) throw error || new Error('nothing saved');
+      const r = { ...data[0], tags: parseTags(data[0].tags) }; revRows_.push(r); ldRevSrc_[r.id] = URL.createObjectURL(f); ldRevFile_[r.id] = f; ldRevBusy_[r.id] = true; mine.push(r);
+    } catch (e) { console.error(e); bad++; }
+  }
+  ldShotMount_(); if (bad) toast(bad + (bad === 1 ? ' screenshot' : ' screenshots') + ' could not be added');
+  for (const r of mine) {   // one at a time: keep the picture (figure + an empty paragraph, as the editor lays a photo down), then read it
+    const f = ldRevFile_[r.id], upd = {};
+    try { const at = await MyAlbum.addBlob('library', r.id, f); upd.note = '<figure data-at="' + at + '"></figure><p><br></p>'; } catch (e) { console.error(e); }
+    try { const P = await ldOcrRead_(f, lang); if (P.length) upd.title = P.join('\n'); } catch (e) { console.error(e); r._err = (e && e.message) || 'the reader did not load'; }
+    if (Object.keys(upd).length) { try { const { error } = await supa.from('bookmarks').update(upd).eq('id', r.id).eq('user_id', userId); if (error) throw error; Object.assign(r, upd); } catch (e) { console.error(e); } }
+    delete ldRevBusy_[r.id]; ldShotMount_();
+  }
+  if (mine.length) toast(mine.length + (mine.length === 1 ? ' screenshot is' : ' screenshots are') + ' ready to review');
+}
+function ldRevReady_() { return revRows_.filter(r => !ldRevBusy_[r.id]); }
+function ldRevOpen_(r) {
+  const ov = pdOv_('ldRevOv'), e = escHtml, all = revRows_.length, pos = revRows_.indexOf(r) + 1;
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const live = ldLive_(), cnt = {}; live.forEach(x => ldCats_(x).forEach(c => { cnt[c] = (cnt[c] || 0) + 1; }));
+  const cats = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b)); let pick = (r.category || '').trim(); if (pick && cats.indexOf(pick) < 0) cats.push(pick);
+  const unread = (!r.title || r.title === LD_REV_T) && !r._html, hasPic = !!(r.note || '').trim();
+  const warn = !hasPic ? 'The picture was not kept, so there is nothing to read. Type the words yourself, or discard this one.'
+    : unread ? (r._err ? 'This one could not be read (' + r._err + '). ' : 'No words were read from this picture. ') + 'Try “read again”, or type them yourself.' : '';
+  const html0 = r._html || (unread ? '<p><br></p>' : (ldRich_(r) || ldHeadHtml_(r.title).replace(/^(?!<)([\s\S]*)$/, '<p>$1</p>')));
+  ov.innerHTML = '<div class="bk-form ld-new ld-revw"><div class="q"><span>TO REVIEW · ' + pos + ' OF ' + all + '</span><button type="button" id="ldRvX" aria-label="Close">×</button></div>' +
+    '<div class="h">Check the text</div><label class="dt"><input type="date" id="ldRvD" value="' + e(r.learned_on || today) + '"></label>' +
+    '<div class="warn' + (warn ? '' : ' hidden') + '" id="ldRvW">' + e(warn) + '</div>' +
+    '<div class="two"><div class="pic"><img id="ldRvImg" alt="Your screenshot" class="hidden"><small id="ldRvCap">' + (hasPic ? 'LOADING THE PICTURE…' : 'NO PICTURE') + '</small>' +
+      (hasPic ? '<div class="again"><button type="button" data-again="eng">Read again · English</button><button type="button" data-again="dev">Read again · देवनागरी</button></div>' : '') + '</div>' +
+    '<div><div class="box" id="ldRvT" contenteditable="true"></div>' + ldNtbHtml_() + '</div></div>' +
+    '<div class="lab">CATEGORY</div><div class="cs" id="ldRvC"></div>' +
+    (hasPic ? '<label class="keep"><input type="checkbox" id="ldRvK"> Keep the screenshot as a photo on this learning’s page</label>' : '') +
+    '<div class="bk-acts"><button type="button" class="dl" id="ldRvDel">Discard</button><span style="flex:1"></span><button type="button" id="ldRvLater">Later</button><button type="button" class="sv" id="ldRvOk">' + (ldRevReady_().length > 1 ? 'Save &amp; next' : 'Save') + '</button></div>' +
+    '<div class="tiny">Save moves it into the notebook. Later leaves it in the tray.</div></div>';
+  ov.classList.remove('hidden');
+  const box = el('ldRvT'); box.innerHTML = NoteEditor.sanitize(html0); document.execCommand('defaultParagraphSeparator', false, 'p');
+  ldBoxTb_(ov.querySelector('.ld-ntb'), box, () => { r._html = box.innerHTML; });
+  box.addEventListener('input', () => { r._html = box.innerHTML; });   // what you have corrected survives a closed window
+  ldCatChips_(el('ldRvC'), cats, () => pick, v => { pick = v; });
+  if (hasPic) ldRevPic_(r).then(u => { const im = el('ldRvImg'); if (!im || !ov.contains(im) || revRows_.indexOf(r) < 0) return;
+    if (!u) { el('ldRvCap').textContent = 'THE PICTURE COULD NOT BE LOADED'; return; }
+    im.src = u; im.classList.remove('hidden'); el('ldRvCap').textContent = 'YOUR SCREENSHOT · TAP TO ENLARGE';
+    im.onclick = () => { const z = document.createElement('div'); z.className = 'ld-zoom'; z.innerHTML = '<img alt="" src="' + e(u) + '">'; z.onclick = () => z.remove(); document.body.appendChild(z); }; });
+  const clean = () => NoteEditor.sanitize(box.innerHTML).replace(/​/g, '').replace(/<p>\s*(<br>)?\s*<\/p>/g, '').replace(/<li>\s*(<br>)?\s*<\/li>/g, '').trim();
+  const close = () => { ov.classList.add('hidden'); ldShotMount_(); };
+  const next = at => { const list = ldRevReady_(), nx = list.find(x => revRows_.indexOf(x) >= at) || list[0]; if (nx) ldRevOpen_(nx); else { close(); if (!revRows_.length) toast('All reviewed. The tray is empty.'); } };
+  const write = async toDiary => {   // Later keeps it waiting with your corrections; Save moves it into the diary
+    const html = clean(), title = ldHtmlPlain_(html), keepPic = !!(el('ldRvK') && el('ldRvK').checked);
+    if (toDiary && !title) { toast('There is no text to save yet'); box.focus(); return false; }
+    const upd = { title: title || LD_REV_T, essence: title && ldHasInline_(html) ? LDH + html : '', category: pick, learned_on: el('ldRvD').value || today, updated_at: new Date().toISOString() };
+    if (toDiary) { upd.section = 'learning'; upd.type = ''; if (!keepPic) upd.note = ''; }
+    const { data, error } = await supa.from('bookmarks').update(upd).eq('id', r.id).eq('user_id', userId).select('id');
+    if (error || !data || !data.length) { console.error(error); toast('Could not save'); return false; }
+    Object.assign(r, upd); delete r._html;
+    if (toDiary) {
+      if (hasPic && !keepPic) { try { await MyAlbum.deleteAll('library', r.id); } catch (x) { console.error(x); } }
+      revRows_ = revRows_.filter(x => x !== r); delete r._err; rows.unshift(r); ldThree_ = null; ldRevForget_(r);
+    }
+    return true;
+  };
+  el('ldRvX').onclick = close;
+  el('ldRvLater').onclick = async () => { const i = revRows_.indexOf(r); if (!(await write(false))) return; const nx = ldRevReady_().find(x => revRows_.indexOf(x) > i); if (nx) ldRevOpen_(nx); else { close(); toast('Left in the tray for later'); } };
+  el('ldRvOk').onclick = async () => { const b = el('ldRvOk'), i = revRows_.indexOf(r); b.disabled = true; const ok = await write(true); if (!ok) { b.disabled = false; return; } toast('Saved into the notebook'); render(); next(i); };
+  el('ldRvDel').onclick = async () => {
+    if (!confirm('Discard this screenshot? It is removed for good, with its text.')) return; const i = revRows_.indexOf(r);
+    const { error } = await supa.from('bookmarks').delete().eq('id', r.id).eq('user_id', userId); if (error) { toast('Could not discard it'); return; }
+    try { await MyAlbum.deleteAll('library', r.id); } catch (x) { console.error(x); }
+    revRows_ = revRows_.filter(x => x !== r); ldRevForget_(r); toast('Discarded'); ldShotMount_(); next(i);
+  };
+  ov.querySelectorAll('[data-again]').forEach(b => b.onclick = async () => {
+    if (box.textContent.trim() && !confirm('Replace the text in the box with a fresh reading?')) return;
+    const lang = b.dataset.again, src = ldRevFile_[r.id] || await ldRevPic_(r); if (!src) { toast('The picture could not be loaded'); return; }
+    ov.querySelectorAll('[data-again]').forEach(x => { x.disabled = true; }); const lbl = b.textContent; b.textContent = 'Reading…';
+    try { const P = await ldOcrRead_(src, lang); if (!ov.contains(box)) return;
+      if (P.length) { box.innerHTML = P.map(p => '<p>' + e(p) + '</p>').join(''); r._html = box.innerHTML; el('ldRvW').classList.add('hidden'); }
+      else { el('ldRvW').textContent = 'No words were read from this picture.'; el('ldRvW').classList.remove('hidden'); }
+    } catch (x) { console.error(x); toast('The reader could not read it: ' + ((x && x.message) || 'error')); }
+    finally { if (ov.contains(b)) { b.textContent = lbl; ov.querySelectorAll('[data-again]').forEach(y => { y.disabled = false; }); } }
+  });
+}
+function ldRevForget_(r) { const u = ldRevSrc_[r.id]; if (u && /^blob:/.test(u)) { try { URL.revokeObjectURL(u); } catch (e) {} } delete ldRevSrc_[r.id]; delete ldRevFile_[r.id]; delete ldRevBusy_[r.id]; }
+document.addEventListener('click', ev => {
+  if (ev.target.closest('#ldShotBtn')) { ldShotOpen_(); return; }
+  if (ev.target.closest('#ldTray')) { const l = ldRevReady_(); if (l.length) ldRevOpen_(l[0]); }
+});
+document.addEventListener('paste', ev => {   // on the diary's own page a pasted picture is a screenshot to read (in the script chosen last)
+  if (activeSection !== 'learning' || ldArView_ || (typeof libHome_ !== 'undefined' && libHome_) || el('frPage').classList.contains('show') || document.querySelector('.bk-ov:not(.hidden)')) return;
+  const t = ev.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) return;
+  const fs = Array.from((ev.clipboardData && ev.clipboardData.files) || []).filter(f => /^image\//.test(f.type)); if (!fs.length) return;
+  ev.preventDefault(); ldShotAdd_(fs, ldRevLang_);
+});
+render = (function (o) { return function () { const x = o.apply(this, arguments); try { ldShotMount_(); } catch (e) { console.error(e); } return x; }; })(render);
 
 // BP-H1: the book page re-draws whenever a page opens or Edit closes
 openReader = (function (o) { return function () {
