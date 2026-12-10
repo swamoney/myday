@@ -33,6 +33,10 @@ Written August 2026.
 
 
 
+## T5-J1 · Landing on a Today's five line: a glow that fades, not a tab that stays (10 Dec 2026, favourites.html only; pick J1, replacing J2 the same day)
+- The page still slides to the very line (T5-J2's matching is unchanged). The line now glows gold for about two and a half seconds and then looks like any other line.
+- Deleted (CG-6): the "FROM TODAY'S FIVE" tab, the gold edge that stayed until the page was left, and their print rule.
+
 ## T5-RH1 · Today's five: lines marked while reading join the book card; every book gets an equal chance (10 Dec 2026, index.html, recall.js, favourites.html)
 - Before: the book card drew only from the "Highlights" list in a book's note. Lines marked while reading in My Books (kept apart, in the book's `lens`) never came up.
 - Now the book card's pool is both: the note's highlights and every line marked while reading. A marked line whose words are already a highlight in the note counts once (the note's one is kept).
@@ -43,7 +47,7 @@ Written August 2026.
 
 ## T5-J2 · A Today's five card lands on its very line in My Library (10 Dec 2026, favourites.html, index.html; pick J2)
 - Before: a card opened the book, episode or film at the top of its page and the line had to be hunted for.
-- Now: the Hub's link carries the line's key (`favourites.html?open=ID&hl=KEY`). My Library opens the page, slides to that line and keeps it marked - a gold edge and a small "FROM TODAY'S FIVE" tab - until the page is left. Not printed.
+- Now: the Hub's link carries the line's key (`favourites.html?open=ID&hl=KEY`). My Library opens the page, slides to that line and keeps it marked - a gold edge and a small "FROM TODAY'S FIVE" tab - until the page is left. Not printed. (The mark was replaced the same day by a glow that fades: T5-J1.)
 - Books and podcasts: the line's own card in the Highlights list is marked (where a page shows its lines as a stack of prints instead, the stack turns to that print, so it is the one on top). Movies: the dialogue's subtitle line.
 - A Replay pick has no row of its own on the episode's page; it lands on the snip it came from.
 - Learning cards are unchanged: each learning has its own page.
