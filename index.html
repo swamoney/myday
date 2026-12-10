@@ -192,6 +192,10 @@
   .knocks a { color:inherit; text-decoration:none; }
   .knocks a::before, .knocks span::before { content:'\25CF'; color:#f4c430; margin-right:6px; }
   .knocks .ask { color:#8a6d1f; font-weight:700; }
+  /* BKT-1 (10 Dec 2026, pick V2-D): the Bucket List knock - BUCKET LIST · date · name - always one row: the label and the date show in full, only the name is cut */
+  .knocks .bl { display:flex; flex:1 1 150px; min-width:0; white-space:nowrap; } .knocks .bl > * { flex:none; }
+  .knocks .bl .g { color:#8a6d1f; font-weight:700; } .knocks .bl b { color:#55627f; font-weight:700; } .knocks .bl i { font-style:normal; margin:0 7px; opacity:.6; }
+  .knocks .bl .nm { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; } .knocks .bl span::before { content:none; }   /* one gold dot for the whole knock, not one per part */
   /* T5-TW1 / T5-TW2 (10 Dec 2026; picks F1 · S-OUT · C-HIDE · N5): Today's five is the twin of My Library's Today's three -
      one slim dashed line on load; a tap unfolds ruled index cards (three and two on a computer, one under another on a phone) */
   .t5 { max-width:900px; margin:12px auto 6px; } .t5.hidden { display:none; }
@@ -514,20 +518,20 @@ async function loadPulses(uid) {
   // the day: does today's row exist?
   const e = await q(() => supa.from('entries').select('updated_at').eq('user_id', uid).eq('entry_date', today).limit(1));
   v.dayWritten = !!(e && e.data && e.data.length); v.dayAt = v.dayWritten ? (e.data[0].updated_at || '') : '';
-  // why: decisions pending + nearest planned dream
-  const dc = await q(() => supa.from('why_decisions').select('id, title, target_on, status').eq('user_id', uid).neq('status', 'trail'));
-  v.pending = dc ? (dc.data || []).filter(r => r.status !== 'wip').length : null;
+  // why. BKT-1: a DECISION is a choice to make; a BUCKET LIST item is something to live. Both are kept in why_decisions (the hidden label kind = 'dream'
+  // marks a Bucket List item). They are never counted together: the figures under My Why count decisions only; the knock line shows the Bucket List only.
+  const dc = await q(() => supa.from('why_decisions').select('id, status, kind').eq('user_id', uid).neq('status', 'trail'));
+  const dec = dc ? (dc.data || []).filter(r => r.kind !== 'dream') : null;
+  v.pending = dec ? dec.filter(r => r.status !== 'wip').length : null;
   // TODAY'S TO-DO (T3): open picks left this morning, on the Indian calendar day
   { let ist = today; try { ist = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) {}
     const td = await q(() => supa.from('why_priority').select('id, status').eq('user_id', uid).eq('today_on', ist));
     v.todayPicks = td ? (td.data || []).length : null;
     v.todayLeft = td ? (td.data || []).filter(r => (r.status || 'open') === 'open').length : null; }
-  v.living = dc ? (dc.data || []).filter(r => r.status === 'wip').length : null;
-  v.decideBy = null;
-  if (dc) (dc.data || []).forEach(r => { if (r.target_on && r.target_on >= today) { const dd = Math.round((new Date(r.target_on) - new Date(today)) / 86400000); if (dd <= 30 && (!v.decideBy || dd < v.decideBy.days)) v.decideBy = { days: dd, title: r.title, on: r.target_on }; } });
-  // MW-C: dreams live in the decisions room now
-  const bk = await q(() => supa.from('why_decisions').select('target_on, status, kind').eq('user_id', uid).eq('kind', 'dream').neq('status', 'trail').not('target_on', 'is', null).gte('target_on', today).order('target_on', { ascending: true }).limit(1));
-  v.dream = bk && bk.data && bk.data.length ? Math.round((new Date(bk.data[0].target_on) - new Date(today)) / 86400000) : null;
+  v.living = dec ? dec.filter(r => r.status === 'wip').length : null;
+  // the Bucket List: the nearest item with a date from today on
+  const bk = await q(() => supa.from('why_decisions').select('title, target_on, status, kind').eq('user_id', uid).eq('kind', 'dream').neq('status', 'trail').not('target_on', 'is', null).gte('target_on', today).order('target_on', { ascending: true }).limit(1));
+  v.bucket = bk && bk.data && bk.data.length ? { on: bk.data[0].target_on, title: bk.data[0].title || '', days: Math.round((new Date(bk.data[0].target_on) - new Date(today)) / 86400000) } : null;
   // wealth: newest snapshot
   const ws = await q(() => supa.from('wealth_snapshots').select('on_date').eq('user_id', uid).order('on_date', { ascending: false }).limit(1));
   v.snap = ws && ws.data && ws.data.length ? ws.data[0].on_date : null;
@@ -560,7 +564,6 @@ function paintPulses(v, prefs) {
   if (v.todayPicks) w.push('<a class="sun" href="' + ROOMS.why + '?sec=priority"><b>' + v.todayLeft + '</b>' + (v.todayLeft === 0 ? 'ALL DONE TODAY' : 'FOR TODAY') + '</a>');
   if (v.living) w.push(fig(v.living, 'IN PROGRESS', 'IN PROGRESS'));
   if (v.pending != null) w.push(fig(v.pending, 'PENDING', 'PENDING'));
-  if (v.dream != null) w.push(v.dream === 0 ? '<span><b>TODAY</b>DREAM DAY</span>' : fig(v.dream, 'DAY TO DREAM', 'DAYS TO DREAM'));   // no dated dream: no figure
   set('pulseWhy', w.join(''));
   // wealth
   let s = [];
@@ -578,7 +581,8 @@ function paintPulses(v, prefs) {
   const k = [];
   const lastAlbum = prefs && prefs.last_album_copy; const ym = now.toISOString().slice(0, 7);
   if (prefs && prefs.last_backup) { const ad = Math.floor((Date.now() - new Date(prefs.last_backup).getTime()) / 86400000); k.push('<a href="#keep">BACKED UP ' + (ad === 0 ? 'TODAY' : ad + 'D AGO') + '</a>'); }
-  if (v.decideBy) { const t = new Date(v.decideBy.on); k.push('<a href="' + ROOMS.why + '">DECIDE BY ' + t.getDate() + ' ' + mon[t.getMonth()] + ' \u00B7 ' + _esc(String(v.decideBy.title || '').toUpperCase().slice(0, 28)) + '</a>'); }
+  if (v.bucket) { const t = new Date(String(v.bucket.on).slice(0, 10) + 'T00:00:00'), far = v.bucket.days >= 365;   // the year only when it is a year or more away
+    k.unshift('<a class="bl" href="' + ROOMS.why + '?sec=dreams"><span class="g">BUCKET LIST</span><i>\u00B7</i><b>' + (v.bucket.days === 0 ? 'TODAY' : t.getDate() + ' ' + mon[t.getMonth()] + (far ? ' ' + t.getFullYear() : '')) + '</b><i>\u00B7</i><span class="nm">' + _esc(String(v.bucket.title || '').toUpperCase()) + '</span></a>'); }
   // RS-3: in the first week of each month, if anyone is Rising, one knock - the review that keeps the flag honest
   if (v.rising && now.getDate() <= 7) k.push('<a class="ask" href="' + ROOMS.why + '?sec=circle">\u2B06 ' + v.rising + ' RISING \u00B7 ANY MOVES?</a>');
   set('hubKnocks', k.join(''));

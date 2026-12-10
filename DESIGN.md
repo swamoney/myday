@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## BKT-1 · Decision and Bucket List are two things, never mixed (10 Dec 2026, index.html; picks A + V2-D). PERMANENT RULE
+- The two words: a DECISION is a choice to make (its date means "decide by", and once made, "to happen by"). A BUCKET LIST item is something to live (its date means "happens on"). On screen only these two words are used; "dream" is retired as a word (My Why still shows it in about 20 places - that sweep is the next build, each wording approved first).
+- Storage, for whoever reads the code later: both are rows of `why_decisions`; the hidden label `kind = 'dream'` marks a Bucket List item. The label is never shown and is left as it is.
+- Never counted together. On the Hub: the figures under My Why (FOR TODAY · IN PROGRESS · PENDING) count decisions only; the knock line under the day card shows the Bucket List only. Before this build IN PROGRESS and PENDING counted both, and the knock called a Bucket List item "DECIDE BY".
+- The knock (V2-D): BUCKET LIST · date · name, for the nearest Bucket List item dated today or later (not ones already lived). "TODAY" on the day; the year is added only when it is a year or more away. It links to the Bucket List room. Always one row: the label and date show in full, only the name is cut with three dots.
+- Removed with their code (CG-6): the "DECIDE BY" knock, the "DAYS TO DREAM" figure (HF-1). No decision date is shown on the Hub any more.
+- Lesson, again: check a DESIGN code is free before building with it (BL-1 was taken; this is BKT-1).
+
 ## HF-1 · The Hub's doors show small figures (10 Dec 2026, index.html only; pick M2)
 - My Why and My Library no longer carry a line of words. Each shows small figures: a number with its word under it, all on one line, phone included.
 - My Why: FOR TODAY (today's picks still open; "0 ALL DONE TODAY" when none are left; not shown on a day with no picks; still its own link to My Priority) · IN PROGRESS (not shown at zero) · PENDING · DAYS TO DREAM (the nearest dated dream; "TODAY · DREAM DAY" on the day; no figure when no dream has a date - "NO DREAM PLANNED" is gone).
