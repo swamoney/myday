@@ -69,7 +69,6 @@
   .auth-submit:active { transform:scale(0.98); opacity:0.92; }
   .auth-submit:disabled { opacity:0.5; cursor:not-allowed; }
 
-  /* HUB — Polar + Mist, 3-B: vertically-centered shell, Daily banner, wide. */
   /* No box — content sits directly on the page gradient, top-aligned. */
   .stage { display:block; }
   .shell { width:100%; background:none; border:none; border-radius:0; padding:0; box-shadow:none; }
@@ -94,7 +93,6 @@
   .hub-title .title-rule { display:block; height:6px; width:88px; border-radius:3px; margin:10px auto 0;
     background:linear-gradient(90deg,#e0554b,#e88a3c,#e6c02e,#3fa168,#3d8fd6,#9a63d1); }
   .hub-sub { font-family:var(--serif); font-style:italic; font-size:0.9375rem; color:#4A5570; margin-top:6px; }
-  /* Sign-out — now at the page end, centered below the footer. */
   /* B1: the rooms' sign-off pill, with the hub's own two verbs. */
   .end-wrap { display:flex; flex-direction:column; align-items:center; gap:0; margin:30px 0 4px; }
   .end-actions { display:inline-flex; border:1px solid #e2e8f2; border-radius:999px; overflow:hidden; background:#fff; }
@@ -106,10 +104,6 @@
   .end-actions button:hover { color:#0A1325; background:#f6f8fb; }
   .end-actions #signOutBtn:hover { color:#a8443e; }
 
-  /* Banner grid: Daily spans the full row, the other four sit in a row of four. */
-/* The feature card is child 1 and spans both columns, so the rooms start at
-     child 2. An odd number of rooms therefore ends on an even child — that one
-     stretches across instead of sitting alone. Works for any number, forever. */
 /* GD-1: the keep block - two gauges above the buttons */
   .keep { text-align:left; max-width:420px; margin:0 auto 12px; border-top:1px dotted #cdd5e0; padding-top:12px; }
   .keep-h { font-family:'IBM Plex Mono',monospace; font-size:0.5625rem; font-weight:600; letter-spacing:0.16em; color:#68789a; margin-bottom:8px; }
@@ -125,32 +119,6 @@
   .backup-age.warn { color:#b8860b; font-weight:600; }
   .backup-age:empty { display:none; }
 
-/* Daily feature banner — spans all four columns, horizontal, navy. */
-
-
-
-
-/* O2: grid and number side by side - the block sits inside the row's height. */
-
-
-
-
-   /* every room icon is drawn, not an OS glyph */
-   /* was #6a7690 — 4.26:1, under the 4.5:1 minimum */
-
-
-  /* Each room card is tinted with that room's own paper, so the hub previews
-     what it opens: My Why bronze, Favourites teal, Wisdom blue, Inner Life plum. */
-
-
-   /* Favourites — teal */
-/* Wisdom — deeper blue, clear of the page */
-/* Wealth — green, 32 degrees clear of the nearest */
-/* Inner Life — plum */
-
-  /* Richer footer — divider, larger serif, bolder rainbow. */
-  /* Footer F-A — light glass card, content constrained to a centered island. */
-  /* C2: the creed speaks from the page itself - a benediction, not a widget. */
   /* HUB 2.0 (B2-N + Y1): the day card, the knock line, the spine */
   .hub-day { margin:8px 0 6px; }
   .dayn { display:grid; grid-template-columns:1fr auto auto; gap:26px; align-items:center; background:#fff; border:1px solid #dfe5ee; border-radius:16px;
@@ -313,7 +281,7 @@
     </div>
   </div>
 
-  <div class="hub-day" id="hubDay">
+  <div class="hub-day">
     <a class="dayn" id="cardDaily">
       <div class="mid">
         <div class="eb">TODAY</div>
@@ -322,8 +290,8 @@
         <span class="cta" id="dayCta">WRITE TODAY &rarr;</span>
         <span class="ask" id="dayAsk"></span>
       </div>
-      <div class="months" id="dayMonths"><div class="grid" id="dayMonthsGrid"></div><div class="cap" id="dayMonthsCap"></div></div>
-      <div class="ringwrap"><span class="cring" id="yearRing"><b><span id="yearPct">&mdash;</span><small id="yearOf">OF THE YEAR</small></b></span><div class="rcap" id="yearLeft"></div></div>
+      <div class="months"><div class="grid" id="dayMonthsGrid"></div><div class="cap" id="dayMonthsCap"></div></div>
+      <div class="ringwrap"><span class="cring"><b><span id="yearPct">&mdash;</span><small id="yearOf">OF THE YEAR</small></b></span><div class="rcap" id="yearLeft"></div></div>
     </a>
     <div class="knocks" id="hubKnocks"></div>
   </div>
@@ -513,7 +481,9 @@ function _pulseCache(read, val) {
 }
 function _esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 async function loadPulses(uid) {
-  const today = new Date().toISOString().slice(0, 10);
+  // CG-21 (10 Dec 2026): ONE "today" for every lookup here - the day in India. My Day files an entry under the device's own day, My Why picks and the
+  // Bucket List line already used India's day; only "is today's entry written?" still asked by world time, so it was a day behind until 5:30 am.
+  let today; try { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { today = new Date().toISOString().slice(0, 10); }
   const q = async (fn) => { try { const r = await fn(); return r && !r.error ? r : null; } catch (e) { return null; } };
   const v = {};
   // the day: does today's row exist?
@@ -525,8 +495,7 @@ async function loadPulses(uid) {
   const dec = dc ? (dc.data || []).filter(r => r.kind !== 'dream') : null;
   v.pending = dec ? dec.filter(r => r.status !== 'wip').length : null;
   // TODAY'S TO-DO (T3): open picks left this morning, on the Indian calendar day
-  { let ist = today; try { ist = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) {}
-    const td = await q(() => supa.from('why_priority').select('id, status').eq('user_id', uid).eq('today_on', ist));
+  { const td = await q(() => supa.from('why_priority').select('id, status').eq('user_id', uid).eq('today_on', today));
     v.todayPicks = td ? (td.data || []).length : null;
     v.todayLeft = td ? (td.data || []).filter(r => (r.status || 'open') === 'open').length : null; }
   v.living = dec ? dec.filter(r => r.status === 'wip').length : null;
@@ -535,17 +504,14 @@ async function loadPulses(uid) {
   // BKT-3: a Bucket List date is an exact day or just a month (stored as the 1st).
   // BKT-7 (pick D1): the earliest date wins, so an item whose date has passed shows first, as WAS DUE, until it is ticked off, re-dated or let go.
   // Late = an exact day before today, or a month-only item once its month is over - the same test My Why uses.
-  // AUD-BD1 (10 Dec 2026): "today" here is the day in India, not world time - else between midnight and 5:30 am TODAY / WAS DUE ran a day behind
-  { let tin = today; try { tin = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { /* keep world time */ }
-    const b = bk && bk.data ? bk.data[0] : null, on = b ? String(b.target_on).slice(0, 10) : '', exact = on.slice(8, 10) !== '01';
-    v.bucket = b ? { on: on, title: b.title || '', exact: exact, late: exact ? on < tin : on.slice(0, 7) < tin.slice(0, 7), days: Math.round((new Date(on) - new Date(tin)) / 86400000) } : null; }
+  { const b = bk && bk.data ? bk.data[0] : null, on = b ? String(b.target_on).slice(0, 10) : '', exact = on.slice(8, 10) !== '01';
+    v.bucket = b ? { on: on, title: b.title || '', exact: exact, late: exact ? on < today : on.slice(0, 7) < today.slice(0, 7), days: Math.round((new Date(on) - new Date(today)) / 86400000) } : null; }
   // wealth: newest snapshot
   const ws = await q(() => supa.from('wealth_snapshots').select('on_date').eq('user_id', uid).order('on_date', { ascending: false }).limit(1));
   v.snap = ws && ws.data && ws.data.length ? ws.data[0].on_date : null;
   // library (HF-1): how many books, podcast episodes, movies & shows, learnings
-  const bc = await q(() => supa.from('bookmarks').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('section', 'books'));
   const cnt = async sec => { const c = await q(() => supa.from('bookmarks').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('section', sec)); return c ? c.count : null; };
-  v.books = bc ? bc.count : null; v.pods = await cnt('podcasts'); v.movies = await cnt('movies'); v.learns = await cnt('learning');
+  v.books = await cnt('books'); v.pods = await cnt('podcasts'); v.movies = await cnt('movies'); v.learns = await cnt('learning');
   // RS-3 (26 Oct 2026): people marked Rising in My Circle - the monthly knock asks whether any have moved
   const rs = await q(() => supa.from('why_circle').select('id', { count: 'exact', head: true }).eq('user_id', uid).not('rising_since', 'is', null));
   v.rising = rs ? rs.count : null;

@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## CG-21 · Audit of the Hub: one bug fixed, leftovers removed (10 Dec 2026, index.html only)
+- BUG fixed: "is today's entry written?" asked by world time while My Day files an entry under the device's own day. So from midnight to 5:30 am the day card said WRITE TODAY / ENTRY NOT YET WRITTEN even right after writing. Proved with the clock set to 01:30 am India time: the old page missed the entry, the new one sees it.
+- One "today" now: the day in India, worked out once and used by every lookup on the Hub (the entry, this morning's picks, the Bucket List line). The two separate copies of that sum (BKT-era `ist`, AUD-BD1 `tin`) are gone.
+- Removed (CG-6): 19 comment lines that headed style rules deleted long ago (Daily banner, Wisdom, Inner Life, the old footer and others) and the blank runs around them; three ids nothing reads (`hubDay`, `dayMonths`, `yearRing`); a second, separate way of counting books (it now uses the same one-line counter as podcasts, movies and learnings). 32 lines, about 1.5 KB. The style rules themselves are identical once comments are ignored.
+- Clean, nothing to do: no unused functions or variables, no duplicate names, no style class or id that is never used (the `n2` / `n4` / `n5` grid classes are built while the page runs), every figure the Hub loads is shown, every text put on the page is escaped, version labels match on every page.
+- Noted, not changed: 15 places catch an error and say nothing (most are deliberate, e.g. private-browsing storage) - if the Hub ever shows blanks with no message, look there first; 12 palette names in `:root` are unused but kept, as in My Library (CG-18); "album copied this month" still compares months in world time (wrong only in the first 5.5 hours of a month); `data-t5k` / `data-t5r` on the Today's five cards are read by the tests only.
+- Not exercised in this audit: the Keep strip's backup, album copy and sweep, and the app lock. They were read, not run.
+- Checked: testH6 (5 checks, new) plus 151 earlier Hub checks; six before / after pictures (computer and two phone widths, folded and open) identical.
+
 ## WL-8 · My Wealth: one date, "Updated", on the Hub and on the dark card (10 Dec 2026, wealth.html, index.html)
 - Before: the Hub said "LAST SNAPSHOT DEC" (month only); My Wealth's dark card showed today's date, which said nothing about the data.
 - What a "snapshot" is, so nobody re-invents it: nobody takes one. Every add or edit of an investment quietly saves a dated copy of that holding (`wealth_snapshots`); "See history" is drawn from those copies. So the last snapshot date already WAS the last day something was added or edited. A second, separate "last updated" date would have been the same fact under another name.
