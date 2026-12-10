@@ -469,12 +469,13 @@ drop policy if exists "why_place_visits own rows" on public.why_place_visits;
 create policy "why_place_visits own rows" on public.why_place_visits for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 -- ---------------------------------------------------------------------
--- why_decisions  (My Why - decisions and dreams)
+-- why_decisions  (My Why - decisions and the Bucket List; target_on = when it happens, decide_on = decide by)
 -- ---------------------------------------------------------------------
 create table if not exists public.why_decisions (
   id                     uuid default gen_random_uuid() not null,
   user_id                uuid not null,
   answers                jsonb default '[]'::jsonb,
+  decide_on              date,
   decided_on             date,
   happened_on            date,
   kind                   text default 'decision'::text not null,
