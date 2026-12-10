@@ -54,6 +54,7 @@
          line-height:1.05; margin:6px 0 4px; padding:0 14px; color:#e9cf78; overflow-wrap:anywhere;
          background:linear-gradient(180deg,#fbeeb9,#d9b54a); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
   .m-d { font-size:0.8125rem; color:rgba(255,255,255,0.55); padding:0 26px; }
+  .m-d .m-up { color:#ecd68a; font-weight:600; }   /* WL-8 */
   .m-eq { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:stretch; gap:10px; margin:24px 26px 22px; }
   .m-p { border-radius:13px; padding:13px 12px; text-align:left; border:none; border-top:4px solid var(--c); background:rgba(255,255,255,0.07);
          color:#fff; font-family:inherit; cursor:pointer; transition:transform .12s, background .12s; min-width:0; }
@@ -562,7 +563,22 @@ function fmtDate(iso) {
   const d = new Date(String(iso) + 'T00:00:00');
   return isNaN(d) ? String(iso) : d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
 }
-function today() { return new Date().toISOString().slice(0, 10); }
+// WL-8 (10 Dec 2026): the day is the day in India, so a late-night entry is dated correctly
+function today() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+// WL-8: ONE date, "Updated" - the last day an investment was added, edited or removed. Adding and editing leave a dated copy (the history);
+// a removal leaves none, so it is stamped in the settings (user_prefs.prefs.wealth_touched). Reordering and the dollar rate do not count.
+let touchedOn = null;
+function updatedOn() { const s = snaps.length ? String(snaps[snaps.length - 1].on_date || '').slice(0, 10) : ''; return [s, touchedOn || ''].sort().pop() || null; }
+async function touchNow() {   // read - merge - write, so nothing else kept in the settings is lost
+  try {
+    const q = await supa.from('user_prefs').select('prefs').eq('user_id', userId).maybeSingle();
+    if (q.error) throw q.error;
+    const prefs = Object.assign({}, (q.data && q.data.prefs) || {}, { wealth_touched: today() });
+    const u = await supa.from('user_prefs').upsert({ user_id: userId, prefs, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    if (u.error) throw u.error;
+    touchedOn = prefs.wealth_touched;
+  } catch (e) { console.error('touch', e); }
+}
 
 /* ---------- totals ---------- */
 // One helper, called everywhere. Two implementations of the same sum would
@@ -594,7 +610,7 @@ function renderCrown() {
     + '<div class="m-rule"></div>'
     + '<div class="m-k">Total invested &middot; the sum of everything below</div>'
     + '<div class="m-v">' + inr(grandTotal()) + '</div>'
-    + '<div class="m-d">' + fmtDate(today()) + ' &middot; $1 = ' + inr(meta.usd_rate)
+    + '<div class="m-d">' + (updatedOn() ? '<b class="m-up">Updated ' + fmtDate(updatedOn()) + '</b> &middot; ' : '') + '$1 = ' + inr(meta.usd_rate)   // WL-8: was today's date
       + (meta.rate_on ? ' <span style="opacity:.7">(set ' + fmtDate(meta.rate_on) + ')</span>' : '') + '</div>'
     // the three kinds add up to the figure above; each one is also the way to its section
     + '<div class="m-eq">' + KIND_IDS.map(kind =>
@@ -841,6 +857,7 @@ async function loadAll() {
   if (holdings.length) { hasTgtCol = ('target_amount' in holdings[0]); hasSipCol = ('sip_on' in holdings[0]); }
   if (m && m.data) meta = m.data;
   snaps = (s && s.data) || [];
+  try { const p = await supa.from('user_prefs').select('prefs').eq('user_id', userId).maybeSingle(); touchedOn = (p && p.data && p.data.prefs && p.data.prefs.wealth_touched) || null; } catch (e) { /* the date then rests on the history alone */ }
   renderAll();
 }
 
@@ -1012,6 +1029,7 @@ el('hmDel').addEventListener('click', async () => {
   try {
     const { error } = await supa.from('wealth_holdings').delete().eq('id', editing).eq('user_id', userId);
     if (error) throw error;
+    await touchNow();   // WL-8: a removal moves the Updated date too
     hmClose();
     await loadAll(); toast('Deleted');
   } catch (e) { console.error(e); toast('Could not delete'); }

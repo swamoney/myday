@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## WL-8 · My Wealth: one date, "Updated", on the Hub and on the dark card (10 Dec 2026, wealth.html, index.html)
+- Before: the Hub said "LAST SNAPSHOT DEC" (month only); My Wealth's dark card showed today's date, which said nothing about the data.
+- What a "snapshot" is, so nobody re-invents it: nobody takes one. Every add or edit of an investment quietly saves a dated copy of that holding (`wealth_snapshots`); "See history" is drawn from those copies. So the last snapshot date already WAS the last day something was added or edited. A second, separate "last updated" date would have been the same fact under another name.
+- Now, one date and one word on both screens: Hub "UPDATED 8 DEC 2026" (always the full date); dark card "Updated 08 Dec 2026 · $1 = ..." in place of today's date. Nothing added yet: the Hub says NOTHING ADDED YET and the card shows only the rate.
+- What moves it: adding, editing or removing an investment. A removal leaves no dated copy, so it is stamped in the settings (`user_prefs.prefs.wealth_touched`, written read-merge-write so no other setting is lost). The date shown is the later of the newest dated copy and that stamp.
+- What does not: reordering the list; setting the dollar rate (it keeps its own "set" date beside it).
+- India time: My Wealth's day is now the day in India (it was world time), so a late-night entry and its dated copy carry the right date.
+- Unchanged: "See history" and its chart. No database step.
+- Checked by testW8 (20 checks, computer and phone) and testH5 (53).
+
 ## CG-20 · My Why: style rules that name things found nowhere (10 Dec 2026, why.html only)
 - 55 style rules deleted (3,755 bytes, 30 lines), each naming a class that appears nowhere in the page, its inner template or the shared files: `.bk2` (19 rules), `.addrow`, `.card-body`, `.ci-table`, `.cl-chip`, `.dc-card`, `.dpt-add`, `.dpt-ask`, `.fr-body`, `.ix-X2`, `.kf-e`, `.lib-hero`, `.mm-hand`, `.mm2-card`, `.mm2-pboxes`, `.mo-t`, `.ms-x`, `.p-ln`, `.p-sbody`, `.pcard`, `.pl-tb`, `.pp-addrow`, `.pp-fold`, `.pp-gh`, `.pp-to`, `.pw-in`, `.rm-ft`, `.rm-tools`, `.s-where`, `.spine-card`, `.tk-back`, `.tk-chips`, `.tk-del`, `.tk-gaps`, `.tk-plus`, `.tk-st`, `.tp-er`, `.tp-r`, `.tpsum`, `.tw-board`.
 - Only the style blocks changed; everything outside them is byte-for-byte the same.
