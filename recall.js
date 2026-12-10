@@ -15,7 +15,8 @@
   function hash32(s) { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
   function rng(seed) { let a = hash32(seed) || 1; return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function cats(r) { return String(r.category || '').split(',').map(s => s.trim()).filter(Boolean); }
-  function today() { return new Date().toISOString().slice(0, 10); }
+  // T5-IST1 (10 Dec 2026): the day is the day in India, so Today's three / five change at midnight there, not at 5:30 am (world time)
+  function today() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
 
   // rows: [{ id, title, category, learned_on, recall_count, recalled_on, recall_off }]
   // exclude: ids not to draw (shown earlier today). Returns up to three rows, each tagged with the category it was drawn for.

@@ -33,6 +33,19 @@ Written August 2026.
 
 
 
+## CG-20 · My Why: style rules that name things found nowhere (10 Dec 2026, why.html only)
+- 55 style rules deleted (3,755 bytes, 30 lines), each naming a class that appears nowhere in the page, its inner template or the shared files: `.bk2` (19 rules), `.addrow`, `.card-body`, `.ci-table`, `.cl-chip`, `.dc-card`, `.dpt-add`, `.dpt-ask`, `.fr-body`, `.ix-X2`, `.kf-e`, `.lib-hero`, `.mm-hand`, `.mm2-card`, `.mm2-pboxes`, `.mo-t`, `.ms-x`, `.p-ln`, `.p-sbody`, `.pcard`, `.pl-tb`, `.pp-addrow`, `.pp-fold`, `.pp-gh`, `.pp-to`, `.pw-in`, `.rm-ft`, `.rm-tools`, `.s-where`, `.spine-card`, `.tk-back`, `.tk-chips`, `.tk-del`, `.tk-gaps`, `.tk-plus`, `.tk-st`, `.tp-er`, `.tp-r`, `.tpsum`, `.tw-board`.
+- Only the style blocks changed; everything outside them is byte-for-byte the same.
+- Kept on purpose: classes that live inside saved notes (`at-`, `mdf-`, `md-`, `ne-`, `rc-`); 12 names whose first part is joined to something in the code (`dct-`, `pr-`, `w-`), since they may be built while the page runs; 16 names that appear in the code but are never visibly added (cannot be proved dead).
+- Not attempted, as in CG-18: rules whose every class exists but may never meet in that combination.
+- Checked: 72 pictures of nine rooms and their first pages, computer and phone, two sets of test data - no difference beyond the page's own moving parts (the same few pixels differ between two runs of the unchanged page); 156 Bucket List and Decision checks pass.
+
+## T5-IST1 · Today's three and Today's five change at midnight in India (10 Dec 2026, recall.js; labels in index.html, favourites.html)
+- Before: the shared recall file took the day from world time, so the day's cards changed at 5:30 am, not midnight. Found in the AUD-BD1 audit.
+- Now: the day is the day in India (`today()` in recall.js). Everything that file dates follows: which cards are drawn, "recalled today", the shuffle count.
+- No redraw on the day of the change: during the day both clocks give the same date.
+- CG-14: `recall.js` is labelled 20261210e on the Hub and My Library.
+
 ## BKT-8 · Two dates, each with one meaning: WHEN IT HAPPENS and DECIDE BY (10 Dec 2026, why.html, note-editor.js, sql; pick M2). PERMANENT RULE
 - The fault (audit finding A1): an item had one date and every stage read it differently. A Bucket List item's planned date became "DECIDE BY" with one tap on Save, because the step box opened pre-filled; a decision's "to happen by" became "decide by" on going back.
 - The rule: a date never changes meaning. `target_on` = WHEN IT HAPPENS (Bucket List: planned for / to happen by; a decided decision: to happen by). `decide_on` (new column) = DECIDE BY (a decision being thought through; a Bucket List item in Making up my mind).
