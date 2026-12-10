@@ -821,13 +821,14 @@
         ((rd && rd.milestones) || []).forEach(function (m) { md += '- ' + (m.y ? m.y + ' — ' : '') + (m.t || '') + '\n'; });
       });
 
-      /* decisions and dreams: every question and answer, the verdict, the dates, the story */
+      /* decisions and the Bucket List: every question and answer, the verdict, the dates, the story */
       var verdict = function (x) { return x.made === 'cancelled' ? 'Walked away' : x.made === 'quick' ? 'Went with my gut' : 'Took my time'; };
       var decLine = function (x) { var b = [];
         if (x.kind === 'dream') { b.push(x.status === 'trail' ? (x.made === 'cancelled' ? 'Let go' : 'Lived') : x.status === 'wip' ? 'On the way' : 'Someday'); }
         else b.push(x.status === 'trail' ? (x.made === 'cancelled' ? 'Walked away' : 'It happened') : x.status === 'wip' ? 'Decided, waiting for it to happen' : 'Thinking it through');
         if (x.decided_on && x.made !== 'cancelled') b.push(verdict(x).toLowerCase());
-        if (x.target_on) b.push((x.status === 'trail' ? 'planned for ' : 'by ') + day(x.target_on));
+        // BKT-5: a Bucket List date kept as the 1st of a month means "month only" (DESIGN BKT-3), so it reads as the month, not as the 1st
+        if (x.target_on) b.push((x.status === 'trail' ? 'planned for ' : 'by ') + (x.kind === 'dream' && String(x.target_on).slice(8, 10) === '01' ? mon(String(x.target_on).slice(0, 7)) : day(x.target_on)));
         if (x.decided_on) b.push('decided ' + day(x.decided_on));
         if (x.happened_on) b.push((x.made === 'cancelled' ? 'closed ' : 'happened ') + day(x.happened_on));
         if (Number(x.satisfaction)) b.push(x.satisfaction + ' of 5 stars');
