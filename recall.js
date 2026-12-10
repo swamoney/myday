@@ -118,13 +118,13 @@
       const na = Number(a.recall_count) || 0, nb = Number(b.recall_count) || 0; if (na !== nb) return na - nb; return hash32(seed + '|' + a.id) - hash32(seed + '|' + b.id); });
     return cand[0] || null;
   }
-  function anyOf(items, seed, ex) { const c = items.filter(x => !ex.has(x.key)); const pool = c.length ? c : items; if (!pool.length) return null; return pool[Math.floor(rng(seed)() * pool.length)]; }
   // the starred card takes turns: never-shown first, then whichever was shown longest ago (sth = its own running list, newest last); today's shown wait if anything else can go
   function starPick_(pool, seed, exStar) {
     const sth = exStar.__sth || [], fresh = pool.filter(x => !exStar.__today.has(x.key)), cand = fresh.length ? fresh : pool; if (!cand.length) return null;
     return cand.slice().sort((a, b) => { const ia = sth.lastIndexOf(a.key), ib = sth.lastIndexOf(b.key); return ia !== ib ? ia - ib : hash32(seed + '|' + a.key) - hash32(seed + '|' + b.key); })[0];
   }
   // T5-RH1: the book card - every BOOK has an equal chance first, then a line within it (so a book with hundreds of lines does not crowd out the rest)
+  // T5-EQ1 (10 Dec 2026, pick P1): the podcast and movie cards follow the same rule - every podcast / movie first, then a line within it
   function byBook_(items, seed, ex) {
     const c = items.filter(x => !ex.has(x.key)), pool = c.length ? c : items; if (!pool.length) return null;
     const by = new Map(); pool.forEach(x => { const b = String(x.key).split('#')[0]; if (!by.has(b)) by.set(b, []); by.get(b).push(x); });
@@ -134,8 +134,8 @@
   function starPool_(learn, hls) { return hls.filter(x => x.star).concat(learn.filter(r => r.favourite && !r.recall_off).map(r => ({ key: 'L:' + r.id, learn: r }))); }
   function hubDraw(learn, hls, seed, ex, exStar, keep) {   // keep: slots already filled today (only the empty ones are drawn)
     keep = keep || {};
-    const ids = { bk: keep.bk || (byBook_(hls.filter(x => x.kind === 'book'), seed + '|bk', ex) || {}).key || '', pd: keep.pd || (anyOf(hls.filter(x => x.kind === 'pod'), seed + '|pd', ex) || {}).key || '',
-      mv: keep.mv || (anyOf(hls.filter(x => x.kind === 'mv'), seed + '|mv', ex) || {}).key || '', l1: keep.l1 || String((bestLearn_(learn, seed, ex) || {}).id || '') };
+    const ids = { bk: keep.bk || (byBook_(hls.filter(x => x.kind === 'book'), seed + '|bk', ex) || {}).key || '', pd: keep.pd || (byBook_(hls.filter(x => x.kind === 'pod'), seed + '|pd', ex) || {}).key || '',
+      mv: keep.mv || (byBook_(hls.filter(x => x.kind === 'mv'), seed + '|mv', ex) || {}).key || '', l1: keep.l1 || String((bestLearn_(learn, seed, ex) || {}).id || '') };
     const four = new Set([ids.bk, ids.pd, ids.mv, 'L:' + ids.l1]), pool = starPool_(learn, hls).filter(x => !four.has(x.key));
     ids.st = keep.st || (starPick_(pool, seed + '|st', exStar) || {}).key || '';
     return ids;

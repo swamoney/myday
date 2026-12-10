@@ -195,7 +195,7 @@
   .knocks .due { color:#a8501f; font-weight:700; white-space:nowrap; }   /* BKP-1 */
   /* BKT-1 (10 Dec 2026, pick V2-D): the Bucket List knock - BUCKET LIST · date · name - always one row: the label and the date show in full, only the name is cut */
   .knocks .bl { display:flex; flex:1 1 150px; min-width:0; white-space:nowrap; } .knocks .bl > * { flex:none; }
-  .knocks .bl .g { color:#8a6d1f; font-weight:700; } .knocks .bl b { color:#55627f; font-weight:700; } .knocks .bl i { font-style:normal; margin:0 7px; opacity:.6; }
+  .knocks .bl .g { color:#8a6d1f; font-weight:700; } .knocks .bl b { color:#55627f; font-weight:700; } .knocks .bl b.late { color:#a8501f; } .knocks .bl i { font-style:normal; margin:0 7px; opacity:.6; }
   .knocks .bl .nm { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; } .knocks .bl span::before { content:none; }   /* one gold dot for the whole knock, not one per part */
   /* T5-TW1 / T5-TW2 (10 Dec 2026; picks F1 · S-OUT · C-HIDE · N5): Today's five is the twin of My Library's Today's three -
      one slim dashed line on load; a tap unfolds ruled index cards (three and two on a computer, one under another on a phone) */
@@ -282,7 +282,7 @@
 <script src="config.js?v=20261208a"></script>
 <script src="note-editor.js?v=20261210a"></script>
 <script src="attachments.js?v=20261207a"></script>
-<script src="recall.js?v=20261210c"></script>
+<script src="recall.js?v=20261210d"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>window.JSZip || document.write('<script src="lib/jszip.min.js"><\/script>');</script>   <!-- AUD-3 (C5) -->
 
@@ -531,10 +531,12 @@ async function loadPulses(uid) {
     v.todayLeft = td ? (td.data || []).filter(r => (r.status || 'open') === 'open').length : null; }
   v.living = dec ? dec.filter(r => r.status === 'wip').length : null;
   // the Bucket List (BKT-6, pick R1): only items that are ON THE WAY (said yes to) - the nearest one with a date from today on. Someday and Making-up-my-mind items never take the line.
-  const bk = await q(() => supa.from('why_decisions').select('title, target_on, status, kind').eq('user_id', uid).eq('kind', 'dream').eq('status', 'wip').not('target_on', 'is', null).gte('target_on', today.slice(0, 7) + '-01').order('target_on', { ascending: true }).limit(40));
-  // BKT-3: a Bucket List date is an exact day or just a month (stored as the 1st). A month-only item stays on the line through its whole month; an exact day until it passes.
-  { const exact = s => String(s).slice(8, 10) !== '01', b = bk && bk.data ? bk.data.find(r => !exact(r.target_on) || String(r.target_on).slice(0, 10) >= today) : null;
-    v.bucket = b ? { on: b.target_on, title: b.title || '', exact: exact(b.target_on), days: Math.round((new Date(b.target_on) - new Date(today)) / 86400000) } : null; }
+  const bk = await q(() => supa.from('why_decisions').select('title, target_on, status, kind').eq('user_id', uid).eq('kind', 'dream').eq('status', 'wip').not('target_on', 'is', null).order('target_on', { ascending: true }).limit(1));
+  // BKT-3: a Bucket List date is an exact day or just a month (stored as the 1st).
+  // BKT-7 (pick D1): the earliest date wins, so an item whose date has passed shows first, as WAS DUE, until it is ticked off, re-dated or let go.
+  // Late = an exact day before today, or a month-only item once its month is over - the same test My Why uses.
+  { const b = bk && bk.data ? bk.data[0] : null, on = b ? String(b.target_on).slice(0, 10) : '', exact = on.slice(8, 10) !== '01';
+    v.bucket = b ? { on: on, title: b.title || '', exact: exact, late: exact ? on < today : on.slice(0, 7) < today.slice(0, 7), days: Math.round((new Date(on) - new Date(today)) / 86400000) } : null; }
   // wealth: newest snapshot
   const ws = await q(() => supa.from('wealth_snapshots').select('on_date').eq('user_id', uid).order('on_date', { ascending: false }).limit(1));
   v.snap = ws && ws.data && ws.data.length ? ws.data[0].on_date : null;
@@ -585,7 +587,7 @@ function paintPulses(v, prefs) {
   const lastAlbum = prefs && prefs.last_album_copy; const ym = now.toISOString().slice(0, 7);
   if (prefs && prefs.last_backup) { const ad = Math.floor((Date.now() - new Date(prefs.last_backup).getTime()) / 86400000); if (ad >= 7) k.push('<a class="due" href="#keep">BACK UP \u00B7 ' + ad + 'D</a>'); }   // BKP-1 (pick B2): silent while fresh; a rust nudge from the 7th day. The Keep strip below always shows the age.
   if (v.bucket) { const t = new Date(String(v.bucket.on).slice(0, 10) + 'T00:00:00');   // BKT-6 (W1): the full date, year included, every time
-    k.unshift('<a class="bl" href="' + ROOMS.why + '?sec=dreams"><span class="g">BUCKET LIST</span><i>\u00B7</i><b>' + (!v.bucket.exact ? mon[t.getMonth()] + ' ' + t.getFullYear() : v.bucket.days === 0 ? 'TODAY' : t.getDate() + ' ' + mon[t.getMonth()] + ' ' + t.getFullYear()) + '</b><i>\u00B7</i><span class="nm">' + _esc(String(v.bucket.title || '').toUpperCase()) + '</span></a>'); }
+    k.unshift('<a class="bl" href="' + ROOMS.why + '?sec=dreams"><span class="g">BUCKET LIST</span><i>\u00B7</i><b' + (v.bucket.late ? ' class="late">WAS DUE ' : '>') + (!v.bucket.exact ? mon[t.getMonth()] + ' ' + t.getFullYear() : v.bucket.days === 0 ? 'TODAY' : t.getDate() + ' ' + mon[t.getMonth()] + ' ' + t.getFullYear()) + '</b><i>\u00B7</i><span class="nm">' + _esc(String(v.bucket.title || '').toUpperCase()) + '</span></a>'); }
   // RS-3: in the first week of each month, if anyone is Rising, one knock - the review that keeps the flag honest
   if (v.rising && now.getDate() <= 7) k.push('<a class="ask" href="' + ROOMS.why + '?sec=circle">\u2B06 ' + v.rising + ' RISING \u00B7 ANY MOVES?</a>');
   set('hubKnocks', k.join(''));

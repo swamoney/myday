@@ -33,6 +33,20 @@ Written August 2026.
 
 
 
+## T5-EQ1 · Today's five: every podcast and every movie gets an equal chance (10 Dec 2026, recall.js; labels in index.html, favourites.html; pick P1)
+- Before: for the podcast card and the movie card every saved LINE had an equal chance, so the podcast or movie with the most lines supplied the card nearly every day.
+- Now, as books already do (T5-RH1): a podcast (or movie) is picked first, each with an equal chance; then one line from inside it. The "not shown recently" memory still applies first.
+- Measured on a made-up set of three podcasts with 60, 5 and 3 lines over 3,000 days: before 89% / 7% / 4%; after 33% / 33% / 34%.
+- Trap accepted: a podcast with very few lines shows those lines more often.
+- The old pick-any-line helper (`anyOf`) had no other use and is deleted (CG-6). CG-14: `recall.js` is labelled 20261210d on the Hub and My Library.
+
+## BKT-7 · The Hub's Bucket List line: a passed date stays, as WAS DUE (10 Dec 2026, index.html only; pick D1)
+- Before: an On the way item dropped off the Hub the day after its date, so a slipped commitment vanished.
+- Now: the line takes the On the way item with the EARLIEST date, passed or not. A passed one reads "BUCKET LIST · WAS DUE 22 MAR 2027 · name", the date part in rust (month-only: "WAS DUE MAR 2027"). So an overdue item shows ahead of an upcoming one until it is dealt with.
+- Late means: an exact day before today; a month-only item once its month is over. Same test as My Why's own WAS DUE (BKT-3).
+- It leaves the line when the item is ticked off as lived, given a new date, or let go.
+- Still one row always; only the name is cut. Checked by testH5 (51 checks).
+
 ## BKP-1 · The Hub's backup words: a nudge only when overdue (10 Dec 2026, index.html only; pick B2)
 - Before: "BACKED UP nD AGO" sat on the Bucket List row every day and cut the item's name short.
 - Now: nothing on that row while the last backup is under 7 days old. From the 7th day it shows "BACK UP · 9D" in rust, linking to the Keep strip. The Keep strip at the bottom still always says "BACKED UP nD AGO".
