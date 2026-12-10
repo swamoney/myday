@@ -2517,6 +2517,11 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   body.fr-pod .bkp .bk1 .pdpin .x7{position:absolute;right:20px;top:18px;font-size:.52rem;letter-spacing:.16em;color:#cfc4ee;opacity:.85}
   @media (max-width:640px) { body.fr-pod .bkp .bk1 .pdpin{padding:16px 18px 14px} body.fr-pod .bkp .bk1 .pdpin .x2{font-size:1.18rem} body.fr-pod .bkp .bk1 .pdpin .x7{position:static;margin-top:10px} }
   @media print { body.fr-pod .bkp .bk1 .pdpin .x7{display:none} body.fr-pod .bkp .bk1 .pdpin{box-shadow:none;break-inside:avoid} }
+  /* T5-J2: the line a Today's five card led to - a gold edge and a small tab, until the page is left */
+  .bkp .t5hit { position:relative; outline:2px solid #d9c27c; outline-offset:3px; border-radius:12px; }
+  .bkp .t5hit > .t5tab { position:absolute; right:12px; top:-11px; z-index:6; font-size:.46rem; font-weight:600; letter-spacing:.14em; color:#7a5d12; background:#f6e7b8; border:1px solid #e0cb86; border-radius:999px; padding:2px 8px; white-space:nowrap; visibility:visible; }
+  .bkp .mv-sb.t5hit > .t5tab { top:9px; right:44px; }   /* the dark subtitle frame clips its edge, so the tab sits inside it */
+  @media print { .bkp .t5hit { outline:none; } .bkp .t5hit > .t5tab { display:none; } }
   body.fr-pod .bkp .hl.pdflash{animation:pdflash 1.8s ease}
   @keyframes pdflash{0%,40%{background:#efeaf7;box-shadow:0 0 0 3px #b9a8ea}100%{box-shadow:0 0 0 0 transparent}}
   /* LB-2 (4 Dec 2026): a small subtle "continue reading ›" under the cover's reading line */
@@ -2810,7 +2815,7 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
 <script src="config.js?v=20261208a"></script>
 <script src="note-editor.js?v=20261208a"></script>
 <script src="attachments.js?v=20261207a"></script>
-<script src="recall.js?v=20261210b"></script>
+<script src="recall.js?v=20261210c"></script>
 
 <div class="auth-overlay hidden" id="authOverlay">
   <div class="auth-box">
@@ -3035,7 +3040,7 @@ function lhGo_(k, push) {   // open a room (or the index with k = null)
   if (!k || k !== activeSection || libHome_) libEditOff_();   // ED-1
   libHome_ = !k; if (k) { activeSection = k; activeTag = null; }
   if (el('searchInput')) { el('searchInput').value = ''; searchTerm = ''; }
-  try { const u = new URL(location.href); if (k) u.searchParams.set('room', k); else u.searchParams.delete('room'); u.searchParams.delete('open'); if (push) history.pushState({ room: k || null }, '', u); else history.replaceState({ room: k || null }, '', u); } catch (e) {}
+  try { const u = new URL(location.href); if (k) u.searchParams.set('room', k); else u.searchParams.delete('room'); u.searchParams.delete('open'); u.searchParams.delete('hl'); if (push) history.pushState({ room: k || null }, '', u); else history.replaceState({ room: k || null }, '', u); } catch (e) {}
   render(); window.scrollTo(0, 0);
 }
 window.addEventListener('popstate', () => { let k = null; try { k = new URLSearchParams(location.search).get('room'); } catch (e) {} if (k && !LH_ROOMS_[k]) k = null; if (typeof frId !== 'undefined' && frId) return; if (!k || k !== activeSection) libEditOff_(); libHome_ = !k; if (k) activeSection = k; render(); });   // ED-1
@@ -3969,6 +3974,7 @@ async function handleSignOut() {
 // ===== DATA =====
 // LD-13: the door's cards open a page here - favourites.html?open=<id>
 let ldOpenAfterLoad_ = (() => { try { return new URLSearchParams(location.search).get('open'); } catch (e) { return null; } })();
+let t5LandKey_ = (() => { try { return new URLSearchParams(location.search).get('hl'); } catch (e) { return null; } })();   // T5-J2: the very line a Today's five card was showing
 function inertDiv_() { return (inertDiv_.doc = inertDiv_.doc || document.implementation.createHTMLDocument('')).createElement('div'); }   // AU-7: parsing here loads no images, runs no handlers
 // ===== AU-7 (5 Dec 2026): notes are cleaned before they are shown - and cleaned in an inert copy first, so an image's onerror or a
 // script inside imported / pasted content can never run (NoteEditor's own cleaner parses into a live element, where it could).
@@ -4054,7 +4060,7 @@ async function loadRows() {
     try { mbPendRetry_(); } catch (e) {}   // MB-26: anything this device could not save last time
     setTimeout(() => { try { frPendFlush_(); } catch (e) {} }, 1200);   // AU-3: notes kept while offline
     render(); mbMerge_();   // MB-2: the old My Books shelf joins Books, once
-  if (ldOpenAfterLoad_) { const id = ldOpenAfterLoad_; ldOpenAfterLoad_ = null; const r0 = rows.find(x => String(x.id) === String(id)); if (r0) { activeSection = secOf(r0); libHome_ = false; render(); openReader(r0.id); } }
+  if (ldOpenAfterLoad_) { const id = ldOpenAfterLoad_; ldOpenAfterLoad_ = null; const r0 = rows.find(x => String(x.id) === String(id)); if (r0) { activeSection = secOf(r0); libHome_ = false; render(); openReader(r0.id); if (t5LandKey_) { const k = t5LandKey_; t5LandKey_ = null; t5LandSoon_(r0, k); } } }
   } catch (e) {
     el('rowsWrap').innerHTML = '<div class="empty"><div class="big">Couldn\'t load</div><div class="small">' + escHtml(e.message || 'Error') + '<br>If this is the first run, make sure the <code>bookmarks</code> table exists.</div></div>';
     console.error(e);
@@ -7087,6 +7093,40 @@ function pdParseMd_(text) {
   end();
   return out;
 }
+// ===== T5-J2 (10 Dec 2026): arriving from a Today's five card (favourites.html?open=ID&hl=KEY) the page slides to that very line -
+// a book highlight (one from the note, or one marked while reading), a podcast snip (a Replay pick lands on the snip it came from), a movie dialogue - and keeps it marked
+// "FROM TODAY'S FIVE" until the page is left. KEY is the Hub's own key for the line (row id + a hash of its words), so the lines are
+// read here exactly as the Hub reads them (hubLinesOf_ is the twin of index.html's hubHlsOf_; change them together).
+// If the words were edited since the Hub drew the card, nothing matches and the page simply opens at its top, as before. =====
+function hubLinesOf_(r, sec) {
+  const box = document.createElement('div'); box.innerHTML = r.note || ''; const out = []; let on = false;
+  const RE = sec === 'rp' ? /^replay\s+picks?\b/i : sec === 'dl' ? /^dialog|^dialogue/i : /^(my\s+)?(highlights?|quotes?|lines?)\b/i;
+  [...box.children].forEach(n => {
+    if (/^H[1-6]$/.test(n.tagName)) { on = RE.test(n.textContent.trim()); return; }
+    if (!on) return;
+    if (/^(UL|OL)$/.test(n.tagName)) [...n.children].forEach(li => out.push(li.textContent.trim()));
+    else out.push((n.tagName === 'DIV' && n.children.length ? [...n.children].map(c => c.textContent.trim()).join(' ') : n.textContent).replace(/\s+/g, ' ').trim());
+  });
+  return out.filter(Boolean);
+}
+function t5Land_(r, key) {   // true once the line is found and marked
+  const s = secOf(r), mv = s === 'movies', H = MyRecall.hash32, norm = x => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  const lines = mv ? hubLinesOf_(r, 'dl').map(x => [r.id + '#mv' + H(x.replace(/[📌★⭐]/g, '').trim()), x])
+    : hubLinesOf_(r, 'hl').map(x => [r.id + '#' + H(x.replace(/[★⭐]/g, '').trim()), x]).concat(s === 'podcasts' ? hubLinesOf_(r, 'rp').map(x => [r.id + '#rp' + H(x.trim()), x]) : [])
+      .concat(s === 'books' ? mbHlOf_(r).map(h => [r.id + '#rh' + h.id, h.text]) : []);   // T5-RH1: a line marked while reading is known by its own id
+  const want = lines.find(x => x[0] === String(key)), box = el(mv ? 'mvS_dl' : 'bkS_hl'); if (!want || !box) return false;
+  const T = norm(want[1]), stk = box.querySelector('.bk-stk'), sl = stk && stk.querySelector('.bk-slist'), listOpen = !!sl && sl.getClientRects().length > 0;   // which of the two is on show: the full list, or the stack
+  const pool = mv ? [...box.querySelectorAll('.mv-sb')] : (stk ? [...stk.querySelector(listOpen ? '.bk-slist' : '.bk-deck').children] : [...box.querySelectorAll('.hl')]).concat([...box.querySelectorAll('.mb-rc')]);   // + the lines marked while reading, listed under the note's
+  let hit = null, best = 0;   // the card whose words are (the longest) part of the line
+  pool.forEach(h => { const q = h.querySelector('.q, .ln, q'), n = norm(q ? q.textContent : ''); if (n.length >= 4 && T.includes(n) && n.length > best) { best = n.length; hit = h; } });
+  if (!hit) return false;
+  if (stk && !listOpen && hit.parentNode === stk.querySelector('.bk-deck')) bkStkGo_(stk, pool.indexOf(hit) - (+stk.dataset.at));   // a stack: bring that print to the top
+  document.querySelectorAll('.t5hit').forEach(x => { x.classList.remove('t5hit'); const b = x.querySelector(':scope > .t5tab'); if (b) b.remove(); });
+  hit.classList.add('t5hit'); hit.insertAdjacentHTML('beforeend', '<span class="t5tab mono">FROM TODAY’S FIVE</span>');
+  hit.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  return true;
+}
+function t5LandSoon_(r, key) { let n = 0; const go = () => { if (frId === null || String(frId) !== String(r.id)) return; if (t5Land_(r, key) || ++n > 6) return; setTimeout(go, 350); }; setTimeout(go, 250); }   // the page may still be painting
 // PH-1 (4 Dec 2026): tap the pinned "on air" panel -> scroll to that snip in the track list and flash it
 function pdPinGo_(t) {
   const k = pdTrKey_(t), sec = el('bkS_hl'); if (!sec) return;

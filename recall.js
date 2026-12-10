@@ -107,7 +107,7 @@
   // ===== The front door's five. T5-TW2 (10 Dec 2026): four cards drawn from EVERYTHING - one book highlight, one podcast snip or Replay pick,
   // one movie dialogue, one learning - and a fifth drawn only from what is STARRED, in any of the four rooms. =====
   // learn: the Learning Diary rows (archived already left out by the page); hls: [{ key, kind:'book'|'pod'|'mv', star, ... }] - every line, starred or not.
-  // Highlights: a seeded pick, none shown in the last ~120 picks. The learning: recalled longest ago (never-recalled first), then fewest recalls, seeded tie-break.
+  // Highlights: a seeded pick, none shown in the last ~120 picks (books: a book first, then one of its lines; lines marked while reading count too). The learning: recalled longest ago (never-recalled first), then fewest recalls, seeded tie-break.
   // The starred card: all starred lines + starred learnings take turns - never-shown first, then the one shown longest ago (its own last-120 list),
   // and never one of today's other four. Retired learnings (recall_off) are in neither. A slot with nothing to show stays empty; the page leaves that card out.
   function bestLearn_(rows, seed, ex) {
@@ -124,10 +124,17 @@
     const sth = exStar.__sth || [], fresh = pool.filter(x => !exStar.__today.has(x.key)), cand = fresh.length ? fresh : pool; if (!cand.length) return null;
     return cand.slice().sort((a, b) => { const ia = sth.lastIndexOf(a.key), ib = sth.lastIndexOf(b.key); return ia !== ib ? ia - ib : hash32(seed + '|' + a.key) - hash32(seed + '|' + b.key); })[0];
   }
+  // T5-RH1: the book card - every BOOK has an equal chance first, then a line within it (so a book with hundreds of lines does not crowd out the rest)
+  function byBook_(items, seed, ex) {
+    const c = items.filter(x => !ex.has(x.key)), pool = c.length ? c : items; if (!pool.length) return null;
+    const by = new Map(); pool.forEach(x => { const b = String(x.key).split('#')[0]; if (!by.has(b)) by.set(b, []); by.get(b).push(x); });
+    const books = [...by.keys()].sort(), lines = by.get(books[Math.floor(rng(seed + '|b')() * books.length)]);
+    return lines[Math.floor(rng(seed + '|l')() * lines.length)];
+  }
   function starPool_(learn, hls) { return hls.filter(x => x.star).concat(learn.filter(r => r.favourite && !r.recall_off).map(r => ({ key: 'L:' + r.id, learn: r }))); }
   function hubDraw(learn, hls, seed, ex, exStar, keep) {   // keep: slots already filled today (only the empty ones are drawn)
     keep = keep || {};
-    const ids = { bk: keep.bk || (anyOf(hls.filter(x => x.kind === 'book'), seed + '|bk', ex) || {}).key || '', pd: keep.pd || (anyOf(hls.filter(x => x.kind === 'pod'), seed + '|pd', ex) || {}).key || '',
+    const ids = { bk: keep.bk || (byBook_(hls.filter(x => x.kind === 'book'), seed + '|bk', ex) || {}).key || '', pd: keep.pd || (anyOf(hls.filter(x => x.kind === 'pod'), seed + '|pd', ex) || {}).key || '',
       mv: keep.mv || (anyOf(hls.filter(x => x.kind === 'mv'), seed + '|mv', ex) || {}).key || '', l1: keep.l1 || String((bestLearn_(learn, seed, ex) || {}).id || '') };
     const four = new Set([ids.bk, ids.pd, ids.mv, 'L:' + ids.l1]), pool = starPool_(learn, hls).filter(x => !four.has(x.key));
     ids.st = keep.st || (starPick_(pool, seed + '|st', exStar) || {}).key || '';

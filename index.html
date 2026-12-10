@@ -276,7 +276,7 @@
 <script src="config.js?v=20261208a"></script>
 <script src="note-editor.js?v=20261208a"></script>
 <script src="attachments.js?v=20261207a"></script>
-<script src="recall.js?v=20261210b"></script>
+<script src="recall.js?v=20261210c"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>window.JSZip || document.write('<script src="lib/jszip.min.js"><\/script>');</script>   <!-- AUD-3 (C5) -->
 
@@ -638,12 +638,19 @@ async function loadRecall() {
     if (q && q.error) { console.warn('recall: log columns missing - run migrate_recall.sql', q.error.message); q = await all('id, title, category, learned_on, tags, favourite', ['learning']); }
     if (!q || q.error) { console.warn('recall: could not read the diary', q && q.error); return; }
     recallRows_ = (q.data || []).filter(r => !(r.tags || []).includes('__arch'));   // LD-A1: archived learnings stay out
-    const h = await all('id, title, type, category, section, note, tags', ['books', 'podcasts', 'movies']);
+    let h = await all('id, title, type, category, section, note, tags, lens', ['books', 'podcasts', 'movies']);   // T5-RH1: lens holds a book's lines marked while reading
+    if (h && h.error) h = await all('id, title, type, category, section, note, tags', ['books', 'podcasts', 'movies']);
     hubHls_ = [];
     ((h && h.data) || []).filter(r => !(r.tags || []).includes('__arch')).forEach(r => {
       // every highlight / snip / dialogue line, each marked starred or not; for podcasts the Replay picks too (title + one line), as entries of their own
       const star = t => /[★⭐]/.test(t);   // T5-TW2: every line is in the pool; the star only decides who may fill the fifth card
       if (r.section !== 'movies') hubHlsOf_(r, 'hl').forEach(t => hubHls_.push({ key: r.id + '#' + MyRecall.hash32(t.replace(/[★⭐]/g, '').trim()), kind: r.section === 'podcasts' ? 'pod' : 'book', t, row: r, star: star(t) }));
+      if (r.section === 'books') {   // T5-RH1: + the lines marked while reading in My Books (they carry no star); one whose words are already a highlight in the note counts once
+        const nm = x => String(x || '').replace(/[★⭐]/g, '').replace(/\s*[—–-]+\s*(p\.?\s*\d+[\w\s.,-]*|page\s*\d+[\w\s.,-]*|ch(apter)?\.?\s*\d+[\w\s.,-]*)$/i, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+        let L = r.lens; if (typeof L === 'string') { try { L = JSON.parse(L); } catch (e) { L = null; } }
+        const have = new Set(hubHlsOf_(r, 'hl').map(nm));
+        ((L && Array.isArray(L.hl)) ? L.hl : []).forEach(x => { const w = x && x.text ? String(x.text).trim() : ''; if (!w || !x.id || have.has(nm(w))) return; have.add(nm(w)); hubHls_.push({ key: r.id + '#rh' + x.id, kind: 'book', rh: true, t: w, row: r, star: false }); });
+      }
       if (r.section === 'movies') { hubHlsOf_(r, 'dl').forEach(t => hubHls_.push({ key: r.id + '#mv' + MyRecall.hash32(t.replace(/[📌★⭐]/g, '').trim()), kind: 'mv', t, row: r, star: star(t) })); return; }
       if (r.section === 'podcasts') hubHlsOf_(r, 'rp').forEach(t => hubHls_.push({ key: r.id + '#rp' + MyRecall.hash32(t.trim()), kind: 'pod', rp: true, t, row: r }));
     });
@@ -657,7 +664,7 @@ function t5Card_(slot, v, i) {   // one ruled index card: the kind, the words (t
   if (st && v.learn) v = v.learn;
   const learn = kind === 'l1', col = st ? T5_STAR : T5_K[kind][1], today = MyRecall.today();
   let line = '', pts = '', foot = '', act = '', tag = '', done = false;
-  const href = ROOMS.favourites + '?open=' + encodeURIComponent(learn ? v.id : v.row.id);
+  const href = ROOMS.favourites + '?open=' + encodeURIComponent(learn ? v.id : v.row.id) + (learn ? '' : '&hl=' + encodeURIComponent(v.key));   // T5-J2: My Library lands on this very line
   if (kind === 'mv') {   // a dialogue - the line, "— WHO"; the film's name in the foot
     const r = v.row, raw = v.t.replace(/[📌★⭐]/g, '').trim(), m = raw.match(/^[“"]([\s\S]*?)[”"]\s*(?:[—–-]\s*(.*))?$/), k = raw.lastIndexOf(' — ');
     const q = m ? m[1] : (k > 0 ? raw.slice(0, k) : raw), who = m ? (m[2] || '') : (k > 0 ? raw.slice(k + 3) : '');

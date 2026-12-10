@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## T5-RH1 · Today's five: lines marked while reading join the book card; every book gets an equal chance (10 Dec 2026, index.html, recall.js, favourites.html)
+- Before: the book card drew only from the "Highlights" list in a book's note. Lines marked while reading in My Books (kept apart, in the book's `lens`) never came up.
+- Now the book card's pool is both: the note's highlights and every line marked while reading. A marked line whose words are already a highlight in the note counts once (the note's one is kept).
+- Picking: a book first - every book with a line to show has an equal chance - then one line within it. So one book with hundreds of marked lines cannot crowd out the others. (Podcast and movie cards still pick a line directly.)
+- Stars are left alone: a line marked while reading has no star, so it can fill card 1 but never card 5.
+- Landing (T5-J2) works for these too: the card lands on that line in the book's Highlights and marks it.
+- recall.js changed, so the Hub and My Library load it as 20261210c (CG-14).
+
+## T5-J2 · A Today's five card lands on its very line in My Library (10 Dec 2026, favourites.html, index.html; pick J2)
+- Before: a card opened the book, episode or film at the top of its page and the line had to be hunted for.
+- Now: the Hub's link carries the line's key (`favourites.html?open=ID&hl=KEY`). My Library opens the page, slides to that line and keeps it marked - a gold edge and a small "FROM TODAY'S FIVE" tab - until the page is left. Not printed.
+- Books and podcasts: the line's own card in the Highlights list is marked (where a page shows its lines as a stack of prints instead, the stack turns to that print, so it is the one on top). Movies: the dialogue's subtitle line.
+- A Replay pick has no row of its own on the episode's page; it lands on the snip it came from.
+- Learning cards are unchanged: each learning has its own page.
+- If nothing matches (the words were edited after the Hub drew the card, or the line was deleted), the page opens at its top, as before, with no error.
+- How the match works: `hubLinesOf_` in favourites.html reads a note's lines exactly as `hubHlsOf_` in index.html does, and builds the same key. They are twins: change one, change the other.
+
 ## T5-TW2 · T5-N5 · Today's five: four from everything, a fifth from what is starred; a pale foot band on every card (10 Dec 2026, index.html, recall.js, favourites.html label only)
 - This replaces T5-TW1's rule the same day (two starred learnings). The look of T5-TW1 (slim line, ruled cards, SHUFFLE, CLOSE) stays.
 - The five cards, in order: (1) a book highlight; (2) a podcast snip or Replay pick; (3) a movie dialogue; (4) a learning; (5) STARRED: one starred highlight, snip, dialogue or learning, from any of the four rooms.
