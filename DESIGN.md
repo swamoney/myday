@@ -33,6 +33,13 @@ Written August 2026.
 
 
 
+## BKP-1 · The Hub's backup words: a nudge only when overdue (10 Dec 2026, index.html only; pick B2)
+- Before: "BACKED UP nD AGO" sat on the Bucket List row every day and cut the item's name short.
+- Now: nothing on that row while the last backup is under 7 days old. From the 7th day it shows "BACK UP · 9D" in rust, linking to the Keep strip. The Keep strip at the bottom still always says "BACKED UP nD AGO".
+- Never backed up at all: no nudge on the row (as before); the Keep strip is the place for the first backup.
+- A date for a Decision on the Hub was mocked the same day (C1-C3) and not taken: the Hub shows no decision date, by choice.
+- Checked by testH5 (49 checks): 0, 3 and 6 days show nothing; 7 and 9 days show the nudge on the same row, inside the screen.
+
 ## BKT-6 · The Hub's Bucket List line: only what is ON THE WAY, with its full date (10 Dec 2026, index.html only; picks R1 + W1)
 - Why: the line took the nearest date of any stage, so a "Making up my mind" item with a decide-by date could take it, though nothing was happening.
 - R1: the line shows only Bucket List items that are ON THE WAY (said yes to), the nearest one by its "to happen by" date. Someday and Making-up-my-mind items never take the line. Nothing on the way with a date: no line.
