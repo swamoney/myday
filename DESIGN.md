@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## BKT-2 · My Why and My Library: the word "dream" is off the screen (10 Dec 2026, why.html, favourites.html; picks T1-B, T2-B, T3-C, T4-B, T5-B)
+- The rule (from BKT-1): on screen only two words, DECISION and BUCKET LIST. This build removes "dream" from every label, button, message, stamp and backup description in My Why, and from two Lenses texts in My Library.
+- Wordings: New item · search Bucket List · New on my Bucket List · Add to Bucket List · Edit this Bucket List item · What I want to live · Remove from Bucket List · Put it back on the list · Ticked off (message on living one) · "nothing on the list yet" · "nothing ticked off yet". The add form's choice reads DECISION / BUCKET LIST, both without "A" (T4-B).
+- Counts: beside Lived "n TICKED OFF" (T5-B, never "n LIVED", which would repeat the heading); beside Let go "n ITEM(S)".
+- The round seal (T2-B): BUCKET LIST on one line, set a little smaller than the seal's other top lines (`.sl-bkt`). The rectangular stamp (T3-C): three lines, BUCKET / LIST / SOMEDAY (`dcStampSvg_` takes an optional line above).
+- Backup: the file inside the zip is now `bucket-list-and-decisions.json`. Older backups keep the old name; nothing reads the file by name.
+- T1-B ("On my Bucket List" as an item page's heading) was NOT built: that heading belonged to an old plain print sheet that could no longer be reached. The sheet was deleted (CG-6) instead of reworded.
+- Unchanged on purpose: the storage label `kind = 'dream'`, the room's address `?sec=dreams`, and names inside the code. None is ever shown.
+- Checked by testW59 (42 checks, computer and phone): no visible text, placeholder or label in either room, on an item's page, in Edit or in the add form contains "dream".
+
 ## BKT-1 · Decision and Bucket List are two things, never mixed (10 Dec 2026, index.html; picks A + V2-D). PERMANENT RULE
 - The two words: a DECISION is a choice to make (its date means "decide by", and once made, "to happen by"). A BUCKET LIST item is something to live (its date means "happens on"). On screen only these two words are used; "dream" is retired as a word (My Why still shows it in about 20 places - that sweep is the next build, each wording approved first).
 - Storage, for whoever reads the code later: both are rows of `why_decisions`; the hidden label `kind = 'dream'` marks a Bucket List item. The label is never shown and is left as it is.

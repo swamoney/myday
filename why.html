@@ -2380,6 +2380,9 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   .bp-seal b { font-family:var(--mono); font-size:0.5rem; letter-spacing:0.12em; }
   .bp-seal em { font-style:normal; font-family:var(--serif); font-size:1rem; font-weight:700; margin:2px 0; }
   .bp-seal small { font-family:var(--mono); font-size:0.42rem; letter-spacing:0.12em; }
+  /* BKT-2 (10 Dec 2026, pick T2-B): the words BUCKET LIST are longer than the seal's other top lines, so they are set a little smaller, on one line */
+  .bp-seal .sl-bkt { font-size:0.4rem; letter-spacing:0.08em; white-space:nowrap; }
+  @media (max-width:640px) { .bp-seal .sl-bkt { font-size:0.33rem; letter-spacing:0.05em; } }
   body.editing .bp-card .dc-x { display:inline-flex; position:absolute; top:8px; right:8px; }
   @media (max-width:640px) {
     .bp-card { padding:12px; gap:10px; }
@@ -6308,7 +6311,7 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
       <div><button class="dc-ptsbtn" id="dcPtsBtn" type="button">Edit the checklist</button></div>
       <div class="dc-toolrow">
       <div class="dc-filters">
-        <input type="search" id="dcSearch" class="dc-search" placeholder="search&hellip;" aria-label="Search dreams and decisions">
+        <input type="search" id="dcSearch" class="dc-search" placeholder="search&hellip;" aria-label="Search Bucket List and decisions">
       </div>
       <div class="dc-addrow">
         <button class="pl-addbtn dc-rust" id="dcAddBtn" type="button">
@@ -6716,10 +6719,10 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
     <span class="dcf-pv" id="dcFPv" aria-hidden="true"></span>
     <div class="modal-title"><u id="dcFTitle">A new decision</u></div>
     <div class="modal-sub" id="dcFSub">walk the checklist before the leap</div>
-    <div class="fld hidden" id="dcFKindFld"><label>Dream or decision?</label>
+    <div class="fld hidden" id="dcFKindFld"><label>Bucket List or decision?</label>
       <div class="dc-kindseg" id="dcFKind">
-        <button type="button" data-kind="decision" class="on">&#9679; A DECISION</button>
-        <button type="button" data-kind="dream">&#9675; A DREAM</button>
+        <button type="button" data-kind="decision" class="on">&#9679; DECISION</button>
+        <button type="button" data-kind="dream">&#9675; BUCKET LIST</button>
       </div></div>
     <div class="fld"><label id="dcFNameLbl">The decision</label><input id="dcFName" placeholder="e.g. Move to Bangalore for the new role?" maxlength="180"></div>
     <div class="fld"><label id="dcFTargetLbl">Decide by (optional)</label><input type="date" id="dcFTarget"></div>
@@ -7922,7 +7925,7 @@ async function exportWhy() {
       closed_on: t.closed_on, moves: t.moves, created_at: t.created_at,
       today_on: t.today_on || null, mornings: t.mornings || 0, tag: t.tag || null
     })), null, 2));
-    zip.file('dreams-and-decisions.json', JSON.stringify(dcRows.map(r => ({
+    zip.file('bucket-list-and-decisions.json', JSON.stringify(dcRows.map(r => ({
       title: r.title, kind: r.kind || 'decision', status: r.status, pending: !!r.pending, qset: r.qset,
       answers: r.answers, target_on: r.target_on, made: r.made, decided_on: r.decided_on, happened_on: r.happened_on,
       satisfaction: r.satisfaction, rating_note: r.rating_note, note_html: r.note_html, points: r.points || [], created_at: r.created_at
@@ -8196,7 +8199,7 @@ async function exportWhy() {
       + '<style>' + NoteEditor.contentCSS('body') + '</style>'
       + '</head><body><h1>My Why</h1><p class="meta">Exported ' + today + ' \u00B7 '
       + pillars.length + ' pillars \u00B7 ' + mantras.length + ' mantras \u00B7 '
-      + circle.length + ' people \u00B7 ' + (minds.length ? minds.length + ' minds I follow \u00B7 ' : '') + dcRows.filter(r => dcIsDream_(r)).length + ' dreams \u00B7 ' + places.length + ' places'
+      + circle.length + ' people \u00B7 ' + (minds.length ? minds.length + ' minds I follow \u00B7 ' : '') + dcRows.filter(r => dcIsDream_(r)).length + ' on my Bucket List \u00B7 ' + places.length + ' places'
       + (ilN ? ' \u00B7 ' + ilN + ' pages from Trips, Diary, Life Timeline and Writings' : '') + '</p>' + body + '</body></html>';
     zip.file('my-why.html', doc);
 
@@ -8209,7 +8212,7 @@ async function exportWhy() {
       + 'circle.json    The people, by band.\n'
       + 'minds.json     Minds I follow: people never met - why, questions, what was liked and learned, their words, their people.\n'
       + '               minds-i-follow.md is the same, written out to read.\n'
-      + 'dreams-and-decisions.json  Every dream and decision: the checklist answers, the verdict, the dates, the stars.\n'
+      + 'bucket-list-and-decisions.json  Every Bucket List item and decision: the checklist answers, the verdict, the dates, the stars.\n'
       + 'explore-list.json Places worth going, by city.\n'
       + 'priority.json     The four quadrants, open and closed, with outcomes.\n'
       + 'mind.json         Every knot in My Mind: the desk answers, the checks in the words they were asked, endings, lessons.\n'
@@ -13871,7 +13874,7 @@ function renderMmPage_() {
       + (helped.length ? '<div class="mm-mhelp">' + helped.map(h => '<span>' + escHtml(h) + '</span>').join('') + ' helped</div>' : '')
       + (k.desk && k.desk.lesson ? '<div class="mm-mnext"><span>NEXT TIME</span>' + escHtml(k.desk.lesson) + '</div>' : '')
       + mmLookLine_(k) + mmEndingsHtml_(k)
-      + (k.outcome === 'decision' && mmDecOf_(k) ? '<button type="button" class="mm-declink" data-mmdec="' + escHtml(String(mmDecOf_(k).id)) + '">\u2192 Open the decision in My Dreams &amp; Decisions</button>' : '')
+      + (k.outcome === 'decision' && mmDecOf_(k) ? '<button type="button" class="mm-declink" data-mmdec="' + escHtml(String(mmDecOf_(k).id)) + '">\u2192 Open the decision in My Decisions</button>' : '')
       + '</div>';
     endEl.classList.remove('hidden');
   } else if (mmEndingsHtml_(k)) { endEl.innerHTML = '<div class="mm-endt">' + mmEndingsHtml_(k) + '</div>'; endEl.classList.remove('hidden'); }
@@ -15576,8 +15579,8 @@ function dcLeaf_(d) {
 let dcFilter_ = 'decision', dcQuery_ = '';
 function dcRoomPaint_() {
   const dream = dcFilter_ === 'dream';
-  const ab = el('dcAddBtn'); if (ab) { const sp = ab.querySelector('span'); if (sp) sp.textContent = dream ? 'New dream' : 'New decision'; ab.classList.toggle('dc-teal', dream); }
-  const sr = el('dcSearch'); if (sr) { sr.placeholder = dream ? 'search dreams\u2026' : 'search decisions\u2026'; sr.setAttribute('aria-label', dream ? 'Search dreams' : 'Search decisions'); }
+  const ab = el('dcAddBtn'); if (ab) { const sp = ab.querySelector('span'); if (sp) sp.textContent = dream ? 'New item' : 'New decision'; ab.classList.toggle('dc-teal', dream); }
+  const sr = el('dcSearch'); if (sr) { sr.placeholder = dream ? 'search Bucket List\u2026' : 'search decisions\u2026'; sr.setAttribute('aria-label', dream ? 'Search Bucket List' : 'Search decisions'); }
   const bt = document.querySelector('#dcWin .dc-pgbar .bt'); if (bt) bt.textContent = dream ? 'My Bucket List' : 'My Decisions';
   const ib = el('dcImportBtn'); if (ib) ib.classList.toggle('hidden', dream);
 }
@@ -15693,7 +15696,7 @@ function dcBucketHtml_() {
     // (the road when undated) - the decided date stays on the dream's own page
     if (st === 'wip') return card(d, st + (dmLate_(d) ? ' late' : ''), 'ON THE WAY', t ? (dmLate_(d) ? 'WAS DUE ' : 'TO HAPPEN BY ') + monLong(t) : 'NO DATE YET', seal(st, 'ON THE', mon(t) || BP_ROAD, 'WAY'));   // D: amber once it slips
     if (st === 'ask') return card(d, st, t ? 'DECIDE BY ' + monLong(t) : 'MAKING UP MY MIND', t ? (k < 0 ? 'WAS DUE' : k + (k === 1 ? ' DAY LEFT' : ' DAYS LEFT')) : 'NO DATE YET', seal(st, 'MAKING UP', mon(t) || '?', 'MY MIND'));
-    return card(d, st, t ? 'PLANNED FOR ' + monLong(t) : 'SOMEDAY', t ? until(k) : 'NO DATE YET', seal(st, 'A DREAM', mon(t) || BP_ROAD, 'SOMEDAY'));
+    return card(d, st, t ? 'PLANNED FOR ' + monLong(t) : 'SOMEDAY', t ? until(k) : 'NO DATE YET', seal(st, '<span class="sl-bkt">BUCKET LIST</span>', mon(t) || BP_ROAD, 'SOMEDAY'));
   };
   // O2 (6 Nov 2026): The lineup in three groups, each under a quiet label in its stage's colour - On the way,
   // then Making up my mind, then Someday; inside each, the soonest date first and undated last (desk is
@@ -15702,9 +15705,9 @@ function dcBucketHtml_() {
     const grp = desk.filter(d => stateOf(d) === g); if (!grp.length) return;
     h += '<div class="bp-sub ' + g + '"><span>' + name + '</span><i class="ln"></i><span class="n">' + grp.length + '</span></div>' + grp.map(deskCard).join('');   // E2: a line in the stage colour to the count
   });
-  if (!desk.length) h += '<div class="dcl-empty">no dream ahead yet \u2014 what do you want to live?</div>';
+  if (!desk.length) h += '<div class="dcl-empty">nothing on the list yet \u2014 what do you want to live?</div>';
   const lived = trail.filter(d => !dcCanx_(d));
-  h += '<div class="dcl-dv"><span class="lb">Lived</span><i></i><span class="ct">' + lived.length + (lived.length === 1 ? ' DREAM COME TRUE' : ' DREAMS COME TRUE') + '</span></div>';
+  h += '<div class="dcl-dv"><span class="lb">Lived</span><i></i><span class="ct">' + lived.length + ' TICKED OFF' + '</span></div>';
   const tcard = d => {
     const canx = dcCanx_(d), w = d.happened_on || d.decided_on, r = Number(d.satisfaction) || 0, note = (d.rating_note || '').trim();
     const extra = (r ? '<div class="bp-stars">' + dcStarsRO_(d) + '</div>' : '') + (note ? '<div class="bp-q">\u201C' + escHtml(note) + '\u201D</div>' : '');
@@ -15712,10 +15715,10 @@ function dcBucketHtml_() {
                 : card(d, 'lived', 'LIVED' + (w ? ' ' + monLong(w) : ''), '', seal('lived', BP_FLAG + ' LIVED', mon(w) || BP_FLAG, ''), extra + (w ? '<span class="bp-yr" aria-hidden="true">' + String(w).slice(0, 4) + '</span>' : ''));   // BK-B2: the year, large and faint
   };
   h += lived.map(tcard).join('');
-  if (!lived.length) h += '<div class="dcl-empty">no dreams lived yet</div>';
+  if (!lived.length) h += '<div class="dcl-empty">nothing ticked off yet</div>';
   // G2 (6 Nov 2026): dreams let go get their own small section at the very bottom, a little faded - apart from the wins, still in view
   const gone = trail.filter(dcCanx_);
-  if (gone.length) h += '<div class="bp-gone"><div class="dcl-dv"><span class="lb">Let go</span><i></i><span class="ct">' + gone.length + (gone.length === 1 ? ' DREAM' : ' DREAMS') + '</span></div>' + gone.map(tcard).join('') + '</div>';
+  if (gone.length) h += '<div class="bp-gone"><div class="dcl-dv"><span class="lb">Let go</span><i></i><span class="ct">' + gone.length + (gone.length === 1 ? ' ITEM' : ' ITEMS') + '</span></div>' + gone.map(tcard).join('') + '</div>';
   return '<div class="dcl-book">' + h + '</div>';
 }
 function renderDecisions() {
@@ -15790,7 +15793,7 @@ function dcPaintPlate_(d) {
              : wip ? (dream ? ['#5fb4bf', '#1F6E78', '#124850'] : ['#9a8ac0', '#5b4a86', '#3b2f5c'])
              : (dream && !dcDreamPending_(d)) ? ['#6fb3ac', '#2F6F6A', '#1d5450'] : dream ? ['#d9856a', '#9a4a2e', '#6e3220'] : ['#d9b45a', '#b07d1f', '#7a5512'];
     seal.style.setProperty('--dc-seal-hi', sc[0]); seal.style.setProperty('--dc-seal', sc[1]); seal.style.setProperty('--dc-seal-lo', sc[2]);
-    const kind = dream ? 'DREAM' : 'DECISION';
+    const kind = dream ? 'BUCKET LIST' : 'DECISION';
     const n = dcAnswered_(d), what = (dream && !dcDreamPending_(d) && !wip && !sealed) ? 'PREPARED' : 'ANSWERED';
     el('dcEyebrow').textContent =
       sealed ? ((dream ? kind + ' \u00B7 THE TRAIL \u00B7 ' : '') + (canx ? 'WALKED AWAY' : dream ? 'LIVED' : 'IT HAPPENED') + (d.happened_on || d.decided_on ? ' ' + dcFmt_(d.happened_on || d.decided_on).toUpperCase() : '')
@@ -15853,7 +15856,7 @@ function dcDreamMarks_(d) {
     pill = t ? (k < 0 ? 'WAS DUE' : k + (k === 1 ? ' DAY LEFT' : ' DAYS LEFT')) : 'NO DATE YET'; sl = seal('MAKING UP', mon(t) || '?', 'MY MIND');
   } else {
     st = 'ahead'; eb = t ? 'PLANNED FOR ' + monLong(t) : 'SOMEDAY';
-    pill = t ? until(k) : 'NO DATE YET'; sl = seal('A DREAM', mon(t) || BP_ROAD, 'SOMEDAY');
+    pill = t ? until(k) : 'NO DATE YET'; sl = seal('<span class="sl-bkt">BUCKET LIST</span>', mon(t) || BP_ROAD, 'SOMEDAY');
   }
   return { st, eb, pill, seal: sl, ink: INK[st] };
 }
@@ -15872,17 +15875,17 @@ function dcPaintJourney_(d, sealed, wip) {
   const decidedTxt = '\u2713 DECIDED' + (d.made && d.made !== 'cancelled' ? ' \u00B7 ' + (d.made === 'quick' ? 'WITH MY GUT' : 'WITH CARE') : '') + (d.decided_on ? ' \u00B7 ' + dcFmt_(d.decided_on).toUpperCase() : '');
   let h = '';
   if (sealed) {
-    if (dream) h += seg('done', null, '\u25CB A DREAM AHEAD');
+    if (dream) h += seg('done', null, '\u25CB ON MY BUCKET LIST');
     h += seg('done', null, '\u25CF NEEDS DECIDING');
     if (canx) h += seg('on canx', null, '\u2715 WALKED AWAY' + (d.decided_on ? ' \u00B7 ' + dcFmt_(d.decided_on).toUpperCase() : ''));
     else { h += seg('done', null, decidedTxt); h += seg('on', null, '\u2726 LIVED' + (d.happened_on ? ' \u00B7 ' + dcFmt_(d.happened_on).toUpperCase() : '')); }
   } else if (wip) {
-    if (dream) h += seg('done', null, '\u25CB A DREAM AHEAD');
+    if (dream) h += seg('done', null, '\u25CB ON MY BUCKET LIST');
     h += seg('done', null, '\u25CF NEEDS DECIDING');
     h += seg('on deep', null, decidedTxt);
     h += seg('next', 'lived', '\u2726 IT HAPPENED\u2026');
   } else if (dream) {
-    h += seg(pend ? 'done' : 'on', pend ? 'ahead' : null, '\u25CB A DREAM AHEAD');
+    h += seg(pend ? 'done' : 'on', pend ? 'ahead' : null, '\u25CB ON MY BUCKET LIST');
     h += seg(pend ? 'on' : 'next', pend ? null : 'pending', '\u25CF NEEDS DECIDING');
     h += seg(pend ? 'next' : '', pend ? 'decide' : null, '\u2713 I HAVE DECIDED\u2026');
   } else {
@@ -15952,7 +15955,7 @@ function dmPaintFlow_(d) {
       : (note ? '<div class="dm-note">\u201C' + escHtml(note) + '\u201D</div>' : '');
     q = ['', '', '<div class="dm-say">Walking away is also a choice.</div>' + line
       + '<div class="dm-undo">' + (dmRateEdit_ ? '' : '<button type="button" data-dm="rate-edit">' + (note ? 'Change the line' : 'Add a line about why') + '</button>')
-      + '<button type="button" data-dm="revive">Bring it back as a dream</button></div>'];
+      + '<button type="button" data-dm="revive">Put it back on the list</button></div>'];
   }
   const mi = (v) => '<input class="dm-in" id="dmMonth" type="month" value="' + escHtml(v || '') + '" placeholder="YYYY-MM">';
   const foot = (act, txt, danger) => '<div class="dm-row">' + b('p' + (danger ? ' danger' : ''), act, txt) + b('l', 'cancel', danger ? 'Keep it' : 'Cancel') + '</div>';
@@ -16013,7 +16016,7 @@ function dmEditHtml_(d) {
     const how = (st === 'wip' || st === 'lived') ? '<label>How I decided</label><div class="dm-chips">'
       + '<button type="button" class="dm-ch' + (dmHowPick_ === 'thoughtful' ? ' on' : '') + '" data-dm="how:thoughtful">I took my time</button>'
       + '<button type="button" class="dm-ch' + (dmHowPick_ === 'quick' ? ' on' : '') + '" data-dm="how:quick">I went with my gut</button></div>' : '';
-    return '<div class="modal-title">Edit this dream</div><div class="dm-msub">' + ({ ahead:'Someday', ask:'Making up my mind', wip:'On the way', lived:'Lived', canx:'Let go' })[st] + '</div><div class="dm-sheet dm-pop"><label>The dream</label><input class="dm-in dm-name" id="dmEN" maxlength="180" value="' + escHtml(d.title || '') + '">'
+    return '<div class="modal-title">Edit this Bucket List item</div><div class="dm-msub">' + ({ ahead:'Someday', ask:'Making up my mind', wip:'On the way', lived:'Lived', canx:'Let go' })[st] + '</div><div class="dm-sheet dm-pop"><label>What I want to live</label><input class="dm-in dm-name" id="dmEN" maxlength="180" value="' + escHtml(d.title || '') + '">'
       + '<div class="dm-two">' + f + '</div>' + how + '<div class="dm-row">' + b('p', 'save-edit', 'Save') + b('s', 'cancel', 'Cancel') + '</div></div>';
   
 }
@@ -16065,7 +16068,7 @@ async function dmClick_(e) {
   }
   if (a === 'save-edit') {
     const name = ((el('dmEN') || {}).value || '').trim();
-    if (!name) { toast('The dream needs its name'); el('dmEN').focus(); return; }
+    if (!name) { toast('It needs a name'); el('dmEN').focus(); return; }
     const rd = id => { const i = el(id); if (!i) return undefined; const v = (i.value || '').trim(); if (!v) return null; const m = v.match(/^(\d{4})-(\d{1,2})/); return m ? m[1] + '-' + String(m[2]).padStart(2, '0') + '-01' : 'bad'; };
     const up = { title: name }, T = rd('dmET'), Dd = rd('dmED'), Hh = rd('dmEH');
     if ([T, Dd, Hh].includes('bad')) { toast('That month could not be read \u2014 try 2027-05'); return; }
@@ -16082,11 +16085,11 @@ async function dmClick_(e) {
   if (a === 'save-ask') await dmSave_(d, { pending: true, target_on: mv }, 'Making up my mind');
   else if (a === 'save-yes') await dmSave_(d, { status: 'wip', pending: false, made: dmHowPick_ || null, decided_on: today, target_on: mv }, 'On the way!');
   else if (a === 'ahead') await dmSave_(d, { pending: false }, 'Back to someday');
-  else if (a === 'save-lived') await dmSave_(d, { status: 'trail', happened_on: mv || today }, 'A dream come true ✦');
+  else if (a === 'save-lived') await dmSave_(d, { status: 'trail', happened_on: mv || today }, 'Ticked off ✦');
   else if (a === 'back-ask') await dmSave_(d, { status: 'desk', made: null, decided_on: null, pending: true }, 'Back to making up my mind');
   else if (a === 'save-go') await dmSave_(d, { status: 'trail', made: 'cancelled', decided_on: today, happened_on: null }, 'Let go — it rests in Lived');
   else if (a === 'undo-lived') await dmSave_(d, { status: 'wip', happened_on: null }, 'Back on the way');
-  else if (a === 'revive') await dmSave_(d, { status: 'desk', made: null, decided_on: null, pending: false, rating_note: null }, 'Back as a dream');   // the line about why goes with it, so it never turns into a line looking back
+  else if (a === 'revive') await dmSave_(d, { status: 'desk', made: null, decided_on: null, pending: false, rating_note: null }, 'Back on the list');   // the line about why goes with it, so it never turns into a line looking back
 }
 // ===== V1 (6 Nov 2026): a decision's flow - Thinking it through -> Decided -> It happened; exit: Walked away =====
 // Same pattern as the dream flow (step line, one question card, tiny ways back, the rating on the plate),
@@ -16189,12 +16192,12 @@ el('dcJourney').addEventListener('click', e => {
   else if (a === 'pending' || a === 'ahead') dcDreamStateSet_(a === 'pending');
 });
 // S-b: the box stamp - one rubber, several pads. The words and the ink follow the state.
-function dcStampSvg_(l1, l2, ink, small) {
+function dcStampSvg_(l1, l2, ink, small, l0) {   // BKT-2 (pick T3-C): l0 = a line above the other two, for BUCKET / LIST / ...
   const t = (y, txt, sz) => '<text x="60" y="' + y + '" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="' + sz + '" font-weight="700" letter-spacing="' + (sz >= 11 ? 2 : 1.5) + '" fill="' + ink + '" opacity="0.92">' + txt + '</text>';
   return '<svg viewBox="0 0 120 70" aria-hidden="true">' +
     '<rect x="4" y="4" width="112" height="62" rx="4" fill="none" stroke="' + ink + '" stroke-width="3.5" stroke-dasharray="60 2 40 3 80 2" opacity="0.9"/>' +
     '<rect x="10" y="10" width="100" height="50" rx="2" fill="none" stroke="' + ink + '" stroke-width="1.2" opacity="0.85"/>' +
-    t(34, l1, 11) + t(50, l2, small ? 9 : 11) + '</svg>';
+    (l0 ? t(27, l0, 10) + t(40, l1, 10) + t(54, l2, 9) : t(34, l1, 11) + t(50, l2, small ? 9 : 11)) + '</svg>';
 }
 // LD-3 (4 Nov 2026): a walked-away decision is one that failed - WALKED AWAY large, DIDN'T WORK OUT under a hairline, in clay
 function dcStampWalked_() {
@@ -16210,7 +16213,7 @@ function dcStampFor_(d, sealed, wip, ink) {
   if (sealed) return canx ? ((d.happened_on || d.decided_on) ? dcStampSvg_('WALKED AWAY', escHtml(dcFmt_(d.happened_on || d.decided_on).toUpperCase()), '#a8323f', true) : dcStampWalked_()) :   // Z1-A: dated, like IT HAPPENED
     dcStampSvg_('\u2726 IT HAPPENED', d.happened_on ? escHtml(dcFmt_(d.happened_on).toUpperCase()) : '', ink || '#1F6E78', true);
   if (wip) return dream ? dcStampSvg_('WORK IN', 'PROGRESS', '#2B4C9B') : dcStampSvg_('DECIDED', d.decided_on ? escHtml(dcFmt_(d.decided_on).toUpperCase()) : '', '#5b4a86', true);
-  if (dream && !dcDreamPending_(d)) return dcStampSvg_('A DREAM', 'AHEAD', '#2F6F6A');
+  if (dream && !dcDreamPending_(d)) return dcStampSvg_('LIST', 'AHEAD', '#2F6F6A', false, 'BUCKET');
   return dream ? dcStampSvg_('DECISION', 'PENDING', '#9a4a2e') : dcStampSvg_('THINKING IT', 'THROUGH', '#9a6a12');
 }
 // ===== H1: the picture that stands for a dream or decision - the roadmap's poster, room 'decision' =====
@@ -16536,7 +16539,7 @@ function openDecision(id) {
   if (miss.length) el('dcCatchTxt').textContent = miss.length
     + (miss.length === 1 ? ' new point has' : ' new points have')
     + ' joined your checklist since this decision opened.';
-  el('dcDelBtn').textContent = dcIsDream_(d) ? 'Remove this dream' : sealed ? 'Remove from the trail' : 'Remove this decision';   // AU-3
+  el('dcDelBtn').textContent = dcIsDream_(d) ? 'Remove from Bucket List' : sealed ? 'Remove from the trail' : 'Remove this decision';   // AU-3
   el('dcStory').innerHTML = NoteEditor.toHtml(d.note_html || '');
   dcNoteBase = NoteEditor.sanitize(el('dcStory').innerHTML);
   { const bh = el('dcBoard'), hm = el('dcBoardHome'), en = el('dcBoardEnd');   // DZ-4 (T1): a decision's thinking board sits at the end of the page; a dream's stays where it was
@@ -16678,28 +16681,7 @@ el('dcMdBtn').addEventListener('click', () => {
 });
 el('dcPrintBtn').addEventListener('click', () => {
   const d = dcRow_(); if (!d) return;
-  dcPrintScreen_(); return;   // DH-1 + PA-1: a decision and a dream both print as their page; the plain sheet below is no longer reached
-  const qa = Array.isArray(d.answers) ? d.answers : [];
-  const sealed = d.status === 'trail';
-  const e = escHtml;
-  let body = '<div class="eyebrow">' + (dcIsDream_(d) ? 'My Dream' : 'My Decision') + '</div><h1>' + e(d.title) + '</h1><p class="meta">'
-    + (dcIsDream_(d) ? e(dmSummary_(d)) + ((d.rating_note || '').trim() ? '<br><em>' + e(d.rating_note) + '</em>' : '')   // AU-6
-    : e(dcSummary_(d)) + ((d.rating_note || '').trim() ? '<br><em>' + e(d.rating_note) + '</em>' : '')) + '</p>'   // DA-1/2
-    + (dcCover_ && dcCover_.url && window.MyAlbum ? MyAlbum.printMat(dcCover_.url, dcCover_.caption) : '')   // the picture in the head prints in its mat
-    + '<ul>';
-  const tbn = window.MyBoard ? MyBoard.notesFor('decision:' + d.id) : [];
-  if (tbn.length) {
-    body = body.replace(/<ul>$/, '') + '<h2>Thinking board</h2><ul>' +
-      tbn.map(n => '<li>' + (n.heading ? '<strong>' + e(n.heading) + '</strong>' + (n.body ? '<br>' : '') : '') + '<span class="meta">' + e(n.body || '') + '</span></li>').join('') +
-      '</ul>' + (dcIsDream_(d) ? '' : '<h2>The checklist</h2>') + '<ul>';
-  }
-  if (!dcIsDream_(d)) qa.forEach(x => {
-    body += '<li><strong>' + e(x.q) + '</strong><br><span class="meta">'
-      + (String(x.a || '').trim() ? e(x.a) : '(unanswered)') + '</span></li>';
-  });
-  body += '</ul>';
-  if (dcText_(d.note_html)) body += '<h2>The story</h2><div>' + NoteEditor.toHtml(d.note_html) + '</div>';
-  prOpen_(e(d.title), body);
+  dcPrintScreen_();   // DH-1 + PA-1: a decision and a Bucket List item both print as their page (the old plain sheet was removed in BKT-2)
 });
 el('dcBack').addEventListener('click', dcClose_);
 function dcRatePaint_() {
@@ -16749,9 +16731,9 @@ function dcFKindPaint_() {
   { const ti = el('dcFTarget'), v = ti.value; ti.type = dream ? 'month' : 'date'; ti.value = dream ? String(v || '').slice(0, 7) : ''; }
   // M2 (4 Nov 2026): the room decides the kind - no switch; the form wears the room's band and previews the stamp
   el('dcFBox').classList.toggle('dream', dream);
-  el('dcFTitle').textContent = dream ? 'A new dream' : 'A new decision';
-  el('dcFSave').textContent = dream ? 'Add the dream' : 'Open the decision';
-  el('dcFPv').innerHTML = dream ? dcStampSvg_('A DREAM', 'SOMEDAY', '#3D6A99') : dcStampSvg_('DECISION', 'PENDING', '#9a6a12');
+  el('dcFTitle').textContent = dream ? 'New on my Bucket List' : 'A new decision';
+  el('dcFSave').textContent = dream ? 'Add to Bucket List' : 'Open the decision';
+  el('dcFPv').innerHTML = dream ? dcStampSvg_('LIST', 'SOMEDAY', '#3D6A99', false, 'BUCKET') : dcStampSvg_('DECISION', 'PENDING', '#9a6a12');
   el('dcFKpFld').classList.toggle('hidden', dream);   // KP-1: key points belong to a decision
   if (!dream) { dcFSetPick = 'both'; el('dcFSet').querySelectorAll('[data-set]').forEach(x => x.classList.toggle('on', x.dataset.set === 'both')); }
 }
@@ -16789,7 +16771,7 @@ el('dcAddBtn').addEventListener('click', () => {
 el('dcFCancel').addEventListener('click', () => el('dcNewModal').classList.add('hidden'));
 el('dcFSave').addEventListener('click', async () => {
   const t = el('dcFName').value.trim();
-  if (!t) { toast(dcFKindPick === 'dream' ? 'Name the dream first' : 'Name the decision first'); el('dcFName').focus(); return; }
+  if (!t) { toast(dcFKindPick === 'dream' ? 'Name it first' : 'Name the decision first'); el('dcFName').focus(); return; }
   const tv = el('dcFTarget').value || null;
   const rec = { user_id: userId, title: t, target_on: tv && /^\d{4}-\d{2}$/.test(tv) ? tv + '-01' : tv, kind: dcFKindPick,   // AU-7: a dream picks a month
                 status: 'open', qset: dcFSetPick, answers: dcSetPoints_(dcFSetPick).map(q => ({ q: q, a: '' })) };
@@ -16811,7 +16793,7 @@ async function dcDreamStateSet_(v) {
   const { error } = await supa.from('why_decisions').update({ pending: v }).eq('id', d.id).eq('user_id', userId);
   if (error) { console.error(error); toast('Could not change that'); return; }
   d.pending = v; openDecision(d.id); renderDecisions();
-  toast(v ? 'A choice is owed \u2014 it hangs with the decisions' : 'Back among the dreams ahead');
+  toast(v ? 'A choice is owed \u2014 it hangs with the decisions' : 'Back on the Bucket List');
 }
 el('dcLivedBtn').addEventListener('click', () => {   // DA-11: a small form, not a browser prompt
   const d = dcRow_(); if (!d) return;
@@ -17207,7 +17189,7 @@ async function dcDeleteRow_(d, fromPage) {
     : dcIsWip_(d) ? ('Remove "' + d.title + '"? It is decided and in progress; its answers and story go with it.')   // DA-6
     : ('Remove "' + d.title + '" from the desk? Its answers go with it.');
   if (!confirm(msg.replace(/ \u2014 forever/g, '') + '\n\nIt goes to the Bin for 30 days.')) return false;
-  if (!(await binPut_({ table: 'why_decisions', id: d.id, kind: dcIsDream_(d) ? 'Dream' : 'Decision', title: d.title, albums: [['decision', d.id]] }))) return false;   // BN-1
+  if (!(await binPut_({ table: 'why_decisions', id: d.id, kind: dcIsDream_(d) ? 'Bucket List' : 'Decision', title: d.title, albums: [['decision', d.id]] }))) return false;   // BN-1
   const { error } = await supa.from('why_decisions').delete().eq('id', d.id).eq('user_id', userId);
     if (!error && window.MyBoard) MyBoard.deleteScope('decision:' + d.id);   // the board goes with it
   if (error) { console.error(error); toast('Could not remove it'); return false; }
