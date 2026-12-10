@@ -33,6 +33,13 @@ Written August 2026.
 
 
 
+## BKT-6 · The Hub's Bucket List line: only what is ON THE WAY, with its full date (10 Dec 2026, index.html only; picks R1 + W1)
+- Why: the line took the nearest date of any stage, so a "Making up my mind" item with a decide-by date could take it, though nothing was happening.
+- R1: the line shows only Bucket List items that are ON THE WAY (said yes to), the nearest one by its "to happen by" date. Someday and Making-up-my-mind items never take the line. Nothing on the way with a date: no line.
+- W1: the date is always in full - "22 MAR 2027" (TODAY on the day); a month-only item reads "MAR 2027" (BKT-3). The earlier "year only when a year away" rule is gone.
+- Unchanged: one row always, only the name is cut; a month-only item stays through its month; an exact day drops off once it has passed (an overdue line was offered and not chosen).
+- Checked by testH5 (42 checks): a nearer Someday item and a nearer Making-up-my-mind item are both ignored.
+
 ## BKT-5 · Step boxes take an exact date too; the backup read-out reads a month as a month (10 Dec 2026, why.html, note-editor.js; labels in index.html, favourites.html)
 - The three step boxes on a Bucket List item's page that set its date (Making up my mind, Yes I'm doing it, A new date) now carry the same EXACT DATE / MONTH ONLY buttons as Edit (BKT-3). Each opens on what the item already has; an item with no date opens on EXACT DATE. "A new month" is retitled "A new date". The "It happened" box stays a month.
 - A tap on "I took my time / I went with my gut" in a step box no longer wipes the date already typed.
