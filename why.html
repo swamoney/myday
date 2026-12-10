@@ -6201,7 +6201,7 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
 
 <script>window.__whyLand = new URLSearchParams(location.search).get('sec');   /* LF-1 (3 Dec 2026): the room you LANDED on, read before any room writes its own ?sec= into the address */</script>
 <script src="config.js?v=20261208a"></script>
-<script src="note-editor.js?v=20261208a"></script>
+<script src="note-editor.js?v=20261210a"></script>
 <script src="attachments.js?v=20261207a"></script>
 <script src="stickies.js?v=20260904a"></script>
 
@@ -15973,16 +15973,18 @@ function dmPaintFlow_(d) {
   }
   const mi = (v) => '<input class="dm-in" id="dmMonth" type="month" value="' + escHtml(v || '') + '" placeholder="YYYY-MM">';
   const foot = (act, txt, danger) => '<div class="dm-row">' + b('p' + (danger ? ' danger' : ''), act, txt) + b('l', 'cancel', danger ? 'Keep it' : 'Cancel') + '</div>';
+  // BKT-5: the step boxes that set the item's date carry the same EXACT DATE / MONTH ONLY choice as Edit
+  const mt = iso => { const ex = !iso || dmExact_(iso); return '<div class="dm-prec">' + dmPrecBtns_(ex, 'data-dm', 'prec:') + '</div><input class="dm-in" id="dmMonth" type="' + (ex ? 'date' : 'month') + '" value="' + escHtml(ex ? String(iso || '').slice(0, 10) : dmMonth_(iso)) + '">'; };
   let sh = '';
-  if (dmSheet_ === 'ask') sh = '<h4>Making up my mind</h4><label>Decide by (optional)</label>' + mi(dmMonth_(d.target_on))
+  if (dmSheet_ === 'ask') sh = '<h4>Making up my mind</h4><label>Decide by (optional)</label>' + mt(d.target_on)
       + '<div class="dm-hint">Shown on the card as “DECIDE BY …” with a countdown.</div>' + foot('save-ask', 'Save');
   else if (dmSheet_ === 'yes') sh = '<h4>Yes, I’m doing it!</h4><label>How did you decide? (optional)</label><div class="dm-chips">'
       + '<button type="button" class="dm-ch' + (dmHowPick_ === 'thoughtful' ? ' on' : '') + '" data-dm="how:thoughtful">I took my time</button>'
       + '<button type="button" class="dm-ch' + (dmHowPick_ === 'quick' ? ' on' : '') + '" data-dm="how:quick">I went with my gut</button></div>'
-      + '<label>When will it happen? (optional)</label>' + mi(dmMonth_(d.target_on))
+      + '<label>When will it happen? (optional)</label>' + mt(d.target_on)
       + '<div class="dm-hint">Decided on is today; you can change it later in Edit.</div>' + foot('save-yes', 'Save — it’s on the way');
   else if (dmSheet_ === 'lived') sh = '<h4>It happened! ✦</h4><label>When?</label>' + mi(new Date().toISOString().slice(0, 7)) + foot('save-lived', 'Save — move it to Lived');
-  else if (dmSheet_ === 'redate') sh = '<h4>A new month</h4><label>To happen by</label>' + mi('') + foot('save-redate', 'Save');
+  else if (dmSheet_ === 'redate') sh = '<h4>A new date</h4><label>To happen by</label>' + mt('') + foot('save-redate', 'Save');
   else if (dmSheet_ === 'go') sh = '<h4>Let it go?</h4><div class="dm-hint" style="margin-top:0">It moves to Lived as LET GO, this month. You can bring it back.</div>' + foot('save-go', 'Let it go', true);
   j.style.setProperty('--dm-ink', ink);
   dmPosterHome_();   // PH-HEAD: lift the photo out before the flow is redrawn
@@ -16053,8 +16055,8 @@ async function dmSave_(d, patch, msg) {
 function dmMonthVal_() {
   const v = ((el('dmMonth') || {}).value || '').trim();
   if (!v) return null;
-  const m = v.match(/^(\d{4})-(\d{1,2})/);
-  return m ? m[1] + '-' + String(m[2]).padStart(2, '0') + '-01' : 'bad';
+  const m = v.match(/^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/);
+  return m ? m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + (el('dmMonth').type === 'date' && m[3] ? String(m[3]).padStart(2, '0') : '01') : 'bad';   // BKT-5: a full date keeps its day
 }
 el('dmPen').addEventListener('click', () => {
   const d = dcRow_(); if (!d) return;
@@ -16072,9 +16074,11 @@ async function dmClick_(e) {
   if (a.startsWith('s:')) { dmSheet_ = a.slice(2); dmPaintFlow_(d); const i = el('dmMonth'); if (i) i.focus(); return; }
   const popOpen = !el('dmEditModal').classList.contains('hidden');
   if (a === 'cancel') { if (popOpen) el('dmEditModal').classList.add('hidden'); else { dmSheet_ = ''; dmPaintFlow_(d); } return; }
-  if (a.startsWith('prec:')) { const w = el('dmEditBody').querySelector('.dm-prec'), i = el('dmET'); if (w && i) dmPrecSet_(w, i, a === 'prec:day'); return; }
+  if (a.startsWith('prec:')) { const w = t.closest('.dm-prec'), i = w && w.parentNode.querySelector('#dmET, #dmMonth'); if (i) dmPrecSet_(w, i, a === 'prec:day'); return; }   // BKT-3 Edit, BKT-5 the step boxes
   if (a.startsWith('how:')) { const h = a.slice(4); dmHowPick_ = dmHowPick_ === h ? '' : h;
-    if (popOpen) el('dmEditBody').querySelectorAll('.dm-ch').forEach(c => c.classList.toggle('on', c.dataset.dm === 'how:' + dmHowPick_)); else dmPaintFlow_(d); return; }
+    if (popOpen) el('dmEditBody').querySelectorAll('.dm-ch').forEach(c => c.classList.toggle('on', c.dataset.dm === 'how:' + dmHowPick_));
+    else { const o = el('dmMonth'), kt = o && o.type, kv = o && o.value; dmPaintFlow_(d); const n = el('dmMonth'); if (n && kt) { const w = n.parentNode.querySelector('.dm-prec'); if (w) dmPrecSet_(w, n, kt === 'date'); else n.type = kt; n.value = kv; } }   // BKT-5: a tap on "how" keeps the date already typed
+    return; }
   if (a.startsWith('star:')) {   // N1: a tap saves at once; the same star again clears it
     const i = Number(a.slice(5)), nx = Number(d.satisfaction) === i ? null : i;
     const keep = el('dmNote') ? el('dmNote').value : null, wasEdit = dmRateEdit_;
@@ -16104,11 +16108,10 @@ async function dmClick_(e) {
     await dmSave_(d, up, 'Saved'); return;
   }
   const mv = (a === 'save-ask' || a === 'save-yes' || a === 'save-lived' || a === 'save-redate') ? dmMonthVal_() : null;
-  const tk = (mv && mv !== 'bad' && dmExact_(d.target_on) && String(d.target_on).slice(0, 7) === mv.slice(0, 7)) ? String(d.target_on).slice(0, 10) : mv;   // BKT-3
-  if (a === 'save-redate') { if (!mv) { toast('Pick a month'); return; } await dmSave_(d, { target_on: tk }, 'New date set'); return; }
+  if (a === 'save-redate') { if (!mv) { toast('Pick a date'); return; } if (mv === 'bad') { toast('That date could not be read'); return; } await dmSave_(d, { target_on: mv }, 'New date set'); return; }
   if (mv === 'bad') { toast('That month could not be read — try 2027-05'); return; }
-  if (a === 'save-ask') await dmSave_(d, { pending: true, target_on: tk }, 'Making up my mind');
-  else if (a === 'save-yes') await dmSave_(d, { status: 'wip', pending: false, made: dmHowPick_ || null, decided_on: today, target_on: tk }, 'On the way!');
+  if (a === 'save-ask') await dmSave_(d, { pending: true, target_on: mv }, 'Making up my mind');
+  else if (a === 'save-yes') await dmSave_(d, { status: 'wip', pending: false, made: dmHowPick_ || null, decided_on: today, target_on: mv }, 'On the way!');
   else if (a === 'ahead') await dmSave_(d, { pending: false }, 'Back to someday');
   else if (a === 'save-lived') await dmSave_(d, { status: 'trail', happened_on: mv || today }, 'Ticked off ✦');
   else if (a === 'back-ask') await dmSave_(d, { status: 'desk', made: null, decided_on: null, pending: true }, 'Back to making up my mind');
@@ -18958,7 +18961,7 @@ body.av-trip .toolbar:has(#searchInput){display:none !important}
 <body>
 
 <@script src="config.js?v=20261208a"><@/script>
-<@script src="note-editor.js?v=20261208a"><@/script>
+<@script src="note-editor.js?v=20261210a"><@/script>
 <@script src="attachments.js?v=20261207a"><@/script>
 
 <div class="auth-overlay hidden" id="authOverlay">

@@ -33,6 +33,50 @@ Written August 2026.
 
 
 
+## BKT-5 · Step boxes take an exact date too; the backup read-out reads a month as a month (10 Dec 2026, why.html, note-editor.js; labels in index.html, favourites.html)
+- The three step boxes on a Bucket List item's page that set its date (Making up my mind, Yes I'm doing it, A new date) now carry the same EXACT DATE / MONTH ONLY buttons as Edit (BKT-3). Each opens on what the item already has; an item with no date opens on EXACT DATE. "A new month" is retitled "A new date". The "It happened" box stays a month.
+- A tap on "I took my time / I went with my gut" in a step box no longer wipes the date already typed.
+- The same-month keep from BKT-3 is removed: the box itself now says exact or month, so what is chosen is what is saved.
+- Backup read-out (`note-editor.js`): a Bucket List date stored as the 1st prints as the month ("by Mar 2028"), not as "1 Mar 2028". Decisions are unchanged.
+- CG-14: `note-editor.js` is labelled 20261210a on My Why, My Library and the Hub.
+- Checked by testW61 (64 checks, computer and phone).
+
+## BKT-4 · THE GUARD for BKT-1: run before every delivery, for good (10 Dec 2026). PERMANENT RULE
+- What it protects: (A) the word "dream" never reaches the screen - only DECISION and BUCKET LIST do; (B) the Hub never counts decisions and Bucket List items together; (C) the Hub's Bucket List line asks only for Bucket List items.
+- How: the small script below reads every page and script in the folder. It ignores comments, names inside the code (`dcIsDream_`, `dream` as a variable) and the storage label (`kind = 'dream'`, the room key `dreams`), and reports every other "dream" with its file and line. Each occurrence is judged on its own.
+- The rule for whoever builds next (a person or Claude): run it on the complete set of files before handing anything over; a build that makes it report anything is not delivered. If ordinary English ever needs the word, reword the sentence - do not add an exception.
+- Proven to bite on 10 Dec 2026: with the word planted in a button, an empty-list line, the Bin label, a Lenses text and the Hub line, and with one figure counting all rows, it reported all seven.
+- It lives here because the test files are not part of the app: save the block as `bktguard.py` and run `python3 bktguard.py <folder>`.
+
+```python
+#!/usr/bin/env python3
+"""BKT-4 guard (DESIGN.md). Usage: python3 bktguard.py <folder with the app's files>
+Fails (exit 1) when
+  A. the word "dream" could reach the screen: it appears in any page or script outside comments, code names and the storage label; or
+  B. the Hub counts decisions without first leaving out Bucket List items; or
+  C. the Hub's Bucket List line no longer asks only for kind 'dream'."""
+import re, sys, glob, os
+root = sys.argv[1] if len(sys.argv) > 1 else '.'
+bad = []
+# code names and the storage label - never shown: dcIsDream_, dcDreamPending_, dreamRoom, `dream` as a variable, kind 'dream', the room key 'dreams', CSS class names
+OKS = re.compile(r"""dcIsDream_|dcDream\w+|dreamRoom|m3-dreams|[.#][\w-]*dream[\w-]*\s*[{,:.>\[ ]|['"]dreams?['"]|sec=dreams|data-(?:sec|kind|k)=\\?["']dreams?|\bdreams\s*:|(?<![\w'"-])dream(?![\w'"-])\s*(?:[?=&|),;:.]|$)|[!(]\s*dream\b|\b(?:const|let|var)\s+dream\b""")
+for p in sorted(glob.glob(os.path.join(root, '*.html')) + glob.glob(os.path.join(root, '*.js'))):
+    txt = open(p, encoding='utf-8').read()
+    keep = lambda m: re.sub(r'[^\n]', '', m.group(0))   # comments go, line numbers stay
+    txt = re.sub(r'/\*.*?\*/', keep, txt, flags=re.S); txt = re.sub(r'<!--.*?-->', keep, txt, flags=re.S)
+    for n, line in enumerate(txt.split('\n'), 1):
+        c = re.sub(r'(^|[\s;{})])//.*$', r'\1', line)
+        spans = [x.span() for x in OKS.finditer(c)]   # each occurrence is judged on its own, never excused by a neighbour
+        for m in re.finditer(r'(?i)dream', c):
+            if not any(a <= m.start() and m.end() <= b for a, b in spans):
+                bad.append('A  %s:%d  ...%s...' % (os.path.basename(p), n, c[max(0, m.start() - 30):m.end() + 30].strip()))
+hub = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
+if not re.search(r"const dec = dc \? \(dc\.data \|\| \[\]\)\.filter\(r => r\.kind !== 'dream'\)", hub): bad.append('B  index.html: decisions are no longer filtered apart from the Bucket List before counting')
+if re.search(r"v\.(pending|living)\s*=\s*dc\b", hub): bad.append('B  index.html: a figure counts straight from all rows')
+if not re.search(r"const bk = [^\n]*\.eq\('kind', 'dream'\)", hub) or 'v.bucket = b ?' not in hub: bad.append("C  index.html: the Bucket List line does not ask for kind 'dream' only")
+print('\n'.join(bad) if bad else 'BKT-4 guard: clean'); sys.exit(1 if bad else 0)
+```
+
 ## BKT-3 · A Bucket List date is an exact day or a month (10 Dec 2026, why.html, index.html; pick D2)
 - Why: an item kept only a month; the page said "PLANNED FOR JAN 2027" while the Hub invented a day and said "1 JAN".
 - The rule: each Bucket List item's date (planned for / decide by / to happen by) is EXACT DATE or MONTH ONLY, chosen with two small buttons above the date box in the add form and in Edit. A new item starts on EXACT DATE; every item that existed before this build is MONTH ONLY.
