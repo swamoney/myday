@@ -530,8 +530,10 @@ async function loadPulses(uid) {
     v.todayLeft = td ? (td.data || []).filter(r => (r.status || 'open') === 'open').length : null; }
   v.living = dec ? dec.filter(r => r.status === 'wip').length : null;
   // the Bucket List: the nearest item with a date from today on
-  const bk = await q(() => supa.from('why_decisions').select('title, target_on, status, kind').eq('user_id', uid).eq('kind', 'dream').neq('status', 'trail').not('target_on', 'is', null).gte('target_on', today).order('target_on', { ascending: true }).limit(1));
-  v.bucket = bk && bk.data && bk.data.length ? { on: bk.data[0].target_on, title: bk.data[0].title || '', days: Math.round((new Date(bk.data[0].target_on) - new Date(today)) / 86400000) } : null;
+  const bk = await q(() => supa.from('why_decisions').select('title, target_on, status, kind').eq('user_id', uid).eq('kind', 'dream').neq('status', 'trail').not('target_on', 'is', null).gte('target_on', today.slice(0, 7) + '-01').order('target_on', { ascending: true }).limit(40));
+  // BKT-3: a Bucket List date is an exact day or just a month (stored as the 1st). A month-only item stays on the line through its whole month; an exact day until it passes.
+  { const exact = s => String(s).slice(8, 10) !== '01', b = bk && bk.data ? bk.data.find(r => !exact(r.target_on) || String(r.target_on).slice(0, 10) >= today) : null;
+    v.bucket = b ? { on: b.target_on, title: b.title || '', exact: exact(b.target_on), days: Math.round((new Date(b.target_on) - new Date(today)) / 86400000) } : null; }
   // wealth: newest snapshot
   const ws = await q(() => supa.from('wealth_snapshots').select('on_date').eq('user_id', uid).order('on_date', { ascending: false }).limit(1));
   v.snap = ws && ws.data && ws.data.length ? ws.data[0].on_date : null;
@@ -582,7 +584,7 @@ function paintPulses(v, prefs) {
   const lastAlbum = prefs && prefs.last_album_copy; const ym = now.toISOString().slice(0, 7);
   if (prefs && prefs.last_backup) { const ad = Math.floor((Date.now() - new Date(prefs.last_backup).getTime()) / 86400000); k.push('<a href="#keep">BACKED UP ' + (ad === 0 ? 'TODAY' : ad + 'D AGO') + '</a>'); }
   if (v.bucket) { const t = new Date(String(v.bucket.on).slice(0, 10) + 'T00:00:00'), far = v.bucket.days >= 365;   // the year only when it is a year or more away
-    k.unshift('<a class="bl" href="' + ROOMS.why + '?sec=dreams"><span class="g">BUCKET LIST</span><i>\u00B7</i><b>' + (v.bucket.days === 0 ? 'TODAY' : t.getDate() + ' ' + mon[t.getMonth()] + (far ? ' ' + t.getFullYear() : '')) + '</b><i>\u00B7</i><span class="nm">' + _esc(String(v.bucket.title || '').toUpperCase()) + '</span></a>'); }
+    k.unshift('<a class="bl" href="' + ROOMS.why + '?sec=dreams"><span class="g">BUCKET LIST</span><i>\u00B7</i><b>' + (!v.bucket.exact ? mon[t.getMonth()] + ' ' + t.getFullYear() : v.bucket.days === 0 ? 'TODAY' : t.getDate() + ' ' + mon[t.getMonth()] + (far ? ' ' + t.getFullYear() : '')) + '</b><i>\u00B7</i><span class="nm">' + _esc(String(v.bucket.title || '').toUpperCase()) + '</span></a>'); }
   // RS-3: in the first week of each month, if anyone is Rising, one knock - the review that keeps the flag honest
   if (v.rising && now.getDate() <= 7) k.push('<a class="ask" href="' + ROOMS.why + '?sec=circle">\u2B06 ' + v.rising + ' RISING \u00B7 ANY MOVES?</a>');
   set('hubKnocks', k.join(''));

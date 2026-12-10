@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## BKT-3 · A Bucket List date is an exact day or a month (10 Dec 2026, why.html, index.html; pick D2)
+- Why: an item kept only a month; the page said "PLANNED FOR JAN 2027" while the Hub invented a day and said "1 JAN".
+- The rule: each Bucket List item's date (planned for / decide by / to happen by) is EXACT DATE or MONTH ONLY, chosen with two small buttons above the date box in the add form and in Edit. A new item starts on EXACT DATE; every item that existed before this build is MONTH ONLY.
+- Storage, no new column: `target_on` holds the full date; the 1st of a month means "month only". So an exact date on the 1st cannot be kept - it reads as month only. Accepted.
+- Shown the same everywhere (`dmWhen_`): exact = "14 JAN 2027" (seal: 14 JAN, the year under it on a someday item); month only = "JAN 2027" (seal: JAN '27). The Hub line follows: exact = "14 JAN" (year added when a year or more away, TODAY on the day); month only = "JAN 2027".
+- The pill (`dmUntil_`): an exact day counts in days for ten weeks; a month-only item inside its own month says THIS MONTH (before, it said WAS DUE from the 2nd). An exact "to happen by" is late the day after; a month-only one after its month.
+- The Hub keeps a month-only item on the line through its whole month, an exact day until it passes.
+- The step boxes on an item's page (making up my mind / yes I'm doing it / new date) still ask a month; if the month matches an exact day already set, the exact day is kept.
+- Unchanged: decided / lived / let-go dates stay month-only; decisions keep their plain full date. The backup's read-out (note-editor.js) prints the stored date, so a month-only item reads as the 1st there.
+- Checked by testW60 (48 checks) and testH5 (42 checks).
+
 ## BKT-2 · My Why and My Library: the word "dream" is off the screen (10 Dec 2026, why.html, favourites.html; picks T1-B, T2-B, T3-C, T4-B, T5-B)
 - The rule (from BKT-1): on screen only two words, DECISION and BUCKET LIST. This build removes "dream" from every label, button, message, stamp and backup description in My Why, and from two Lenses texts in My Library.
 - Wordings: New item · search Bucket List · New on my Bucket List · Add to Bucket List · Edit this Bucket List item · What I want to live · Remove from Bucket List · Put it back on the list · Ticked off (message on living one) · "nothing on the list yet" · "nothing ticked off yet". The add form's choice reads DECISION / BUCKET LIST, both without "A" (T4-B).
