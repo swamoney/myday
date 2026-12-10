@@ -33,6 +33,13 @@ Written August 2026.
 
 
 
+## HF-1 · The Hub's doors show small figures (10 Dec 2026, index.html only; pick M2)
+- My Why and My Library no longer carry a line of words. Each shows small figures: a number with its word under it, all on one line, phone included.
+- My Why: FOR TODAY (today's picks still open; "0 ALL DONE TODAY" when none are left; not shown on a day with no picks; still its own link to My Priority) · IN PROGRESS (not shown at zero) · PENDING · DAYS TO DREAM (the nearest dated dream; "TODAY · DREAM DAY" on the day; no figure when no dream has a date - "NO DREAM PLANNED" is gone).
+- My Library: BOOKS · PODCASTS · MOVIES · LEARNINGS. Each counts everything in that room, archived included (as BOOKS always did).
+- Removed with their code (CG-6): "LAST WROTE" under My Why (and its read of the inner-life entries), "n WISDOM PAGES" and "LAST KEPT" on My Library, "<MONTH>'S DUE" on My Wealth, the gold "FOR TODAY" pill, `_dayWord`.
+- My Wealth keeps its one line: LAST SNAPSHOT <MONTH>, or NO SNAPSHOT YET.
+
 ## T5-J1 · Landing on a Today's five line: a glow that fades, not a tab that stays (10 Dec 2026, favourites.html only; pick J1, replacing J2 the same day)
 - The page still slides to the very line (T5-J2's matching is unchanged). The line now glows gold for about two and a half seconds and then looks like any other line.
 - Deleted (CG-6): the "FROM TODAY'S FIVE" tab, the gold edge that stayed until the page was left, and their print rule.

@@ -235,10 +235,11 @@
   .srow .p { font-family:'IBM Plex Mono',monospace; font-size:0.5313rem; letter-spacing:0.1em; margin-top:6px; min-height:0; opacity:0.82; }
   .srow .p:empty { display:none; }
   .srow .p b { font-weight:700; opacity:1; }
-  /* TODAY'S TO-DO (T3): the gold pulse on the My Why door - its own link inside the door */
-  .srow .p a.gold { display:inline-block; background:#f4c430; color:#2a1d08; border-radius:6px; padding:3px 7px; text-decoration:none; opacity:1; font-weight:700; }
-  /* M3 (3 Nov 2026): My Inner Life lives inside My Why - one row, half gold, half plum, both pulses */
-  #pulseInner { margin-top:3px; }
+  /* HF-1 (10 Dec 2026, pick M2): My Why and My Library show small figures - a number with its word under it - not a line of words */
+  .srow .p.figs { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:9px; opacity:1; }
+  .srow .p.figs > * { font-size:.46rem; letter-spacing:.12em; line-height:1.5; color:inherit; text-decoration:none; opacity:.8; }
+  .srow .p.figs b { display:block; font:600 1.05rem/1 'Fraunces',Georgia,serif; letter-spacing:0; opacity:1; }
+  .srow .p.figs .sun b::before { content:'☀'; font-size:.7rem; margin-right:3px; vertical-align:2px; }   /* TODAY'S TO-DO (T3): its own link inside the door */
   .srow.keeprow .n { font-size:1rem; color:#68789a; }
   .srow:hover .n { text-decoration:underline; text-decoration-color:#cfd6e4; text-underline-offset:4px; }
   @media (max-width:560px) {
@@ -326,8 +327,8 @@
   </div>
 
   <div class="spine" id="hubSpine">
-    <a class="srow" id="cardMoney"><span class="dot" style="background:linear-gradient(90deg,#e6c34a 50%,#b565c7 50%);"></span><div class="n">My Why</div><div class="d">What it&rsquo;s all for, and what I lived</div><div class="p" id="pulseWhy" style="color:#8a6d1f;"></div><div class="p" id="pulseInner" style="color:#6D4E66;"></div></a>
-    <a class="srow" id="cardFav"><span class="dot" style="background:#4a86c8;"></span><div class="n">My Library</div><div class="d">Music, podcasts, books &amp; more</div><div class="p" id="pulseLib" style="color:#2f5187;"></div></a>
+    <a class="srow" id="cardMoney"><span class="dot" style="background:linear-gradient(90deg,#e6c34a 50%,#b565c7 50%);"></span><div class="n">My Why</div><div class="d">What it&rsquo;s all for, and what I lived</div><div class="p figs" id="pulseWhy" style="color:#8a6d1f;"></div></a>
+    <a class="srow" id="cardFav"><span class="dot" style="background:#4a86c8;"></span><div class="n">My Library</div><div class="d">Music, podcasts, books &amp; more</div><div class="p figs" id="pulseLib" style="color:#2f5187;"></div></a>
     <a class="srow" id="cardWealth"><span class="dot" style="background:#5aab6a;"></span><div class="n">My Wealth</div><div class="d">What I have put in, and how it grew</div><div class="p" id="pulseWealth" style="color:#5F7355;"></div></a>
     <a class="srow keeprow" href="#keep"><span class="dot" style="background:#8a97b3;"></span><div class="n">Keep &middot; words &amp; album</div><div class="p" id="pulseKeep" style="color:#8a97b3;"></div></a>
   </div>
@@ -505,17 +506,6 @@ function _pulseCache(read, val) {
     sessionStorage.setItem('myday_hub_pulse', JSON.stringify({ at: Date.now(), v: val }));
   } catch (e) { return null; }
 }
-function _dayWord(iso) {
-  if (!iso) return '';
-  const d = new Date(iso); if (isNaN(d)) return '';
-  const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-  const diff = Math.floor((Date.now() - d.getTime()) / 86400000);
-  if (diff <= 0) return 'TODAY';
-  if (diff === 1) return 'YESTERDAY';
-  if (diff < 7) return days[d.getDay()];
-  const mon = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-  return d.getDate() + ' ' + mon[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
-}
 function _esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 async function loadPulses(uid) {
   const today = new Date().toISOString().slice(0, 10);
@@ -538,18 +528,13 @@ async function loadPulses(uid) {
   // MW-C: dreams live in the decisions room now
   const bk = await q(() => supa.from('why_decisions').select('target_on, status, kind').eq('user_id', uid).eq('kind', 'dream').neq('status', 'trail').not('target_on', 'is', null).gte('target_on', today).order('target_on', { ascending: true }).limit(1));
   v.dream = bk && bk.data && bk.data.length ? Math.round((new Date(bk.data[0].target_on) - new Date(today)) / 86400000) : null;
-  // inner life: last wrote, last trip
-  const iw = await q(() => supa.from('iw_entries').select('updated_at').eq('user_id', uid).order('updated_at', { ascending: false }).limit(1));
-  v.lastWrote = iw && iw.data && iw.data.length ? iw.data[0].updated_at : null;
   // wealth: newest snapshot
   const ws = await q(() => supa.from('wealth_snapshots').select('on_date').eq('user_id', uid).order('on_date', { ascending: false }).limit(1));
   v.snap = ws && ws.data && ws.data.length ? ws.data[0].on_date : null;
-  // library: books, wisdom, newest
+  // library (HF-1): how many books, podcast episodes, movies & shows, learnings
   const bc = await q(() => supa.from('bookmarks').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('section', 'books'));
-  const wc = await q(() => supa.from('bookmarks').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('section', 'wisdom'));
-  const bl = await q(() => supa.from('bookmarks').select('created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1));
-  v.books = bc ? bc.count : null; v.wisdom = wc ? wc.count : null;
-  v.lastKept = bl && bl.data && bl.data.length ? bl.data[0].created_at : null;
+  const cnt = async sec => { const c = await q(() => supa.from('bookmarks').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('section', sec)); return c ? c.count : null; };
+  v.books = bc ? bc.count : null; v.pods = await cnt('podcasts'); v.movies = await cnt('movies'); v.learns = await cnt('learning');
   // RS-3 (26 Oct 2026): people marked Rising in My Circle - the monthly knock asks whether any have moved
   const rs = await q(() => supa.from('why_circle').select('id', { count: 'exact', head: true }).eq('user_id', uid).not('rising_since', 'is', null));
   v.rising = rs ? rs.count : null;
@@ -570,28 +555,25 @@ function paintPulses(v, prefs) {
   }
   const ask = el('dayAsk'); if (ask) ask.textContent = v.dayWritten ? '' : 'ENTRY NOT YET WRITTEN';
   // why
+  const fig = (n, one, many, cls) => '<span' + (cls ? ' class="' + cls + '"' : '') + '><b>' + n + '</b>' + (n === 1 ? one : many) + '</span>';   // HF-1: a number with its word under it
   let w = [];
-  if (v.todayPicks) w.push('<a class="gold" href="' + ROOMS.why + '?sec=priority">\u2600 <b>' + v.todayLeft + '</b> FOR TODAY' + (v.todayLeft === 0 ? ' \u00B7 ALL DONE' : '') + '</a>');
-  if (v.living) w.push('<b>' + v.living + '</b> IN PROGRESS');
-  if (v.pending != null) w.push('<b>' + v.pending + '</b> DECISION' + (v.pending === 1 ? '' : 'S') + ' PENDING');
-  if (v.dream != null) w.push('<b>1</b> DREAM AHEAD \u00B7 ' + (v.dream === 0 ? 'TODAY' : v.dream === 1 ? 'TOMORROW' : v.dream + ' DAYS'));
-  else if (v.pending != null) w.push('NO DREAM PLANNED');
-  set('pulseWhy', w.join(' \u00B7 '));
-  // inner life
-  let n = [];
-  if (v.lastWrote) n.push('LAST WROTE <b>' + _dayWord(v.lastWrote) + '</b>');   // one fact only - the phone's width
-  set('pulseInner', n.join(' \u00B7 '));
+  if (v.todayPicks) w.push('<a class="sun" href="' + ROOMS.why + '?sec=priority"><b>' + v.todayLeft + '</b>' + (v.todayLeft === 0 ? 'ALL DONE TODAY' : 'FOR TODAY') + '</a>');
+  if (v.living) w.push(fig(v.living, 'IN PROGRESS', 'IN PROGRESS'));
+  if (v.pending != null) w.push(fig(v.pending, 'PENDING', 'PENDING'));
+  if (v.dream != null) w.push(v.dream === 0 ? '<span><b>TODAY</b>DREAM DAY</span>' : fig(v.dream, 'DAY TO DREAM', 'DAYS TO DREAM'));   // no dated dream: no figure
+  set('pulseWhy', w.join(''));
   // wealth
   let s = [];
-  if (v.snap) { const t = new Date(v.snap); if (!isNaN(t)) { s.push('LAST SNAPSHOT <b>' + mon[t.getMonth()] + (t.getFullYear() !== now.getFullYear() ? ' ' + t.getFullYear() : '') + '</b>'); if (t.getFullYear() !== now.getFullYear() || t.getMonth() !== now.getMonth()) s.push(['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][now.getMonth()] + '\u2019S <b>DUE</b>'); } }
+  if (v.snap) { const t = new Date(v.snap); if (!isNaN(t)) { s.push('LAST SNAPSHOT <b>' + mon[t.getMonth()] + (t.getFullYear() !== now.getFullYear() ? ' ' + t.getFullYear() : '') + '</b>') } }   // HF-1: the "<MONTH>'S DUE" nudge is gone
   else if (v.snap === null) s.push('NO SNAPSHOT YET');
   set('pulseWealth', s.join(' \u00B7 '));
   // library
   let l = [];
-  if (v.books != null) l.push('<b>' + v.books + '</b> BOOK' + (v.books === 1 ? '' : 'S'));
-  if (v.wisdom != null) l.push('<b>' + v.wisdom + '</b> WISDOM PAGE' + (v.wisdom === 1 ? '' : 'S'));
-  if (v.lastKept) l.push('LAST KEPT <b>' + _dayWord(v.lastKept) + '</b>');
-  set('pulseLib', l.join(' \u00B7 '));
+  if (v.books != null) l.push(fig(v.books, 'BOOK', 'BOOKS'));
+  if (v.pods != null) l.push(fig(v.pods, 'PODCAST', 'PODCASTS'));
+  if (v.movies != null) l.push(fig(v.movies, 'MOVIE', 'MOVIES'));
+  if (v.learns != null) l.push(fig(v.learns, 'LEARNING', 'LEARNINGS'));
+  set('pulseLib', l.join(''));
   // knocks + keep
   const k = [];
   const lastAlbum = prefs && prefs.last_album_copy; const ym = now.toISOString().slice(0, 7);
