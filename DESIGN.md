@@ -33,6 +33,26 @@ Written August 2026.
 
 
 
+## BKT-8 · Two dates, each with one meaning: WHEN IT HAPPENS and DECIDE BY (10 Dec 2026, why.html, note-editor.js, sql; pick M2). PERMANENT RULE
+- The fault (audit finding A1): an item had one date and every stage read it differently. A Bucket List item's planned date became "DECIDE BY" with one tap on Save, because the step box opened pre-filled; a decision's "to happen by" became "decide by" on going back.
+- The rule: a date never changes meaning. `target_on` = WHEN IT HAPPENS (Bucket List: planned for / to happen by; a decided decision: to happen by). `decide_on` (new column) = DECIDE BY (a decision being thought through; a Bucket List item in Making up my mind).
+- Each stage shows its own date (`dcDue_`); the other is kept underneath, never dropped, never re-read. So: the Making-up-my-mind box opens empty or on the earlier deadline, never on the plan; the Yes box opens on the plan, never on the deadline; going back brings the old deadline back.
+- Edit: a Bucket List item in Making up my mind shows both boxes (Decide by, Planned for). A decision's one date box edits "Decide by" while thinking and "To happen by" once decided. New decision: its date is a decide-by. New Bucket List item: its date is when it happens. Imported decisions: an open one gets a decide-by, a past one keeps its target.
+- The Hub is unchanged: its line reads only On the way items, whose date was always "when it happens".
+- Database: `sql/why_decide_on.sql`, run once BEFORE these files go up. It adds the column and moves the date of every still-open item (which meant "decide by") into it; safe to run twice. Tried on a real Postgres with every kind of row. `sql/myday_setup.sql` carries the column for a new project. After restoring a backup older than 10 Dec 2026, run the one statement at the foot of that file.
+- If the files go up before the SQL: nothing breaks on reading; a save that needs the new column says "The database needs its one-line update first".
+- Checked by testW65 (50 checks, computer and phone) and testW61 (64).
+
+## AUD-BD1 · Audit of the Bucket List and Decisions: fixes and tidy-ups (10 Dec 2026, why.html, index.html, restore.html, note-editor.js)
+- Method: every stage change of one item of each kind walked on a stand-in database (20 steps), plus a read of the code. Clean: the two rooms never mix; a row with no kind label is a decision; delete goes through the Bin; no duplicate function names.
+- India time: the Hub's Bucket List line took "today" from world time, so between midnight and 5:30 am TODAY / WAS DUE ran a day behind. It now uses the day in India. Same for two month checks in My Why (month-only "late", the default month of "It happened").
+- The Bin shows the label saved on the day of deletion; an item binned before BKT-2 carried the old word. It is now read in today's words. Lesson: the guard (BKT-4) reads code, not saved data - a label that is SAVED must be translated where it is shown.
+- Stars belong to something lived / happened. Undo lived, Let it go, Bring it back (Bucket List) and Undo, Walk away, Bring it back (Decision) now clear the stars; before, only the line about why was cleared.
+- Removed (CG-6): the old one-row journey strip (about 25 lines that could never run), its tap handler, its helper `dcDreamStateSet_`, and 16 style rules for `.dc-jseg`.
+- Noted, not changed: "not decided yet" is saved as `open` (a new item) or `desk` (one sent back). Nothing reads the difference; both mean the same. Do not build anything that depends on which one it is.
+- The restore page's label for the table now reads "My Why - decisions and Bucket List". The backup read-out prints a still-open item's decide-by date. CG-14: `note-editor.js` is 20261210b on My Why, My Library and the Hub.
+- Not covered: a dead-style sweep of all of My Why (never done; a separate job); photos, the thinking board and the spreadsheet import were not exercised. Also seen, outside this area and left alone: Today's five takes its day from world time, so it changes at 5:30 am, not midnight.
+
 ## T5-EQ1 · Today's five: every podcast and every movie gets an equal chance (10 Dec 2026, recall.js; labels in index.html, favourites.html; pick P1)
 - Before: for the podcast card and the movie card every saved LINE had an equal chance, so the podcast or movie with the most lines supplied the card nearly every day.
 - Now, as books already do (T5-RH1): a podcast (or movie) is picked first, each with an equal chance; then one line from inside it. The "not shown recently" memory still applies first.

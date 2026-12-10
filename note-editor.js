@@ -829,6 +829,8 @@
         if (x.decided_on && x.made !== 'cancelled') b.push(verdict(x).toLowerCase());
         // BKT-5: a Bucket List date kept as the 1st of a month means "month only" (DESIGN BKT-3), so it reads as the month, not as the 1st
         if (x.target_on) b.push((x.status === 'trail' ? 'planned for ' : 'by ') + (x.kind === 'dream' && String(x.target_on).slice(8, 10) === '01' ? mon(String(x.target_on).slice(0, 7)) : day(x.target_on)));
+        // BKT-8: the separate "decide by" date, shown only while the choice is still open
+        if (x.decide_on && x.status !== 'trail' && x.status !== 'wip') b.push('decide by ' + (x.kind === 'dream' && String(x.decide_on).slice(8, 10) === '01' ? mon(String(x.decide_on).slice(0, 7)) : day(x.decide_on)));
         if (x.decided_on) b.push('decided ' + day(x.decided_on));
         if (x.happened_on) b.push((x.made === 'cancelled' ? 'closed ' : 'happened ') + day(x.happened_on));
         if (Number(x.satisfaction)) b.push(x.satisfaction + ' of 5 stars');

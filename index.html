@@ -280,7 +280,7 @@
 <body>
 
 <script src="config.js?v=20261208a"></script>
-<script src="note-editor.js?v=20261210a"></script>
+<script src="note-editor.js?v=20261210b"></script>
 <script src="attachments.js?v=20261207a"></script>
 <script src="recall.js?v=20261210d"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -535,8 +535,10 @@ async function loadPulses(uid) {
   // BKT-3: a Bucket List date is an exact day or just a month (stored as the 1st).
   // BKT-7 (pick D1): the earliest date wins, so an item whose date has passed shows first, as WAS DUE, until it is ticked off, re-dated or let go.
   // Late = an exact day before today, or a month-only item once its month is over - the same test My Why uses.
-  { const b = bk && bk.data ? bk.data[0] : null, on = b ? String(b.target_on).slice(0, 10) : '', exact = on.slice(8, 10) !== '01';
-    v.bucket = b ? { on: on, title: b.title || '', exact: exact, late: exact ? on < today : on.slice(0, 7) < today.slice(0, 7), days: Math.round((new Date(on) - new Date(today)) / 86400000) } : null; }
+  // AUD-BD1 (10 Dec 2026): "today" here is the day in India, not world time - else between midnight and 5:30 am TODAY / WAS DUE ran a day behind
+  { let tin = today; try { tin = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { /* keep world time */ }
+    const b = bk && bk.data ? bk.data[0] : null, on = b ? String(b.target_on).slice(0, 10) : '', exact = on.slice(8, 10) !== '01';
+    v.bucket = b ? { on: on, title: b.title || '', exact: exact, late: exact ? on < tin : on.slice(0, 7) < tin.slice(0, 7), days: Math.round((new Date(on) - new Date(tin)) / 86400000) } : null; }
   // wealth: newest snapshot
   const ws = await q(() => supa.from('wealth_snapshots').select('on_date').eq('user_id', uid).order('on_date', { ascending: false }).limit(1));
   v.snap = ws && ws.data && ws.data.length ? ws.data[0].on_date : null;
