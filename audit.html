@@ -145,13 +145,14 @@ el('probeBtn').addEventListener('click', async () => {
     } catch (e) { verdict = 'PROTECTED'; cls = 'ok'; detail = 'request blocked (' + (e.message || 'network') + ')'; }
     out.push({ t, verdict, cls, detail });
   }
+  const notYet = out.filter(r => r.verdict === 'NOT CREATED YET').length;
   el('probeOut').innerHTML =
     '<table><tr><th>table</th><th>verdict</th><th>detail</th></tr>'
     + out.map(r => '<tr><td class="t">' + r.t + '</td><td class="' + r.cls + '">' + r.verdict
       + '</td><td>' + r.detail + '</td></tr>').join('') + '</table>'
     + (exposed
       ? '<div class="banner fail">EXPOSED \u2014 ' + exposed + ' table(s) answered a stranger. Turn RLS on for them in Supabase (Table editor \u2192 the table \u2192 RLS) before anything else.</div>'
-      : '<div class="banner pass">PROTECTED \u2014 all 19 tables refused the stranger. The public key is safe to be public.</div>')
+      : '<div class="banner pass">PROTECTED \u2014 ' + (notYet ? 'all ' + (TABLES.length - notYet) + ' existing tables refused the stranger (' + notYet + ' not created yet).' : 'all ' + TABLES.length + ' tables refused the stranger.') + ' The public key is safe to be public.</div>')
     + '<div class="fine">A table with zero rows proves little either way \u2014 for the strongest proof, run the census (Step 1) first, then probe again: protected tables will read \u201CN rows exist, stranger sees none\u201D.</div>';
   el('probeStatus').textContent = 'Probe complete.';
   el('probeBtn').disabled = false;
@@ -169,7 +170,15 @@ el('censusBtn').addEventListener('click', async () => {
       el('censusStatus').textContent = 'Counting ' + t + '\u2026';
       const q = await supa.from(t).select('*', { count: 'exact', head: true }).eq('user_id', userId);
       if (q.error && isOptional(t) && tableMissing_(q.error)) { census[t] = { count: 0, newest: null, notCreated: true }; continue; }   // ND-185
-      if (q.error) { census[t] = { count: null, err: q.error.message }; continue; }
+      if (q.error) { census[t] = { count: null, err: q.error.message || 'the count failed with no message' }; continue; }
+      // ND-185: a count-only request carries no reply text, so a table that does not exist comes back
+      // as "no error, no count". Ask once more with an ordinary read, which does say why.
+      if (typeof q.count !== 'number') {
+        const g = await supa.from(t).select('user_id').eq('user_id', userId).limit(1);
+        if (g.error && isOptional(t) && tableMissing_(g.error)) { census[t] = { count: 0, newest: null, notCreated: true }; continue; }
+        census[t] = { count: null, err: g.error ? (tableMissing_(g.error) ? 'THIS TABLE IS MISSING FROM THE DATABASE' : (g.error.message || 'read failed')) : 'the database did not return a count' };
+        continue;
+      }
       const entry = { count: q.count, newest: null };
       const col = sortCol(t);
       if (col) {
