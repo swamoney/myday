@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Day</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22115%22 fill=%22%23f2ecdf%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22160%22 stroke=%22%23d0453a%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22192%22 stroke=%22%23e8853a%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22224%22 stroke=%22%23f4c430%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22256%22 stroke=%22%236ba368%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22288%22 stroke=%22%233a9bc0%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22320%22 stroke=%22%233a6ea5%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22352%22 stroke=%22%235f4b8b%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M252 160 L326 330 L180 330 Z%22 fill=%22%23f2ecdf%22 fill-opacity=%220.001%22 stroke=%22%2316264d%22 stroke-width=%2220%22 stroke-linejoin=%22round%22/%3E%3Cline x1=%2270%22 y1=%22222%22 x2=%22221.8%22 y2=%22231.4%22 stroke=%22%2316264d%22 stroke-width=%2218%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#16224a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* New My Day (ND). Stage 2B, slice 1: the frame and Money. Rules: docs/new-my-day/MyDay2-3-spec.md */
+  /* Text scales with the reader's own setting (DESIGN.md 4.1): font sizes in rem, everything physical in px. */
+  html { font-size:100%; }
+  :focus-visible { outline:2px solid #c9a24a; outline-offset:2px; border-radius:4px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important;
+      transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+  }
+  :root {
+    --serif:'Fraunces',Georgia,serif;
+    --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --ink:#1a2238; --ink2:#1d2540; --mut:#55607a; --faint:#7a849b; --line:#e3e7ee;
+    --navy:#22315e; --navy2:#16224a; --gold:#ebd590; --gold2:#c9a24a;
+    --gc:#2f5a94; --gt:#d6e4f7;            /* the open group's colour and tint, set per group */
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:var(--sans); color:var(--ink); background:#d9e0ec; font-size:1rem; line-height:1.4;
+         -webkit-text-size-adjust:100%; }
+  button { font-family:inherit; color:inherit; background:none; border:none; cursor:pointer; text-align:inherit; }
+  input { font-family:inherit; color:var(--ink); }
+  .hidden { display:none !important; }
+  svg.i { width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+  /* ---- the phone column (ND-20) ---- */
+  #app { max-width:460px; margin:0 auto; min-height:100vh; background:linear-gradient(#fbfcfe 0,#e9eef6 55%);
+         box-shadow:0 0 30px rgba(20,30,60,.25); }
+
+  /* ---- the frozen navy band (ND-21, ND-22) ---- */
+  .band { position:sticky; top:0; z-index:40; }
+  .top { position:relative; display:flex; align-items:center; justify-content:space-between; height:58px;
+         padding:16px 14px 6px; background:linear-gradient(135deg,#22315e,#16224a); color:#fff; }
+  .hub { display:inline-flex; align-items:center; font-size:.75rem; color:#fff; text-decoration:none; padding:5px 12px; min-height:40px;
+         border:1px solid rgba(255,255,255,.28); border-radius:999px; background:rgba(255,255,255,.1); }
+  .ttl { position:absolute; left:50%; top:13px; transform:translateX(-50%); text-align:center; white-space:nowrap;
+         background:none; border:none; color:#fff; min-height:40px; padding:0 6px; }
+  .ttl b { display:block; font-family:var(--serif); font-size:1.6rem; font-weight:600; letter-spacing:-.02em; line-height:1.25; }
+  .ttl.dt small { display:block; font-family:var(--mono); font-size:.75rem; font-weight:600; color:var(--gold); line-height:1.1; }
+  .ttl.dt b { font-family:var(--sans); font-size:1rem; font-weight:500; letter-spacing:0; }
+  .tsub { display:flex; height:40px; padding:0 12px; background:#16224a; }
+  .tsub button { flex:1; display:flex; align-items:center; justify-content:center; gap:7px; min-height:40px;
+                 padding:6px 2px 8px; font-size:.875rem; color:#a9b5d5; border-bottom:3px solid transparent; }
+  .tsub button.on { color:var(--gold); border-bottom-color:var(--gold); }
+  .tsub u { position:relative; display:flex; text-decoration:none; font-size:1rem; }
+  .tsub u i { position:absolute; top:-4px; right:-5px; width:8px; height:8px; border-radius:50%;
+              box-shadow:0 0 0 2px #16224a; display:none; }
+  .tsub u i.gold { display:block; background:var(--gold); }
+  .tsub u i.green { display:block; background:#57b98a; }
+
+  .ph { padding:10px 12px 90px; }
+
+  /* ---- date card (ND-31, ND-32) ---- */
+  .date { display:flex; align-items:center; justify-content:space-between; padding:10px 8px; background:#fff;
+          border:1px solid var(--line); border-radius:16px; text-align:center; }
+  .date .nav { width:40px; height:40px; border-radius:10px; background:#f2f4f8; color:#44506c; font-size:1.1rem;
+               display:flex; align-items:center; justify-content:center; }
+  .date .nav:disabled { opacity:.35; cursor:default; }
+  .date b { display:block; font-family:var(--serif); font-size:1.1rem; font-weight:700; color:#2a2519; }
+  .date small { display:block; font-family:var(--mono); font-size:.75rem; font-weight:600; color:var(--mut); }
+  .date.past { background:#fdf3dc; border-color:#ecd49a; }
+  .date.past small { color:#8a5a12; }
+  .back { display:inline-flex; align-items:center; min-height:40px; margin-top:6px; padding:0 14px; white-space:nowrap;
+          font-size:.8125rem; font-weight:600; color:#6b4a10; background:#fff; border:1px solid #ecd49a; border-radius:999px; }
+
+  /* ---- cards and their headings (ND-33) ---- */
+  .card { position:relative; margin-top:12px; padding:12px 14px 14px; background:#f8f9fc; border:1px solid #dfe4ee;
+          border-radius:18px; overflow:hidden; }
+  .oph { position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; width:calc(100% + 28px);
+         margin:-12px -14px 12px; padding:14px 44px 11px; text-align:center; min-height:50px; }
+  .card.shut .oph { margin-bottom:-14px; border-bottom:none !important; }
+  .oph b { display:flex; align-items:center; justify-content:center; gap:8px; font-family:var(--serif);
+           font-size:1.375rem; font-weight:700; color:#1c2333; }
+  .oph b svg { font-size:1.2rem; }
+  .oph small { font-size:.8125rem; font-weight:500; color:#5a5360; }
+  .oph .tick { position:absolute; left:14px; top:15px; width:22px; height:22px; border-radius:50%;
+               border:2px solid #c3c9d6; display:grid; place-items:center; color:transparent; font-size:.75rem; }
+  .oph .tick.done { border-color:#2e7a4e; background:#2e7a4e; color:#fff; }
+  .oph .tick.dot { width:12px; height:12px; left:20px; top:22px; border:none; background:#c9cfdc; }
+  .oph .fold { position:absolute; right:14px; top:14px; color:#8a94a8; font-size:1.1rem; display:flex; }
+  #mcard .oph { background:#f7ece9; border-bottom:1px solid #ecd9d3; }
+  #mcard .oph b svg { color:#9a4a40; }
+  #hcard { border-color:#eadfc9; }
+  #hcard .oph { background:#f8f2e6; border-bottom:1px solid #eadfc9; }
+  #hcard .oph b svg { color:#8a6a1e; }
+  #ncard { border-color:#dcd7ee; }
+  #ncard .oph { background:#f1eff9; border-bottom:1px solid #dcd7ee; }
+  #ncard .oph b svg { color:#5b4a96; }
+  #hcard .oph small, #ncard .oph small { color:#5d6880; }
+
+  /* ---- Money: the group rows (ND-41) ---- */
+  .rows { position:relative; }
+  .rows::before { content:''; position:absolute; left:15px; top:25px; bottom:25px; width:2px; background:#dfe5ef; z-index:0; }
+  .mvr { position:relative; z-index:1; display:flex; align-items:center; gap:12px; width:100%; min-height:50px; padding:8px 0; }
+  .mvi { width:32px; height:32px; border-radius:50%; background:#fff; border:1px solid var(--c); color:var(--c);
+         display:flex; align-items:center; justify-content:center; font-size:1rem; flex:none; }
+  .mvr.on .mvi { box-shadow:0 0 0 4px var(--gold); }
+  .mvr.has .mvi { background:var(--c); color:#fff; }
+  .mvn { flex:1; min-width:0; }
+  .mvn b { display:block; font-size:1rem; font-weight:600; color:var(--ink2); }
+  .mvn small { display:block; font-size:.8125rem; color:var(--faint); }
+  .mvr.has .mvn small { color:var(--c); }
+  .mvc { color:#9aa3b8; font-size:1rem; padding:0 6px; display:flex; }
+
+  .gp { position:relative; z-index:1; margin-left:44px; }
+  .t { position:relative; display:flex; flex-wrap:wrap; gap:6px; padding:10px; border-radius:12px; background:var(--gt); overflow:hidden; }
+  .t button { position:relative; z-index:1; min-height:40px; padding:9px 13px; font-size:.8125rem; font-weight:600; color:var(--ink);
+              background:#fff; border:1px solid transparent; border-radius:999px; box-shadow:0 1px 2px rgba(20,30,60,.06); }
+  .t button.on { background:var(--gc); color:#fff; }
+  .t button.chg { background:#fffefb; color:var(--gc); border-color:rgba(47,90,148,.45); border-color:color-mix(in srgb, var(--gc) 45%, transparent); box-shadow:none; }
+  .t .rule { position:relative; z-index:1; flex-basis:100%; margin-top:2px; padding-right:62px; font-size:.75rem; color:var(--gc); }
+  .t .tip { margin-top:5px; padding-top:5px; border-top:1px dashed rgba(0,0,0,.14); color:#3b4458; }
+  .t svg.wm { position:absolute; right:10px; bottom:8px; width:64px; height:64px; color:var(--gc); opacity:.09; stroke-width:1.6; z-index:0; }
+
+  .amt { display:flex; gap:8px; margin-top:12px; }
+  .amt input { flex:1; min-width:0; min-height:50px; padding:13px 12px; font-family:var(--mono); font-size:1.05rem; font-weight:600;
+               background:#fff; border:1px solid var(--line); border-radius:12px; }
+  .amt input:focus { outline:none; border:2px solid #1c2333; padding:12px 11px; }
+  .amt button { min-height:50px; padding:0 20px; font-size:.9rem; font-weight:600; color:#fff; background:var(--navy); border-radius:12px; }
+  .amt button:disabled { opacity:.5; }
+  .lk { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .lk > span { font-size:.8125rem; font-weight:500; color:var(--mut); }
+  .chip { min-height:40px; padding:6px 14px; font-size:.8125rem; font-weight:600; color:#33405c; background:#fff;
+          border:1px solid #d5dbe7; border-radius:999px; }
+  .chip.on { background:var(--gc); border-color:var(--gc); color:#fff; }
+  .chip.dash { border-style:dashed; color:var(--mut); }
+  .nt { display:block; width:100%; min-height:40px; margin-top:8px; padding:10px; font-size:.875rem; background:#fff;
+        border:1px dashed var(--line); border-radius:10px; }
+  .nt:focus, .inl:focus { outline:none; border:1px solid #1c2333; }
+  .inl { flex:1; min-width:120px; min-height:40px; padding:8px 10px; font-size:.875rem; background:#fff; border:1px solid var(--line); border-radius:10px; }
+  .hint { min-height:17px; margin-top:6px; font-size:.75rem; color:var(--faint); }
+  .hint.bad { color:#a3261e; font-weight:600; }
+
+  /* ---- a saved line ---- */
+  .ln { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 0; border-top:1px solid #f2f4f8; }
+  .ln .l { min-width:0; flex:1; }
+  .ln .l1 { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:.875rem; }
+  .ln .l1 i { width:8px; height:8px; border-radius:50%; background:var(--c); flex:none; }
+  .ln .pb { padding:2px 8px; font-size:.75rem; font-weight:600; color:#44506c; background:#eef1f6; border-radius:4px; }
+  .ln .bk { padding:2px 6px; font-size:.75rem; font-weight:700; color:#fff; background:#44506c; border-radius:4px; }
+  .ln .l2 { margin:2px 0 0 14px; font-size:.75rem; color:var(--mut); overflow-wrap:anywhere; }
+  .ln .am { min-height:40px; padding:0 2px; font-family:var(--mono); font-size:.95rem; font-weight:600; color:var(--ink);
+            white-space:nowrap; text-decoration:underline dotted #aab2c5; text-underline-offset:4px; }
+  .ln .x { width:40px; height:40px; display:grid; place-items:center; color:#b9c1d2; font-size:.875rem; flex:none; margin-right:-10px; }
+
+  .nomoney { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin-top:12px; padding:10px 16px;
+             background:#fbfcfe; border:1px solid #dfe4ee; border-radius:14px; font-size:.9rem; font-weight:600; color:var(--ink2); }
+  .nomoney i { width:24px; height:24px; border:2px solid #8a94a8; border-radius:7px; display:grid; place-items:center;
+               font-style:normal; color:transparent; flex:none; }
+  .nomoney.on { background:#e9f3f1; border-color:#9cc7bd; color:#1f5a4e; }
+  .nomoney.on i { background:#2f7a6a; border-color:#2f7a6a; color:#fff; }
+
+  .dayl { margin-top:12px; padding-top:8px; border-top:1px solid #e6eaf2; }
+  .dayl h6 { font-family:var(--mono); font-size:.75rem; font-weight:500; color:#6f7890; margin-bottom:2px; }
+  .dayl .r { display:flex; align-items:center; gap:8px; min-height:36px; font-size:.8125rem; color:#5d6880; }
+  .dayl .r i { width:6px; height:6px; border-radius:50%; background:var(--c); flex:none; }
+  .dayl .r em { font-style:normal; font-size:.75rem; color:#8a94a8; }
+  .dayl .r span { margin-left:auto; font-family:var(--mono); color:#44506c; white-space:nowrap; }
+  .tot { display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:8px; padding-top:10px; border-top:1px solid var(--line); }
+  .tot div { font-size:.75rem; color:var(--mut); }
+  .tot b { display:block; font-family:var(--mono); font-size:1rem; font-weight:600; color:var(--ink); }
+
+
+  /* ---- slice 2: due today, the waiting list, edit types ---- */
+  .oph .tick.part { border-color:var(--gold2); background:#e9d49a; color:#fff; box-shadow:inset 0 0 0 3px #fff; }
+  .oph .wbadge { position:absolute; right:44px; top:9px; min-width:30px; height:30px; padding:0 8px; border-radius:999px;
+                 background:#a8501f; color:#fff; font-size:.8125rem; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .oph .wbadge::after { content:''; position:absolute; inset:-5px; }
+  .mvw { position:relative; }
+  .mve { position:absolute; z-index:2; right:30px; top:5px; min-height:40px; padding:0 4px; display:flex; align-items:center; gap:4px;
+         font-size:.75rem; font-weight:500; color:#6f7890; }
+  .mvr.due .mvn b { color:#2f5a94; }
+  .duep { position:relative; z-index:1; margin:0 0 6px 44px; padding:10px 12px 4px; border-radius:12px; background:#d6e4f7; }
+  .duep h5, .wl h5 { font-size:.8125rem; font-weight:600; color:#2f5a94; margin-bottom:2px; }
+  .dr { display:flex; align-items:center; gap:8px; padding:9px 0; border-top:1px solid rgba(47,90,148,.18); }
+  .dr:first-of-type { border-top:none; }
+  .dr .d { flex:1; min-width:0; }
+  .dr .d b { display:block; font-size:.9rem; font-weight:600; color:var(--ink2); overflow-wrap:anywhere; }
+  .dr .d small { display:block; font-size:.75rem; color:var(--mut); }
+  .dr .d small em { font-style:normal; font-weight:600; color:#a8501f; }
+  .dr .lnk { display:inline-flex; align-items:center; min-height:40px; min-width:40px; font-size:.75rem; color:#5d6880; text-decoration:underline; text-underline-offset:3px; }
+  .dr input { width:92px; min-height:40px; padding:8px 10px; text-align:right; font-family:var(--mono); font-size:.875rem; font-weight:600;
+              background:#fff; border:1px solid #cfd8e8; border-radius:10px; }
+  .dr input:focus { outline:none; border-color:#1c2333; }
+  .dr .ok { width:40px; height:40px; border-radius:50%; background:#fff; border:1px solid #2f5a94; color:#2f5a94; display:grid; place-items:center; flex:none; font-size:1rem; }
+  .dr .ok:disabled { opacity:.45; }
+  .dr .all { min-height:40px; padding:0 12px; border-radius:999px; background:#fff; border:1px solid #2f5a94; color:#2f5a94; font-size:.75rem; font-weight:700; white-space:nowrap; }
+  .derr { font-size:.75rem; font-weight:600; color:#a3261e; padding:0 0 6px; }
+  .wl { margin-top:10px; padding:10px 12px 4px; border-radius:12px; border-left:4px solid #2f5a94; background:#eaf0fa; }
+  .wl.miss { border-left-color:#a8501f; background:#fbefe8; }
+  .wl.miss h5 { color:#a8501f; }
+  .wl .dr { border-top-color:rgba(0,0,0,.08); }
+  .rlink { margin-top:6px; font-size:.75rem; color:var(--mut); }
+  .rlink button { min-height:40px; padding:0 4px; color:var(--gc); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  .et { position:relative; z-index:1; margin-left:44px; }
+  .et .eh { display:flex; align-items:center; justify-content:space-between; padding:2px 0 8px; border-bottom:1px solid #e3e7ee; }
+  .et .eh b { font-size:.9rem; font-weight:600; color:#44506c; }
+  .et .eh button { min-height:40px; padding:0 18px; border-radius:999px; background:var(--navy); color:#fff; font-size:.8125rem; font-weight:600; }
+  .et > p { margin:8px 0; font-size:.75rem; color:var(--faint); }
+  .et .box { padding:10px; border-radius:12px; background:var(--gt); }
+  .et h6 { display:flex; align-items:center; gap:4px; margin:4px 2px 6px; font-size:.75rem; font-weight:600; color:var(--gc); }
+  .et .cs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .et .cs button { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:8px 12px; font-size:.8125rem; font-weight:600; color:var(--ink);
+                   background:#fff; border-radius:999px; box-shadow:0 1px 2px rgba(20,30,60,.06); }
+  .et .cs button svg { color:var(--gc); opacity:.7; font-size:.8rem; }
+  .et .cs button.hid { text-decoration:line-through; color:#8a94a8; background:rgba(255,255,255,.6); box-shadow:none; }
+  .et .cs button.fixed svg.pen { display:none; }
+  .t button.new, .et .cs button.new { background:transparent; border:1px dashed var(--gc); color:var(--gc); box-shadow:none; }
+  .t button.pre { background:var(--gc); color:#fff; }
+  .nw { position:relative; z-index:1; flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:4px; padding-top:8px; border-top:1px dashed rgba(0,0,0,.14); }
+  .nw .inl { flex:1 1 140px; }
+  .nw span { flex-basis:100%; font-size:.75rem; color:#3b4458; }
+  .nw .chip.on { background:var(--gc); border-color:var(--gc); }
+  .rc { opacity:.5; font-size:.75rem; margin-left:2px; }
+  .sheet.ed { background:var(--gt, #fff); }
+  .sheet .ri { margin-top:10px; }
+  .sheet .rr { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:6px; }
+  .sheet select, .sheet .num { min-height:40px; padding:6px 8px; font-size:.8125rem; font-family:inherit; color:var(--ink); background:#fff; border:1px solid #d5dbe7; border-radius:10px; }
+  .sheet .num { width:52px; text-align:center; font-weight:600; }
+  .sheet .sq { width:40px; height:40px; border:1px solid #d5dbe7; border-radius:10px; background:#fff; display:grid; place-items:center; font-size:.8rem; color:#44506c; }
+  .sheet .q { display:inline-flex; align-items:center; min-height:40px; min-width:40px; padding:0 2px; font-size:.8125rem; color:var(--gc); text-decoration:underline; text-underline-offset:3px; }
+  .sheet .q:disabled { color:#b3bac9; text-decoration:none; }
+  .sheet .foot { display:flex; align-items:center; gap:14px; margin-top:12px; padding-top:8px; border-top:1px solid rgba(0,0,0,.08); }
+  .sheet .foot .q.rm { margin-left:auto; color:#5d6880; }
+  .sheet .bud { margin-top:10px; font-size:.8125rem; color:var(--gc); font-weight:600; display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+  .sheet .warn { margin-top:6px; padding:8px 10px; border-radius:10px; background:#fff; border:1px solid #e6c9a8; font-size:.8125rem; color:#6b4a10; }
+  .sheet .warn button { min-height:40px; padding:0 10px; font-weight:700; color:#8a3a12; }
+  .sheet .done { display:flex; justify-content:flex-end; margin-top:12px; padding-top:10px; border-top:1px solid rgba(0,0,0,.1); }
+  .sheet .done button { text-align:center; min-height:42px; padding:0 22px; border-radius:999px; background:#fff; border:1px solid #c5cddc; font-size:.875rem; font-weight:600; }
+
+  /* ---- slice 3: Hours ---- */
+  .hseg { display:flex; gap:6px; margin:2px 0 8px; }
+  .hseg i { flex:1; height:5px; border-radius:3px; background:#e3e7ee; }
+  .hseg i.cu { background:#f0deaa; }
+  .hseg i.on { background:#e2b84f; }
+  .hall { display:flex; align-items:center; gap:8px; min-height:40px; margin:0 0 6px 36px; font-size:.8125rem; color:#5d6880; }
+  .hall u { text-underline-offset:3px; }
+  .hic { width:28px; height:28px; border-radius:50%; background:#fff; border:1px solid var(--c); color:var(--c); display:flex; align-items:center; justify-content:center; font-size:.9rem; flex:none; position:relative; z-index:1; }
+  .hb b { font-size:.9375rem; font-weight:700; color:var(--ink2); }
+  .hb b em { font-style:normal; font-size:.75rem; font-weight:500; color:var(--mut); }
+  .hb small { margin-left:8px; font-size:.75rem; color:var(--c); }
+  .hopen { margin:0 0 8px; padding:12px 14px; background:#fff; border:1px solid #e3e7ee; border-radius:14px; box-shadow:0 1px 3px rgba(20,30,60,.05); }
+  .hopen .hh { display:flex; align-items:center; gap:10px; }
+  .hopen .hic { box-shadow:0 0 0 3px #ebd590; }
+  .hopen .hb b { position:relative; }
+  .hopen .hb b::after, .hrow .hb b::after { content:''; position:absolute; left:0; bottom:-4px; width:22px; height:3px; border-radius:2px; background:#e2b84f; }   /* ND-66 */
+  .hrow .hb b { position:relative; }
+  .hopen textarea { display:block; width:100%; min-height:84px; margin-top:12px; padding:4px 0 10px; border:none; border-bottom:1px solid #eef0f4; background:transparent;
+                    font-family:inherit; font-size:1rem; line-height:1.45; color:var(--ink); resize:none; outline:none; }
+  .hch { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .hch button { min-height:40px; padding:6px 14px; border-radius:999px; background:#e9edf6; color:#33405c; font-size:.8125rem; font-weight:600; }
+  .hf { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; min-height:40px; }
+  .snote { font-size:.75rem; color:var(--faint); }
+  .snote.bad { color:#a3261e; font-weight:600; }
+  .hnxt { min-height:40px; padding:0 2px; font-size:.8125rem; font-weight:600; color:var(--ink2); white-space:nowrap; }
+  .hrow { position:relative; display:flex; align-items:flex-start; gap:12px; width:100%; min-height:56px; padding:8px 0 8px 2px; }
+  .hrow::before { content:''; position:absolute; left:15.5px; top:0; bottom:0; width:1px; background:#dfe5ef; }
+  .hrow .hb { display:block; min-width:0; padding-top:3px; }
+  .hrow .hx { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:8px; font-size:.875rem; color:var(--ink2); white-space:pre-line; overflow-wrap:anywhere; }
+  .hrow .hx.e { color:#9aa3b8; }
+  /* ---- slice 3: Night stay ---- */
+  .of { margin-top:16px; }
+  .of:first-of-type { margin-top:4px; }
+  .of h4 { position:relative; margin-bottom:12px; font-size:.9375rem; font-weight:600; color:var(--ink2); }
+  .of h4::after { content:''; position:absolute; left:0; bottom:-6px; width:26px; height:3px; border-radius:2px; background:#e2b84f; }      /* ND-70 */
+  .oin { display:block; width:100%; min-height:46px; padding:10px 14px; font-size:.9375rem; background:#eef1f7; border:1px solid #d9dfeb; border-left:4px solid #cdd3e3; border-radius:12px; }
+  .oin::placeholder { font-style:italic; color:#9aa3b8; }
+  .oin:focus { outline:none; background:#fff; border-color:#1c2333; }
+  .och { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .och button { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:6px 14px; font-size:.8125rem; color:#33405c; background:#fff; border:1px solid #d5dbe7; border-radius:999px; text-align:left; }
+  .och button.da { border-style:dashed; border-color:#d9b866; color:#7a5a12; background:#fffaf0; }
+  .och button.on { background:var(--navy); border-color:var(--navy); border-style:solid; color:#fff; }
+  .omg { display:flex; align-items:center; gap:6px; min-height:40px; margin-top:4px; font-size:.8125rem; color:#8a6a1e; }
+  .omg u { font-weight:600; color:#7a5a12; text-underline-offset:3px; }
+  .omg span { color:var(--faint); }
+  .rwd { display:flex; align-items:baseline; gap:8px; min-height:26px; }
+  .rwd b { font-family:var(--serif); font-size:1.15rem; font-weight:600; }
+  .rwd.no b { font-family:var(--sans); font-size:.9375rem; font-weight:400; color:var(--faint); }
+  .rwd span { font-size:.875rem; color:var(--mut); }
+  #nrg { -webkit-appearance:none; appearance:none; display:block; width:100%; height:40px; margin:6px 0 0; background:transparent; cursor:pointer; }
+  #nrg::-webkit-slider-runnable-track { height:8px; border-radius:4px; background:linear-gradient(to right,#e2b84f var(--p),#e3e7ee var(--p)); }
+  #nrg::-moz-range-track { height:8px; border-radius:4px; background:linear-gradient(to right,#e2b84f var(--p),#e3e7ee var(--p)); }
+  #nrg::-webkit-slider-thumb { -webkit-appearance:none; width:28px; height:28px; margin-top:-10px; border-radius:50%; background:#fff; border:2px solid #22315e; box-shadow:0 1px 3px rgba(20,30,60,.25); }
+  #nrg::-moz-range-thumb { width:24px; height:24px; border-radius:50%; background:#fff; border:2px solid #22315e; }
+  .nsc { display:flex; justify-content:space-between; font-size:.75rem; color:var(--mut); }
+  .ndone { min-height:40px; padding:0 18px; border-radius:999px; background:var(--navy); color:#fff; font-size:.8125rem; font-weight:600; }
+  .stay { position:relative; padding:14px 16px 16px; background:#fff; border:1px solid #e3e7ee; border-radius:16px; }
+  .stay > small { display:block; font-size:.8125rem; color:var(--mut); padding-right:44px; }
+  .stay h4 { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:2px 0 6px; padding-right:44px; font-family:var(--serif); font-size:1.5rem; font-weight:600; color:#1c2333; overflow-wrap:anywhere; }
+  .stay .aw { padding:2px 10px; font-family:var(--sans); font-size:.75rem; font-weight:600; color:#44506c; background:#e6eaf4; border-radius:999px; white-space:nowrap; }
+  .stay .sl { display:flex; align-items:flex-start; gap:10px; margin-top:6px; font-size:.9375rem; color:var(--ink2); overflow-wrap:anywhere; }
+  .stay .sl svg { margin-top:3px; color:#7a849b; }
+  .stay .sat { margin-top:12px; padding-top:10px; border-top:1px solid #eef0f4; }
+  .stay .sat b { font-family:var(--serif); font-size:1.15rem; font-weight:600; }
+  .stay .sat span { margin-left:8px; font-size:.875rem; color:var(--mut); }
+  .stay .bar { height:6px; margin-top:8px; border-radius:3px; background:#e3e7ee; overflow:hidden; }
+  .stay .bar i { display:block; height:100%; background:#e2b84f; }
+  .sed { position:absolute; right:10px; top:10px; width:40px; height:40px; border-radius:50%; border:1px solid #d5dbe7; background:#fff; display:grid; place-items:center; color:#44506c; }
+  .nsaved { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; padding:12px; border-radius:12px; background:#e6eaf4; font-size:.875rem; color:#33405c; }
+  .sheet .pl span { min-width:0; overflow-wrap:anywhere; }
+  .hm { display:flex; align-items:flex-start; gap:10px; margin-top:10px; padding:12px 6px 12px 14px; border:1px solid #ead9a6; border-left:4px solid #e2b84f; border-radius:12px; background:#fffaf0; }
+  .hm.ended { border-color:#e3e7ee; border-left-color:#c9cfdc; background:#f8f9fc; }
+  .hm > span { min-width:0; overflow-wrap:anywhere; }
+  .hm b { display:block; font-size:1rem; font-weight:600; }
+  .hm .ad { display:block; margin-top:2px; font-size:.875rem; color:var(--ink2); }
+  .hm small { display:block; margin-top:4px; font-size:.75rem; color:var(--mut); }
+  .hm .tag { display:inline-block; padding:1px 8px; border-radius:999px; font-size:.75rem; font-weight:600; white-space:nowrap; }
+  .hm .tag.cur { background:#e3f1e8; color:#1f6a40; }
+  .hm .tag.old { background:#eef1f6; color:#5d6880; }
+  .hm .ch { margin-left:auto; min-height:40px; min-width:40px; padding:0 6px; color:#2f5a94; font-size:.8125rem; font-weight:600; flex:none; }
+  .hmadd { display:inline-flex; align-items:center; min-height:40px; margin-top:10px; padding:0 14px; border-radius:999px; border:1px dashed #d9b866; background:#fffaf0; color:#7a5a12; font-size:.8125rem; font-weight:600; }
+
+  /* ---- slice 4: a past day's Money as a ledger (ND-43) ---- */
+  .lg { padding:14px 16px 16px; background:#fff; border:1px solid #e3e7ee; border-radius:16px; }
+  .lb + .lb { margin-top:10px; }
+  .lb h6 { font-size:.8125rem; font-weight:700; margin-bottom:2px; }
+  .lb.ex h6, .lgt .ex b { color:#8a2f22; }
+  .lb.in h6, .lgt .in b { color:#2e6b45; }
+  .lb.ot h6 { color:#5d6880; }
+  .lr { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px dashed #e3e7ee; }
+  .lr > span { min-width:0; overflow-wrap:anywhere; }
+  .lr .n { font-size:1rem; color:var(--ink2); }
+  .lr em { margin-left:6px; font-size:.875rem; color:#7a849b; }
+  .lr small { display:block; margin-top:2px; font-size:.75rem; color:var(--mut); }
+  .lr b { font-family:var(--mono); font-size:1rem; font-weight:600; white-space:nowrap; }
+  .lb.ex .lr b { color:#8a2f22; } .lb.in .lr b { color:#2e6b45; } .lb.ot .lr b { color:#44506c; }
+  .lge { padding:8px 0 4px; font-size:.9375rem; color:var(--mut); text-align:center; }
+  .lgt { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); margin-top:14px; padding-top:14px; border-top:1px solid #e3e0d8; text-align:center; }
+  .lgt div + div { border-left:1px solid #e3e7ee; }
+  .lgt small { display:block; font-size:.8125rem; font-weight:500; color:#7a849b; }
+  .lgt div { padding:0 4px; }
+  .lgt b { display:block; margin-top:4px; font-family:var(--mono); font-size:1.25rem; font-weight:600; overflow-wrap:anywhere; }
+  .lgs { display:flex; align-items:center; justify-content:center; width:100%; min-height:50px; margin-top:14px; padding:8px 12px; border:1px dashed #cfc9b8; border-radius:14px;
+         background:#f4f2ec; font-size:.9375rem; font-weight:600; color:var(--ink2); text-align:center; }
+  .soon { font-size:.75rem; color:#6f7890; }
+  .msg { margin-top:12px; padding:12px 14px; border-radius:12px; font-size:.875rem; }
+  .msg.err { background:#fce9e2; color:#8a1f1a; border:1px solid #f0c7bb; }
+  .msg button { display:inline-flex; align-items:center; min-height:40px; margin-top:8px; padding:0 14px; font-weight:600;
+                background:#fff; border:1px solid #e0b6aa; border-radius:999px; color:#8a1f1a; }
+  .wait { padding:26px 0; text-align:center; font-size:.875rem; color:var(--faint); }
+
+  /* ---- pop-up (ND-26: it covers and locks the band too) ---- */
+  .ov { position:fixed; inset:0; z-index:200; background:rgba(16,24,48,.5); display:flex; align-items:center; justify-content:center; padding:14px; }
+  .sheet { width:100%; max-width:432px; max-height:calc(100vh - 28px); max-height:calc(100dvh - 28px); overflow:auto; background:#fff; border-radius:18px; padding:16px 16px 18px; box-shadow:0 12px 40px rgba(10,18,40,.35); }
+  .sheet h3 { font-family:var(--serif); font-size:1.15rem; font-weight:600; margin-bottom:2px; padding-right:44px; }
+  .sheet p { font-size:.8125rem; color:var(--mut); margin-bottom:10px; }
+  .sheet label { display:block; font-family:var(--mono); font-size:.75rem; color:var(--mut); margin:12px 0 4px; }
+  .sheet .fi { width:100%; min-height:46px; padding:10px 12px; font-size:1rem; border:1px solid var(--line); border-radius:10px; background:#fbfcfe; }
+  .sheet .fi:focus { outline:none; border-color:#1c2333; }
+  .sheet .row { display:flex; flex-wrap:wrap; gap:6px; }
+  .sheet .cl { position:absolute; right:-8px; top:-8px; width:40px; height:40px; display:grid; place-items:center; color:#6f7890; font-size:1rem; }
+  .sheet .in { position:relative; }
+  /* every pop-up ends the same way: a quiet Cancel link and one small pill at the right */
+  .sheet .act { display:flex; justify-content:flex-end; align-items:center; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(0,0,0,.1); }
+  .sheet .act button { min-height:42px; font-size:.875rem; text-align:center; }
+  .sheet .pri { padding:0 22px; border-radius:999px; background:#fff; border:1px solid #c5cddc; font-weight:600; color:var(--ink); }
+  .sheet .sec { padding:0 14px; color:#5d6880; text-decoration:underline; text-underline-offset:3px; }
+  .sheet.tint { background:var(--gt); }
+  .sheet .hint:empty { display:none; }
+  .sheet .pl { display:flex; align-items:center; gap:8px; min-height:44px; border-top:1px solid #f0f2f6; font-size:.9rem; }
+  .sheet .pl em { font-style:normal; font-size:.75rem; color:#6f7890; }
+  .sheet .pl button { margin-left:auto; min-height:40px; padding:0 10px; font-size:.8125rem; font-weight:600; color:var(--gc); }
+
+  .toast { position:fixed; left:50%; bottom:44px; transform:translateX(-50%); z-index:300; display:flex; align-items:center; gap:12px;
+           max-width:92vw; padding:8px 8px 8px 16px; background:#1c2333; color:#fff; font-size:.8125rem; border-radius:12px; }
+  .toast button { min-height:40px; padding:0 12px; font-weight:700; color:var(--gold); }
+
+  /* ---- sign in and loading, as in the other rooms ---- */
+  .auth-overlay { position:fixed; inset:0; background:#eef2f8; z-index:250; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .auth-box { width:100%; max-width:380px; background:#fff; border:1px solid #dfe5ee; border-radius:16px; padding:28px 22px; text-align:center; }
+  .auth-title { font-family:var(--serif); font-size:1.625rem; margin-bottom:4px; }
+  .auth-subtitle { font-family:var(--mono); font-size:0.75rem; letter-spacing:0.16em; text-transform:uppercase; color:#4A5570; margin-bottom:22px; }
+  .auth-form { display:flex; flex-direction:column; gap:10px; }
+  .auth-input { width:100%; background:#fbfcfe; border:1px solid #dfe5ee; border-radius:10px; padding:13px 14px; font-size:0.9375rem; font-family:inherit; }
+  .auth-error { font-family:var(--mono); font-size:0.75rem; color:#8A1F1A; padding:6px 10px; background:#FCE9E2; border-radius:6px; }
+  .auth-submit { background:var(--ink); color:#fff; border:none; border-radius:10px; padding:13px; font-size:0.875rem; font-weight:500; font-family:inherit; cursor:pointer; text-align:center; }
+  .loading { text-align:center; padding:60px 20px; color:#4A5570; font-size:0.875rem; }
+</style>
+</head>
+<body>
+
+<div class="auth-overlay hidden" id="authOverlay">
+  <div class="auth-box">
+    <div class="auth-title">My Day</div>
+    <div class="auth-subtitle">Sign in to continue</div>
+    <div class="auth-form">
+      <input type="email" class="auth-input" id="authEmail" placeholder="Email" autocomplete="email">
+      <input type="password" class="auth-input" id="authPw" placeholder="Password" autocomplete="current-password">
+      <div class="auth-error hidden" id="authError"></div>
+      <button class="auth-submit" id="authSubmit">Sign in</button>
+    </div>
+  </div>
+</div>
+
+<div class="loading" id="bootLoading">Loading&hellip;</div>
+
+<div id="app" class="hidden">
+  <div class="band" id="band">
+    <div class="top">
+      <a class="hub" href="index.html">&lsaquo; Hub</a>
+      <button class="ttl" id="ttl" type="button"><b>My Day</b></button>
+      <span></span>
+    </div>
+    <div class="tsub" id="tsub"></div>
+  </div>
+  <div class="ph">
+    <div id="dateCard"></div>
+    <div class="card" id="mcard"></div>
+    <div class="card shut" id="hcard"></div>
+    <div class="card shut" id="ncard"></div>
+  </div>
+</div>
+<div id="pop"></div>
+<div id="toast"></div>
+
+<script src="config.js?v=20261217a"></script>
+<script>
+if (!window.MYDAY_CONFIG || !window.MYDAY_CONFIG.SUPABASE_URL) {
+  document.body.innerHTML = '<div style="padding:30px;font-family:system-ui;color:#8A1F1A;text-align:center;"><h2>Configuration error</h2><p>config.js is missing or didn\'t load.</p></div>';
+  throw new Error('config.js missing');
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   NEW MY DAY · Today page · stage 2B, slices 1 to 4: the frame, Money, repeating items, Edit types, Hours, Night stay, the past-day ledger
+   Rules: docs/new-my-day/MyDay2-3-spec.md (ND-1 ... ND-196). Tables: sql/nd_setup.sql.
+   This page reads and writes ONLY the nd_ tables. It never touches entries or day_budgets.
+   ===================================================================== */
+const supa = window.supabase.createClient(window.MYDAY_CONFIG.SUPABASE_URL, window.MYDAY_CONFIG.SUPABASE_ANON_KEY);
+const el = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const svg = (d, cls) => '<svg class="' + (cls || 'i') + '" aria-hidden="true" viewBox="0 0 24 24">' + d + '</svg>';
+const IC = {
+  rupee: '<path d="M7 5h10M7 9h10M7 5c5 0 6 8 0 8l7 6"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  invest: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+  spend: '<path d="M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 0 1 6 0v2"/>',
+  home: '<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',
+  office: '<path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18"/>',
+  people: '<path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3.5 5.5"/>',
+  track: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>',
+  right: '<path d="M9 6l6 6-6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', up: '<path d="M6 15l6-6 6 6"/>', left: '<path d="M15 6l-6 6 6 6"/>'
+};
+
+/* ---------- what counts as what (spec section 1) ---------- */
+// ND-1: six groups, in this order. Colours as locked in the mock.
+const GROUPS = [
+  { k: 'invest', n: 'Invest', c: '#2e7a4e', t: '#eaf5ee', rule: 'Adds to Investments. Redemption is money coming back: shown apart as taken out.' },
+  { k: 'spend',  n: 'Spend',  c: '#2f5a94', t: '#d6e4f7', rule: 'Things you eat, wear, use or enjoy. Adds to Expenses, in the budget for its type.' },
+  { k: 'home',   n: 'Home',   c: '#7a5a45', t: '#f4ede8', rule: 'Rent, bills and upkeep of the house. Food and groceries are in Spend. Adds to Expenses, always in the Home budget.' },
+  { k: 'office', n: 'Office', c: '#6b4f9a', t: '#f1ecf8', rule: 'For the office or the business. Enter the full amount paid, GST included. Adds to Expenses, always in the Office budget.' },
+  { k: 'people', n: 'People', c: '#8a3f6b', t: '#f8ecf3', rule: 'Money to or from family and friends. Shown apart: never added to Expenses or Investments. The person is required.' },
+  { k: 'track',  n: 'Track',  c: '#5d6880', t: '#eef1f6', rule: 'Tracking only: recorded, never added to Expenses or Investments.' }
+];
+const G = Object.fromEntries(GROUPS.map(g => [g.k, g]));
+// ND-9: the ten budget lines. The codes are stored; only the names are shown on Today.
+const BUDGET = { P0: 'Office', P1: 'Home', P2: 'Food', P3: 'Health', P4: 'Daily transport', P5: 'Lifestyle', P6: 'Hotel + Travel', INS: 'Insurance', MISC: 'Miscellaneous', TAX: 'Taxes' };
+// ND-2 to ND-5 and ND-8: the GROUP decides how a line counts. Within Invest, Redemption is "taken out";
+// within People the three fixed types each count as themselves.
+function countsFor(grp, name) {
+  if (grp === 'invest') return name === 'Redemption' ? 'taken_out' : 'investment';
+  if (grp === 'spend' || grp === 'home' || grp === 'office') return 'expense';
+  if (grp === 'track') return 'tracked';
+  return name === 'Lent' ? 'lent' : name === 'Got back' ? 'got_back' : 'given';
+}
+// The first-time list of types, as locked in the mock (plus Donation, ND-191). Written once, when the list is empty.
+const SEED = [
+  ['invest', 'Regular'], ['invest', 'Top-up'], ['invest', 'Direct equity'], ['invest', 'Global'], ['invest', 'Redemption'],
+  ['spend', 'Food', 'P2'], ['spend', 'Groceries', 'P2'], ['spend', 'Transport', 'P4'], ['spend', 'Salon', 'P5'], ['spend', 'Entertainment', 'P5'],
+  ['spend', 'Taxes', 'TAX'], ['spend', 'Shopping', 'P5'], ['spend', 'Spa', 'P5'], ['spend', 'Hotel stay', 'P6'], ['spend', 'Travel booking', 'P6'],
+  ['spend', 'Medicine', 'P3'], ['spend', 'Doctor & tests', 'P3'], ['spend', 'Vehicle service', 'MISC'], ['spend', 'Donation', 'MISC'], ['spend', 'Other', 'MISC'],
+  ['spend', 'Insurance \u00b7 Health', 'INS'], ['spend', 'Insurance \u00b7 Car', 'INS'], ['spend', 'Insurance \u00b7 Term life', 'INS'], ['spend', 'Insurance \u00b7 Home', 'INS'], ['spend', 'Insurance \u00b7 Office', 'INS'],
+  ['home', 'Flat rent', 'P1'], ['home', 'Flat light bill', 'P1'], ['home', 'MNGL gas', 'P1'], ['home', 'Netflix', 'P1'], ['home', 'Mobile bill', 'P1'], ['home', 'Ironing', 'P1'], ['home', 'Home cleaning', 'P1'], ['home', 'Society maintenance', 'P1'],
+  ['office', 'AI usage', 'P0'], ['office', 'Software', 'P0'], ['office', 'Printing & stationery', 'P0'], ['office', 'Books & magazines', 'P0'], ['office', 'Office rent', 'P0'], ['office', 'Office light bill', 'P0'], ['office', 'Workspace Gmail', 'P0'], ['office', 'Workspace Com', 'P0'], ['office', 'ChatGPT', 'P0'],
+  ['people', 'Given'], ['people', 'Lent'], ['people', 'Got back'],
+  ['track', 'Card bill'], ['track', 'GST payment']
+];
+const TIP = {
+  'Taxes': 'Income, property and professional tax. GST is not here: it goes in Track.',
+  'GST payment': 'GST you collected from clients and paid to the government, after ITC. Not an expense of yours.',
+  'Card bill': 'The expenses were already counted on the day you made them.',
+  'Groceries': 'Counts with Food, in the Food budget.',
+  'Food': 'All meals, also on a trip. A client lunch is an office cost: add it in Office.',
+  'Transport': 'Every cab, petrol, metro, parking: also a cab to the airport on a trip.',
+  'Travel booking': 'Tickets for a trip: flights, trains, buses. Cabs go in Transport.',
+  'Vehicle service': 'Maintenance and repairs, counted apart from Transport.',
+  'Shopping': 'Includes things bought for the house and books for yourself.',
+  'AI usage': 'Everything except the monthly ChatGPT bill.',
+  'ChatGPT': 'The monthly subscription only.',
+  'Books & magazines': 'Books for work. A personal book goes in Shopping.',
+  'Netflix': 'A home subscription, as in the old app.',
+  'Other': 'Anything that fits no other type. A note is required, so you know later what it was.',
+  'Donation': 'A donation or charity. Money to family and friends goes in People.',
+  'Doctor & tests': 'Doctor fees and lab tests. Medicines go in Medicine.',
+  'Medicine': 'Medicines, chemist, pharmacy.',
+  'Redemption': 'Money taken out of an investment. Shown apart; it does not reduce Expenses.',
+  'Given': 'A gift or support. It is not expected back.',
+  'Lent': 'You expect it back. It stays as \u201cstill owed\u201d until a Got back line clears it.',
+  'Got back': 'Money a person returned to you. It is not income and not a redemption.'
+};
+const needsNote = t => t && t.name === 'Other';
+
+/* ---------- dates, on the device's own clock ---------- */
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const todayStr = () => ymd(new Date());
+const parseDay = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const addDays = (s, n) => { const d = parseDay(s); d.setDate(d.getDate() + n); return ymd(d); };
+const daysAgo = s => Math.round((parseDay(todayStr()) - parseDay(s)) / 86400000);
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmtDay = s => { const d = parseDay(s); return WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + ' ' + d.getFullYear(); };
+const relDay = s => { const n = daysAgo(s); return n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n + ' days ago'; };
+const inr = n => '\u20b9' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+  : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+
+/* ---------- the amount box (ND-15): each amount is its own line; "500+1000" is two ---------- */
+// Strict on purpose: the old page silently counted an unreadable box as nothing. Here anything unclear is refused, in words.
+function parseAmounts(raw) {
+  const s = String(raw || '').replace(/[\u20b9\s]/g, '');
+  if (!s) return { err: 'Type an amount.' };
+  if (s.indexOf(',') >= 0) return { err: 'Type the amount without commas, for example 15000.' };
+  if (!/^[0-9.+]+$/.test(s)) return { err: 'Only numbers and + can be used here, for example 450 or 500+1000.' };
+  const list = [];
+  for (const p of s.split('+')) {
+    if (p === '') return { err: 'There is a + with no amount beside it.' };
+    if (!/^\d+(\.\d{1,2})?$/.test(p)) return { err: '\u201c' + p + '\u201d is not an amount.' };
+    const v = Number(p);
+    if (!(v > 0)) return { err: 'An amount must be more than zero.' };
+    if (v >= 1e10) return { err: 'That amount is too large.' };
+    list.push(v);
+  }
+  return { list };
+}
+
+/* ---------- state ---------- */
+let userId = null;
+let TYPES = [], PEOPLE = [], PAID = [], LINES = [], DAYROW = null;
+let day = todayStr(), lastToday = todayStr();
+let loading = true, loadErr = '', loadTok = 0;
+let folded = false;                 // the Money card
+let ledgerOpen = false;             // on a past day: false shows the ledger, true shows all fields (ND-43)
+let openG = null, selType = null, chipsOpen = true, selPerson = null, newPerson = false;
+let paidId = null, paidOpen = false;
+let amtVal = '', noteVal = '', hint = '', hintBad = false, saving = false;
+
+const typeOf = id => TYPES.find(t => t.id === id);
+const personOf = id => { let p = PEOPLE.find(x => x.id === id), n = 0; while (p && p.merged_into && n++ < 20) p = PEOPLE.find(x => x.id === p.merged_into); return p; };   // a merged person shows as the one they were merged into
+const paidOf = id => PAID.find(p => p.id === id);
+const shownTypes = g => TYPES.filter(t => t.grp === g && !t.hidden && !t.is_old).sort((a, b) => a.sort_order - b.sort_order || (a.name < b.name ? -1 : 1));
+const shownPeople = () => PEOPLE.filter(p => !p.merged_into).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
+const openPaid = () => PAID.filter(p => !p.closed_from).sort((a, b) => a.sort_order - b.sort_order);
+const linesOf = g => LINES.filter(l => { const t = typeOf(l.type_id); return t && t.grp === g; });
+const sum = (arr, f) => arr.filter(f).reduce((s, l) => s + Number(l.amount), 0);
+
+/* ---------- reading: always in pages of 1,000, sorted by id (ND-185) ---------- */
+async function readAll(table, shape) {
+  let from = 0, out = [];
+  for (;;) {
+    let q = supa.from(table).select('*').eq('user_id', userId);
+    if (shape) q = shape(q);
+    const { data, error } = await q.order('id', { ascending: true }).range(from, from + 999);
+    if (error) throw error;
+    out = out.concat(data || []);
+    if (!data || data.length < 1000) break;
+    from += 1000;
+  }
+  return out;
+}
+const errText = e => (e && (e.message || e.error_description)) || String(e || 'Unknown error');
+const now = () => new Date().toISOString();
+
+async function loadLists() {
+  const r = await Promise.all([readAll('nd_types'), readAll('nd_people'), readAll('nd_paid_by'), readAll('nd_settings'), readAll('nd_repeats')]);
+  TYPES = r[0]; PEOPLE = r[1]; PAID = r[2]; REPEATS = r[4];
+  const SET = Object.fromEntries(r[3].map(s => [s.key, s.value]));
+  // First visit: write the starting list of types once. Never again, so a type you remove stays removed.
+  if (!TYPES.length && !SET.types_seeded) {
+    const rows = SEED.map((s, i) => ({ user_id: userId, grp: s[0], name: s[1], counts_as: countsFor(s[0], s[1]), budget: s[2] || null, sort_order: (i + 1) * 10 }));
+    const ins = await supa.from('nd_types').insert(rows).select();
+    if (ins.error) throw ins.error;
+    TYPES = ins.data || [];
+    const st = await supa.from('nd_settings').upsert({ user_id: userId, key: 'types_seeded', value: { at: now() }, updated_at: now() }, { onConflict: 'user_id,key' });
+    if (st.error) throw st.error;
+  }
+  if (!PAID.length && !SET.paid_seeded) {
+    const ins = await supa.from('nd_paid_by').insert([{ user_id: userId, name: 'Cash', kind: 'cash', sort_order: 990 }]).select();
+    if (ins.error) throw ins.error;
+    PAID = ins.data || [];
+    const st = await supa.from('nd_settings').upsert({ user_id: userId, key: 'paid_seeded', value: { at: now() }, updated_at: now() }, { onConflict: 'user_id,key' });
+    if (st.error) throw st.error;
+  }
+  SETTLED = (SET.repeat_settled && typeof SET.repeat_settled === 'object') ? SET.repeat_settled : {};
+  const last = SET.last_paid_by && SET.last_paid_by.id;
+  paidId = (last && openPaid().some(p => p.id === last)) ? last : (openPaid()[0] || {}).id || null;
+}
+
+async function loadDay() {
+  const tok = ++loadTok, d = day;
+  loading = true; loadErr = ''; LINES = []; DAYROW = null;
+  openG = null; selType = null; chipsOpen = true; selPerson = null; newPerson = false; paidOpen = false;
+  amtVal = ''; noteVal = ''; hint = ''; hintBad = false; editG = null; NT = null; link = null; dueAmt = {}; dueErr = {};
+  folded = false; foldH = true; foldN = true; ledgerOpen = false;      // ND-30: each day opens with Money open, Hours and Night stay folded
+  SLV = ['', '', '', '', '', '']; NV = { city: '', address: '', sw: '', sat: null }; nightEdit = false; nightJust = false; slotOpen = 0; YEST = null;
+  render();
+  try {
+    if (!TYPES.length) await loadLists();
+    await computeWaiting();
+    if (!histLoaded) {                  // once per visit: home addresses, and recent days for the suggestion chips
+      const hh = await Promise.all([readAll('nd_places', q => q.eq('kind', 'home')),
+        supa.from('nd_days').select('day,slot1,slot2,slot3,slot4,slot5,slot6,night_city,night_address,stayed_with').eq('user_id', userId).order('day', { ascending: false }).limit(120)]);
+      if (hh[1].error) throw hh[1].error;
+      HOMES = hh[0]; HIST = hh[1].data || []; histLoaded = true;
+      if (tok !== loadTok) return;
+    }
+    const r = await Promise.all([
+      readAll('nd_lines', q => q.eq('day', d).is('deleted_at', null)),
+      supa.from('nd_days').select('*').eq('user_id', userId).eq('day', d).limit(1),
+      supa.from('nd_days').select('night_city,night_address,stayed_with').eq('user_id', userId).eq('day', addDays(d, -1)).limit(1)
+    ]);
+    if (tok !== loadTok) return;          // a newer day was asked for meanwhile
+    if (r[1].error) throw r[1].error;
+    if (r[2].error) throw r[2].error;
+    YEST = (r[2].data && r[2].data[0]) || null;
+    LINES = r[0].sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0));
+    DAYROW = (r[1].data && r[1].data[0]) || null;
+    if (DAYROW) {
+      SLV = [1, 2, 3, 4, 5, 6].map(i => DAYROW['slot' + i] || '');
+      NV = { city: DAYROW.night_city || '', address: DAYROW.night_address || '', sw: DAYROW.stayed_with || '', sat: DAYROW.satisfaction == null ? null : Number(DAYROW.satisfaction) };
+    }
+    const firstEmpty = SLV.findIndex(v => !v.trim()); slotOpen = firstEmpty < 0 ? 0 : firstEmpty;
+    loading = false;
+  } catch (e) {
+    if (tok !== loadTok) return;
+    loading = false; loadErr = errText(e);
+  }
+  render();
+}
+
+/* ---------- repeating items (ND-55 to ND-60) ---------- */
+// An item falls due once per PERIOD. A period is settled when a money line or a "skipped" record exists for it.
+// Until then it waits: "due today" on its day, "missed" after it, with no end date (ND-57).
+let REPEATS = [], SETTLED = {}, WAIT = [];
+const RH = ['weekday', 'week', 'month', 'quarter', 'year'];
+const RH_LABEL = { weekday: 'every weekday', week: 'every week, on', month: 'every month, day', quarter: 'every 3 months, from', year: 'every year, on' };
+const RH_THIS = { weekday: 'today\u2019s', week: 'this week\u2019s', month: 'this month\u2019s', quarter: 'this quarter\u2019s', year: 'this year\u2019s' };
+const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const dim = (y, m) => new Date(y, m + 1, 0).getDate();
+const mondayOf = s => { const d = parseDay(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
+const maxDay = (a, b) => (a > b ? a : b), minDay = (a, b) => (a < b ? a : b);
+const shortDay = s => { const d = parseDay(s); return d.getDate() + ' ' + MO[d.getMonth()]; };
+const rhythmWords = r => r.rhythm === 'weekday' ? 'every weekday' : r.rhythm === 'week' ? 'every ' + WDL[r.due_weekday] : r.rhythm === 'month' ? 'every month' : r.rhythm === 'quarter' ? 'every 3 months' : 'every year';
+function occurrences(r, from, to) {
+  const out = []; if (!from || !to || from > to) return out;
+  if (r.rhythm === 'weekday' || r.rhythm === 'week') {
+    for (let d = from; d <= to; d = addDays(d, 1)) {
+      const wd = parseDay(d).getDay();
+      if (r.rhythm === 'weekday' ? (wd >= 1 && wd <= 5) : wd === r.due_weekday) out.push({ due: d, period: r.rhythm === 'weekday' ? d : 'W' + mondayOf(d) });
+    }
+    return out;
+  }
+  const f = parseDay(from), t = parseDay(to);
+  for (let k = f.getFullYear() * 12 + f.getMonth(), end = t.getFullYear() * 12 + t.getMonth(); k <= end; k++) {
+    const y = Math.floor(k / 12), m = k % 12;
+    if (r.rhythm === 'quarter' && ((m - (r.due_month - 1)) % 3 + 3) % 3 !== 0) continue;
+    if (r.rhythm === 'year' && m !== r.due_month - 1) continue;
+    const due = y + '-' + pad(m + 1) + '-' + pad(Math.min(r.due_day || 1, dim(y, m)));   // day 31 in a 30-day month falls on the 30th
+    if (due < from || due > to) continue;
+    out.push({ due: due, period: r.rhythm === 'year' ? String(y) : y + '-' + pad(m + 1) });
+  }
+  return out;
+}
+function periodOf(r, d) {            // the period a given day belongs to (for a payment typed by hand, ND-60)
+  const p = parseDay(d), y = p.getFullYear(), m = p.getMonth();
+  if (r.rhythm === 'weekday') { const wd = p.getDay(); return (wd >= 1 && wd <= 5) ? d : null; }
+  if (r.rhythm === 'week') return 'W' + mondayOf(d);
+  if (r.rhythm === 'month') return y + '-' + pad(m + 1);
+  if (r.rhythm === 'year') return String(y);
+  const k = y * 12 + m - (((m - (r.due_month - 1)) % 3 + 3) % 3);
+  return Math.floor(k / 12) + '-' + pad(k % 12 + 1);
+}
+const periodStart = (r, period) => r.rhythm === 'weekday' ? period : r.rhythm === 'week' ? period.slice(1) : r.rhythm === 'year' ? period + '-01-01' : period + '-01';
+const activeReps = typeId => REPEATS.filter(r => r.type_id === typeId && !r.stopped_on);
+const occKey = o => o.r.id + '|' + o.period;
+
+// Which of these item+period pairs are already settled? Asked in small batches so no reply is ever cut at 1,000 rows.
+async function settledSet(ids, periods) {
+  const S = new Set(), step = Math.max(1, Math.floor(400 / Math.max(1, ids.length)));
+  for (let i = 0; i < periods.length; i += step) {
+    const ps = periods.slice(i, i + step);
+    const a = await supa.from('nd_repeat_log').select('repeat_id,period').eq('user_id', userId).in('repeat_id', ids).in('period', ps);
+    if (a.error) throw a.error;
+    (a.data || []).forEach(x => S.add(x.repeat_id + '|' + x.period));
+    const b = await supa.from('nd_lines').select('repeat_id,repeat_period').eq('user_id', userId).in('repeat_id', ids).in('repeat_period', ps).is('deleted_at', null);
+    if (b.error) throw b.error;
+    (b.data || []).forEach(x => S.add(x.repeat_id + '|' + x.repeat_period));
+  }
+  return S;
+}
+async function computeWaiting() {
+  const today = todayStr(), occ = [];
+  for (const r of REPEATS) {
+    if (r.stopped_on) continue;                                   // a stopped item asks for nothing
+    const from = SETTLED[r.id] ? maxDay(r.starts_on, addDays(SETTLED[r.id], 1)) : r.starts_on;
+    occurrences(r, from, today).forEach(o => occ.push({ r: r, due: o.due, period: o.period }));
+  }
+  let S = new Set();
+  if (occ.length) S = await settledSet([...new Set(occ.map(o => o.r.id))], [...new Set(occ.map(o => o.period))]);
+  WAIT = occ.filter(o => !S.has(occKey(o))).sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : (a.r.name < b.r.name ? -1 : 1));
+  // Remember, per item, the day through which nothing waits, so later visits only look at later days.
+  // It is only a short-cut: the records above decide, never this note.
+  const next = {}; let changed = false;
+  for (const r of REPEATS) {
+    if (r.stopped_on) continue;
+    const first = WAIT.find(o => o.r.id === r.id);
+    next[r.id] = first ? addDays(first.due, -1) : today;
+    if (SETTLED[r.id] !== next[r.id]) changed = true;
+  }
+  if (Object.keys(SETTLED).length !== Object.keys(next).length) changed = true;
+  SETTLED = next;
+  if (changed) supa.from('nd_settings').upsert({ user_id: userId, key: 'repeat_settled', value: SETTLED, updated_at: now() }, { onConflict: 'user_id,key' })
+    .then(r => { if (r.error) console.warn('repeat_settled not saved:', errText(r.error)); });
+}
+function unsettle(r, period) {       // a payment was removed: look at that period again
+  const d = addDays(periodStart(r, period), -1);
+  if (!SETTLED[r.id] || SETTLED[r.id] > d) SETTLED[r.id] = d;
+}
+async function markPaid(r, period, amount, lineId) {
+  const a = await supa.from('nd_repeat_log').upsert({ user_id: userId, repeat_id: r.id, period: period, status: 'paid', amount: amount, line_id: lineId, updated_at: now() }, { onConflict: 'user_id,repeat_id,period' });
+  if (a.error) console.warn('repeat history not written (the line itself still marks the period as paid):', errText(a.error));
+  const upd = { usual_amount: amount, updated_at: now() };
+  if (r.usual_amount != null && Number(r.usual_amount) !== Number(amount)) upd.amount_varies = true;   // two different amounts: from now on the box comes empty
+  const b = await supa.from('nd_repeats').update(upd).eq('id', r.id).eq('user_id', userId);
+  if (!b.error) Object.assign(r, upd);
+}
+async function confirmOcc(o, raw) {  // returns '' when saved, or the reason it was not
+  const a = parseAmounts(raw);
+  if (a.err) return a.err;
+  if (a.list.length !== 1) return 'One amount only here.';
+  const t = typeOf(o.r.type_id);
+  if (!t) return 'Its type no longer exists.';
+  const row = { user_id: userId, day: o.due, type_id: t.id, amount: a.list[0], note: o.r.name !== t.name ? o.r.name : '',
+    person_id: o.r.person_id || null, paid_by_id: paidId || null, counts_as: t.counts_as, budget: t.budget || null,
+    source: 'hand', repeat_id: o.r.id, repeat_period: o.period };          // ND-58: saved on its own due date
+  const r1 = await supa.from('nd_lines').insert([row]).select();
+  if (r1.error || !r1.data || !r1.data.length) return 'NOT saved: ' + (r1.error ? errText(r1.error) : 'the database did not confirm it.');
+  const line = r1.data[0];
+  WAIT = WAIT.filter(x => x !== o);
+  if (line.day === day) { LINES.push(line); if (noMoney()) { try { await setNoMoney(false); } catch (e) {} } }
+  else { const c = await supa.from('nd_days').update({ no_money: false, updated_at: now() }).eq('user_id', userId).eq('day', line.day).eq('no_money', true); if (c.error) console.warn(errText(c.error)); }
+  await markPaid(o.r, o.period, a.list[0], line.id);
+  return '';
+}
+async function skipOcc(o) {
+  const a = await supa.from('nd_repeat_log').upsert({ user_id: userId, repeat_id: o.r.id, period: o.period, status: 'skipped', amount: null, line_id: null, updated_at: now() }, { onConflict: 'user_id,repeat_id,period' });
+  if (a.error) return 'NOT skipped: ' + errText(a.error);
+  WAIT = WAIT.filter(x => x !== o);
+  return '';
+}
+// What waits, shaped for the screen: today's items one by one; older ones too, except that a weekday item's
+// missed days are shown as ONE row with "Add all" (ND-58).
+function waitRows() {
+  const today = todayStr(), due = [], miss = [], seen = {};
+  for (const o of WAIT) {
+    if (o.due === today) { due.push({ k: occKey(o), list: [o] }); continue; }
+    if (o.r.rhythm === 'weekday') { if (seen[o.r.id]) seen[o.r.id].list.push(o); else { seen[o.r.id] = { k: 'ALL|' + o.r.id, list: [o] }; miss.push(seen[o.r.id]); } }
+    else miss.push({ k: occKey(o), list: [o] });
+  }
+  return { due: due, miss: miss };
+}
+const rowByKey = k => { const w = waitRows(); return w.due.concat(w.miss).find(x => x.k === k); };
+let dueAmt = {}, dueErr = {}, dueBusy = false;
+function occRow(row, where) {
+  const o = row.list[0], r = o.r, t = typeOf(r.type_id) || { name: '', grp: 'track' }, g = G[t.grp], n = row.list.length;
+  const bits = [g.n]; if (t.name && t.name !== r.name) bits.push(t.name);
+  const today = o.due === todayStr();
+  let when = '';
+  if (where === 'panel') bits.push(rhythmWords(r));
+  else when = today ? 'today' : n > 1 ? n + ' weekdays missed, since ' + shortDay(o.due) : 'since ' + shortDay(o.due);
+  const val = dueAmt[row.k] != null ? dueAmt[row.k] : (r.amount_varies || r.usual_amount == null) ? '' : String(Number(r.usual_amount));
+  const skip = where === 'list' ? 'Skip' + (n > 1 ? ' all' : '') : (r.rhythm === 'weekday' || r.rhythm === 'week') ? 'Skip today' : '';
+  return '<div class="dr"><div class="d"><b>' + esc(r.name) + '</b><small>' + esc(bits.join(' \u00b7 ')) +
+    (when ? ' \u00b7 ' + (today ? esc(when) : '<em>' + esc(when) + '</em>') : '') + (r.amount_varies ? ' \u00b7 <em>amount changes</em>' : '') + '</small>' +
+    (skip ? '<button type="button" class="lnk" data-act="occskip" data-k="' + esc(row.k) + '">' + skip + '</button>' : '') + '</div>' +
+    '<input class="da" type="text" inputmode="decimal" autocomplete="off" data-k="' + esc(row.k) + '" value="' + esc(val) + '" placeholder="' +
+      (r.usual_amount != null ? esc(String(Number(r.usual_amount))) + '?' : 'amount') + '" aria-label="Amount for ' + esc(r.name) + '">' +
+    (n > 1 ? '<button type="button" class="all" data-act="occok" data-k="' + esc(row.k) + '"' + (dueBusy ? ' disabled' : '') + '>Add all ' + n + '</button>'
+           : '<button type="button" class="ok" data-act="occok" data-k="' + esc(row.k) + '"' + (dueBusy ? ' disabled' : '') + ' aria-label="Confirm ' + esc(r.name) + '">\u2713</button>') +
+    '</div>' + (dueErr[row.k] ? '<div class="derr" role="status">' + esc(dueErr[row.k]) + '</div>' : '');
+}
+let popKind = '';
+function drawWaitList() {
+  const w = waitRows(), n = WAIT.length;
+  if (!n) { popKind = ''; closePop(); return; }
+  popKind = 'wait';
+  sheet('<button type="button" class="cl" data-act="popclose" aria-label="Close">\u2715</button><h3>Repeating: ' + n + ' waiting</h3>' +
+    '<p>Tick to save an item with its amount. A missed item is saved on the day it was due.</p>' +
+    (w.miss.length ? '<div class="wl miss"><h5>Missed</h5>' + w.miss.map(r => occRow(r, 'list')).join('') + '</div>' : '') +
+    (w.due.length ? '<div class="wl"><h5>Due today</h5>' + w.due.map(r => occRow(r, 'list')).join('') + '</div>' : ''));
+}
+async function occAct(k, skip) {
+  if (dueBusy) return;
+  const row = rowByKey(k); if (!row) return;
+  const box = document.querySelector('input.da[data-k="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]');
+  const raw = box ? box.value : (dueAmt[k] || '');
+  if (!skip) { const a = parseAmounts(raw); if (a.err || a.list.length !== 1) { dueErr[k] = a.err || 'One amount only here.'; redrawWait(); return; } }
+  dueBusy = true; dueErr[k] = ''; redrawWait();
+  let done = 0, err = '';
+  for (const o of row.list.slice()) {
+    err = skip ? await skipOcc(o) : await confirmOcc(o, raw);
+    if (err) break; done++;
+  }
+  dueBusy = false;
+  if (err) dueErr[k] = (row.list.length > 1 && done ? done + ' saved, then: ' : '') + err; else { delete dueAmt[k]; delete dueErr[k]; }
+  LINES.sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0));
+  try { await computeWaiting(); } catch (e) { console.warn(errText(e)); }
+  if (openG === 'due' && !WAIT.some(o => o.due === todayStr())) openG = null;
+  redrawWait();
+}
+function redrawWait() { renderBand(); renderMoney(); if (popKind === 'wait') drawWaitList(); }
+
+/* ---------- ND-60: a payment typed by hand for a type that repeats ---------- */
+let link = null, linkOn = true;
+async function checkLink() {
+  link = null; linkOn = true;
+  const t = selType && typeOf(selType); if (!t) return;
+  const rs = activeReps(t.id); if (rs.length !== 1) return;          // several items under one type: it cannot guess which
+  const r = rs[0], period = periodOf(r, day);
+  if (!period || day < r.starts_on) return;
+  try {
+    const S = await settledSet([r.id], [period]);
+    if (selType !== t.id) return;
+    if (!S.has(r.id + '|' + period)) { link = { r: r, period: period }; drawLink(); }
+  } catch (e) { console.warn(errText(e)); }
+}
+function linkHtml() {
+  if (!link) return '';
+  return (linkOn ? 'Counts as ' + RH_THIS[link.r.rhythm] + ' payment' : 'Not counted as the repeating payment') + ' \u00b7 <button type="button" data-act="linktog">change</button>';
+}
+function drawLink() { const x = el('rlink'); if (!x) return; x.innerHTML = linkHtml(); x.classList.toggle('hidden', !link || !amtVal.trim()); }
+
+/* ---------- Edit types (ND-48 to ND-50) and "+ new" type (ND-49) ---------- */
+let editG = null, NT = null, TD = null;
+const SPEND_BUDGETS = ['P2', 'P3', 'P4', 'P5', 'P6', 'INS', 'MISC', 'TAX'];
+const PEN = '<path d="M4 20h4L18.5 9.5l-4-4L4 16v4zM13 7l4 4"/>', REP = '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>';
+const allTypes = g => TYPES.filter(t => t.grp === g && !t.is_old).sort((a, b) => a.sort_order - b.sort_order || (a.name < b.name ? -1 : 1));
+const fixedGroup = g => g === 'people';         // Given, Lent, Got back are fixed: each counts as itself
+
+function newTypeForm() {
+  const g = NT.g, spend = g === 'spend', ready = NT.name.trim() && (!spend || NT.budget);
+  return '<div class="nw"><input id="ntName" class="inl" type="text" maxlength="40" autocomplete="off" placeholder="name of the new type" value="' + esc(NT.name) + '" aria-label="Name of the new type">' +
+    (spend ? '<span>Which budget does it count in?</span>' + SPEND_BUDGETS.map(b => '<button type="button" class="chip' + (NT.budget === b ? ' on' : '') + '" data-act="ntbud" data-b="' + b + '">' + BUDGET[b] + '</button>').join('') : '') +
+    '<span id="ntConf" class="' + (ready ? '' : 'hidden') + '">' + ntConfText() + '</span>' +
+    '<button type="button" id="ntAdd" class="chip on' + (ready ? '' : ' hidden') + '" data-act="ntadd">Add</button>' +
+    '<button type="button" class="chip dash" data-act="ntcancel">Cancel</button>' +
+    '<div class="hint bad" id="ntErr" role="status" style="flex-basis:100%">' + esc(NT.err || '') + '</div></div>';
+}
+function ntConfText() { return 'Add \u201c' + esc(NT.name.trim()) + '\u201d to ' + G[NT.g].n + (NT.g === 'spend' && NT.budget ? ', in the ' + BUDGET[NT.budget] + ' budget' : '') + '?'; }
+function ntSync() {                                // while typing: the new chip shows the name live, with no redraw
+  const p = el('ntPrev'); if (p) p.textContent = NT.name.trim() || '\u2026';
+  const ready = NT.name.trim() && (NT.g !== 'spend' || NT.budget);
+  const c = el('ntConf'), a = el('ntAdd');
+  if (c) { c.innerHTML = ntConfText(); c.classList.toggle('hidden', !ready); }
+  if (a) a.classList.toggle('hidden', !ready);
+}
+async function addType() {
+  const g = NT.g, name = NT.name.trim();
+  if (!name) return;
+  if (TYPES.some(t => t.grp === g && !t.is_old && t.name.trim().toLowerCase() === name.toLowerCase())) {
+    NT.err = 'A type with that name is already in ' + G[g].n + (TYPES.some(t => t.grp === g && t.hidden && t.name.trim().toLowerCase() === name.toLowerCase()) ? ' (hidden: bring it back from Edit types).' : '.');
+    renderMoney(); return;
+  }
+  const order = Math.max(0, ...TYPES.filter(t => t.grp === g).map(t => t.sort_order)) + 10;
+  const row = { user_id: userId, grp: g, name: name, counts_as: countsFor(g, name), budget: g === 'spend' ? NT.budget : g === 'home' ? 'P1' : g === 'office' ? 'P0' : null, sort_order: order };
+  const r = await supa.from('nd_types').insert([row]).select();
+  if (r.error || !r.data || !r.data.length) { NT.err = 'NOT added: ' + (r.error ? errText(r.error) : 'the database did not confirm it.'); renderMoney(); return; }
+  TYPES.push(r.data[0]);
+  const from = NT.where; NT = null;
+  if (from === 'chips') { selType = r.data[0].id; chipsOpen = false; renderMoney(); focusLater('amt'); } else renderMoney();
+}
+
+function editPanel(g) {
+  const all = allTypes(g.k), shown = all.filter(t => !t.hidden), hid = all.filter(t => t.hidden);
+  const rep = shown.filter(t => activeReps(t.id).length), other = shown.filter(t => !activeReps(t.id).length), fx = fixedGroup(g.k);
+  const chip = t => '<button type="button" class="' + (t.hidden ? 'hid' : '') + '" data-act="ted" data-id="' + esc(t.id) + '">' + esc(t.name) +
+    (activeReps(t.id).length ? svg(REP) : '') + svg(PEN, 'i pen') + '</button>';
+  let h = '<div class="et" style="--gc:' + g.c + ';--gt:' + g.t + '"><div class="eh"><b>' + g.n + ' types</b><button type="button" data-act="etdone">Done</button></div>' +
+    '<p>Tap a type to change it.</p><div class="box">';
+  if (rep.length) h += '<h6>' + svg(REP) + ' Repeats</h6><div class="cs">' + rep.map(chip).join('') + '</div>';
+  h += '<h6>' + (rep.length ? 'Other types' : 'Types') + '</h6><div class="cs">' + other.map(chip).join('') +
+       (fx ? '' : (NT && NT.where === 'edit' ? '<button type="button" class="pre" id="ntPrev" style="background:' + g.c + ';color:#fff">' + esc(NT.name.trim() || '\u2026') + '</button>' : '<button type="button" class="new" data-act="ntopen" data-w="edit">+ new type</button>')) + '</div>';
+  if (NT && NT.where === 'edit') h += newTypeForm();
+  if (hid.length) h += '<h6>Hidden</h6><div class="cs">' + hid.map(chip).join('') + '</div>';
+  if (g.k === 'people') h += '<h6>People</h6><div class="cs">' + shownPeople().map(p => '<button type="button" data-act="ped" data-id="' + esc(p.id) + '">' + esc(p.name) + svg(PEN, 'i') + '</button>').join('') + '</div>';
+  return h + '</div></div>';
+}
+
+/* the pop-up for one type */
+function openTypeEd(id) {
+  const t = typeOf(id); if (!t) return;
+  if (t.hidden) {
+    sheet('<button type="button" class="cl" data-act="popclose" aria-label="Close">\u2715</button><h3>\u201c' + esc(t.name) + '\u201d is hidden</h3>' +
+      '<p>It does not show on the entry screen. Its past entries are still in your totals.</p><div class="hint bad" id="tdErr" role="status"></div>' +
+      '<div class="act"><button type="button" class="sec" data-act="popclose">Leave hidden</button><button type="button" class="pri" data-act="tdback" data-id="' + esc(id) + '">Bring back</button></div>', t.grp);
+    return;
+  }
+  TD = { id: id, name: t.name, budget: t.budget, err: '',
+    reps: activeReps(id).sort((a, b) => (a.created_at < b.created_at ? -1 : 1)).map(r => ({ id: r.id, name: r.name, rhythm: r.rhythm, due_day: r.due_day, due_weekday: r.due_weekday, due_month: r.due_month, person_id: r.person_id || '', ask: false })),
+    stopped: [] };
+  drawTypeEd();
+}
+const tdNames = () => TD.reps.length > 1 || TD.reps.some(r => r.name !== typeOf(TD.id).name);
+function drawTypeEd() {
+  const t = typeOf(TD.id), g = G[t.grp], fx = fixedGroup(t.grp), names = tdNames(), list = allTypes(t.grp).filter(x => !x.hidden), ix = list.findIndex(x => x.id === t.id);
+  const sel = (cls, i, opts, cur) => '<select class="' + cls + '" data-i="' + i + '">' + opts.map(o => '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
+  let h = '<button type="button" class="cl" data-act="tdclose" aria-label="Close without saving">\u2715</button>';
+  h += fx ? '<h3>' + esc(t.name) + '</h3><p>This type is fixed. You can add repeating items to it.</p>'
+          : '<input id="tdName" class="fi" type="text" maxlength="40" autocomplete="off" value="' + esc(TD.name) + '" aria-label="Name of the type" style="width:calc(100% - 44px);font-weight:600">';
+  if (t.grp === 'spend') h += '<div class="bud">Budget ' + sel('tb', 0, SPEND_BUDGETS.map(b => [b, BUDGET[b]]), TD.budget) + '</div><p style="margin:4px 0 0">Past entries keep the budget they were saved with.</p>';
+  else if (t.budget) h += '<div class="bud">Budget: ' + BUDGET[t.budget] + '</div>';
+  TD.reps.forEach((r, i) => {
+    h += '<div class="ri">' + (names ? '<input class="fi rn" data-i="' + i + '" type="text" maxlength="60" autocomplete="off" placeholder="name of this item, e.g. SIP \u00b7 Index fund" value="' + esc(r.name) + '">' : '') + '<div class="rr">' + svg(REP) +
+      sel('rh', i, RH.map(k => [k, RH_LABEL[k]]), r.rhythm);
+    if (r.rhythm === 'week') h += sel('pw', i, [1, 2, 3, 4, 5].map(d => [d, WD[d]]), r.due_weekday || 1);
+    if (r.rhythm === 'quarter') h += sel('pm', i, MO.map((m, k) => [k + 1, m]), r.due_month || 1) + '<span>day</span>';
+    if (r.rhythm === 'month' || r.rhythm === 'quarter' || r.rhythm === 'year') h += '<input class="num pd" data-i="' + i + '" type="text" inputmode="numeric" maxlength="2" value="' + esc(r.due_day || '') + '" aria-label="Day of the month">';
+    if (r.rhythm === 'year') h += sel('pm', i, MO.map((m, k) => [k + 1, m]), r.due_month || 1);
+    h += '<button type="button" class="sq" data-act="tdstop" data-i="' + i + '" aria-label="Stop this repeating item">\u2715</button></div>';
+    if (t.grp === 'people') h += '<div class="rr"><span>to or from</span>' + sel('pp', i, [['', 'choose a person']].concat(shownPeople().map(p => [p.id, p.name])), r.person_id) + '</div>';
+    if (r.ask) h += '<div class="warn">Stop \u201c' + esc(r.name) + '\u201d repeating? Its past entries stay; the reminder ends.<br>' +
+      '<button type="button" data-act="tdstopyes" data-i="' + i + '">Stop it</button><button type="button" data-act="tdstopno" data-i="' + i + '">Keep it</button></div>';
+    h += '</div>';
+  });
+  h += '<div style="margin-top:10px"><button type="button" class="q" data-act="tdaddrep">+ repeating item</button></div>';
+  if (!fx) h += '<div class="foot"><button type="button" class="q" data-act="tdup"' + (ix <= 0 ? ' disabled' : '') + '>\u2191 Up</button>' +
+    '<button type="button" class="q" data-act="tddown"' + (ix < 0 || ix >= list.length - 1 ? ' disabled' : '') + '>\u2193 Down</button>' +
+    '<button type="button" class="q rm" data-act="tdrm">Remove</button></div>';
+  h += '<div class="hint bad" id="tdErr" role="status">' + esc(TD.err) + '</div><div class="done"><button type="button" data-act="tdsave">Done</button></div>';
+  el('pop').innerHTML = '<div class="ov" data-act="popbg" data-keep="1"><div class="sheet ed" style="--gc:' + g.c + ';--gt:' + g.t + '"><div class="in">' + h + '</div></div></div>';
+}
+function tdSync() {                                // read the boxes back into the draft before any redraw
+  if (!TD) return;
+  const n = el('tdName'); if (n) TD.name = n.value;
+  const b = document.querySelector('#pop select.tb'); if (b) TD.budget = b.value;
+  const get = (cls, i) => document.querySelector('#pop .' + cls + '[data-i="' + i + '"]');
+  TD.reps.forEach((r, i) => {
+    const a = get('rn', i); if (a) r.name = a.value;
+    const h = get('rh', i); if (h) r.rhythm = h.value;
+    const w = get('pw', i); if (w) r.due_weekday = Number(w.value);
+    const m = get('pm', i); if (m) r.due_month = Number(m.value);
+    const d = get('pd', i); if (d) r.due_day = d.value.trim() === '' ? null : Number(d.value);
+    const p = get('pp', i); if (p) r.person_id = p.value;
+  });
+}
+async function saveTypeEd() {
+  tdSync();
+  const t = typeOf(TD.id), fx = fixedGroup(t.grp), name = fx ? t.name : TD.name.trim(), today = todayStr();
+  const fail = m => { TD.err = m; drawTypeEd(); };
+  if (!name) return fail('The type needs a name.');
+  if (TYPES.some(x => x.id !== t.id && x.grp === t.grp && !x.is_old && x.name.trim().toLowerCase() === name.toLowerCase())) return fail('Another type in ' + G[t.grp].n + ' already has that name.');
+  const named = tdNames();
+  for (const r of TD.reps) {
+    if (!named) r.name = name;                     // a single item carries the type's own name, and follows a rename
+    r.name = (r.name || '').trim();
+    if (!r.name) return fail('Each repeating item needs a name.');
+    if ((r.rhythm === 'month' || r.rhythm === 'quarter' || r.rhythm === 'year') && !(Number.isInteger(r.due_day) && r.due_day >= 1 && r.due_day <= 31)) return fail('\u201c' + r.name + '\u201d: the day must be between 1 and 31.');
+    if (r.rhythm === 'week' && !(r.due_weekday >= 1 && r.due_weekday <= 5)) return fail('\u201c' + r.name + '\u201d: pick a day, Monday to Friday.');
+    if ((r.rhythm === 'quarter' || r.rhythm === 'year') && !(r.due_month >= 1 && r.due_month <= 12)) return fail('\u201c' + r.name + '\u201d: pick a month.');
+    if (t.grp === 'people' && !r.person_id) return fail('\u201c' + r.name + '\u201d: pick the person.');
+  }
+  if (new Set(TD.reps.map(r => r.name.toLowerCase())).size !== TD.reps.length) return fail('Two repeating items have the same name.');
+  const shape = r => ({ name: r.name, rhythm: r.rhythm, due_day: (r.rhythm === 'month' || r.rhythm === 'quarter' || r.rhythm === 'year') ? r.due_day : null,
+    due_weekday: r.rhythm === 'week' ? r.due_weekday : null, due_month: (r.rhythm === 'quarter' || r.rhythm === 'year') ? r.due_month : null, person_id: r.person_id || null });
+  try {
+    const must = r => { if (r.error) throw r.error; return r; };
+    if (!fx && (name !== t.name || (t.grp === 'spend' && TD.budget !== t.budget))) {
+      const upd = { name: name, updated_at: now() }; if (t.grp === 'spend') upd.budget = TD.budget;
+      must(await supa.from('nd_types').update(upd).eq('id', t.id).eq('user_id', userId)); Object.assign(t, upd);
+    }
+    for (const id of TD.stopped) must(await supa.from('nd_repeats').update({ stopped_on: today, updated_at: now() }).eq('id', id).eq('user_id', userId));
+    for (const r of TD.reps) {
+      const s = shape(r), old = r.id && REPEATS.find(x => x.id === r.id);
+      if (!old) { must(await supa.from('nd_repeats').insert([Object.assign({ user_id: userId, type_id: t.id, starts_on: today }, s)])); continue; }
+      const same = k => (old[k] == null ? null : old[k]) === (s[k] == null ? null : s[k]);
+      if (['name', 'rhythm', 'due_day', 'due_weekday', 'due_month', 'person_id'].every(same)) continue;
+      if (old.rhythm === s.rhythm) must(await supa.from('nd_repeats').update(Object.assign({ updated_at: now() }, s)).eq('id', old.id).eq('user_id', userId));
+      else {                                       // a new rhythm is a new item from today; the old one ends with its history intact
+        must(await supa.from('nd_repeats').update({ stopped_on: today, updated_at: now() }).eq('id', old.id).eq('user_id', userId));
+        must(await supa.from('nd_repeats').insert([Object.assign({ user_id: userId, type_id: t.id, starts_on: today, usual_amount: old.usual_amount, amount_varies: old.amount_varies }, s)]));
+      }
+    }
+    REPEATS = await readAll('nd_repeats');
+    await computeWaiting();
+  } catch (e) {
+    try { REPEATS = await readAll('nd_repeats'); } catch (x) {}
+    return fail('NOT all saved: ' + errText(e) + ' Close and open this type again to see what was kept.');
+  }
+  TD = null; closePop(); render();
+}
+async function moveType(dir) {
+  tdSync();
+  const t = typeOf(TD.id), list = allTypes(t.grp).filter(x => !x.hidden), i = list.findIndex(x => x.id === t.id), o = list[i + dir];
+  if (!o) return;
+  let a = t.sort_order, b = o.sort_order; if (a === b) b = a + dir;
+  const r1 = await supa.from('nd_types').update({ sort_order: b, updated_at: now() }).eq('id', t.id).eq('user_id', userId);
+  const r2 = r1.error ? r1 : await supa.from('nd_types').update({ sort_order: a, updated_at: now() }).eq('id', o.id).eq('user_id', userId);
+  if (r1.error || r2.error) { TD.err = 'Not moved: ' + errText(r1.error || r2.error); drawTypeEd(); return; }
+  t.sort_order = b; o.sort_order = a; TD.err = ''; renderMoney(); drawTypeEd();
+}
+async function askRemoveType() {
+  tdSync();
+  const t = typeOf(TD.id);
+  const u = await supa.from('nd_lines').select('id', { count: 'exact' }).eq('user_id', userId).eq('type_id', t.id).limit(1);
+  if (u.error) { TD.err = 'Could not check its entries: ' + errText(u.error); drawTypeEd(); return; }
+  const used = !!(u.data && u.data.length), n = typeof u.count === 'number' ? u.count : null, reps = activeReps(t.id), everRep = REPEATS.some(r => r.type_id === t.id);
+  const del = !used && !everRep;
+  sheet('<button type="button" class="cl" data-act="tdunrm" aria-label="Back">\u2715</button><h3>' + (del ? 'Delete' : 'Hide') + ' \u201c' + esc(t.name) + '\u201d?</h3>' +
+    (del ? '<p>It was never used, so it is deleted for good.</p>'
+         : '<p>It stops showing on the entry screen.<br>' + (n != null ? 'Its ' + n + (n === 1 ? ' entry stays' : ' entries stay') : 'Its entries stay') + ' in your totals and summaries.' +
+           (reps.length ? '<br>Its ' + (reps.length === 1 ? 'reminder stops' : reps.length + ' reminders stop') + '.' : '') + '<br>You can bring it back any time.</p>') +
+    '<div class="hint bad" id="tdErr" role="status"></div>' +
+    '<div class="act"><button type="button" class="sec" data-act="tdunrm">Cancel</button><button type="button" class="pri" data-act="tdrmyes" data-del="' + (del ? 1 : 0) + '">' + (del ? 'Delete' : 'Hide') + '</button></div>', t.grp);
+}
+async function removeType(del) {
+  const t = typeOf(TD.id), today = todayStr();
+  try {
+    const must = r => { if (r.error) throw r.error; return r; };
+    if (del) { must(await supa.from('nd_types').delete().eq('id', t.id).eq('user_id', userId)); TYPES = TYPES.filter(x => x.id !== t.id); }
+    else {
+      for (const r of activeReps(t.id)) { must(await supa.from('nd_repeats').update({ stopped_on: today, updated_at: now() }).eq('id', r.id).eq('user_id', userId)); r.stopped_on = today; }
+      must(await supa.from('nd_types').update({ hidden: true, updated_at: now() }).eq('id', t.id).eq('user_id', userId)); t.hidden = true;
+    }
+    if (selType === t.id) { selType = null; chipsOpen = true; }
+    await computeWaiting();
+  } catch (e) { const x = el('tdErr'); if (x) x.textContent = 'NOT done: ' + errText(e); return; }
+  TD = null; closePop(); render();
+}
+async function bringBack(id) {
+  const t = typeOf(id);
+  const r = await supa.from('nd_types').update({ hidden: false, updated_at: now() }).eq('id', id).eq('user_id', userId);
+  if (r.error) { el('tdErr').textContent = 'NOT done: ' + errText(r.error); return; }
+  t.hidden = false; closePop(); renderMoney();
+}
+/* a person: rename, or merge into another by giving the same name */
+function openPersonEd(id, err, keep) {
+  const p = PEOPLE.find(x => x.id === id); if (!p) return;
+  sheet('<button type="button" class="cl" data-act="popclose" aria-label="Close">\u2715</button><h3>Rename</h3><p>Every past line for \u201c' + esc(p.name) + '\u201d follows. Typing the name of another person merges the two.</p>' +
+    '<input id="peName" class="fi" type="text" maxlength="60" autocomplete="off" value="' + esc(keep != null ? keep : p.name) + '" data-id="' + esc(id) + '">' +
+    '<div class="hint bad" id="peErr" role="status">' + esc(err || '') + '</div>' +
+    '<div class="act"><button type="button" class="sec" data-act="popclose">Cancel</button><button type="button" class="pri" data-act="pesave">Save</button></div>', 'people');
+  focusLater('peName');
+}
+async function savePerson() {
+  const inp = el('peName'), id = inp.dataset.id, name = inp.value.trim(), p = PEOPLE.find(x => x.id === id);
+  if (!name) { el('peErr').textContent = 'Type a name.'; return; }
+  const other = shownPeople().find(x => x.id !== id && x.name.trim().toLowerCase() === name.toLowerCase());
+  const upd = other ? { merged_into: other.id, updated_at: now() } : { name: name, updated_at: now() };
+  if (other && inp.dataset.sure !== '1') { inp.dataset.sure = '1'; el('peErr').textContent = '\u201c' + other.name + '\u201d already exists. Press Save again to merge the two into one person.'; return; }
+  const r = await supa.from('nd_people').update(upd).eq('id', id).eq('user_id', userId);
+  if (r.error) { el('peErr').textContent = 'NOT saved: ' + errText(r.error); return; }
+  Object.assign(p, upd); if (selPerson === id && other) selPerson = other.id;
+  closePop(); render();
+}
+
+/* ---------- the day row: hours, night stay, satisfaction (one row per day in nd_days) ---------- */
+// Typing is saved by itself a moment after you stop, and again when you leave the box.
+// What is typed and not yet saved is tied to ITS day, and the page will not leave that day until it is saved.
+let dayPending = {}, pendingDay = null, dayTimer = null, daySaving = null, dayErr = '';
+function queueDay(fields, delay) {
+  Object.assign(dayPending, fields); pendingDay = day;
+  clearTimeout(dayTimer); dayTimer = setTimeout(flushDay, delay == null ? 900 : delay);
+  saveNote('Saving\u2026');
+}
+async function flushDay() {
+  clearTimeout(dayTimer);
+  while (daySaving) await daySaving;
+  if (!Object.keys(dayPending).length) return true;
+  const f = dayPending, d = pendingDay; dayPending = {};
+  daySaving = (async () => {
+    let r;
+    try { r = await supa.from('nd_days').upsert(Object.assign({ user_id: userId, day: d, updated_at: now() }, f), { onConflict: 'user_id,day' }).select(); }
+    catch (e) { r = { error: e }; }
+    if (r.error || !r.data || !r.data.length) {
+      dayPending = Object.assign({}, f, dayPending); pendingDay = d;         // keep it, to try again
+      dayErr = r.error ? errText(r.error) : 'the database did not confirm it.';
+      return false;
+    }
+    dayErr = ''; histLoaded = false; if (d === day) DAYROW = r.data[0];      // the suggestion chips are read again on the next day opened
+    return true;
+  })();
+  const ok = await daySaving; daySaving = null;
+  if (!ok) { clearTimeout(dayTimer); dayTimer = setTimeout(flushDay, 6000); }      // keeps trying, e.g. through a weak connection
+  saveNote(ok ? 'Saved as you type.' : 'NOT saved: ' + dayErr + ' Your text is still here.', !ok);
+  renderBand();
+  return ok;
+}
+function saveNote(text, bad) {
+  ['hnote', 'nnote'].forEach(id => { const x = el(id); if (x) { x.textContent = text; x.classList.toggle('bad', !!bad); } });
+}
+
+/* ---------- Hours (ND-65 to ND-68) ---------- */
+const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+const SLOTS = [
+  { a: '12\u20133 ', ap: 'am', b: '', n: 'Late night',    ic: IC.moon, c: '#4c3f91' },
+  { a: '3\u20138 ',  ap: 'am', b: '', n: 'Early morning', ic: '<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v4M9.5 7.5 12 5l2.5 2.5M4.5 12.5l1.4 1.2M19.5 12.5l-1.4 1.2"/>', c: '#8a4fa3' },
+  { a: '8 ',         ap: 'am', b: '\u201312', n: 'Morning',   ic: SUN, c: '#a8741a' },
+  { a: '12\u20134 ', ap: 'pm', b: '', n: 'Afternoon',     ic: SUN, c: '#2f6f9a' },
+  { a: '4\u20138 ',  ap: 'pm', b: '', n: 'Evening',       ic: '<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v4M9.5 6.5 12 9l2.5-2.5M4.5 12.5l1.4 1.2M19.5 12.5l-1.4 1.2"/>', c: '#b0602a' },
+  { a: '8 ',         ap: 'pm', b: '\u201312', n: 'Night',     ic: IC.moon, c: '#2c3e6b' }
+];
+let foldH = true, foldN = true, slotOpen = 0, SLV = ['', '', '', '', '', ''];
+let HIST = [], HOMES = [], YEST = null, histLoaded = false;
+const slotLabel = s => '<b>' + s.a + '<em>' + s.ap + '</em>' + s.b + '</b><small>' + s.n + '</small>';
+const filledSlots = () => SLV.filter(v => v.trim()).length;
+const hoursState = () => { const n = filledSlots(); return n === 6 ? 'done' : n ? 'part' : ''; };
+function phrasesFor(i) {             // the short things you most often write in this slot
+  const c = {};
+  HIST.forEach(r => { const v = (r['slot' + (i + 1)] || '').trim(); if (v && v.length <= 24 && v.indexOf('\n') < 0) c[v] = (c[v] || 0) + 1; });
+  const top = Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 3);
+  if (i < 2 && !top.some(v => v.toLowerCase() === 'sleep')) top.unshift('Sleep');
+  return top.slice(0, 4);
+}
+function renderHours() {
+  const c = el('hcard'), n = filledSlots(), st = loading ? '' : hoursState();
+  let h = '<div class="oph" role="button" tabindex="0" data-act="foldh" aria-expanded="' + (!foldH) + '">' +
+    '<span class="tick' + (st === 'done' ? ' done' : st === 'part' ? ' part' : '') + '" id="htick">\u2713</span>' +
+    '<b>' + svg(IC.clock) + 'Hours</b><small id="hcnt">' + (loading ? 'Loading\u2026' : n + ' of 6 slots') + '</small>' +      // ND-36
+    '<span class="fold">' + svg(foldH ? IC.down : IC.up) + '</span></div>';
+  c.classList.toggle('shut', foldH);
+  if (foldH || loading || loadErr) { c.innerHTML = h; return; }
+  h += '<div class="hseg" id="hseg">' + SLOTS.map((s, i) => '<i class="' + (SLV[i].trim() ? 'on' : '') + (i === slotOpen ? ' cu' : '') + '"></i>').join('') + '</div>';
+  if (!SLV[0].trim() || !SLV[1].trim()) h += '<button type="button" class="hall" data-act="hsleep">' + svg(IC.moon) + '<u>Slept through the night</u></button>';   // ND-68
+  h += '<div class="hl">';
+  SLOTS.forEach((s, i) => {
+    if (i === slotOpen) {
+      h += '<div class="hopen" style="--c:' + s.c + '"><div class="hh"><span class="hic">' + svg(s.ic) + '</span><span class="hb">' + slotLabel(s) + '</span></div>' +
+        '<textarea id="hta" data-i="' + i + '" rows="3" maxlength="2000" placeholder="' + (i === 0 ? 'Sleep, or what you did' : 'What you did') + '" aria-label="' + s.n + '">' + esc(SLV[i]) + '</textarea>' +
+        '<div class="hch">' + phrasesFor(i).map(p => '<button type="button" data-act="hfill" data-v="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div>' +
+        '<div class="hf"><span class="snote' + (dayErr ? ' bad' : '') + '" id="hnote" role="status">' + (dayErr ? 'NOT saved: ' + esc(dayErr) + ' Your text is still here.' : 'Saved as you type.') + '</span>' +
+        (i < 5 ? '<button type="button" class="hnxt" data-act="hnext">Next slot \u203a</button>' : '') + '</div></div>';
+    } else {
+      const v = SLV[i].trim();
+      h += '<button type="button" class="hrow" style="--c:' + s.c + '" data-act="hopen" data-i="' + i + '"><span class="hic">' + svg(s.ic) + '</span>' +
+        '<span class="hb">' + slotLabel(s) + '<span class="hx' + (v ? '' : ' e') + '">' + (v ? esc(v) : 'tap to write') + '</span></span></button>';
+    }
+  });
+  c.innerHTML = h + '</div>';
+  const ta = el('hta'); if (ta) growTa(ta);
+}
+function growTa(ta) { ta.style.height = 'auto'; ta.style.height = Math.max(84, ta.scrollHeight + 2) + 'px'; }
+function hoursLive() {               // while typing: refresh the count, the bar and the marks without redrawing the box
+  const n = filledSlots(), st = hoursState();
+  const cnt = el('hcnt'); if (cnt) cnt.textContent = n + ' of 6 slots';
+  const tk = el('htick'); if (tk) tk.className = 'tick' + (st === 'done' ? ' done' : st === 'part' ? ' part' : '');
+  const sg = el('hseg'); if (sg) [...sg.children].forEach((x, i) => { x.className = (SLV[i].trim() ? 'on' : '') + (i === slotOpen ? ' cu' : ''); });
+  renderBand();
+}
+function setSlot(i, v, delay) { SLV[i] = v; const f = {}; f['slot' + (i + 1)] = v; queueDay(f, delay); hoursLive(); }
+
+/* ---------- Night stay (ND-70 to ND-74) ---------- */
+let NV = { city: '', address: '', sw: '', sat: null }, nightEdit = false, nightJust = false;
+const nightDone = () => !!(NV.city.trim() && NV.address.trim() && NV.sw.trim() && NV.sat != null);
+const nightState = () => nightDone() ? 'done' : (NV.city.trim() || NV.address.trim() || NV.sw.trim() || NV.sat != null) ? 'part' : '';
+const satWord = v => v <= 20 ? 'Tough' : v <= 40 ? 'Hard' : v <= 60 ? 'OK' : v <= 80 ? 'Good' : 'Great';
+const normAddr = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const homesOn = d => HOMES.filter(h => (!h.from_date || h.from_date <= d) && (!h.to_date || h.to_date >= d));
+// ND-16: an away night is a night whose address is not one of your home addresses on that date.
+// With no home address saved yet it cannot be told, so nothing is claimed either way.
+function awayFor(d, addr) {
+  if (!HOMES.length || !normAddr(addr)) return null;
+  return !homesOn(d).some(h => normAddr(h.address) === normAddr(addr));
+}
+function nightFields() { return { night_city: NV.city.trim(), night_address: NV.address.trim(), stayed_with: NV.sw.trim(), satisfaction: NV.sat, away: awayFor(day, NV.address) }; }
+function topOf(key, n, skip) {
+  const c = {}, shown = {};
+  HIST.forEach(r => { const v = (r[key] || '').trim(), k = v.toLowerCase(); if (v && !(skip && skip(v))) { c[k] = (c[k] || 0) + 1; if (!shown[k]) shown[k] = v; } });
+  return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, n).map(k => shown[k]);
+}
+function recentStays() {             // the last few places that were not home, as "City @ Property"
+  const out = [], seen = {};
+  for (const r of HIST) {
+    const a = (r.night_address || '').trim(), ci = (r.night_city || '').trim(); if (!a) continue;
+    if (HOMES.some(h => normAddr(h.address) === normAddr(a))) continue;
+    const k = normAddr(ci) + '@' + normAddr(a); if (seen[k]) continue; seen[k] = 1;
+    out.push({ city: ci, address: a }); if (out.length === 3) break;
+  }
+  return out;
+}
+const NI = {
+  city: '<path d="M4 20V8l6-3v15M10 20V10l10 3v7M3 20h18M7 10v.01M7 13v.01M7 16v.01M14 15v.01M17 16v.01"/>',
+  pin: '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
+  ppl: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 6a3 3 0 0 1 0 5.6M17.5 14.2a5.5 5.5 0 0 1 3 4.8"/>',
+  star: '<path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4 6.9 19.2 8 13.5l-4.3-4 5.8-.7z"/>',
+  back: '<path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/>'
+};
+function renderNight() {
+  const c = el('ncard'), st = loading ? '' : nightState(), today = day === todayStr();
+  let h = '<div class="oph" role="button" tabindex="0" data-act="foldn" aria-expanded="' + (!foldN) + '">' +
+    '<span class="tick' + (st === 'done' ? ' done' : st === 'part' ? ' part' : '') + '">\u2713</span>' +
+    '<b>' + svg(IC.moon) + 'Night stay</b><small>' + (loading ? 'Loading\u2026' : nightDone() ? 'Done' : 'Not done') + '</small>' +      // ND-36
+    '<span class="fold">' + svg(foldN ? IC.down : IC.up) + '</span></div>';
+  c.classList.toggle('shut', foldN);
+  if (foldN || loading || loadErr) { c.innerHTML = h; return; }
+  if (nightDone() && !nightEdit) {   // ND-73: once everything is filled, the section becomes a stay card
+    const away = awayFor(day, NV.address);
+    h += '<div class="stay"><button type="button" class="sed" data-act="nedit" aria-label="Change this night">' + svg(PEN) + '</button>' +
+      '<small>' + (today ? 'Tonight' : 'Night of') + ' \u00b7 ' + esc(fmtDay(day).slice(0, -5)) + '</small>' +
+      '<h4>' + esc(NV.city.trim()) + (away === true ? '<span class="aw">Away night</span>' : '') + '</h4>' +
+      '<div class="sl">' + svg(NI.pin) + '<span>' + esc(NV.address.trim()) + '</span></div><div class="sl">' + svg(NI.ppl) + '<span>' + esc(NV.sw.trim()) + '</span></div>' +
+      '<div class="sat"><b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span><div class="bar"><i style="width:' + NV.sat + '%"></i></div></div></div>' +
+      (nightJust ? '<div class="nsaved" role="status">' + svg(IC.moon) + 'Night stay saved.</div>' : '');
+    c.innerHTML = h; return;
+  }
+  const chips = (arr, act, cur) => arr.map(v => '<button type="button" class="' + (normAddr(v) === normAddr(cur) ? 'on' : '') + '" data-act="' + act + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('');
+  const yest = YEST && (YEST.night_city || YEST.night_address || YEST.stayed_with);
+  h += '<div class="of"><h4>City</h4><input class="oin" id="nci" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Pune" value="' + esc(NV.city) + '">' +
+    '<div class="och">' + chips(topOf('night_city', 6), 'ncity', NV.city) + '</div></div>';
+  h += '<div class="of"><h4>Property</h4><input class="oin" id="npi" type="text" maxlength="160" autocomplete="off" placeholder="Address, hotel, room no." value="' + esc(NV.address) + '">' +
+    '<button type="button" class="omg" data-act="homes">' + svg(SUN) + '<u>Manage home addresses</u><span>(' + HOMES.length + ' saved)</span></button><div class="och">' +
+    (yest ? '<button type="button" class="da" data-act="nyest">' + svg(NI.back) + 'Same as yesterday</button>' : '') +        // ND-72: first, and it also fills Stayed with
+    homesOn(day).map(x => '<button type="button" class="da' + (normAddr(x.address) === normAddr(NV.address) ? ' on' : '') + '" data-act="nhome" data-id="' + esc(x.id) + '">' + esc(x.label || x.city || 'Home') + '</button>').join('') +
+    recentStays().map((s, i) => '<button type="button" data-act="nhist" data-i="' + i + '">' + esc((s.city ? s.city + ' @ ' : '') + s.address) + '</button>').join('') + '</div></div>';
+  h += '<div class="of"><h4>Stayed with</h4><input class="oin" id="nsw" type="text" maxlength="80" autocomplete="off" placeholder="alone / partner / family / friends" value="' + esc(NV.sw) + '">' +
+    '<div class="och">' + chips(['alone'].concat(topOf('stayed_with', 5, v => v.toLowerCase() === 'alone')), 'nwith', NV.sw) + '</div></div>';
+  h += '<div class="of"><h4>How was the day?</h4><div class="rwd' + (NV.sat == null ? ' no' : '') + '" id="nwd">' + (NV.sat == null ? '<b>Slide to set</b>' : '<b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span>') + '</div>' +
+    '<input type="range" id="nrg" min="0" max="100" step="1" value="' + (NV.sat == null ? 50 : NV.sat) + '" style="--p:' + (NV.sat == null ? 50 : NV.sat) + '%" aria-label="Satisfaction, 0 to 100">' +
+    '<div class="nsc"><span>Tough</span><span>Hard</span><span>OK</span><span>Good</span><span>Great</span></div></div>';
+  h += '<div class="hf"><span class="snote' + (dayErr ? ' bad' : '') + '" id="nnote" role="status">' + (dayErr ? 'NOT saved: ' + esc(dayErr) : 'Saved as you go.') + '</span>' +
+    (nightEdit && nightDone() ? '<button type="button" class="ndone" data-act="ndone">Done</button>' : '') + '</div>';
+  c.innerHTML = h;
+}
+async function nightCommit(redraw) {   // a chip, the slider, or leaving a box: save now; when all four are filled, show the card
+  queueDay(nightFields(), 0);
+  const ok = await flushDay();
+  if (ok && nightDone() && !nightEdit) { nightJust = true; renderNight(); }
+  else if (redraw) renderNight();
+  renderBand();
+}
+/* home addresses (ND-74) */
+let HD = null;                      // null: the list is shown; an object: the form for adding or changing one
+function drawHomes(err) {
+  const today = todayStr(), x = '<button type="button" class="cl" data-act="popclose" aria-label="Close">\u2715</button>';
+  if (!HD) {                        // the saved addresses first; the form waits behind "+ Add a home address"
+    const span = h => h.from_date && h.to_date ? shortDay(h.from_date) + ' ' + h.from_date.slice(0, 4) + ' to ' + shortDay(h.to_date) + ' ' + h.to_date.slice(0, 4)
+      : h.from_date ? 'from ' + shortDay(h.from_date) + ' ' + h.from_date.slice(0, 4) : h.to_date ? 'until ' + shortDay(h.to_date) + ' ' + h.to_date.slice(0, 4) : 'always';
+    const list = HOMES.slice().sort((p, q) => { const pe = p.to_date && p.to_date < today ? 1 : 0, qe = q.to_date && q.to_date < today ? 1 : 0; return pe - qe || ((p.from_date || '') < (q.from_date || '') ? -1 : 1); });
+    sheet(x + '<h3>Home addresses</h3><p>A night at one of these is a night at home; anywhere else is an away night.</p>' +
+      (list.length ? list.map(h => { const ended = !!(h.to_date && h.to_date < today), cur = !ended && (!h.from_date || h.from_date <= today);
+        return '<div class="hm' + (ended ? ' ended' : '') + '"><span><b>' + esc(h.label || 'Home') + (cur ? ' <span class="tag cur">Current</span>' : ended ? ' <span class="tag old">Moved out</span>' : '') + '</b>' +
+          '<span class="ad">' + esc(h.address) + (h.city ? ' \u00b7 ' + esc(h.city) : '') + '</span><small>' + esc(span(h)) + '</small></span>' +
+          '<button type="button" class="ch" data-act="hmedit" data-id="' + esc(h.id) + '">Change</button></div>'; }).join('')
+        : '<p style="margin-top:12px">None saved yet. Until one is saved, no night is marked home or away.</p>') +
+      '<button type="button" class="hmadd" data-act="hmnew">+ Add a home address</button>' +
+      '<div class="act"><button type="button" class="sec" data-act="popclose">Close</button></div>');
+    return;
+  }
+  const d = HD;
+  sheet(x + '<h3>' + (d.id ? 'Change this home address' : 'Add a home address') + '</h3>' +
+    '<p>Each address has the date it began, so a move keeps old nights right.</p>' +
+    '<label for="hmLabel">Name</label><input id="hmLabel" class="fi" type="text" maxlength="30" autocomplete="off" placeholder="e.g. Home, Family home" value="' + esc(d.label) + '">' +
+    '<label for="hmCity">City</label><input id="hmCity" class="fi" type="text" maxlength="60" autocomplete="off" value="' + esc(d.city) + '">' +
+    '<label for="hmAddr">Address, exactly as you will write it in Property</label><input id="hmAddr" class="fi" type="text" maxlength="160" autocomplete="off" value="' + esc(d.address) + '">' +
+    '<label for="hmFrom">Lived here from (leave empty for \u201calways\u201d)</label><input id="hmFrom" class="fi" type="date" value="' + esc(d.from_date || '') + '">' +
+    (d.id ? '<label for="hmTo">Moved out on (leave empty while you live here)</label><input id="hmTo" class="fi" type="date" value="' + esc(d.to_date || '') + '">' : '') +
+    '<div class="hint bad" id="hmErr" role="status">' + esc(err || '') + '</div>' +
+    '<div class="act"><button type="button" class="sec" data-act="hmlist">Cancel</button><button type="button" class="pri" data-act="hmsave">' + (d.id ? 'Save' : 'Add') + '</button></div>');
+}
+async function saveHome() {
+  if (!HD) return;
+  const d = { id: HD.id || '', label: el('hmLabel').value.trim(), city: el('hmCity').value.trim(), address: el('hmAddr').value.trim(), from_date: el('hmFrom').value || null, to_date: el('hmTo') ? (el('hmTo').value || null) : null };
+  HD = d;
+  if (!d.address) return drawHomes('The address is needed: it is what tells home from away.');
+  if (!d.city) return drawHomes('Type the city.');
+  if (d.from_date && d.to_date && d.to_date < d.from_date) return drawHomes('\u201cMoved out\u201d is before \u201cfrom\u201d.');
+  const row = { label: d.label || 'Home', city: d.city, address: d.address, from_date: d.from_date, to_date: d.to_date, updated_at: now() };
+  const r = d.id ? await supa.from('nd_places').update(row).eq('id', d.id).eq('user_id', userId).select()
+                 : await supa.from('nd_places').insert([Object.assign({ user_id: userId, kind: 'home' }, row)]).select();
+  if (r.error || !r.data || !r.data.length) return drawHomes('NOT saved: ' + (r.error ? errText(r.error) : 'the database did not confirm it.'));
+  if (d.id) Object.assign(HOMES.find(x => x.id === d.id), r.data[0]); else HOMES.push(r.data[0]);
+  HD = null; closePop();            // saved: the box closes by itself, back to Night stay
+  if (NV.address.trim()) { queueDay({ away: awayFor(day, NV.address) }, 0); await flushDay(); }   // the open night is judged again; older nights keep what was saved with them
+  renderNight();
+}
+
+/* ---------- drawing ---------- */
+const noMoney = () => !!(DAYROW && DAYROW.no_money);
+const moneyDone = () => LINES.length > 0 || noMoney();
+// ND-35: green only when the day has a line or the tick AND today's due items are confirmed or skipped; until then gold.
+// Items missed on older days do not hold it back.
+function moneyState() {
+  if (!moneyDone()) return '';
+  return (day === todayStr() && WAIT.some(o => o.due === day)) ? 'part' : 'done';
+}
+
+let activeSec = 'mcard';
+function renderBand() {
+  const dotOf = st => st === 'done' ? 'green' : st === 'part' ? 'gold' : '';        // ND-23
+  const m = loading ? '' : dotOf(moneyState()), hs = loading ? '' : dotOf(hoursState()), ns = loading ? '' : dotOf(nightState());
+  const btn = (id, ic, name, dot) => '<button type="button" class="' + (activeSec === id ? 'on' : '') + '" data-act="jump" data-to="' + id + '"><u>' + svg(ic) + '<i class="' + dot + '"></i></u>' + name + '</button>';
+  el('tsub').innerHTML = btn('mcard', IC.rupee, 'Money', m) + btn('hcard', IC.clock, 'Hours', hs) + btn('ncard', IC.moon, 'Night stay', ns);
+}
+// ND-23: the gold underline follows the card you are on; none when all three are folded
+function spy() {
+  const open = [['mcard', folded], ['hcard', foldH], ['ncard', foldN]].filter(x => !x[1]).map(x => x[0]);
+  let cur = '';
+  if (open.length) {
+    const line = el('band').offsetHeight + Math.min(220, window.innerHeight * 0.35);
+    cur = open[0];
+    open.forEach(id => { if (el(id).getBoundingClientRect().top <= line) cur = id; });
+  }
+  if (cur !== activeSec) { activeSec = cur; renderBand(); }
+}
+let spyT = 0;
+window.addEventListener('scroll', () => { if (!spyT) spyT = requestAnimationFrame(() => { spyT = 0; spy(); }); }, { passive: true });
+function renderTitle(showDate) {
+  const t = el('ttl');
+  if (showDate) { t.className = 'ttl dt'; t.innerHTML = '<small>' + esc(relDay(day)) + '</small><b>' + esc(fmtDay(day)) + '</b>'; }
+  else { t.className = 'ttl'; t.innerHTML = '<b>My Day</b>'; }
+}
+function renderDate() {
+  const past = day !== todayStr();
+  el('dateCard').innerHTML =
+    '<div class="date' + (past ? ' past' : '') + '">' +
+      '<button type="button" class="nav" data-act="prev" aria-label="The day before">' + svg(IC.left) + '</button>' +
+      '<div><b>' + esc(fmtDay(day)) + '</b><small>' + esc(relDay(day)) + '</small>' +
+        (past ? '<button type="button" class="back" data-act="today">Back to today</button>' : '') + '</div>' +
+      '<button type="button" class="nav" data-act="next" aria-label="The day after"' + (past ? '' : ' disabled') + '>' + svg(IC.right) + '</button>' +
+    '</div>';
+}
+
+function lineRow(l) {
+  const t = typeOf(l.type_id) || { name: '(type removed)', grp: 'track' }, g = G[t.grp];
+  const pb = paidOf(l.paid_by_id), who = personOf(l.person_id);
+  const sub = [g.n];
+  if (t.grp === 'spend' && l.budget && BUDGET[l.budget]) sub.push(BUDGET[l.budget]);
+  if (l.note) sub.push(l.note);
+  return '<div class="ln" style="--c:' + g.c + '"><div class="l"><div class="l1"><i></i><span>' + esc(t.name) + (who ? ' \u00b7 ' + esc(who.name) : '') + '</span>' +
+    (pb ? '<span class="pb">' + esc(pb.name) + '</span>' : '') +
+    (t.grp === 'spend' && l.budget && BUDGET[l.budget] ? '<span class="bk">' + esc(BUDGET[l.budget]) + '</span>' : '') +
+    '</div><div class="l2">' + esc(sub.join(' \u00b7 ')) + '</div></div>' +
+    '<button type="button" class="am" data-act="edit" data-id="' + esc(l.id) + '" aria-label="Change this line">' + inr(l.amount) + '</button>' +
+    '<button type="button" class="x" data-act="del" data-id="' + esc(l.id) + '" aria-label="Remove this line">\u2715</button></div>';
+}
+
+function groupPanel(g) {
+  const types = shownTypes(g.k), sel = selType && typeOf(selType), mine = sel && sel.grp === g.k ? sel : null;
+  let h = '<div class="gp" style="--gc:' + g.c + ';--gt:' + g.t + '"><div class="t">';
+  if (mine && !chipsOpen) {
+    h += '<button type="button" class="on" data-act="type" data-id="' + esc(mine.id) + '">' + esc(mine.name) + '</button>' +
+         '<button type="button" class="chg" data-act="chips">Change type \u25be</button>';
+  } else {
+    h += types.map(t => '<button type="button"' + (mine && mine.id === t.id ? ' class="on"' : '') + ' data-act="type" data-id="' + esc(t.id) + '">' + esc(t.name) +
+      (activeReps(t.id).length ? '<span class="rc" title="repeats">\u21bb</span>' : '') + '</button>').join('');
+    if (!fixedGroup(g.k)) h += (NT && NT.where === 'chips') ? '<button type="button" class="pre" id="ntPrev">' + esc(NT.name.trim() || '\u2026') + '</button>'
+                                                         : '<button type="button" class="new" data-act="ntopen" data-w="chips">+ new</button>';
+  }
+  if (NT && NT.where === 'chips') h += newTypeForm();
+  h += '<div class="rule">' + esc(g.rule) + (mine && TIP[mine.name] ? '<div class="tip"><b>' + esc(mine.name) + ':</b> ' + esc(TIP[mine.name]) + '</div>' : '') + '</div>' +
+       svg(IC[g.k], 'i wm') + '</div>';
+  h += '<div class="amt"><input id="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="\u20b9 amount, or 500+10" value="' + esc(amtVal) + '" aria-label="Amount">' +
+       '<button type="button" data-act="add"' + (saving ? ' disabled' : '') + '>' + (saving ? 'Saving\u2026' : 'Add') + '</button></div>';
+  // Paid by (ND-46)
+  const cur = paidOf(paidId);
+  h += '<div class="rlink' + (link && amtVal.trim() ? '' : ' hidden') + '" id="rlink">' + linkHtml() + '</div>';
+  h += '<div class="lk"><span>Paid by</span>';
+  if (paidOpen) {
+    h += openPaid().map(p => '<button type="button" class="chip' + (p.id === paidId ? ' on' : '') + '" data-act="paid" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>').join('') +
+         '<button type="button" class="chip dash" data-act="accounts">Edit accounts</button>';
+  } else {
+    h += '<button type="button" class="chip on" data-act="paidopen">' + esc(cur ? cur.name : 'Choose') + ' \u25be</button>';
+  }
+  h += '</div>';
+  // People: who (ND-47)
+  if (g.k === 'people') {
+    h += '<div class="lk"><span>Who</span>' +
+      shownPeople().map(p => '<button type="button" class="chip' + (p.id === selPerson ? ' on' : '') + '" data-act="who" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>').join('');
+    h += newPerson
+      ? '<input id="np" class="inl" type="text" maxlength="60" placeholder="name" aria-label="New person\u2019s name"><button type="button" class="chip on" data-act="npadd">Add person</button>'
+      : '<button type="button" class="chip dash" data-act="npopen">+ new</button>';
+    h += '</div>';
+  }
+  h += '<input id="note" class="nt" type="text" maxlength="200" autocomplete="off" value="' + esc(noteVal) + '" placeholder="' +
+       (needsNote(mine) ? 'note (required for Other)' : 'note (optional), e.g. lunch at Vaishali') + '" aria-label="Note">';
+  h += '<div class="hint' + (hintBad ? ' bad' : '') + '" id="hint" role="status">' + esc(hint) + '</div>';
+  h += linesOf(g.k).map(lineRow).join('');
+  return h + '</div>';
+}
+
+function renderMoney() {
+  const c = el('mcard');
+  const today = todayStr(), isToday = day === today, w = waitRows();
+  const dueN = WAIT.filter(o => o.due === today).length, missN = WAIT.filter(o => o.due < today).length, wereN = isToday ? 0 : WAIT.filter(o => o.due === day).length;
+  let st = loading ? 'Loading\u2026' : LINES.length ? LINES.length + (LINES.length === 1 ? ' line' : ' lines') : noMoney() ? (isToday ? 'Nothing today' : 'No money moved') : 'Not done';
+  if (!loading && isToday && dueN) st += ' \u00b7 ' + dueN + ' due today';                    // ND-34
+  if (!loading && isToday && missN) st += ' \u00b7 ' + missN + ' missed';
+  if (!loading && wereN) st += ' \u00b7 ' + wereN + (wereN === 1 ? ' was due' : ' were due');
+  const ms = loading ? '' : moneyState();
+  let h = '<div class="oph" role="button" tabindex="0" data-act="fold" aria-expanded="' + (!folded) + '">' +
+    '<span class="tick' + (ms === 'done' ? ' done' : ms === 'part' ? ' part' : '') + '">\u2713</span>' +
+    '<b>' + svg(IC.rupee) + 'Money</b><small>' + esc(st) + '</small>' +
+    (!loading && WAIT.length ? '<button type="button" class="wbadge" data-act="waitlist" aria-label="Repeating items, ' + WAIT.length + ' waiting">' + WAIT.length + '</button>' : '') +   // ND-59
+    '<span class="fold">' + svg(folded ? IC.down : IC.up) + '</span></div>';
+  c.classList.toggle('shut', folded);
+  if (folded) { c.innerHTML = h; return; }
+  if (loading) { c.innerHTML = h + '<div class="wait">Loading this day\u2026</div>'; return; }
+  if (loadErr) {
+    c.innerHTML = h + '<div class="msg err"><b>This day could not be loaded.</b> Nothing was changed.<br>' + esc(loadErr) +
+      '<br><button type="button" data-act="retry">Try again</button></div>';
+    return;
+  }
+  if (!isToday && !ledgerOpen) { c.innerHTML = h + ledgerHtml(); return; }     // ND-43: a past day's Money is a ledger
+  h += '<div class="rows">';
+  if (isToday && w.due.length) {                    // ND-41: "Due today" comes first, as a line that opens on tap
+    const on = openG === 'due';
+    h += '<div class="mvw"><button type="button" class="mvr due' + (on ? ' on' : '') + '" style="--c:#2f5a94" data-act="grp" data-g="due" aria-expanded="' + on + '">' +
+      '<span class="mvi">' + svg('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>') + '</span><span class="mvn"><b>Due today</b><small>' + w.due.length + ' to confirm</small></span>' +
+      '<span class="mvc">' + svg(on ? IC.down : IC.right) + '</span></button></div>';
+    if (on) h += '<div class="duep"><h5>Due today \u00b7 tick to confirm</h5>' + w.due.map(r => occRow(r, 'panel')).join('') + '</div>';
+  }
+  for (const g of GROUPS) {
+    const ls = linesOf(g.k), on = openG === g.k, editing = on && editG === g.k;
+    h += '<div class="mvw"><button type="button" class="mvr' + (on ? ' on' : '') + (ls.length ? ' has' : '') + '" style="--c:' + g.c + '" data-act="grp" data-g="' + g.k + '" aria-expanded="' + on + '">' +
+      '<span class="mvi">' + svg(IC[g.k]) + '</span><span class="mvn"><b>' + g.n + '</b><small>' +
+      (editing ? 'editing types' : ls.length ? ls.length + (ls.length === 1 ? ' line' : ' lines') + ' \u00b7 ' + inr(sum(ls, () => true)) : 'tap to add') + '</small></span>' +
+      '<span class="mvc">' + svg(on ? IC.down : IC.right) + '</span></button>' +
+      (on && !editing ? '<button type="button" class="mve" data-act="etopen">' + svg(PEN) + 'Edit types</button>' : '') + '</div>';   // ND-48
+    if (on) h += editing ? editPanel(g) : groupPanel(g);
+  }
+  h += '</div>';
+  if (!LINES.length) {
+    // ND-45: the tick is offered only while the day has no line
+    h += '<button type="button" class="nomoney' + (noMoney() ? ' on' : '') + '" data-act="nomoney" role="checkbox" aria-checked="' + noMoney() + '"><i>\u2713</i>' +
+         (day === todayStr() ? 'No money moved today' : 'No money moved this day') + '</button>';
+  } else {
+    // ND-44: the whole day again, small and quiet
+    h += '<div class="dayl"><h6>' + (day === todayStr() ? 'Today so far' : 'This day') + '</h6>' +
+      LINES.map(l => { const t = typeOf(l.type_id) || { name: '(type removed)', grp: 'track' }, who = personOf(l.person_id);
+        return '<div class="r" style="--c:' + G[t.grp].c + '"><i></i>' + esc(t.name) + (who ? ' \u00b7 ' + esc(who.name) : '') + ' <em>' + G[t.grp].n + '</em><span>' + inr(l.amount) + '</span></div>'; }).join('') +
+      '<div class="tot"><div>Expenses<b>' + inr(sum(LINES, l => l.counts_as === 'expense')) + '</b></div>' +
+      '<div>Investments<b>' + inr(sum(LINES, l => l.counts_as === 'investment')) + '</b></div>' +
+      (LINES.some(l => l.counts_as === 'taken_out') ? '<div>Taken out<b>' + inr(sum(LINES, l => l.counts_as === 'taken_out')) + '</b></div>' : '') +
+      '</div></div>';
+  }
+  if (!isToday) h += '<button type="button" class="lgs" data-act="ledgerdone">Done \u00b7 back to the ledger</button>';
+  c.innerHTML = h;
+}
+// A past day, read like a ledger: Investments, Expenses, and (only when there are any) the lines that count in neither.
+function ledgerHtml() {
+  const row = l => { const t = typeOf(l.type_id) || { name: '(type removed)', grp: 'track' }, who = personOf(l.person_id);
+    return '<div class="lr"><span><span class="n">' + esc(t.name) + (who ? ' \u00b7 ' + esc(who.name) : '') + '</span><em>\u00b7 ' + G[t.grp].n + '</em>' +
+      (l.note ? '<small>' + esc(l.note) + '</small>' : '') + '</span><b>' + inr(l.amount) + '</b></div>'; };
+  const inv = LINES.filter(l => l.counts_as === 'investment'), exp = LINES.filter(l => l.counts_as === 'expense'), rest = LINES.filter(l => l.counts_as !== 'investment' && l.counts_as !== 'expense');
+  let h = '<div class="lg">';
+  if (inv.length) h += '<div class="lb in"><h6>Investments</h6>' + inv.map(row).join('') + '</div>';
+  if (exp.length) h += '<div class="lb ex"><h6>Expenses</h6>' + exp.map(row).join('') + '</div>';
+  if (rest.length) h += '<div class="lb ot"><h6>Not counted in either</h6>' + rest.map(row).join('') + '</div>';
+  if (!LINES.length) h += '<p class="lge">' + (noMoney() ? 'No money moved on this day.' : 'Nothing entered for this day.') + '</p>';
+  h += '<div class="lgt"><div class="ex"><small>Expenses</small><b>' + inr(sum(LINES, l => l.counts_as === 'expense')) + '</b></div>' +
+       '<div class="in"><small>Investments</small><b>' + inr(sum(LINES, l => l.counts_as === 'investment')) + '</b></div></div>' +
+       '<button type="button" class="lgs" data-act="ledger">\u2195 Show all fields (to add or fix)</button></div>';
+  return h;
+}
+function render() { renderDate(); renderMoney(); renderHours(); renderNight(); spy(); renderBand(); renderTitle(titleAsDate); }
+function setHint(text, bad) { hint = text || ''; hintBad = !!bad; const h = el('hint'); if (h) { h.textContent = hint; h.className = 'hint' + (hintBad ? ' bad' : ''); } }
+function focusLater(id) { setTimeout(() => { const x = el(id); if (x) x.focus(); }, 0); }
+
+/* ---------- saving ---------- */
+async function rememberPaid() {
+  const r = await supa.from('nd_settings').upsert({ user_id: userId, key: 'last_paid_by', value: { id: paidId }, updated_at: now() }, { onConflict: 'user_id,key' });
+  if (r.error) console.warn('last_paid_by not remembered:', errText(r.error));   // a convenience only; the line itself is not affected
+}
+async function setNoMoney(v) {
+  const r = await supa.from('nd_days').upsert({ user_id: userId, day: day, no_money: v, updated_at: now() }, { onConflict: 'user_id,day' }).select();
+  if (r.error) throw r.error;
+  DAYROW = (r.data && r.data[0]) || Object.assign({}, DAYROW, { day: day, no_money: v });
+}
+async function addLine() {
+  if (saving) return;
+  const t = selType && typeOf(selType);
+  if (!t || t.grp !== openG) { setHint('Pick a type first.', true); return; }
+  const a = parseAmounts(amtVal);
+  if (a.err) { setHint(a.err, true); focusLater('amt'); return; }
+  if (t.grp === 'people' && !selPerson) { setHint('Pick the person first: it is required for People.', true); return; }
+  const note = noteVal.trim();
+  if (needsNote(t) && !note) { setHint('Other needs a note, so you know later what it was.', true); focusLater('note'); return; }
+  const together = a.list.length > 1 ? uuid() : null;
+  const rows = a.list.map(v => ({
+    user_id: userId, day: day, type_id: t.id, amount: v, note: note,
+    person_id: t.grp === 'people' ? selPerson : null, paid_by_id: paidId || null,
+    counts_as: t.counts_as, budget: t.budget || null,            // frozen on the line, as it stands today
+    source: 'hand', together_id: together
+  }));
+  const lk = (link && linkOn && link.r.type_id === t.id && rows.length === 1) ? link : null;      // ND-60
+  if (lk) { rows[0].repeat_id = lk.r.id; rows[0].repeat_period = lk.period; }
+  const splitNote = (link && linkOn && rows.length > 1) ? ' Not counted as the repeating payment, because it was split.' : '';
+  saving = true; renderMoney();
+  try {
+    const r = await supa.from('nd_lines').insert(rows).select();
+    if (r.error) throw r.error;
+    if (!r.data || r.data.length !== rows.length) throw new Error('The database did not confirm the save. Check the list below before adding again.');
+    LINES = LINES.concat(r.data);
+    if (noMoney()) { try { await setNoMoney(false); } catch (e) { console.warn(errText(e)); } }
+    if (lk) { await markPaid(lk.r, lk.period, rows[0].amount, r.data[0].id); try { await computeWaiting(); } catch (e) { console.warn(errText(e)); } }
+    amtVal = ''; noteVal = ''; selType = null; chipsOpen = true; link = null;
+    const bud = t.grp === 'spend' && t.budget && BUDGET[t.budget] ? ', counted in the ' + BUDGET[t.budget] + ' budget' : '';
+    hint = (rows.length > 1 ? 'Saved as ' + rows.length + ' separate ' + t.name + ' lines' + bud + '.' : 'Saved ' + t.name + ' ' + inr(rows[0].amount) + bud + '.') +
+      (lk ? ' Counted as ' + RH_THIS[lk.r.rhythm] + ' ' + lk.r.name + '.' : '') + splitNote;
+    hintBad = false;
+  } catch (e) {
+    hint = 'NOT saved: ' + errText(e) + ' Your entry is still in the box; press Add again.'; hintBad = true;
+  }
+  saving = false; render();
+}
+async function removeLine(id) {
+  const l = LINES.find(x => x.id === id); if (!l) return;
+  const r = await supa.from('nd_lines').update({ deleted_at: now(), updated_at: now() }).eq('id', id).eq('user_id', userId);
+  if (r.error) { toast('Not removed: ' + errText(r.error)); return; }
+  LINES = LINES.filter(x => x.id !== id);
+  const rp = l.repeat_id && REPEATS.find(x => x.id === l.repeat_id);
+  if (rp) {                                        // removing a repeating payment makes that period wait again
+    const d = await supa.from('nd_repeat_log').delete().eq('user_id', userId).eq('repeat_id', rp.id).eq('period', l.repeat_period);
+    if (d.error) console.warn(errText(d.error));
+    unsettle(rp, l.repeat_period);
+    try { await computeWaiting(); } catch (e) { console.warn(errText(e)); }
+  }
+  render();
+  toast('Removed ' + (typeOf(l.type_id) || {}).name + ' ' + inr(l.amount), 'Undo', async () => {
+    const u = await supa.from('nd_lines').update({ deleted_at: null, updated_at: now() }).eq('id', id).eq('user_id', userId);
+    if (u.error) { toast('Could not bring it back: ' + errText(u.error)); return; }
+    if (l.day === day && !LINES.some(x => x.id === id)) { LINES.push(l); LINES.sort((a, b) => (a.created_at < b.created_at ? -1 : 1)); }
+    if (noMoney() && l.day === day) { try { await setNoMoney(false); } catch (e) {} }
+    if (rp) { await markPaid(rp, l.repeat_period, Number(l.amount), l.id); try { await computeWaiting(); } catch (e) { console.warn(errText(e)); } }
+    render();
+  });
+}
+
+/* ---------- small pop-ups ---------- */
+let tTimer = null;
+function toast(text, actLabel, act) {
+  clearTimeout(tTimer);
+  el('toast').innerHTML = '<div class="toast" role="status"><span>' + esc(text) + '</span>' + (actLabel ? '<button type="button" id="tAct">' + esc(actLabel) + '</button>' : '') + '</div>';
+  if (actLabel) el('tAct').onclick = () => { el('toast').innerHTML = ''; act(); };
+  tTimer = setTimeout(() => { el('toast').innerHTML = ''; }, actLabel ? 7000 : 4000);
+}
+function closePop() { el('pop').innerHTML = ''; }
+function sheet(inner, grp) {                       // grp: the group whose tint the box wears (as the type pop-up does)
+  const g = grp && G[grp];
+  el('pop').innerHTML = '<div class="ov" data-act="popbg"><div class="sheet' + (g ? ' tint" style="--gc:' + g.c + ';--gt:' + g.t : '') + '"><div class="in">' + inner + '</div></div></div>';
+}
+
+let edId = null, edPaid = null;
+function openEdit(id) {
+  const l = LINES.find(x => x.id === id); if (!l) return;
+  const t = typeOf(l.type_id) || { name: '' }; edId = id; edPaid = l.paid_by_id || null;
+  drawEdit(String(Number(l.amount)), l.note || '', '');
+}
+function drawEdit(amount, note, err) {
+  const l = LINES.find(x => x.id === edId), t = typeOf(l.type_id) || { name: '' };
+  sheet('<button type="button" class="cl" data-act="popclose" aria-label="Close">\u2715</button><h3>' + esc(t.name) + '</h3><p>' + esc(fmtDay(l.day)) + '</p>' +
+    '<label for="edAmt">Amount</label><input id="edAmt" class="fi" type="text" inputmode="decimal" autocomplete="off" value="' + esc(amount) + '">' +
+    '<label for="edNote">Note</label><input id="edNote" class="fi" type="text" maxlength="200" autocomplete="off" value="' + esc(note) + '">' +
+    '<label>Paid by</label><div class="row" style="--gc:#2f5a94">' + openPaid().concat(PAID.filter(p => p.closed_from && p.id === edPaid)).map(p =>
+      '<button type="button" class="chip' + (p.id === edPaid ? ' on' : '') + '" data-act="edpaid" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>').join('') + '</div>' +
+    '<div class="hint bad" id="edErr" role="status">' + esc(err) + '</div>' +
+    '<div class="act"><button type="button" class="sec" data-act="popclose">Cancel</button><button type="button" class="pri" data-act="edsave">Save</button></div>', t.grp);
+}
+async function saveEdit() {
+  const l = LINES.find(x => x.id === edId); if (!l) { closePop(); return; }
+  const t = typeOf(l.type_id), a = parseAmounts(el('edAmt').value), note = el('edNote').value.trim();
+  if (a.err) { el('edErr').textContent = a.err; return; }
+  if (a.list.length !== 1) { el('edErr').textContent = 'One amount only here. To split, remove this line and add the parts.'; return; }
+  if (needsNote(t) && !note) { el('edErr').textContent = 'Other needs a note.'; return; }
+  const r = await supa.from('nd_lines').update({ amount: a.list[0], note: note, paid_by_id: edPaid, updated_at: now() }).eq('id', l.id).eq('user_id', userId).select();
+  if (r.error || !r.data || !r.data.length) { el('edErr').textContent = 'NOT saved: ' + (r.error ? errText(r.error) : 'the database did not confirm it.'); return; }
+  Object.assign(l, r.data[0]);
+  const rp = l.repeat_id && REPEATS.find(x => x.id === l.repeat_id);
+  if (rp) await markPaid(rp, l.repeat_period, a.list[0], l.id);
+  closePop(); render();
+}
+
+const KIND = { bank: 'Bank account', card: 'Card', cash: 'Cash' };
+let acKind = 'bank';
+function drawAccounts(err, keep) {
+  sheet('<button type="button" class="cl" data-act="popclose" aria-label="Close">\u2715</button><h3>Accounts and cards</h3>' +
+    '<p>A name you choose, such as \u201cAxis\u201d or \u201cAxis card\u201d. Never an account or card number: none is stored anywhere.</p>' +
+    PAID.slice().sort((a, b) => a.sort_order - b.sort_order).map(p => '<div class="pl"><span>' + esc(p.name) + '</span><em>' + KIND[p.kind] + '</em>' +
+      '<button type="button" data-act="acren" data-id="' + esc(p.id) + '">Rename</button></div>').join('') +
+    '<label for="acName">Add one</label><input id="acName" class="fi" type="text" maxlength="30" autocomplete="off" placeholder="name, e.g. Axis card" value="' + esc(keep || '') + '">' +
+    '<div class="row" style="margin-top:8px;--gc:#2f5a94">' + ['bank', 'card', 'cash'].map(k => '<button type="button" class="chip' + (k === acKind ? ' on' : '') + '" data-act="ackind" data-k="' + k + '">' + KIND[k] + '</button>').join('') + '</div>' +
+    '<div class="hint bad" id="acErr" role="status">' + esc(err || '') + '</div>' +
+    '<div class="act"><button type="button" class="sec" data-act="popclose">Done</button><button type="button" class="pri" data-act="acadd">Add</button></div>');
+}
+// Your rule: no bank identity is stored. A name with a run of digits looks like a number, so it is refused.
+function nameProblem(name, list, selfId) {
+  if (!name) return 'Type a name.';
+  if (/\d{4,}/.test(name.replace(/[\s-]/g, ''))) return 'That looks like an account or card number. Use a name only, such as \u201cAxis card\u201d.';
+  if (list.some(p => p.id !== selfId && p.name.trim().toLowerCase() === name.toLowerCase())) return 'That name is already in the list.';
+  return '';
+}
+async function addAccount() {
+  const name = el('acName').value.trim(), bad = nameProblem(name, PAID);
+  if (bad) { drawAccounts(bad, name); return; }
+  const order = Math.max(0, ...PAID.filter(p => p.kind !== 'cash').map(p => p.sort_order)) + 10;
+  const r = await supa.from('nd_paid_by').insert([{ user_id: userId, name: name, kind: acKind, sort_order: acKind === 'cash' ? 990 : order }]).select();
+  if (r.error || !r.data || !r.data.length) { drawAccounts('NOT added: ' + (r.error ? errText(r.error) : 'the database did not confirm it.'), name); return; }
+  PAID.push(r.data[0]); paidId = r.data[0].id; rememberPaid(); drawAccounts(''); renderMoney();
+}
+async function renameAccount(id) {
+  const p = paidOf(id); if (!p) return;
+  sheet('<button type="button" class="cl" data-act="acback" aria-label="Back">\u2715</button><h3>Rename</h3><p>Every past line paid from \u201c' + esc(p.name) + '\u201d follows the new name.</p>' +
+    '<input id="rnName" class="fi" type="text" maxlength="30" autocomplete="off" value="' + esc(p.name) + '" data-id="' + esc(id) + '">' +
+    '<div class="hint bad" id="rnErr" role="status"></div>' +
+    '<div class="act"><button type="button" class="sec" data-act="acback">Cancel</button><button type="button" class="pri" data-act="rnsave">Save</button></div>');
+  focusLater('rnName');
+}
+async function saveRename() {
+  const inp = el('rnName'), id = inp.dataset.id, name = inp.value.trim(), bad = nameProblem(name, PAID, id);
+  if (bad) { el('rnErr').textContent = bad; return; }
+  const r = await supa.from('nd_paid_by').update({ name: name, updated_at: now() }).eq('id', id).eq('user_id', userId).select();
+  if (r.error || !r.data || !r.data.length) { el('rnErr').textContent = 'NOT saved: ' + (r.error ? errText(r.error) : 'the database did not confirm it.'); return; }
+  Object.assign(paidOf(id), r.data[0]); drawAccounts(''); renderMoney();
+}
+async function addPerson() {
+  const name = (el('np').value || '').trim();
+  if (!name) { setHint('Type the person\u2019s name.', true); return; }
+  const same = shownPeople().find(p => p.name.trim().toLowerCase() === name.toLowerCase());
+  if (same) { selPerson = same.id; newPerson = false; renderMoney(); return; }
+  const r = await supa.from('nd_people').insert([{ user_id: userId, name: name }]).select();
+  if (r.error || !r.data || !r.data.length) { setHint('Person NOT added: ' + (r.error ? errText(r.error) : 'the database did not confirm it.'), true); return; }
+  PEOPLE.push(r.data[0]); selPerson = r.data[0].id; newPerson = false; hint = ''; renderMoney();
+}
+
+/* ---------- taps ---------- */
+async function goDay(d) {
+  if (d > todayStr()) return;
+  if (!(await flushDay())) { toast('This day has text that is NOT saved yet: ' + dayErr + ' Staying here so it is not lost.'); return; }
+  day = d; window.scrollTo(0, 0); loadDay();
+}
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'popbg') { if (ev.target === b && !b.dataset.keep) { popKind = ''; closePop(); renderMoney(); } return; }
+  switch (act) {
+    case 'prev': goDay(addDays(day, -1)); break;
+    case 'next': goDay(addDays(day, 1)); break;
+    case 'today': goDay(todayStr()); break;
+    case 'retry': loadDay(); break;
+    case 'jump': { const to = b.dataset.to, c = el(to);                 // ND-23: a name opens that card and jumps to it
+      if (to === 'mcard' && folded) { folded = false; renderMoney(); }
+      if (to === 'hcard' && foldH) { foldH = false; renderHours(); }
+      if (to === 'ncard' && foldN) { foldN = false; renderNight(); }
+      window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - el('band').offsetHeight - 6, behavior: 'smooth' }); break; }
+    case 'fold': folded = !folded; renderMoney(); spy(); break;
+    case 'ledger': ledgerOpen = true; renderMoney(); break;
+    case 'ledgerdone': ledgerOpen = false; openG = null; editG = null; NT = null; selType = null; chipsOpen = true; amtVal = ''; noteVal = ''; hint = ''; hintBad = false; link = null; renderMoney();
+      window.scrollTo({ top: Math.max(0, el('mcard').getBoundingClientRect().top + window.scrollY - el('band').offsetHeight - 6), behavior: 'smooth' }); break;
+    case 'foldh': foldH = !foldH; if (foldH) flushDay(); renderHours(); spy(); break;
+    case 'foldn': foldN = !foldN; if (foldN) flushDay(); renderNight(); spy(); break;
+    case 'hopen': flushDay(); slotOpen = +b.dataset.i; renderHours(); focusLater('hta'); break;
+    case 'hnext': flushDay(); slotOpen = Math.min(5, slotOpen + 1); renderHours(); focusLater('hta'); break;
+    case 'hfill': { const ta = el('hta'), cur = ta.value; ta.value = cur.trim() ? cur.replace(/\s+$/, '') + '\n' + b.dataset.v : b.dataset.v; growTa(ta); setSlot(slotOpen, ta.value, 0); break; }
+    case 'hsleep': [0, 1].forEach(i => { if (!SLV[i].trim()) setSlot(i, 'Sleep', 0); });          // ND-68
+      slotOpen = Math.max(2, SLV.findIndex(v => !v.trim())); if (slotOpen < 0 || slotOpen > 5) slotOpen = 2; renderHours(); break;
+    case 'ncity': NV.city = b.dataset.v; renderNight(); nightCommit(false); break;
+    case 'nwith': NV.sw = b.dataset.v; renderNight(); nightCommit(false); break;
+    case 'nhome': { const x = HOMES.find(y => y.id === b.dataset.id); if (x) { NV.city = x.city || NV.city; NV.address = x.address; renderNight(); nightCommit(false); } break; }
+    case 'nhist': { const x = recentStays()[+b.dataset.i]; if (x) { NV.city = x.city || NV.city; NV.address = x.address; renderNight(); nightCommit(false); focusLater('npi'); } break; }
+    case 'nyest': if (YEST) { NV.city = YEST.night_city || ''; NV.address = YEST.night_address || ''; NV.sw = YEST.stayed_with || ''; renderNight(); nightCommit(false); } break;   // ND-72
+    case 'nedit': nightEdit = true; nightJust = false; renderNight(); break;
+    case 'ndone': nightEdit = false; nightJust = false; await flushDay(); renderNight(); break;
+    case 'homes': HD = null; drawHomes(''); break;
+    case 'hmlist': HD = null; drawHomes(''); break;
+    case 'hmedit': { const x = HOMES.find(y => y.id === b.dataset.id); HD = x ? { id: x.id, label: x.label, city: x.city, address: x.address, from_date: x.from_date || '', to_date: x.to_date || '' } : null; drawHomes(''); break; }
+    case 'hmnew': HD = { id: '', label: '', city: '', address: '', from_date: '', to_date: '' }; drawHomes(''); focusLater('hmLabel'); break;
+    case 'hmsave': saveHome(); break;
+    case 'grp': {                                   // ND-41: one thing open at a time
+      const g = b.dataset.g; openG = openG === g ? null : g;
+      selType = null; chipsOpen = true; selPerson = null; newPerson = false; paidOpen = false; amtVal = ''; noteVal = ''; hint = ''; hintBad = false;
+      editG = null; NT = null; link = null;        // ND-48: leaving a group closes Edit types
+      renderMoney(); break; }
+    case 'type': selType = b.dataset.id; chipsOpen = false; NT = null; link = null; if (hintBad) { hint = ''; hintBad = false; } renderMoney(); focusLater('amt'); checkLink(); break;   // ND-42
+    case 'chips': chipsOpen = true; renderMoney(); break;
+    case 'add': addLine(); break;
+    case 'paidopen': paidOpen = true; renderMoney(); break;
+    case 'paid': paidId = b.dataset.id; paidOpen = false; renderMoney(); rememberPaid(); break;
+    case 'accounts': acKind = 'bank'; drawAccounts(''); break;
+    case 'ackind': { const keep = el('acName').value; acKind = b.dataset.k; drawAccounts('', keep); break; }
+    case 'acadd': addAccount(); break;
+    case 'acren': renameAccount(b.dataset.id); break;
+    case 'acback': drawAccounts(''); break;
+    case 'rnsave': saveRename(); break;
+    case 'who': selPerson = selPerson === b.dataset.id ? null : b.dataset.id; if (hintBad) { hint = ''; hintBad = false; } renderMoney(); break;
+    case 'npopen': newPerson = true; renderMoney(); focusLater('np'); break;
+    case 'npadd': addPerson(); break;
+    case 'nomoney':
+      try { await setNoMoney(!noMoney()); render(); } catch (e) { toast('Not saved: ' + errText(e)); }
+      break;
+    case 'edit': openEdit(b.dataset.id); break;
+    case 'edpaid': { const a = el('edAmt').value, n = el('edNote').value; edPaid = edPaid === b.dataset.id ? null : b.dataset.id; drawEdit(a, n, ''); break; }
+    case 'edsave': saveEdit(); break;
+    case 'del': removeLine(b.dataset.id); break;
+    case 'popclose': popKind = ''; TD = null; HD = null; closePop(); renderMoney(); break;
+    case 'waitlist': dueErr = {}; drawWaitList(); break;
+    case 'occok': occAct(b.dataset.k, false); break;
+    case 'occskip': occAct(b.dataset.k, true); break;
+    case 'linktog': linkOn = !linkOn; drawLink(); break;
+    case 'etopen': editG = openG; NT = null; selType = null; chipsOpen = true; renderMoney(); break;
+    case 'etdone': editG = null; NT = null; renderMoney(); break;
+    case 'ntopen': NT = { g: openG, name: '', budget: null, where: b.dataset.w, err: '' }; selType = null; chipsOpen = true; renderMoney(); focusLater('ntName'); break;
+    case 'ntbud': NT.budget = b.dataset.b; NT.err = ''; renderMoney(); break;
+    case 'ntcancel': NT = null; renderMoney(); break;
+    case 'ntadd': addType(); break;
+    case 'ted': openTypeEd(b.dataset.id); break;
+    case 'tdclose': TD = null; closePop(); break;
+    case 'tdaddrep': tdSync(); TD.reps.push({ id: null, name: TD.reps.length ? '' : (fixedGroup(typeOf(TD.id).grp) ? typeOf(TD.id).name : TD.name.trim()), rhythm: 'month', due_day: parseDay(todayStr()).getDate(), due_weekday: 1, due_month: parseDay(todayStr()).getMonth() + 1, person_id: '', ask: false }); TD.err = ''; drawTypeEd(); break;
+    case 'tdstop': { tdSync(); const r = TD.reps[+b.dataset.i]; if (!r.id) TD.reps.splice(+b.dataset.i, 1); else r.ask = true; drawTypeEd(); break; }   // ND-50: stopping always asks first
+    case 'tdstopno': tdSync(); TD.reps[+b.dataset.i].ask = false; drawTypeEd(); break;
+    case 'tdstopyes': { tdSync(); const r = TD.reps.splice(+b.dataset.i, 1)[0]; TD.stopped.push(r.id); drawTypeEd(); break; }
+    case 'tdup': moveType(-1); break;
+    case 'tddown': moveType(1); break;
+    case 'tdrm': askRemoveType(); break;
+    case 'tdunrm': drawTypeEd(); break;
+    case 'tdrmyes': removeType(b.dataset.del === '1'); break;
+    case 'tdback': bringBack(b.dataset.id); break;
+    case 'tdsave': saveTypeEd(); break;
+    case 'ped': openPersonEd(b.dataset.id); break;
+    case 'pesave': savePerson(); break;
+  }
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'amt') { amtVal = ev.target.value; if (hintBad) setHint(''); drawLink(); }
+  if (ev.target.id === 'ntName' && NT) { NT.name = ev.target.value; ntSync(); }
+  if (ev.target.classList.contains('da')) dueAmt[ev.target.dataset.k] = ev.target.value;
+  if (ev.target.id === 'hta') { growTa(ev.target); setSlot(+ev.target.dataset.i, ev.target.value); }
+  if (ev.target.id === 'nci') { NV.city = ev.target.value; queueDay(nightFields()); }
+  if (ev.target.id === 'npi') { NV.address = ev.target.value; queueDay(nightFields()); }
+  if (ev.target.id === 'nsw') { NV.sw = ev.target.value; queueDay(nightFields()); }
+  if (ev.target.id === 'nrg') { const v = +ev.target.value; ev.target.style.setProperty('--p', v + '%'); const w = el('nwd'); if (w) { w.className = 'rwd'; w.innerHTML = '<b>' + satWord(v) + '</b><span>' + v + '%</span>'; } }
+  if (ev.target.id === 'note') { noteVal = ev.target.value; if (hintBad) setHint(''); }
+});
+document.addEventListener('change', ev => {       // a new rhythm shows its own boxes
+  if (TD && ev.target.matches && ev.target.matches('#pop select.rh')) { tdSync(); drawTypeEd(); }
+  const id = ev.target.id;
+  if (id === 'nrg') { NV.sat = +ev.target.value; nightCommit(true); }
+  if (id === 'nci' || id === 'npi' || id === 'nsw') nightCommit(false);        // leaving a box saves it at once
+});
+document.addEventListener('click', ev => {        // a tap on the slider without moving it still sets the value shown
+  if (ev.target.id === 'nrg' && NV.sat == null) { NV.sat = +ev.target.value; nightCommit(true); }
+});
+document.addEventListener('focusout', ev => { if (ev.target.id === 'hta') flushDay(); });
+window.addEventListener('pagehide', () => { flushDay(); });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter') {
+    const id = ev.target.id;
+    if (id === 'amt' || id === 'note') { ev.preventDefault(); addLine(); }
+    else if (id === 'np') { ev.preventDefault(); addPerson(); }
+    else if (id === 'edAmt' || id === 'edNote') { ev.preventDefault(); saveEdit(); }
+    else if (id === 'acName') { ev.preventDefault(); addAccount(); }
+    else if (id === 'rnName') { ev.preventDefault(); saveRename(); }
+    else if (id === 'ntName') { ev.preventDefault(); if (NT && NT.name.trim() && (NT.g !== 'spend' || NT.budget)) addType(); }
+    else if (id === 'peName') { ev.preventDefault(); savePerson(); }
+    else if (ev.target.classList && ev.target.classList.contains('da')) { ev.preventDefault(); occAct(ev.target.dataset.k, false); }
+    else if (ev.target.dataset && /^fold/.test(ev.target.dataset.act || '')) { ev.preventDefault(); ev.target.click(); }
+  }
+  if (ev.key === 'Escape' && el('pop').innerHTML) { popKind = ''; TD = null; closePop(); renderMoney(); }
+});
+
+/* ---------- ND-24: once the date card scrolls away, the title becomes the date ---------- */
+let titleAsDate = false;
+el('ttl').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(es => { titleAsDate = !es[0].isIntersecting; renderTitle(titleAsDate); },
+    { rootMargin: '-100px 0px 0px 0px' }).observe(el('dateCard'));
+}
+
+/* ---------- a new day begins: if "today" was open, move to the new today (ND-30) ---------- */
+function checkMidnight() {
+  const t = todayStr(); if (t === lastToday) return;
+  const wasToday = day === lastToday; lastToday = t;
+  const typing = /^(TEXTAREA|INPUT)$/.test((document.activeElement || {}).tagName || '');
+  if (wasToday && !el('pop').innerHTML && !amtVal && !typing && !Object.keys(dayPending).length) { day = t; loadDay(); } else { renderDate(); renderTitle(titleAsDate); }
+}
+setInterval(checkMidnight, 60000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushDay(); else checkMidnight(); });
+
+/* ---------- sign in ---------- */
+async function start(uid) { userId = uid; el('app').classList.remove('hidden'); await loadDay(); }
+async function boot() {
+  const { data: { session } } = await supa.auth.getSession();
+  el('bootLoading').classList.add('hidden');
+  if (session && session.user) await start(session.user.id);
+  else el('authOverlay').classList.remove('hidden');
+}
+el('authSubmit').addEventListener('click', async () => {
+  const email = el('authEmail').value.trim(), pw = el('authPw').value;
+  const err = el('authError'), btn = el('authSubmit');
+  err.classList.add('hidden');
+  if (!email || !pw) { err.textContent = 'Email and password required'; err.classList.remove('hidden'); return; }
+  btn.disabled = true; btn.textContent = 'Signing in\u2026';
+  try {
+    const { data, error } = await supa.auth.signInWithPassword({ email, password: pw });
+    if (error) throw error;
+    el('authPw').value = '';
+    el('authOverlay').classList.add('hidden');
+    await start(data.user.id);
+  } catch (e) {
+    err.textContent = (e && e.message) || 'Could not sign in'; err.classList.remove('hidden');
+  } finally { btn.disabled = false; btn.textContent = 'Sign in'; }
+});
+el('authPw').addEventListener('keydown', e => { if (e.key === 'Enter') el('authSubmit').click(); });
+
+window.__supa = supa;   // WL-1: the app lock's "sign out all devices" uses this
+boot();
+</script>
+<!-- App lock (PIN) — unlock once per app session, covers all pages; + sign-out-all -->
+<script>
+(function(){
+  'use strict';
+  if (window.__applockLoaded) return; window.__applockLoaded = true;
+  var LS_PIN='applock.pin.v1', LS_SALT='applock.salt.v1', LS_IDLE='applock.idlemin.v1';
+  var SS_UNLOCKED='applock.unlocked', GRACE_MS=60000;
+  function idleMin(){ var v=parseInt(localStorage.getItem(LS_IDLE)||'5',10); return isNaN(v)?5:v; }
+  function pinSet(){ return !!localStorage.getItem(LS_PIN); }
+  function hasSession(){
+    try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)){ var v=localStorage.getItem(k)||''; if(v.indexOf('access_token')>=0) return true; } } }catch(e){}
+    return false;
+  }
+  function clearSession(){ try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)) localStorage.removeItem(k); } }catch(e){} }
+  function markUnlocked(){ try{ sessionStorage.setItem(SS_UNLOCKED,'1'); }catch(e){} }
+  function markLocked(){ try{ sessionStorage.removeItem(SS_UNLOCKED); }catch(e){} }
+  function unlockedThisSession(){ try{ return sessionStorage.getItem(SS_UNLOCKED)==='1'; }catch(e){ return false; } }
+  function getSalt(){ var s=localStorage.getItem(LS_SALT); if(!s){ var a=crypto.getRandomValues(new Uint8Array(16)); s=Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join(''); localStorage.setItem(LS_SALT,s);} return s; }
+  async function hashPin(pin){ var enc=new TextEncoder().encode(getSalt()+':'+pin); var buf=await crypto.subtle.digest('SHA-256',enc); return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join(''); }
+
+  var css=""
+    +".al-fab{position:fixed;left:14px;bottom:14px;z-index:2147483000;width:42px;height:42px;border-radius:50%;background:#1c2f5e;color:#fff;border:none;display:none;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(20,30,60,.3);cursor:pointer;}"
+    +".al-fab svg{width:19px;height:19px;}"
+    +".al-ov{position:fixed;inset:0;z-index:2147483600;background:linear-gradient(160deg,#f6f0e4,#e8dcc9);display:none;align-items:center;justify-content:center;flex-direction:column;font-family:'IBM Plex Sans',system-ui,sans-serif;padding:20px;}"
+    +".al-ov.show{display:flex;}"
+    +".al-ring{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffdd6e,#f4c430 62%,#d9a922);display:flex;align-items:center;justify-content:center;margin-bottom:18px;box-shadow:0 6px 16px rgba(180,140,40,.35);}"
+    +".al-ring svg{width:30px;height:30px;color:#4a3410;}"
+    +".al-t{font-family:'Fraunces',Georgia,serif;font-size:1.25rem;font-weight:600;color:#182233;margin-bottom:4px;}"
+    +".al-s{font-size:0.7812rem;color:#6a7690;margin-bottom:16px;}"
+    +".al-in{font-size:1.375rem;letter-spacing:8px;text-align:center;width:190px;max-width:70vw;padding:12px;border:1px solid #d8c7b0;border-radius:12px;background:#fff;color:#182233;outline:none;}"
+    +".al-in:focus{border-color:#c9a94a;}"
+    +".al-err{color:#a8443e;font-size:0.75rem;height:16px;margin-top:8px;}"
+    +".al-go{margin-top:12px;background:#1c2f5e;color:#fff;border:none;border-radius:10px;padding:11px 26px;font-size:0.875rem;font-weight:600;cursor:pointer;}"
+    +".al-forgot{margin-top:16px;background:none;border:none;color:#8a7f6a;font-size:0.7188rem;text-decoration:underline;cursor:pointer;}"
+    +".al-panel{position:fixed;inset:0;z-index:2147483500;background:rgba(15,25,45,.45);display:none;align-items:center;justify-content:center;font-family:'IBM Plex Sans',system-ui,sans-serif;padding:20px;}"
+    +".al-panel.show{display:flex;}"
+    +".al-box{background:#fff;border-radius:16px;padding:20px;width:300px;max-width:92vw;box-shadow:0 20px 50px rgba(0,0,0,.3);}"
+    +".al-box h3{font-family:'Fraunces',Georgia,serif;font-size:1.0625rem;margin:0 0 6px;color:#182233;}"
+    +".al-box label{display:block;font-size:0.6875rem;color:#6a7690;margin:12px 0 4px;font-weight:600;}"
+    +".al-box input,.al-box select{width:100%;padding:9px 10px;border:1px solid #dce3ee;border-radius:9px;font-size:0.875rem;box-sizing:border-box;}"
+    +".al-row{display:flex;gap:8px;margin-top:16px;}"
+    +".al-row button{flex:1;border:none;border-radius:9px;padding:10px;font-size:0.8125rem;font-weight:600;cursor:pointer;}"
+    +".al-save{background:#1c2f5e;color:#fff;}.al-cancel{background:#eef1f6;color:#3a4560;}"
+    +".al-danger{width:100%;margin-top:10px;background:#fff;border:1px solid #e3bfc8;color:#a8443e;border-radius:9px;padding:10px;font-size:0.8125rem;font-weight:600;cursor:pointer;}"
+    +".al-note{font-size:0.6562rem;color:#8a94a8;margin-top:10px;line-height:1.45;}";
+  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+
+  var LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+
+  var fab=document.createElement('button'); fab.className='al-fab'; fab.innerHTML=LOCK; fab.title='App lock'; document.body.appendChild(fab);
+
+  var ov=document.createElement('div'); ov.className='al-ov';
+  ov.innerHTML='<div class="al-ring">'+LOCK+'</div><div class="al-t">Locked</div><div class="al-s">Enter your PIN to continue</div>'
+    +'<input class="al-in" id="alIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off">'
+    +'<div class="al-err" id="alErr"></div>'
+    +'<button class="al-go" id="alGo">Unlock</button>'
+    +'<button class="al-forgot" id="alForgot">Forgot PIN? Sign out</button>';
+  document.body.appendChild(ov);
+  var input=ov.querySelector('#alIn'), errEl=ov.querySelector('#alErr');
+
+  var panel=document.createElement('div'); panel.className='al-panel'; document.body.appendChild(panel);
+
+  function showErr(m){ errEl.textContent=m||''; }
+  function lock(){ if(!pinSet())return; markLocked(); ov.classList.add('show'); document.body.style.overflow='hidden'; input.value=''; showErr(''); setTimeout(function(){try{input.focus();}catch(e){}},60); }
+  function unlock(){ markUnlocked(); ov.classList.remove('show'); document.body.style.overflow=''; }
+  async function tryUnlock(){ if(!input.value)return; var h=await hashPin(input.value); if(h===localStorage.getItem(LS_PIN)){ unlock(); resetIdle(); } else { showErr('Wrong PIN'); input.value=''; try{input.focus();}catch(e){} } }
+  ov.querySelector('#alGo').addEventListener('click', tryUnlock);
+  input.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tryUnlock(); } });
+  input.addEventListener('input',function(){ showErr(''); });
+  ov.querySelector('#alForgot').addEventListener('click', async function(){
+    if(!confirm('This signs you out on this device so you can log back in with your account password. Continue?'))return;
+    localStorage.removeItem(LS_PIN); markLocked();
+    try{ if(window.__supa) await window.__supa.auth.signOut({scope:'local'}); }catch(e){}
+    clearSession(); location.reload();
+  });
+
+  var idleT;
+  function resetIdle(){ clearTimeout(idleT); var m=idleMin(); if(m>0 && pinSet() && hasSession()){ idleT=setTimeout(function(){ if(!ov.classList.contains('show')) lock(); }, m*60000); } }
+  ['mousemove','keydown','touchstart','click','scroll'].forEach(function(ev){ document.addEventListener(ev,function(){ if(!ov.classList.contains('show')) resetIdle(); },{passive:true}); });
+  var hiddenAt=0;
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden'){ hiddenAt=Date.now(); }
+    else if(document.visibilityState==='visible'){ if(pinSet() && hasSession() && (Date.now()-hiddenAt)>GRACE_MS && !ov.classList.contains('show')) lock(); }
+  });
+
+  function openPanel(){
+    var set=pinSet();
+    panel.innerHTML='<div class="al-box"><h3>App lock</h3>'
+      +'<div class="al-note" style="margin-top:0">A PIN keeps casual snoopers out. You unlock once per app open; moving between sections won&rsquo;t re-prompt. Use &ldquo;Sign out all devices&rdquo; if a device is lost.</div>'
+      +'<label>'+(set?'Change PIN (blank = keep current)':'Set a PIN (4+ digits)')+'</label>'
+      +'<input id="alNew" type="password" inputmode="numeric" maxlength="12" placeholder="New PIN">'
+      +'<input id="alNew2" type="password" inputmode="numeric" maxlength="12" placeholder="Confirm PIN" style="margin-top:8px;">'
+      +'<label>Auto-lock after</label><select id="alIdle"><option value="0">Off</option><option value="1">1 min</option><option value="3">3 min</option><option value="5">5 min</option><option value="15">15 min</option></select>'
+      +'<div class="al-err" id="alPErr" style="height:auto;margin-top:6px;"></div>'
+      +'<div class="al-row"><button class="al-cancel" id="alCancel">Close</button><button class="al-save" id="alSave">Save</button></div>'
+      +(set?'<button class="al-danger" id="alRemove">Remove PIN</button>':'')
+      +'<button class="al-danger" id="alSignoutAll">Sign out all devices</button>'
+      +'</div>';
+    panel.classList.add('show');
+    panel.querySelector('#alIdle').value=String(idleMin());
+    panel.querySelector('#alCancel').onclick=function(){ panel.classList.remove('show'); };
+    panel.querySelector('#alSave').onclick=async function(){
+      var n=panel.querySelector('#alNew').value, n2=panel.querySelector('#alNew2').value, pe=panel.querySelector('#alPErr');
+      localStorage.setItem(LS_IDLE, panel.querySelector('#alIdle').value);
+      if(!n && set){ panel.classList.remove('show'); resetIdle(); return; }
+      if(!/^[0-9]{4,}$/.test(n)){ pe.textContent='PIN must be at least 4 digits.'; return; }
+      if(n!==n2){ pe.textContent='PINs do not match.'; return; }
+      localStorage.setItem(LS_PIN, await hashPin(n)); markUnlocked();
+      panel.classList.remove('show'); resetIdle(); fab.style.display='flex';
+    };
+    var rm=panel.querySelector('#alRemove'); if(rm) rm.onclick=function(){ if(confirm('Remove the PIN lock?')){ localStorage.removeItem(LS_PIN); markLocked(); panel.classList.remove('show'); } };
+    panel.querySelector('#alSignoutAll').onclick=async function(){
+      if(!confirm('Sign out MyDay on ALL your devices? Other devices will need to log in again.'))return;
+      try{ if(window.__supa) await window.__supa.auth.signOut({scope:'global'}); }catch(e){}
+      clearSession(); location.reload();
+    };
+  }
+  fab.addEventListener('click', openPanel);
+
+  if(hasSession()) fab.style.display='flex';
+  if(pinSet() && hasSession() && !unlockedThisSession()) lock();
+  resetIdle();
+})();
+</script>
+</body>
+</html>

@@ -33,6 +33,26 @@ Written August 2026.
 
 
 
+## ND-198 · Stage 2B and 2C: the new My Day's Today page, myday.html (17 Dec 2026, myday.html NEW)
+
+A new page, built fresh from the written spec (docs/new-my-day/MyDay2-3-spec.md). **It is not linked from the Hub.** It is reached only by typing its address, for the owner's quiet trial on a real phone (stage 2C). The Hub's day card still opens the old My Day (daily.html), which is untouched.
+
+- **What it reads and writes:** only the eleven `nd_` tables. It never reads or writes `entries` or `day_budgets`. Checked: no request to any other table.
+- **Built in four slices, each tried by the owner on the stand-in project before the next:** (1) the frame and Money; (2) Due today, repeating items, Edit types, "+ new" type; (3) Hours and Night stay; (4) a past day's Money as a ledger.
+- **WL-1:** the page carries the app lock block, copied unchanged from the other rooms.
+- **Not in this page yet:** the Today / Summaries / Export row and Search (stage 4), statement checks (stage 5), "Past nights · N not filled" and never-miss (stage 6). They were left out rather than shown dead.
+- **Saving rules that must not be loosened:**
+  - A money line appears on the screen only after the database has confirmed it. A failed save says NOT saved and keeps the entry in the box. A double tap on Add saves once.
+  - The amount box is strict: digits, a decimal point and + only. Commas are refused with words, because "500,1000" typed as two amounts would otherwise be read as one. Nothing is ever silently counted as nothing (the old page did that).
+  - Hours and Night stay save by themselves a moment after typing stops and again on leaving the box. Text typed and not yet saved is tied to its own day; a failed save keeps the text, retries by itself, and **the page refuses to leave that day until it is saved.**
+  - Each line freezes its counting answer and its budget at the moment it is saved (ND-14).
+- **Repeating items, how they are decided:** an item falls due once per period (a weekday, a week, a month, three months, a year). A period is settled when a money line or a "skipped" record exists for it; until then it waits, with no end date. A missed item is saved on its own due date. To keep the daily check small for decades, `nd_settings` holds `repeat_settled`: per item, the day through which nothing waits. **That note is only a short-cut; the records decide.** Removing a repeating payment lowers the note so the period asks again.
+- **Choices made in the build that the mock did not settle, accepted by the owner on 17 Dec 2026:** a confirmed due item takes the account last picked; "amount changes" is learnt after two different confirmed amounts; changing an item's rhythm ends the old item and starts a new one from that day; a new item first falls due on its first due day on or after the day it is created; Property has chips that only fill the box, which can then be typed over; "Same as yesterday" is one button, first under Property, and fills City, Property and Stayed with; a past day's ledger shows a third block, "Not counted in either", only when a People, Track or Redemption line exists, so no line is ever invisible; a past day's status says "N were due".
+- **Away night (ND-16):** worked out from the home addresses in `nd_places` on that date and frozen on the day. With no home address saved, nothing is claimed. Nights saved before a home address was added are not judged afterwards.
+- **Every pop-up ends the same way:** a quiet Cancel link and one small pill at the right, in the tint of the group it belongs to.
+- **Checked on a stand-in database only (115 checks, a pretend calendar), at 320, 360 and 390 widths:** see the hand-over notes of the day. The owner also ran each slice on his stand-in Supabase project. **Not checked before 2C:** a real phone, its keyboard (the number keypad on an iPhone has no "+", so "500+1000" cannot be typed there: to be settled in the trial), a weak connection.
+- **Before the Hub is switched (2D):** the trial entries typed on live during 2C are cleared, so the real record starts clean.
+
 ## ND-197 · Stage 2A: the new My Day's eleven tables created on the live database, empty (17 Dec 2026, sql/nd_setup.sql v2, sql/myday_setup.sql, sql/nd_undo_if_empty.sql NEW, tables.js, audit.html, index.html, sql/readme.txt)
 
 No page reads or writes the new tables yet. The old My Day is untouched.
