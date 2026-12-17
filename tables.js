@@ -21,6 +21,8 @@
              A missing optional table is skipped quietly and listed in the backup under
              "not_created". REMOVE the word once the table exists on the live database,
              so that a table that later goes missing is reported loudly, not skipped.
+             17 Dec 2026 (ND-197, stage 2A): the eleven nd_ tables now exist on the live
+             database, so the word was removed from them. No table is optional today.
    ===================================================================== */
 (function () {
   var T = [
@@ -50,17 +52,17 @@
     { name: 'why_bin',             label: 'My Why \u2014 the Bin',                   key: 'id' },
 
     /* ----- the new My Day (ND). Lists first, then the days and the money lines that point to them. ----- */
-    { name: 'nd_types',      label: 'New My Day \u2014 types',                   key: 'id',                         sort: 'id', optional: true },
-    { name: 'nd_people',     label: 'New My Day \u2014 people',                  key: 'id',                         sort: 'id', optional: true },
-    { name: 'nd_places',     label: 'New My Day \u2014 places',                  key: 'id',                         sort: 'id', optional: true },
-    { name: 'nd_paid_by',    label: 'New My Day \u2014 paid-by list',            key: 'id',                         sort: 'id', optional: true },
-    { name: 'nd_repeats',    label: 'New My Day \u2014 repeating items',         key: 'id',                         sort: 'id', optional: true },
-    { name: 'nd_repeat_log', label: 'New My Day \u2014 repeating item history',  key: 'user_id,repeat_id,period',   sort: 'id', optional: true },
-    { name: 'nd_budgets',    label: 'New My Day \u2014 budgets',                 key: 'user_id,ym,bucket',          sort: 'id', optional: true },
-    { name: 'nd_settings',   label: 'New My Day \u2014 remembered choices',      key: 'user_id,key',                sort: 'id', optional: true },
-    { name: 'nd_days',       label: 'New My Day \u2014 days',                    key: 'user_id,day',                sort: 'id', optional: true },
-    { name: 'nd_lines',      label: 'New My Day \u2014 money lines',             key: 'id',                         sort: 'id', optional: true },
-    { name: 'nd_checks',     label: 'New My Day \u2014 check records',           key: 'id',                         sort: 'id', optional: true }
+    { name: 'nd_types',      label: 'New My Day \u2014 types',                   key: 'id',                         sort: 'id' },
+    { name: 'nd_people',     label: 'New My Day \u2014 people',                  key: 'id',                         sort: 'id' },
+    { name: 'nd_places',     label: 'New My Day \u2014 places',                  key: 'id',                         sort: 'id' },
+    { name: 'nd_paid_by',    label: 'New My Day \u2014 paid-by list',            key: 'id',                         sort: 'id' },
+    { name: 'nd_repeats',    label: 'New My Day \u2014 repeating items',         key: 'id',                         sort: 'id' },
+    { name: 'nd_repeat_log', label: 'New My Day \u2014 repeating item history',  key: 'user_id,repeat_id,period',   sort: 'id' },
+    { name: 'nd_budgets',    label: 'New My Day \u2014 budgets',                 key: 'user_id,ym,bucket',          sort: 'id' },
+    { name: 'nd_settings',   label: 'New My Day \u2014 remembered choices',      key: 'user_id,key',                sort: 'id' },
+    { name: 'nd_days',       label: 'New My Day \u2014 days',                    key: 'user_id,day',                sort: 'id' },
+    { name: 'nd_lines',      label: 'New My Day \u2014 money lines',             key: 'id',                         sort: 'id' },
+    { name: 'nd_checks',     label: 'New My Day \u2014 check records',           key: 'id',                         sort: 'id' }
   ];
   T.forEach(function (t) { if (!Object.prototype.hasOwnProperty.call(t, 'sort')) t.sort = 'created_at'; });
   window.MYDAY_TABLES = T;

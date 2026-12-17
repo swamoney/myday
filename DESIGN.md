@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## ND-197 · Stage 2A: the new My Day's eleven tables created on the live database, empty (17 Dec 2026, sql/nd_setup.sql v2, sql/myday_setup.sql, sql/nd_undo_if_empty.sql NEW, tables.js, audit.html, index.html, sql/readme.txt)
+
+No page reads or writes the new tables yet. The old My Day is untouched.
+
+- **Stage 2 was split into four steps, each with its own gate and the owner's GO:** 2A tables on live (this entry); 2B the new Today page built and tried on the stand-in project only; 2C a quiet trial on live at its own address, not linked from the Hub; 2D the switch of the Hub's day card. **The owner chose that 2D comes only after the history copy (stage 3) and Summaries, Search and Export (stage 4)**, so he moves once, into a page complete enough to live in. Until 2D the old My Day stays his daily page. Trial entries typed on live during 2C are cleared before 2D.
+- **`sql/nd_setup.sql` version 2:** the same eleven tables as version 1; only the heading changed. Folded into `sql/myday_setup.sql` the same day (34 tables there now). Keep the two texts the same.
+- **`optional` removed** from the eleven `nd_` lines of `tables.js`. A new My Day table that goes missing is now reported loudly by the backup and the audit.
+- **`sql/nd_undo_if_empty.sql`:** removes the eleven tables only if every one is empty; one row anywhere and it stops. If it is ever used, put `optional` back in `tables.js`.
+- **If a column has to change while the page is built (2B):** the tables on live are empty until 2C, so the change is made by a small added SQL file, written into both setup files the same day. After 2C starts, columns are only ever added, never renamed or removed.
+- **A lesson from closing stage 1 (the audit page said FAIL on live, wrongly):** a count-only request to the database carries no reply text. For a table that does not exist the database client hands back *no error and no count*, not an error. `audit.html` read that blank as a count and reported COUNT MISMATCH on the eleven tables not yet created; the data and the backup were right. The page now asks again with an ordinary read when a count comes back blank: a missing optional table says NOT CREATED YET, a missing required table says so loudly. **Why testing missed it:** the stand-in database answered that case with an error message, which the real one does not, and on the owner's stand-in project the tables existed. **The rule:** when the stand-in database imitates a failure, it must imitate what the real client returns, and every "table is missing" path is tried once against a real project before it is trusted.
+- **Checked on a stand-in database only, before the owner's run:** see the hand-over note of the day. The live run is the owner's, with a backup and an audit PASS before and an audit after.
+
 ## ND-185 · One list of tables, in tables.js; the new My Day's tables made known to backup, restore and audit (17 Dec 2026, tables.js NEW, note-editor.js, restore.html, audit.html, index.html, sql/nd_setup.sql NEW, sql/readme.txt). PERMANENT RULE
 
 Stage 1 of the new My Day (the safety net). No new data exists yet and the old My Day is untouched.
