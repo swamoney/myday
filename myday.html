@@ -262,7 +262,7 @@
   .hch button { min-height:40px; padding:6px 14px; border-radius:999px; background:#e9edf6; color:#33405c; font-size:.8125rem; font-weight:600; }
   .hf { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; min-height:40px; }
   .snote { font-size:.75rem; color:var(--faint); }
-  .snote.bad { color:#a3261e; font-weight:600; }
+  .snote.bad { color:#a3261e; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
   .hnxt { min-height:40px; padding:0 2px; font-size:.8125rem; font-weight:600; color:var(--ink2); white-space:nowrap; }
   .hrow { position:relative; display:flex; align-items:flex-start; gap:12px; width:100%; min-height:56px; padding:8px 0 8px 2px; }
   .hrow::before { content:''; position:absolute; left:15.5px; top:0; bottom:0; width:1px; background:#dfe5ef; }
@@ -567,13 +567,30 @@ const openPaid = () => PAID.filter(p => !p.closed_from).sort((a, b) => a.sort_or
 const linesOf = g => LINES.filter(l => { const t = typeOf(l.type_id); return t && t.grp === g; });
 const sum = (arr, f) => arr.filter(f).reduce((s, l) => s + Number(l.amount), 0);
 
+/* ---------- every database request has a time limit (found on the phone trial, 17 Dec 2026) ---------- */
+// On a weak signal a request can get NO answer at all, neither success nor error. Waiting for it without limit
+// froze the page on "Saving..." and nothing was ever tried again. So: after a limit, the request is given up,
+// reported as "no answer", and whoever asked decides what to do (the day row retries by itself; a money line is
+// kept in its box and can be sent again WITHOUT being saved twice, because each line carries its own id).
+const NET_MS = window.__NET_MS || 15000, RETRY_MS = window.__RETRY_MS || 6000;
+function ask(q) {
+  let ctrl = null;
+  try { if (window.AbortController && q && typeof q.abortSignal === 'function') { ctrl = new AbortController(); q = q.abortSignal(ctrl.signal); } } catch (e) {}
+  return new Promise(resolve => {
+    const t = setTimeout(() => { if (ctrl) { try { ctrl.abort(); } catch (e) {} } resolve({ data: null, error: { message: 'no answer from the database (weak signal?)' }, noAnswer: true }); }, NET_MS);
+    Promise.resolve(q).then(
+      r => { clearTimeout(t); if (r && r.error && /failed to fetch|networkerror|load failed|network request failed|abort/i.test(r.error.message || '')) r.noAnswer = true; resolve(r); },
+      e => { clearTimeout(t); resolve({ data: null, error: { message: errText(e) }, noAnswer: true }); });
+  });
+}
+
 /* ---------- reading: always in pages of 1,000, sorted by id (ND-185) ---------- */
 async function readAll(table, shape) {
   let from = 0, out = [];
   for (;;) {
     let q = supa.from(table).select('*').eq('user_id', userId);
     if (shape) q = shape(q);
-    const { data, error } = await q.order('id', { ascending: true }).range(from, from + 999);
+    const { data, error } = await ask(q.order('id', { ascending: true }).range(from, from + 999));
     if (error) throw error;
     out = out.concat(data || []);
     if (!data || data.length < 1000) break;
@@ -622,15 +639,15 @@ async function loadDay() {
     await computeWaiting();
     if (!histLoaded) {                  // once per visit: home addresses, and recent days for the suggestion chips
       const hh = await Promise.all([readAll('nd_places', q => q.eq('kind', 'home')),
-        supa.from('nd_days').select('day,slot1,slot2,slot3,slot4,slot5,slot6,night_city,night_address,stayed_with').eq('user_id', userId).order('day', { ascending: false }).limit(120)]);
+        ask(supa.from('nd_days').select('day,slot1,slot2,slot3,slot4,slot5,slot6,night_city,night_address,stayed_with').eq('user_id', userId).order('day', { ascending: false }).limit(120))]);
       if (hh[1].error) throw hh[1].error;
       HOMES = hh[0]; HIST = hh[1].data || []; histLoaded = true;
       if (tok !== loadTok) return;
     }
     const r = await Promise.all([
       readAll('nd_lines', q => q.eq('day', d).is('deleted_at', null)),
-      supa.from('nd_days').select('*').eq('user_id', userId).eq('day', d).limit(1),
-      supa.from('nd_days').select('night_city,night_address,stayed_with').eq('user_id', userId).eq('day', addDays(d, -1)).limit(1)
+      ask(supa.from('nd_days').select('*').eq('user_id', userId).eq('day', d).limit(1)),
+      ask(supa.from('nd_days').select('night_city,night_address,stayed_with').eq('user_id', userId).eq('day', addDays(d, -1)).limit(1))
     ]);
     if (tok !== loadTok) return;          // a newer day was asked for meanwhile
     if (r[1].error) throw r[1].error;
@@ -702,10 +719,10 @@ async function settledSet(ids, periods) {
   const S = new Set(), step = Math.max(1, Math.floor(400 / Math.max(1, ids.length)));
   for (let i = 0; i < periods.length; i += step) {
     const ps = periods.slice(i, i + step);
-    const a = await supa.from('nd_repeat_log').select('repeat_id,period').eq('user_id', userId).in('repeat_id', ids).in('period', ps);
+    const a = await ask(supa.from('nd_repeat_log').select('repeat_id,period').eq('user_id', userId).in('repeat_id', ids).in('period', ps));
     if (a.error) throw a.error;
     (a.data || []).forEach(x => S.add(x.repeat_id + '|' + x.period));
-    const b = await supa.from('nd_lines').select('repeat_id,repeat_period').eq('user_id', userId).in('repeat_id', ids).in('repeat_period', ps).is('deleted_at', null);
+    const b = await ask(supa.from('nd_lines').select('repeat_id,repeat_period').eq('user_id', userId).in('repeat_id', ids).in('repeat_period', ps).is('deleted_at', null));
     if (b.error) throw b.error;
     (b.data || []).forEach(x => S.add(x.repeat_id + '|' + x.repeat_period));
   }
@@ -753,14 +770,16 @@ async function confirmOcc(o, raw) {  // returns '' when saved, or the reason it 
   if (a.list.length !== 1) return 'One amount only here.';
   const t = typeOf(o.r.type_id);
   if (!t) return 'Its type no longer exists.';
-  const row = { user_id: userId, day: o.due, type_id: t.id, amount: a.list[0], note: o.r.name !== t.name ? o.r.name : '',
+  const ok = occKey(o); if (!occIds[ok]) occIds[ok] = uuid();        // one id per item-and-period for this visit: a second tick overwrites, never doubles
+  const row = { id: occIds[ok], user_id: userId, day: o.due, type_id: t.id, amount: a.list[0], note: o.r.name !== t.name ? o.r.name : '',
     person_id: o.r.person_id || null, paid_by_id: paidId || null, counts_as: t.counts_as, budget: t.budget || null,
     source: 'hand', repeat_id: o.r.id, repeat_period: o.period };          // ND-58: saved on its own due date
-  const r1 = await supa.from('nd_lines').insert([row]).select();
+  const r1 = await ask(supa.from('nd_lines').upsert([row], { onConflict: 'id' }).select());
+  if (r1.noAnswer) return 'No answer from the database (weak signal?). Tick again when the signal is back: it will not be saved twice.';
   if (r1.error || !r1.data || !r1.data.length) return 'NOT saved: ' + (r1.error ? errText(r1.error) : 'the database did not confirm it.');
   const line = r1.data[0];
   WAIT = WAIT.filter(x => x !== o);
-  if (line.day === day) { LINES.push(line); if (noMoney()) { try { await setNoMoney(false); } catch (e) {} } }
+  if (line.day === day) { LINES = LINES.filter(x => x.id !== line.id); LINES.push(line); if (noMoney()) { try { await setNoMoney(false); } catch (e) {} } }
   else { const c = await supa.from('nd_days').update({ no_money: false, updated_at: now() }).eq('user_id', userId).eq('day', line.day).eq('no_money', true); if (c.error) console.warn(errText(c.error)); }
   await markPaid(o.r, o.period, a.list[0], line.id);
   return '';
@@ -783,7 +802,7 @@ function waitRows() {
   return { due: due, miss: miss };
 }
 const rowByKey = k => { const w = waitRows(); return w.due.concat(w.miss).find(x => x.k === k); };
-let dueAmt = {}, dueErr = {}, dueBusy = false;
+let dueAmt = {}, dueErr = {}, dueBusy = false, occIds = {};
 function occRow(row, where) {
   const o = row.list[0], r = o.r, t = typeOf(r.type_id) || { name: '', grp: 'track' }, g = G[t.grp], n = row.list.length;
   const bits = [g.n]; if (t.name && t.name !== r.name) bits.push(t.name);
@@ -1092,8 +1111,7 @@ async function flushDay() {
   const f = dayPending, d = pendingDay; dayPending = {};
   daySaving = (async () => {
     let r;
-    try { r = await supa.from('nd_days').upsert(Object.assign({ user_id: userId, day: d, updated_at: now() }, f), { onConflict: 'user_id,day' }).select(); }
-    catch (e) { r = { error: e }; }
+    r = await ask(supa.from('nd_days').upsert(Object.assign({ user_id: userId, day: d, updated_at: now() }, f), { onConflict: 'user_id,day' }).select());   // safe to send again: one row per day
     if (r.error || !r.data || !r.data.length) {
       dayPending = Object.assign({}, f, dayPending); pendingDay = d;         // keep it, to try again
       dayErr = r.error ? errText(r.error) : 'the database did not confirm it.';
@@ -1103,8 +1121,8 @@ async function flushDay() {
     return true;
   })();
   const ok = await daySaving; daySaving = null;
-  if (!ok) { clearTimeout(dayTimer); dayTimer = setTimeout(flushDay, 6000); }      // keeps trying, e.g. through a weak connection
-  saveNote(ok ? 'Saved as you type.' : 'NOT saved: ' + dayErr + ' Your text is still here.', !ok);
+  if (!ok) { clearTimeout(dayTimer); dayTimer = setTimeout(flushDay, RETRY_MS); }      // keeps trying by itself until it is saved
+  saveNote(ok ? 'Saved as you type.' : 'NOT saved yet: ' + dayErr + ' Your text is still here; trying again by itself. Tap to try now.', !ok);
   renderBand();
   return ok;
 }
@@ -1150,7 +1168,7 @@ function renderHours() {
       h += '<div class="hopen" style="--c:' + s.c + '"><div class="hh"><span class="hic">' + svg(s.ic) + '</span><span class="hb">' + slotLabel(s) + '</span></div>' +
         '<textarea id="hta" data-i="' + i + '" rows="3" maxlength="2000" placeholder="' + (i === 0 ? 'Sleep, or what you did' : 'What you did') + '" aria-label="' + s.n + '">' + esc(SLV[i]) + '</textarea>' +
         '<div class="hch">' + phrasesFor(i).map(p => '<button type="button" data-act="hfill" data-v="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div>' +
-        '<div class="hf"><span class="snote' + (dayErr ? ' bad' : '') + '" id="hnote" role="status">' + (dayErr ? 'NOT saved: ' + esc(dayErr) + ' Your text is still here.' : 'Saved as you type.') + '</span>' +
+        '<div class="hf"><span class="snote' + (dayErr ? ' bad' : '') + '" id="hnote" role="status" data-act="daysave">' + (dayErr ? 'NOT saved yet: ' + esc(dayErr) + ' Your text is still here; trying again by itself. Tap to try now.' : 'Saved as you type.') + '</span>' +
         (i < 5 ? '<button type="button" class="hnxt" data-act="hnext">Next slot \u203a</button>' : '') + '</div></div>';
     } else {
       const v = SLV[i].trim();
@@ -1239,7 +1257,7 @@ function renderNight() {
   h += '<div class="of"><h4>How was the day?</h4><div class="rwd' + (NV.sat == null ? ' no' : '') + '" id="nwd">' + (NV.sat == null ? '<b>Slide to set</b>' : '<b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span>') + '</div>' +
     '<input type="range" id="nrg" min="0" max="100" step="1" value="' + (NV.sat == null ? 50 : NV.sat) + '" style="--p:' + (NV.sat == null ? 50 : NV.sat) + '%" aria-label="Satisfaction, 0 to 100">' +
     '<div class="nsc"><span>Tough</span><span>Hard</span><span>OK</span><span>Good</span><span>Great</span></div></div>';
-  h += '<div class="hf"><span class="snote' + (dayErr ? ' bad' : '') + '" id="nnote" role="status">' + (dayErr ? 'NOT saved: ' + esc(dayErr) : 'Saved as you go.') + '</span>' +
+  h += '<div class="hf"><span class="snote' + (dayErr ? ' bad' : '') + '" id="nnote" role="status" data-act="daysave">' + (dayErr ? 'NOT saved yet: ' + esc(dayErr) + ' Trying again by itself. Tap to try now.' : 'Saved as you go.') + '</span>' +
     (nightEdit && nightDone() ? '<button type="button" class="ndone" data-act="ndone">Done</button>' : '') + '</div>';
   c.innerHTML = h;
 }
@@ -1371,7 +1389,7 @@ function groupPanel(g) {
   if (NT && NT.where === 'chips') h += newTypeForm();
   h += '<div class="rule">' + esc(g.rule) + (mine && TIP[mine.name] ? '<div class="tip"><b>' + esc(mine.name) + ':</b> ' + esc(TIP[mine.name]) + '</div>' : '') + '</div>' +
        svg(IC[g.k], 'i wm') + '</div>';
-  h += '<div class="amt"><input id="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="\u20b9 amount, or 500+10" value="' + esc(amtVal) + '" aria-label="Amount">' +
+  h += '<div class="amt"><input id="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="\u20b9 amount" value="' + esc(amtVal) + '" aria-label="Amount">' +
        '<button type="button" data-act="add"' + (saving ? ' disabled' : '') + '>' + (saving ? 'Saving\u2026' : 'Add') + '</button></div>';
   // Paid by (ND-46)
   const cur = paidOf(paidId);
@@ -1497,9 +1515,13 @@ async function addLine() {
   if (t.grp === 'people' && !selPerson) { setHint('Pick the person first: it is required for People.', true); return; }
   const note = noteVal.trim();
   if (needsNote(t) && !note) { setHint('Other needs a note, so you know later what it was.', true); focusLater('note'); return; }
-  const together = a.list.length > 1 ? uuid() : null;
-  const rows = a.list.map(v => ({
-    user_id: userId, day: day, type_id: t.id, amount: v, note: note,
+  // Each line is given its id HERE, before it is sent. If no answer comes back and Add is pressed again for the same entry,
+  // the same ids are sent again, and the database overwrites instead of adding: it can never be saved twice.
+  const sig = [day, t.id, a.list.join('+'), note, t.grp === 'people' ? selPerson : '', paidId || ''].join('|');
+  if (!lastTry || lastTry.sig !== sig) lastTry = { sig: sig, day: day, ids: a.list.map(uuid), together: a.list.length > 1 ? uuid() : null, name: t.name };
+  const together = lastTry.together;
+  const rows = a.list.map((v, i) => ({
+    id: lastTry.ids[i], user_id: userId, day: day, type_id: t.id, amount: v, note: note,
     person_id: t.grp === 'people' ? selPerson : null, paid_by_id: paidId || null,
     counts_as: t.counts_as, budget: t.budget || null,            // frozen on the line, as it stands today
     source: 'hand', together_id: together
@@ -1509,10 +1531,16 @@ async function addLine() {
   const splitNote = (link && linkOn && rows.length > 1) ? ' Not counted as the repeating payment, because it was split.' : '';
   saving = true; renderMoney();
   try {
-    const r = await supa.from('nd_lines').insert(rows).select();
+    const r = await ask(supa.from('nd_lines').upsert(rows, { onConflict: 'id' }).select());
+    if (r.noAnswer) {
+      saving = false; lastTry.waiting = true; clearTimeout(landT); landT = setTimeout(findLanded, RETRY_MS);
+      hint = 'No answer from the database (weak signal?). Your entry is still in the box. Press Add again when the signal is back: it will not be saved twice.'; hintBad = true;
+      render(); return;
+    }
     if (r.error) throw r.error;
     if (!r.data || r.data.length !== rows.length) throw new Error('The database did not confirm the save. Check the list below before adding again.');
-    LINES = LINES.concat(r.data);
+    lastTry = null; clearTimeout(landT);
+    LINES = LINES.filter(x => !r.data.some(y => y.id === x.id)).concat(r.data);
     if (noMoney()) { try { await setNoMoney(false); } catch (e) { console.warn(errText(e)); } }
     if (lk) { await markPaid(lk.r, lk.period, rows[0].amount, r.data[0].id); try { await computeWaiting(); } catch (e) { console.warn(errText(e)); } }
     amtVal = ''; noteVal = ''; selType = null; chipsOpen = true; link = null;
@@ -1524,6 +1552,24 @@ async function addLine() {
     hint = 'NOT saved: ' + errText(e) + ' Your entry is still in the box; press Add again.'; hintBad = true;
   }
   saving = false; render();
+}
+// After "no answer": the line may in fact have reached the database. Look for it quietly; if it is there, show it as saved.
+let lastTry = null, landT = null;
+async function findLanded() {
+  clearTimeout(landT);
+  const lt = lastTry; if (!lt || !lt.waiting || saving) return;
+  const r = await ask(supa.from('nd_lines').select('*').eq('user_id', userId).in('id', lt.ids).is('deleted_at', null));
+  if (lastTry !== lt) return;
+  if (r.error) { landT = setTimeout(findLanded, RETRY_MS); return; }          // still no signal: look again later
+  lt.waiting = false;
+  if (!r.data || r.data.length !== lt.ids.length) return;                      // it did not arrive: the entry stays in the box for Add
+  lastTry = null;
+  if (lt.day === day) {
+    LINES = LINES.filter(x => !r.data.some(y => y.id === x.id)).concat(r.data).sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0));
+    if (noMoney()) { try { await setNoMoney(false); } catch (e) {} }
+    amtVal = ''; noteVal = ''; selType = null; chipsOpen = true; link = null;
+    hint = 'Saved ' + lt.name + ' after all: the database had received it.'; hintBad = false; render();
+  }
 }
 async function removeLine(id) {
   const l = LINES.find(x => x.id === id); if (!l) return;
@@ -1664,6 +1710,7 @@ document.addEventListener('click', async ev => {
       if (to === 'hcard' && foldH) { foldH = false; renderHours(); }
       if (to === 'ncard' && foldN) { foldN = false; renderNight(); }
       window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - el('band').offsetHeight - 6, behavior: 'smooth' }); break; }
+    case 'daysave': flushDay(); break;
     case 'fold': folded = !folded; renderMoney(); spy(); break;
     case 'ledger': ledgerOpen = true; renderMoney(); break;
     case 'ledgerdone': ledgerOpen = false; openG = null; editG = null; NT = null; selType = null; chipsOpen = true; amtVal = ''; noteVal = ''; hint = ''; hintBad = false; link = null; renderMoney();
@@ -1763,6 +1810,8 @@ document.addEventListener('click', ev => {        // a tap on the slider without
 });
 document.addEventListener('focusout', ev => { if (ev.target.id === 'hta') flushDay(); });
 window.addEventListener('pagehide', () => { flushDay(); });
+window.addEventListener('online', () => { flushDay(); findLanded(); });          // the signal is back: send what is waiting, at once
+window.addEventListener('beforeunload', ev => { if (Object.keys(dayPending).length || daySaving) { ev.preventDefault(); ev.returnValue = ''; } });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter') {
     const id = ev.target.id;
@@ -1795,7 +1844,7 @@ function checkMidnight() {
   if (wasToday && !el('pop').innerHTML && !amtVal && !typing && !Object.keys(dayPending).length) { day = t; loadDay(); } else { renderDate(); renderTitle(titleAsDate); }
 }
 setInterval(checkMidnight, 60000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) flushDay(); else checkMidnight(); });
+document.addEventListener('visibilitychange', () => { flushDay(); if (!document.hidden) { findLanded(); checkMidnight(); } });
 
 /* ---------- sign in ---------- */
 async function start(uid) { userId = uid; el('app').classList.remove('hidden'); await loadDay(); }
