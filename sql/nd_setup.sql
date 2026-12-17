@@ -1,17 +1,19 @@
 -- =====================================================================
--- MyDay - the new My Day's tables (ND), version 1 of 17 Dec 2026
+-- MyDay - the new My Day's tables (ND), version 2 of 17 Dec 2026
 -- =====================================================================
 -- WHAT THIS IS: the eleven tables of the new My Day, their locks and their row rules.
 -- It adds tables only. It does not read, change or delete any existing table.
 --
--- STATUS (stage 1): FOR THE STAND-IN (TEST) PROJECT ONLY.
---   Do NOT run this on the live project yet. That is stage 2, and only on GO.
---   The columns may still change while the new page is built in stage 2.
+-- STATUS (stage 2A, ND-197): cleared for the LIVE project. The tables are the same as
+--   in version 1, which was proven on the stand-in project; only this heading changed.
+--   The same text is also inside sql/myday_setup.sql, so a rebuild from nothing gets it.
 --
--- HOW TO USE on the stand-in project:
---   1. Run sql/myday_setup.sql first (it builds the 23 older tables).
+-- HOW TO USE on a project that already has the 23 older tables (live, on GO):
+--   1. Take a complete backup from the Hub and run audit.html: it must say PASS.
 --   2. Supabase > SQL Editor > New query > paste this whole file > Run.
+--   3. Run audit.html again: all 34 tables must say MATCH.
 -- Running it twice is safe: nothing is dropped, existing tables are left as they are.
+-- To take the eleven tables away again while they are still EMPTY: sql/nd_undo_if_empty.sql.
 --
 -- EVERY table here has: id (never repeats, so reading in pages of 1,000 is safe),
 -- user_id (the owner), created_at, updated_at, and a row rule so that only the

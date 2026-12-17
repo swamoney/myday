@@ -1,14 +1,14 @@
 Database setup files for MyDay
 
 FOR DISASTER RECOVERY (a new, empty Supabase project):
-  1. myday_setup.sql    - run this first. It rebuilds the ENTIRE database: 23 tables, their locks, the photo cellar.
+  1. myday_setup.sql    - run this first. It rebuilds the ENTIRE database: 34 tables (23 older + the new My Day's 11), their locks, the photo cellar.
                           Rewritten 7 Dec 2026 from the live database itself, and checked line by line against it.
   2. restore.html       - (in the app) sign in, give it the backup .json, then the album .zip for the photos.
   3. after_restore.sql  - run once after the restore, so new rows get fresh numbers.
 
-nd_setup.sql (17 Dec 2026, ND-185) builds the eleven tables of the new My Day. VERSION 1 IS FOR THE STAND-IN (TEST) PROJECT ONLY:
-  on a test project run it after myday_setup.sql. Do NOT run it on the live project until stage 2 of the new My Day, on GO.
-  The day it is run on the live project it is folded into myday_setup.sql and this note is rewritten.
+nd_setup.sql (17 Dec 2026, version 2, ND-197) added the eleven tables of the new My Day to the live database (stage 2A).
+  The same text is inside myday_setup.sql, so on a NEW project you do not run nd_setup.sql separately.
+nd_undo_if_empty.sql removes those eleven tables again, and ONLY if every one of them is empty. Use it only on Claude's word.
 
 17 Dec 2026: myday_setup.sql and nd_setup.sql now end with their own grants (who may reach the tables),
   so a rebuild no longer depends on the "Grant API access to new tables automatically" box when a project is created.
