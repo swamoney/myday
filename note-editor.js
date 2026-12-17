@@ -585,13 +585,30 @@
      pages, which belong in their own export, not a notes file. */
   // EVERY table the app writes to. Adding a table without adding it here means
   // that data sits outside every backup ever taken — silently.
-  var EXPORT_TABLES = ['entries','user_prefs','bookmarks','iw_entries','wip_notes',
+  /* ND-185 (17 Dec 2026): the list now lives in ONE file, tables.js, shared with restore.html and audit.html.
+     The 23 names below are a frozen safety net, used only if tables.js failed to load - and then the backup
+     says so loudly, because the new My Day's tables are not in this short list. Never add a table here: add it to tables.js. */
+  var EXPORT_TABLES_BUILTIN = ['entries','user_prefs','bookmarks','iw_entries','wip_notes',
                        'why_pillars','why_mantras','why_circle','why_priority',
                        'why_places','note_versions',
                        'wealth_holdings','wealth_snapshots','wealth_meta','money_decisions',
                        'why_journeys','why_decisions','why_decision_points','day_budgets',
                        'attachments',   /* GD-1: the album's rows (paths, captions) - files ride the album zip */
                        'why_mind','why_place_visits','why_bin'];   /* AUD-1 (10 Nov 2026): My Mind and the Explore List visits were missing from the complete backup */
+  var SORT_BUILTIN = { entries:'entry_date', user_prefs:null, note_versions:'saved_at',
+                       wealth_snapshots:'on_date', wealth_meta:null, why_journeys:'updated_at' };
+  function _tableList() {   /* read at backup time, not at load time, so the order of the script tags cannot matter */
+    var mt = (typeof window !== 'undefined' && Array.isArray(window.MYDAY_TABLES) && window.MYDAY_TABLES.length) ? window.MYDAY_TABLES : null;
+    if (mt) return { shared: true, list: mt.map(function (t) { return { name: t.name, sort: t.sort, optional: !!t.optional }; }) };
+    return { shared: false, list: EXPORT_TABLES_BUILTIN.map(function (n) {
+      return { name: n, sort: SORT_BUILTIN.hasOwnProperty(n) ? SORT_BUILTIN[n] : 'created_at', optional: false }; }) };
+  }
+  /* A table that is not in the database at all. PostgREST says "Could not find the table ... in the schema cache" (PGRST205);
+     Postgres itself says relation "..." does not exist (42P01). A missing COLUMN is a different thing and is not matched here. */
+  function _tableMissing(e) {
+    var code = String(e && e.code || ''), msg = String(e && e.message || e || '');
+    return code === 'PGRST205' || code === '42P01' || /could not find the table/i.test(msg) || /relation .* does not exist/i.test(msg);
+  }
   function _dl(name, text, type) {
     var blob = new Blob([text], { type: type });
     var url = URL.createObjectURL(blob);
@@ -679,14 +696,14 @@
     /* Supabase caps a plain select() at 1000 rows and says nothing about it.
        A backup that stops at 1000 looks perfectly healthy and is not. Page
        through in blocks until a short block comes back. */
-    function _fetchAll(t) {
+    var TL = _tableList();
+    function _fetchAll(tt) {
+      var t = tt.name;
       var PAGE = 1000, rows = [], guard = 0;
       function step(from) {
         // Paging needs a stable sort, but the sort column differs per table
-        // and two tables have none at all.
-        var SORT = { entries:'entry_date', user_prefs:null, note_versions:'saved_at',
-                     wealth_snapshots:'on_date', wealth_meta:null, why_journeys:'updated_at' };
-        var col = SORT.hasOwnProperty(t) ? SORT[t] : 'created_at';
+        // and two tables have none at all. ND-185: the column comes from tables.js.
+        var col = tt.sort;
         var q = c.supa.from(t).select('*').eq('user_id', c.userId);
         if (col) q = q.order(col, { ascending: true, nullsFirst: true });
         return q.range(from, from + PAGE - 1)
@@ -701,6 +718,12 @@
           });
       }
       return step(0).then(null, function (e) {
+        // ND-185: a table marked optional in tables.js that has not been created yet is not a problem - it is skipped
+        // and named in the pack. A table NOT marked optional that is missing stays a loud problem.
+        if (_tableMissing(e)) {
+          if (tt.optional) return { table: t, rows: [], error: null, missing: true };
+          return { table: t, rows: rows, error: 'THIS TABLE IS MISSING FROM THE DATABASE: ' + String(e && e.message || e) };
+        }
         // A rejected sort must not cost us the table. Try again unsorted.
         var msg = String(e && e.message || e);
         if (/does not exist|column/i.test(msg)) {
@@ -713,18 +736,21 @@
         return { table: t, rows: rows, error: msg };
       });
     }
-    Promise.all(EXPORT_TABLES.map(_fetchAll)).then(function (results) {
+    Promise.all(TL.list.map(_fetchAll)).then(function (results) {
       var day = new Date().toISOString().slice(0, 10);
       var jsonName = 'myday-' + day + '.json';
       var mdName = 'myday-' + day + '.md';
 
       /* ---- 1) the machine file: every table, every row, verbatim ---- */
       var pack = { app: 'MyDay', format: 1, exported: new Date().toISOString(), tables: {} };
-      var problems = [];
+      var problems = [], notCreated = [];
       results.forEach(function (r) {
         pack.tables[r.table] = r.rows;
+        if (r.missing) notCreated.push(r.table);
         if (r.error) problems.push(r.table + ': ' + r.error);
       });
+      if (!TL.shared) problems.push('tables.js did not load: this backup holds the 23 older tables only. The new My Day tables are NOT in it. Reload the Hub and back up again.');
+      if (notCreated.length) pack.not_created = notCreated;   /* ND-185: optional tables that do not exist in the database yet */
       if (problems.length) pack.export_warnings = problems;
       _dl(jsonName, JSON.stringify(pack, null, 1), 'application/json;charset=utf-8');
       /* GD-1: the hub measures the words and sweeps the album from this same pack */

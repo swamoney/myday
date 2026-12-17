@@ -104,6 +104,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="tables.js"></script>   <!-- ND-185: the one list of tables -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase || document.write('<script src="lib/supabase.min.js"><\/script>');</script>   <!-- AUD-3 (C5): the copy in this folder, if the outside one cannot be reached -->
 <script src="lib/jszip.min.js"></script>
@@ -117,7 +118,7 @@ const el = id => document.getElementById(id);
 
 // The only tables this page will touch, and the order they restore in.
 // user_prefs is keyed by user_id (one row per person); the rest match on id.
-const TABLES = [
+const TABLES_BUILTIN = [
   { name: 'entries',       label: 'My Day — daily logs',        key: 'user_id,entry_date' },
   { name: 'user_prefs',    label: 'Settings',                   key: 'user_id' },
   { name: 'bookmarks',     label: 'My Favourites',              key: 'id' },
@@ -143,6 +144,13 @@ const TABLES = [
   { name: 'note_versions', label: 'Version history',            key: 'id' },
   { name: 'why_bin', label: 'My Why — the Bin', key: 'id' }   // BN-1 (7 Dec 2026)
 ];
+// ND-185 (17 Dec 2026): the list now lives in ONE file, tables.js, shared with the Hub's backup and audit.html.
+// The 23 lines above are a frozen safety net, used only if tables.js failed to load - and then this page says so,
+// because the new My Day's tables are not among them. Never add a table above: add it to tables.js.
+const TABLES_SHARED = Array.isArray(window.MYDAY_TABLES) && window.MYDAY_TABLES.length > 0;
+const TABLES = TABLES_SHARED ? window.MYDAY_TABLES.map(t => ({ name: t.name, label: t.label, key: t.key, optional: !!t.optional })) : TABLES_BUILTIN;
+// A table that is not in the database at all (PostgREST: "Could not find the table ... in the schema cache"; Postgres: relation ... does not exist).
+const tableMissing_ = e => { const c = String(e && e.code || ''), m = String(e && e.message || e || ''); return c === 'PGRST205' || c === '42P01' || /could not find the table/i.test(m) || /relation .* does not exist/i.test(m); };
 
 let userId = null;
 let pack = null;
@@ -193,7 +201,11 @@ el('fileInput').addEventListener('change', () => {
 function review() {
   el('reviewCard').classList.remove('hidden');
   const when = pack.exported ? new Date(pack.exported).toLocaleString() : 'unknown date';
-  el('packMeta').textContent = 'Backup taken: ' + when + (pack.export_warnings ? ' · note: this backup recorded warnings for some tables.' : '');
+  el('packMeta').textContent = 'Backup taken: ' + when + (pack.export_warnings ? ' · note: this backup recorded warnings for some tables.' : '')
+    + (TABLES_SHARED ? '' : ' · WARNING: tables.js did not load, so this page knows the 23 older tables only and will NOT restore the new My Day. Upload tables.js next to this page and reload.');
+  // ND-185: tables the file holds that this page does not know are named, never dropped in silence
+  const unknown_ = Object.keys(pack.tables).filter(n => !TABLES.some(t => t.name === n) && (pack.tables[n] || []).length);
+  if (unknown_.length) el('packMeta').textContent += ' · NOT RESTORED BY THIS PAGE (unknown tables with rows): ' + unknown_.join(', ') + '.';
   let html = '<tr><th>Room</th><th style="text-align:right">Rows</th></tr>';
   TABLES.forEach(t => {
     const n = (pack.tables[t.name] || []).length;
@@ -242,7 +254,7 @@ el('restoreBtn').addEventListener('click', async () => {
           try { const { error } = await supa.from(t.name).upsert([row], { onConflict: t.key }); if (error) throw error; ok++; }
           catch (e2) { bad++; if (!first) first = String(e2.message || e2); }
         }
-        if (first) log('  problem in ' + t.label + ': ' + first, 'bad');
+        if (first) log('  problem in ' + t.label + ': ' + (tableMissing_({ message: first }) ? 'this table does not exist in the database yet. Run the setup SQL first (myday_setup.sql, and nd_setup.sql for the new My Day), then press Restore again.' : first), 'bad');
       }
     }
     totalOk += ok; totalBad += bad;
@@ -250,7 +262,7 @@ el('restoreBtn').addEventListener('click', async () => {
   }
   log('');
   if (totalBad === 0) { log('DONE — ' + totalOk + ' rows restored. Open the app: everything should be home.', 'ok'); log('One last step on a NEW project: in Supabase > SQL Editor, run sql/after_restore.sql once, so new rows get fresh numbers.'); }
-  else log('Finished with problems: ' + totalOk + ' restored, ' + totalBad + ' failed. The messages above say which room. Usually this means myday_setup.sql was not run first — run it, then press Restore again (already-restored rows are safely skipped over).', 'bad');
+  else log('Finished with problems: ' + totalOk + ' restored, ' + totalBad + ' failed. The messages above say which room. Usually this means the setup SQL was not run first (myday_setup.sql, and nd_setup.sql for the new My Day) — run it, then press Restore again (already-restored rows are safely skipped over).', 'bad');
   el('restoreBtn').textContent = 'Restore again (safe)';
   el('restoreBtn').disabled = false;
   el('photoCard').classList.remove('hidden');

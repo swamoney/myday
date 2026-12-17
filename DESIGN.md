@@ -33,6 +33,31 @@ Written August 2026.
 
 
 
+## ND-185 · One list of tables, in tables.js; the new My Day's tables made known to backup, restore and audit (17 Dec 2026, tables.js NEW, note-editor.js, restore.html, audit.html, index.html, sql/nd_setup.sql NEW, sql/readme.txt). PERMANENT RULE
+
+Stage 1 of the new My Day (the safety net). No new data exists yet and the old My Day is untouched.
+
+- **The rule:** every table the app writes to is named ONCE, in `tables.js`. The Hub's complete backup, `restore.html` and `audit.html` all read that file. Before this, each kept its own copy, and twice a table was added to the app but not to a copy (see AUD-1 and section 6 below).
+- **To add a table:** add one line to `tables.js`, in the order it must be restored. Nothing else to edit.
+- **The frozen safety net:** each of the three places still carries the 23 table names as they stood on 17 Dec 2026. It is used only if `tables.js` fails to load, and then the page says so loudly, because the new My Day's tables are not in that short list. Never add a table to those built-in lists.
+- **`optional`:** the eleven new My Day tables (`nd_types`, `nd_people`, `nd_places`, `nd_paid_by`, `nd_repeats`, `nd_repeat_log`, `nd_budgets`, `nd_settings`, `nd_days`, `nd_lines`, `nd_checks`) are marked `optional: true`, because they do not exist on the live database until stage 2. A missing optional table is skipped quietly and listed in the backup file under `not_created`. **Remove the word `optional` from each line once the table exists on the live database**, so a table that later goes missing is reported, not skipped.
+- **A table that is NOT optional and is missing** is now reported in plain words ("THIS TABLE IS MISSING FROM THE DATABASE"). Before, the message depended on the wording of the database's error.
+- **Paging:** the new tables are read in pages sorted by `id`, which never repeats. Sorting by `created_at` would not be safe for them: the one-time copy of the old history creates thousands of rows in the same instant, and rows with equal sort values can be skipped or doubled between pages.
+- **`sql/nd_setup.sql`** builds the eleven tables with their locks. Version 1 is for the stand-in (test) project only. It is run on the live project in stage 2, on GO, and folded into `myday_setup.sql` the same day.
+- **Checked on a stand-in database (an in-memory copy, not Supabase):** a backup of 34 tables and 21,349 rows, 12,500 of them money lines created in the same instant, came out complete with no row doubled; restored into an empty database under another account it matched row for row; the audit page gave MATCH on all 34; with the eleven new tables absent the backup raised no warning and listed them under `not_created`, and the audit gave MATCH on 23 and NOT CREATED YET on 11; an older table made to vanish was reported loudly; with `tables.js` blocked all three pages kept working on the 23 and said so. The 23 older tables came out the same as before the change. **Not checked:** a real Supabase project; that is the owner's stand-in project.
+- **Grants written into the setup files (same day):** a new Supabase project now asks whether new tables are opened to the app automatically. `myday_setup.sql` relied on that box being ticked and held no grant of its own, so a rebuild with the box unticked would have been refused on every table. Both `myday_setup.sql` and `nd_setup.sql` now end with their own grants, copying what the automatic grant does on the live project (the `anon` and `authenticated` roles may read and write; the row rules still show each row only to its owner). Nothing was run on the live project.
+- **Known weak spot, not changed here:** when the database rejects a sort column, the backup retries that table unsorted in one read, which the database caps at 1,000 rows. It applies only to a table whose sort column is wrong, and none is today.
+
+## ND-0 · The new My Day: the written design (17 Dec 2026, documents only; approved by the owner the same day)
+
+Three documents, kept in `docs/new-my-day/`, are part of this constitution:
+
+1. `MyDay2-1-old-to-new-mapping.md`: where each of the old `entries` table's 49 columns goes when the history is copied once, and how the copy is proved right month by month.
+2. `MyDay2-2-new-tables.md`: the eleven new tables in plain words, and the six rules behind them (one amount one row; lines point to a type; the counting answer is frozen on the line; a bin; every row says where it came from; no bank identity is stored).
+3. `MyDay2-3-spec.md`: the 144 rules `ND-1` to `ND-196` locked in the mock.
+
+The roadmap has eight stages (0 write it down, 1 safety net, 2 Today goes live, 3 history copied, 4 Summaries Search Export, 5 statement checks, 6 never-miss, 7 old My Day retired). Each ends with a gate and the owner's GO. **The old `entries` and `day_budgets` tables are never changed or deleted.** Everything is tested on a stand-in database first.
+
 ## CG-21 · Audit of the Hub: one bug fixed, leftovers removed (10 Dec 2026, index.html only)
 - BUG fixed: "is today's entry written?" asked by world time while My Day files an entry under the device's own day. So from midnight to 5:30 am the day card said WRITE TODAY / ENTRY NOT YET WRITTEN even right after writing. Proved with the clock set to 01:30 am India time: the old page missed the entry, the new one sees it.
 - One "today" now: the day in India, worked out once and used by every lookup on the Hub (the entry, this morning's picks, the Bucket List line). The two separate copies of that sum (BKT-era `ist`, AUD-BD1 `tin`) are gone.
@@ -6990,6 +7015,8 @@ if nothing was thrown away.
 ---
 
 ## 6. Backup — the part that actually matters
+
+> **ND-185 (17 Dec 2026): superseded.** There is now ONE list, in `tables.js`. To add a table: write its SQL, add one line to `tables.js`, take a backup and confirm the table appears in it, then run `audit.html`. The text below is kept as the history of why.
 
 Two lists must contain **exactly the same table names**:
 
