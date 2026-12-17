@@ -4,6 +4,7 @@
 -- Written 7 Dec 2026 (AUD-3, A2) from the LIVE database's own description of itself
 -- (22 tables, their columns, keys, checks and row rules, and the photo cellar's rules).
 -- 7 Dec 2026: why_bin added (BN-1) - 23 tables now.
+-- 17 Dec 2026: the grants at the end added (ND-185), so the file no longer depends on a tick-box at project creation.
 -- It replaces the older file of the same name, which had drifted to 10 tables.
 --
 -- WHEN TO USE: only on a NEW, EMPTY Supabase project (disaster recovery).
@@ -773,3 +774,65 @@ drop policy if exists "album_write_own" on storage.objects;
 create policy "album_write_own" on storage.objects for insert with check (((bucket_id = 'myday-album'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text)));
 
 -- Done. 23 tables, each locked to its owner; the photo cellar and its three rules.
+
+-- =====================================================================
+-- WHO MAY REACH THE TABLES  (added 17 Dec 2026, ND-185)
+-- =====================================================================
+-- A new Supabase project asks, when it is created, whether new tables are opened to the app
+-- automatically ("Grant API access to new tables automatically"). This file used to rely on
+-- that box being ticked. With the box unticked the app would be refused on every table.
+-- These lines grant the access themselves, so a rebuild works whatever that box says.
+-- They copy what Supabase's automatic grant does on the live project: the two app roles may
+-- read and write, and the row rules above still decide WHICH rows - only the signed-in
+-- owner's own. A visitor who is not signed in passes this door and is then shown nothing.
+-- Safe to run again at any time.
+-- =====================================================================
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on table public.entries to anon, authenticated;
+grant all on table public.entries to service_role;
+grant select, insert, update, delete on table public.user_prefs to anon, authenticated;
+grant all on table public.user_prefs to service_role;
+grant select, insert, update, delete on table public.day_budgets to anon, authenticated;
+grant all on table public.day_budgets to service_role;
+grant select, insert, update, delete on table public.bookmarks to anon, authenticated;
+grant all on table public.bookmarks to service_role;
+grant select, insert, update, delete on table public.iw_entries to anon, authenticated;
+grant all on table public.iw_entries to service_role;
+grant select, insert, update, delete on table public.wip_notes to anon, authenticated;
+grant all on table public.wip_notes to service_role;
+grant select, insert, update, delete on table public.why_pillars to anon, authenticated;
+grant all on table public.why_pillars to service_role;
+grant select, insert, update, delete on table public.why_journeys to anon, authenticated;
+grant all on table public.why_journeys to service_role;
+grant select, insert, update, delete on table public.why_mantras to anon, authenticated;
+grant all on table public.why_mantras to service_role;
+grant select, insert, update, delete on table public.why_circle to anon, authenticated;
+grant all on table public.why_circle to service_role;
+grant select, insert, update, delete on table public.why_priority to anon, authenticated;
+grant all on table public.why_priority to service_role;
+grant select, insert, update, delete on table public.why_places to anon, authenticated;
+grant all on table public.why_places to service_role;
+grant select, insert, update, delete on table public.why_place_visits to anon, authenticated;
+grant all on table public.why_place_visits to service_role;
+grant select, insert, update, delete on table public.why_decisions to anon, authenticated;
+grant all on table public.why_decisions to service_role;
+grant select, insert, update, delete on table public.why_decision_points to anon, authenticated;
+grant all on table public.why_decision_points to service_role;
+grant select, insert, update, delete on table public.why_mind to anon, authenticated;
+grant all on table public.why_mind to service_role;
+grant select, insert, update, delete on table public.attachments to anon, authenticated;
+grant all on table public.attachments to service_role;
+grant select, insert, update, delete on table public.note_versions to anon, authenticated;
+grant all on table public.note_versions to service_role;
+grant select, insert, update, delete on table public.wealth_holdings to anon, authenticated;
+grant all on table public.wealth_holdings to service_role;
+grant select, insert, update, delete on table public.wealth_snapshots to anon, authenticated;
+grant all on table public.wealth_snapshots to service_role;
+grant select, insert, update, delete on table public.wealth_meta to anon, authenticated;
+grant all on table public.wealth_meta to service_role;
+grant select, insert, update, delete on table public.money_decisions to anon, authenticated;
+grant all on table public.money_decisions to service_role;
+grant select, insert, update, delete on table public.why_bin to anon, authenticated;
+grant all on table public.why_bin to service_role;
+-- the tables that number their own rows need their counters too
+grant usage, select on all sequences in schema public to anon, authenticated, service_role;
