@@ -33,6 +33,21 @@ Written August 2026.
 
 
 
+## ND-201 · Choose a date: tap the date, a month calendar opens (18 Dec 2026, myday.html update11)
+
+- **Why:** with seven years of history copied in, the two arrows were the only way to reach an old day. The owner asked for a way to choose a day. Mock options first; he picked **H1** (a small calendar symbol after the date) and **C1** (a month calendar).
+- **The box:** left and right arrows change the month; the month's name opens a second view with every year from the first year on record to this year, and the twelve months. A tap on a day closes the box and opens that day through the page's ordinary day change, so text still being saved is handled as it always was. "Today" does the same as "Back to today". The cross, Escape and a tap outside close it without changing the day.
+- **Rules:** no day after today, and no month after this month, can be chosen. The week starts on Monday. A gold dot marks a day that has any entry: a money line not in the bin, any hours, any night answer, a satisfaction score, or "no money moved". An empty day row has no dot. The dots are read afresh each time the box opens, one small read per month shown (only the day column of the lines). If they cannot be read, the box says so and days can still be chosen. **The box only reads; it writes nothing.**
+- **The navy bar:** once the page is scrolled and the title has become the date (ND-24), a tap on it opens the same box. At the top, where the title reads "My Day", a tap still goes to the top as before. Owner did not answer this point; built on my pick, to be confirmed.
+- **Two tap zones on one small card:** the date and "Back to today" are both buttons now, on a 62px card. The date's 40px zone reaches up above the card and "Back to today"'s reaches down below it, so they cannot be confused. The card is the same height as before.
+- **On paper** the calendar symbol is left out.
+- **Checks, stand-in database only:** 228 checks pass (32 new: opening, dots, the month and year view, future days shut, the day change, the four ways to close, the navy bar, a failed read, fresh dots, 40px targets at 320 and 360, no lettering under 12px, print). The three width checks give the same result as before the change. **Not checked: a real phone, and the real records.**
+
+## ND-200 · addendum: the history copy was run on live (18 Dec 2026)
+
+- Rehearsed twice on the test copy (v1, then v2 after the repeated-note fix), then run on live with copy.html v2. Dry run, copy and proof on live gave the same figures as the rehearsal: 2,853 days, 5,944 money lines (1,750 with a note, 811 tied together), 214 no-money days, 397 away nights, 28 old types, 25 budget rows, 94 months compared, 0 differ, 0 lines in the bin. The whole database went from 5,213 rows to 14,064, which is exactly the rows copied plus the copy's own record. A fresh backup taken after the copy passed the audit. The old `entries` table still holds 2,862 rows.
+- The copy must not be run again and Undo on live is only on Claude's word. Home addresses were not copied; that is decided at the switch.
+
 ## ND-200 · Stage 3, steps b to e: the history copy, copy.html (18 Dec 2026, copy.html NEW; rehearsal on the test copy first)
 
 - **What it does:** copies the old My Day, up to 31 Oct 2026, into the new tables. Every row it adds is marked `source = 'old'`. **The old tables (`entries`, `day_budgets`, `user_prefs`) are only read**; the page holds no write command aimed at them, and its one insert routine refuses any table whose name does not start with `nd_`.
