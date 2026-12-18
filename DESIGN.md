@@ -86,6 +86,8 @@ A new page, built fresh from the written spec (docs/new-my-day/MyDay2-3-spec.md)
   - **The totals stay at the foot** (the owner refused totals on top), in one quiet line with Expenses in red and Investments in green, the same line as under a past day's ledger. Small lettering by the owner's wish; nothing under 12px.
   - Rule to keep: colour on a row means "entered today". Do not give empty groups a tint or a coloured name; that was offered (E2) and not picked.
 - Checks after B2 + E1, stand-in database only: 154 checks pass; widths 320, 360 and 390 clean, also with amounts in lakhs. Not checked on a real phone before hand-over.
+- **Less gold (18 Dec 2026, picks H1 + S2 from a mock).** (1) **The six-part gold line at the top of Hours is removed** (H1): the heading's count and its circle already say how many slots are filled. (2) **The "How was the day?" slider and the bar on the stay card take the colour of the answer** (S2): warm orange up to 40 (Tough, Hard), gold up to 60 (OK), green above (Good, Great); grey before it is set. The stored value is still the number 0 to 100. The small gold marks under slot times and sub-headings stay.
+- Checks after H1 + S2, stand-in database only: 154 checks pass; widths 320, 360 and 390 clean.
 
 ## ND-197 · Stage 2A: the new My Day's eleven tables created on the live database, empty (17 Dec 2026, sql/nd_setup.sql v2, sql/myday_setup.sql, sql/nd_undo_if_empty.sql NEW, tables.js, audit.html, index.html, sql/readme.txt)
 

@@ -256,10 +256,6 @@
   .sheet .done button { text-align:center; min-height:42px; padding:0 22px; border-radius:999px; background:#fff; border:1px solid #c5cddc; font-size:.875rem; font-weight:600; }
 
   /* ---- slice 3: Hours ---- */
-  .hseg { display:flex; gap:6px; margin:2px 0 8px; }
-  .hseg i { flex:1; height:5px; border-radius:3px; background:#e3e7ee; }
-  .hseg i.cu { background:#f0deaa; }
-  .hseg i.on { background:#e2b84f; }
   .hall { display:flex; align-items:center; gap:8px; min-height:40px; margin:0 0 6px 36px; font-size:.8125rem; color:#5d6880; }
   .hall u { text-underline-offset:3px; }
   .hic { width:28px; height:28px; border-radius:50%; background:#fff; border:1px solid var(--c); color:var(--c); display:flex; align-items:center; justify-content:center; font-size:.9rem; flex:none; position:relative; z-index:1; }
@@ -305,8 +301,8 @@
   .rwd.no b { font-family:var(--sans); font-size:.9375rem; font-weight:400; color:var(--faint); }
   .rwd span { font-size:.875rem; color:var(--mut); }
   #nrg { -webkit-appearance:none; appearance:none; display:block; width:100%; height:40px; margin:6px 0 0; background:transparent; cursor:pointer; }
-  #nrg::-webkit-slider-runnable-track { height:8px; border-radius:4px; background:linear-gradient(to right,#e2b84f var(--p),#e3e7ee var(--p)); }
-  #nrg::-moz-range-track { height:8px; border-radius:4px; background:linear-gradient(to right,#e2b84f var(--p),#e3e7ee var(--p)); }
+  #nrg::-webkit-slider-runnable-track { height:8px; border-radius:4px; background:linear-gradient(to right,var(--sc,#d9b85a) var(--p),#e3e7ee var(--p)); }
+  #nrg::-moz-range-track { height:8px; border-radius:4px; background:linear-gradient(to right,var(--sc,#d9b85a) var(--p),#e3e7ee var(--p)); }
   #nrg::-webkit-slider-thumb { -webkit-appearance:none; width:28px; height:28px; margin-top:-10px; border-radius:50%; background:#fff; border:2px solid #22315e; box-shadow:0 1px 3px rgba(20,30,60,.25); }
   #nrg::-moz-range-thumb { width:24px; height:24px; border-radius:50%; background:#fff; border:2px solid #22315e; }
   .nsc { display:flex; justify-content:space-between; font-size:.75rem; color:var(--mut); }
@@ -1224,7 +1220,7 @@ function renderHours() {
     '<span class="fold">' + svg(foldH ? IC.down : IC.up) + '</span></div>';
   c.classList.toggle('shut', foldH);
   if (foldH || loading || loadErr) { c.innerHTML = h; return; }
-  h += '<div class="hseg" id="hseg">' + SLOTS.map((s, i) => '<i class="' + (SLV[i].trim() ? 'on' : '') + (i === slotOpen ? ' cu' : '') + '"></i>').join('') + '</div>';
+  // the six-part gold line that stood here is removed (owner's pick H1): the heading's count and circle already say it
   if (!SLV[0].trim() || !SLV[1].trim()) h += '<button type="button" class="hall" data-act="hsleep">' + svg(IC.moon) + '<u>Slept through the night</u></button>';   // ND-68
   h += '<div class="hl">';
   SLOTS.forEach((s, i) => {
@@ -1248,7 +1244,6 @@ function hoursLive() {               // while typing: refresh the count, the bar
   const n = filledSlots(), st = hoursState();
   const cnt = el('hcnt'); if (cnt) cnt.textContent = n + ' of 6 slots';
   const tk = el('htick'); if (tk) tk.className = 'tick' + (st === 'done' ? ' done' : st === 'part' ? ' part' : '');
-  const sg = el('hseg'); if (sg) [...sg.children].forEach((x, i) => { x.className = (SLV[i].trim() ? 'on' : '') + (i === slotOpen ? ' cu' : ''); });
   renderBand();
 }
 function setSlot(i, v, delay) { SLV[i] = v; const f = {}; f['slot' + (i + 1)] = v; queueDay(f, delay); hoursLive(); }
@@ -1264,6 +1259,8 @@ function nightLine() {
   if (nightState() === 'part') return (c || 'Night stay') + ' \u00b7 not finished';
   return 'Night stay not filled';
 }
+// the colour of the answer (owner's pick S2): warm for Tough and Hard, gold for OK, green for Good and Great
+const satCol = v => v <= 40 ? '#d98a5a' : v <= 60 ? '#d9b85a' : '#57a57c';
 const satWord = v => v <= 20 ? 'Tough' : v <= 40 ? 'Hard' : v <= 60 ? 'OK' : v <= 80 ? 'Good' : 'Great';
 const normAddr = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 const homesOn = d => HOMES.filter(h => (!h.from_date || h.from_date <= d) && (!h.to_date || h.to_date >= d));
@@ -1317,7 +1314,7 @@ function renderNight() {
       '<small>' + (today && !printing ? 'Tonight' : 'Night of') + ' \u00b7 ' + esc(fmtDay(day).slice(0, -5)) + '</small>' +
       '<h4>' + esc(NV.city.trim()) + (away === true ? '<span class="aw">Away night</span>' : '') + '</h4>' +
       '<div class="sl">' + svg(NI.pin) + '<span>' + esc(NV.address.trim()) + '</span></div><div class="sl">' + svg(NI.ppl) + '<span>' + esc(NV.sw.trim()) + '</span></div>' +
-      '<div class="sat"><b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span><div class="bar"><i style="width:' + NV.sat + '%"></i></div></div></div>' +
+      '<div class="sat"><b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span><div class="bar"><i style="width:' + NV.sat + '%;background:' + satCol(NV.sat) + '"></i></div></div></div>' +
       (nightJust ? '<div class="nsaved" role="status">' + svg(IC.moon) + 'Night stay saved.</div>' : '');
     c.innerHTML = h; return;
   }
@@ -1333,7 +1330,7 @@ function renderNight() {
   h += '<div class="of"><h4>Stayed with</h4><input class="oin" id="nsw" type="text" maxlength="80" autocomplete="off" placeholder="alone / partner / family / friends" value="' + esc(NV.sw) + '">' +
     '<div class="och">' + chips(['alone'].concat(topOf('stayed_with', 5, v => v.toLowerCase() === 'alone')), 'nwith', NV.sw) + '</div></div>';
   h += '<div class="of"><h4>How was the day?</h4><div class="rwd' + (NV.sat == null ? ' no' : '') + '" id="nwd">' + (NV.sat == null ? '<b>Slide to set</b>' : '<b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span>') + '</div>' +
-    '<input type="range" id="nrg" min="0" max="100" step="1" value="' + (NV.sat == null ? 50 : NV.sat) + '" style="--p:' + (NV.sat == null ? 50 : NV.sat) + '%" aria-label="Satisfaction, 0 to 100">' +
+    '<input type="range" id="nrg" min="0" max="100" step="1" value="' + (NV.sat == null ? 50 : NV.sat) + '" style="--p:' + (NV.sat == null ? 50 : NV.sat) + '%;--sc:' + (NV.sat == null ? '#c3c9d6' : satCol(NV.sat)) + '" aria-label="Satisfaction, 0 to 100">' +
     '<div class="nsc"><span>Tough</span><span>Hard</span><span>OK</span><span>Good</span><span>Great</span></div></div>';
   h += '<div class="hf"><span class="snote' + (dayErr ? ' bad' : '') + '" id="nnote" role="status" data-act="daysave">' + (dayErr ? 'NOT saved yet: ' + esc(dayErr) + ' Trying again by itself. Tap to try now.' : 'Saved as you go.') + '</span>' +
     (nightEdit && nightDone() ? '<button type="button" class="ndone" data-act="ndone">Done</button>' : '') + '</div>';
@@ -1907,7 +1904,7 @@ document.addEventListener('input', ev => {
   if (ev.target.id === 'nci') { NV.city = ev.target.value; queueDay(nightFields()); }
   if (ev.target.id === 'npi') { NV.address = ev.target.value; queueDay(nightFields()); }
   if (ev.target.id === 'nsw') { NV.sw = ev.target.value; queueDay(nightFields()); }
-  if (ev.target.id === 'nrg') { const v = +ev.target.value; ev.target.style.setProperty('--p', v + '%'); const w = el('nwd'); if (w) { w.className = 'rwd'; w.innerHTML = '<b>' + satWord(v) + '</b><span>' + v + '%</span>'; } }
+  if (ev.target.id === 'nrg') { const v = +ev.target.value; ev.target.style.setProperty('--p', v + '%'); ev.target.style.setProperty('--sc', satCol(v)); const w = el('nwd'); if (w) { w.className = 'rwd'; w.innerHTML = '<b>' + satWord(v) + '</b><span>' + v + '%</span>'; } }
   if (ev.target.id === 'note') { noteVal = ev.target.value; if (hintBad) setHint(''); }
 });
 document.addEventListener('change', ev => {       // a new rhythm shows its own boxes
