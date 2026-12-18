@@ -689,7 +689,7 @@ async function loadDay() {
     }
     const firstEmpty = SLV.findIndex(v => !v.trim()); slotOpen = firstEmpty;      // -1 when all six are filled: nothing stands open
     if (d !== todayStr()) {             // a past day is for reading: each part that has something opens by itself, an empty part stays folded (owner's pick B)
-      folded = !(LINES.length || noMoney()); foldH = !filledSlots(); foldN = !nightDone();
+      folded = !(LINES.length || noMoney()); foldH = !filledSlots(); foldN = !nightShown();
       slotOpen = -1;                    // hours read as a list; a tap on a slot opens it for writing
     }
     loading = false;
@@ -1267,11 +1267,17 @@ function setSlot(i, v, delay) { SLV[i] = v; const f = {}; f['slot' + (i + 1)] = 
 /* ---------- Night stay (ND-70 to ND-74) ---------- */
 let NV = { city: '', address: '', sw: '', sat: null }, nightEdit = false, nightJust = false;
 const nightDone = () => !!(NV.city.trim() && NV.address.trim() && NV.sw.trim() && NV.sat != null);
-const nightState = () => nightDone() ? 'done' : (NV.city.trim() || NV.address.trim() || NV.sw.trim() || NV.sat != null) ? 'part' : '';
+const nightAny = () => !!(NV.city.trim() || NV.address.trim() || NV.sw.trim() || NV.sat != null);
+// A night copied from the old My Day is as complete as it will ever be: most have only the address and the day's score.
+// It shows as a card with whatever was recorded and counts as done; it never says "not finished" (owner's pick O1, 18 Dec 2026).
+// A day entered in this page keeps the rule: all four answers, or not finished.
+const oldDay = () => !!(DAYROW && DAYROW.source === 'old');
+const nightShown = () => nightDone() || (oldDay() && nightAny());
+const nightState = () => nightShown() ? 'done' : nightAny() ? 'part' : '';
 // the heading has no name on it, so its line says what the part is (owner's pick, symbol headings)
 function nightLine() {
   const c = NV.city.trim();
-  if (nightDone()) return foldN ? c + ' \u00b7 ' + NV.sw.trim() + ' \u00b7 ' + satWord(NV.sat) + ' ' + NV.sat + '%' : 'Night stay \u00b7 done';   // open, the card below already says it
+  if (nightShown()) return foldN ? [c || NV.address.trim(), NV.sw.trim(), NV.sat == null ? '' : satWord(NV.sat) + ' ' + NV.sat + '%'].filter(Boolean).join(' \u00b7 ') : 'Night stay \u00b7 done';   // open, the card below already says it; an old night gives only what it has
   if (nightState() === 'part') return (c || 'Night stay') + ' \u00b7 not finished';
   return 'Night stay not filled';
 }
@@ -1317,20 +1323,20 @@ function renderNight() {
     '<span class="fold">' + svg(foldN ? IC.down : IC.up) + '</span></div>';
   c.classList.toggle('shut', foldN);
   if (foldN || loading || loadErr) { c.innerHTML = h; return; }
-  if (printing && !nightDone()) {      // on paper an unfinished night shows what is filled, never the boxes
+  if (printing && !nightShown()) {      // on paper an unfinished night shows what is filled, never the boxes
     const sl = (ic, v) => v ? '<div class="sl">' + svg(ic) + '<span>' + esc(v) + '</span></div>' : '';
     c.innerHTML = h + '<div class="stay"><small>Night of \u00b7 ' + esc(fmtDay(day).slice(0, -5)) + '</small>' + (NV.city.trim() ? '<h4>' + esc(NV.city.trim()) + '</h4>' : '') +
       sl(NI.pin, NV.address.trim()) + sl(NI.ppl, NV.sw.trim()) + (NV.sat != null ? '<div class="sat"><b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span></div>' : '') +
       (nightState() ? '' : '<div class="sl"><span>Not filled</span></div>') + '</div>';
     return;
   }
-  if (nightDone() && (!nightEdit || printing)) {   // ND-73: once everything is filled, the section becomes a stay card
+  if (nightShown() && (!nightEdit || printing)) {   // ND-73: once everything is filled, the section becomes a stay card; an old night shows only the rows it has
     const away = awayFor(day, NV.address);
     h += '<div class="stay"><button type="button" class="sed" data-act="nedit" aria-label="Change this night">' + svg(PEN) + '</button>' +
       '<small>' + (today && !printing ? 'Tonight' : 'Night of') + ' \u00b7 ' + esc(fmtDay(day).slice(0, -5)) + '</small>' +
-      '<h4>' + esc(NV.city.trim()) + (away === true ? '<span class="aw">Away night</span>' : '') + '</h4>' +
-      '<div class="sl">' + svg(NI.pin) + '<span>' + esc(NV.address.trim()) + '</span></div><div class="sl">' + svg(NI.ppl) + '<span>' + esc(NV.sw.trim()) + '</span></div>' +
-      '<div class="sat"><b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span><div class="bar"><i style="width:' + NV.sat + '%;background:' + satCol(NV.sat) + '"></i></div></div></div>' +
+      (NV.city.trim() || away === true ? '<h4>' + esc(NV.city.trim()) + (away === true ? '<span class="aw">Away night</span>' : '') + '</h4>' : '') +
+      (NV.address.trim() ? '<div class="sl">' + svg(NI.pin) + '<span>' + esc(NV.address.trim()) + '</span></div>' : '') + (NV.sw.trim() ? '<div class="sl">' + svg(NI.ppl) + '<span>' + esc(NV.sw.trim()) + '</span></div>' : '') +
+      (NV.sat == null ? '' : '<div class="sat"><b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span><div class="bar"><i style="width:' + NV.sat + '%;background:' + satCol(NV.sat) + '"></i></div></div>') + '</div>' +
       (nightJust ? '<div class="nsaved" role="status">' + svg(IC.moon) + 'Night stay saved.</div>' : '');
     c.innerHTML = h; return;
   }
@@ -1349,7 +1355,7 @@ function renderNight() {
     '<input type="range" id="nrg" min="0" max="100" step="1" value="' + (NV.sat == null ? 50 : NV.sat) + '" style="--p:' + (NV.sat == null ? 0 : NV.sat) + '%;--sc:' + (NV.sat == null ? '#c3c9d6' : satCol(NV.sat)) + '" aria-label="Satisfaction, 0 to 100">' +
     '<div class="nsc"><span>Tough</span><span>Hard</span><span>OK</span><span>Good</span><span>Great</span></div></div>';
   h += '<div class="hf"><span class="snote' + (dayErr ? ' bad' : '') + '" id="nnote" role="status" data-act="daysave">' + (dayErr ? 'NOT saved yet: ' + esc(dayErr) + ' Trying again by itself. Tap to try now.' : 'Saved as you go.') + '</span>' +
-    (nightEdit && nightDone() ? '<button type="button" class="ndone" data-act="ndone">Done</button>' : '') + '</div>';
+    (nightEdit && nightShown() ? '<button type="button" class="ndone" data-act="ndone">Done</button>' : '') + '</div>';
   c.innerHTML = h;
 }
 async function nightCommit(redraw) {   // a chip, the slider, or leaving a box: save now; when all four are filled, show the card
