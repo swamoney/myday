@@ -77,28 +77,17 @@
   /* ---- cards and their headings (ND-33) ---- */
   .card { position:relative; margin-top:8px; padding:12px 14px 14px; background:#f8f9fc; border:1px solid #dfe4ee;
           border-radius:18px; overflow:hidden; }
-  /* the three headings: slim and centred, tick and arrow on the middle of the row (owner's pick H2, phone trial) */
-  .oph { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; width:calc(100% + 28px);
-         margin:-12px -14px 12px; padding:9px 44px 8px; text-align:center; min-height:54px; }
+  /* the three headings: a symbol, one line of detail, the arrow; no name (owner's picks S3, G1, C2; phone trial).
+     The symbol circle is the state: plain ring = not started, gold ring = started, solid green = done. */
+  .oph { position:relative; display:flex; align-items:center; gap:10px; width:calc(100% + 28px);
+         margin:-12px -14px 12px; padding:6px 10px; min-height:44px; background:#eef1f8; border-bottom:1px solid #dbe1ee; }
   .card.shut .oph { margin-bottom:-14px; border-bottom:none !important; }
-  .oph b { display:flex; align-items:center; justify-content:center; gap:8px; font-family:var(--serif);
-           font-size:1.0625rem; font-weight:700; color:#1c2333; }
-  .oph b svg { font-size:1rem; }
-  .oph small { font-size:.75rem; font-weight:500; color:#5a5360; }
-  .oph .tick { position:absolute; left:12px; top:50%; transform:translateY(-50%); width:22px; height:22px; border-radius:50%;
-               border:2px solid #c3c9d6; display:grid; place-items:center; color:transparent; }
-  .oph .tick svg { font-size:.8rem; stroke-width:3; }
+  .oph small { flex:1; min-width:0; font-size:.8125rem; font-weight:500; color:#33405c; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .oph .tick { flex:none; width:30px; height:30px; border-radius:50%; border:1px solid var(--pc); color:var(--pc); background:#fff;
+               display:grid; place-items:center; font-size:.95rem; }
   .oph .tick.done { border-color:#2e7a4e; background:#2e7a4e; color:#fff; }
-  .oph .fold { position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#8a94a8; font-size:1.1rem; display:flex; }
-  #mcard .oph { background:#f7ece9; border-bottom:1px solid #ecd9d3; }
-  #mcard .oph b svg { color:#9a4a40; }
-  #hcard { border-color:#eadfc9; }
-  #hcard .oph { background:#f8f2e6; border-bottom:1px solid #eadfc9; }
-  #hcard .oph b svg { color:#8a6a1e; }
-  #ncard { border-color:#dcd7ee; }
-  #ncard .oph { background:#f1eff9; border-bottom:1px solid #dcd7ee; }
-  #ncard .oph b svg { color:#5b4a96; }
-  #hcard .oph small, #ncard .oph small { color:#5d6880; }
+  .oph .fold { flex:none; color:#8a94a8; font-size:1.1rem; display:flex; }
+  #mcard { --pc:#9a4a40; } #hcard { --pc:#8a6a1e; } #ncard { --pc:#5b4a96; }
 
   /* ---- Money: the group rows (ND-41) ---- */
   .rows { position:relative; }
@@ -175,8 +164,8 @@
 
 
   /* ---- slice 2: due today, the waiting list, edit types ---- */
-  .oph .tick.part { border-color:var(--gold2); background:#e9d49a; color:#fff; box-shadow:inset 0 0 0 3px #fff; }
-  .oph .wbadge { position:absolute; right:40px; top:50%; transform:translateY(-50%); min-width:30px; height:30px; padding:0 8px; border-radius:999px;
+  .oph .tick.part { border:2px solid #c9a24a; color:#8a6a1e; }
+  .oph .wbadge { position:relative; flex:none; min-width:30px; height:30px; padding:0 8px; border-radius:999px;
                  background:#a8501f; color:#fff; font-size:.8125rem; font-weight:700; display:flex; align-items:center; justify-content:center; }
   .oph .wbadge::after { content:''; position:absolute; inset:-5px; }
   .mvw { position:relative; }
@@ -669,6 +658,10 @@ async function loadDay() {
       dayPending = Object.assign({}, kept); pendingDay = d; clearTimeout(dayTimer); dayTimer = setTimeout(flushDay, 50);
     }
     const firstEmpty = SLV.findIndex(v => !v.trim()); slotOpen = firstEmpty;      // -1 when all six are filled: nothing stands open
+    if (d !== todayStr()) {             // a past day is for reading: each part that has something opens by itself, an empty part stays folded (owner's pick B)
+      folded = !(LINES.length || noMoney()); foldH = !filledSlots(); foldN = !nightDone();
+      slotOpen = -1;                    // hours read as a list; a tap on a slot opens it for writing
+    }
     loading = false;
   } catch (e) {
     if (tok !== loadTok) return;
@@ -1200,8 +1193,8 @@ function phrasesFor(i) {             // the short things you most often write in
 function renderHours() {
   const c = el('hcard'), n = filledSlots(), st = loading ? '' : hoursState();
   let h = '<div class="oph" role="button" tabindex="0" data-act="foldh" aria-expanded="' + (!foldH) + '">' +
-    '<span class="tick' + (st === 'done' ? ' done' : st === 'part' ? ' part' : '') + '" id="htick">' + svg(IC.tick) + '</span>' +
-    '<b>' + svg(IC.clock) + 'Hours</b><small id="hcnt">' + (loading ? 'Loading\u2026' : n + ' of 6 slots') + '</small>' +      // ND-36
+    '<span class="tick' + (st === 'done' ? ' done' : st === 'part' ? ' part' : '') + '" id="htick">' + svg(IC.clock) + '</span>' +
+    '<small id="hcnt">' + (loading ? 'Loading\u2026' : loadErr ? 'Not loaded' : n + ' of 6 slots') + '</small>' +      // ND-36
     '<span class="fold">' + svg(foldH ? IC.down : IC.up) + '</span></div>';
   c.classList.toggle('shut', foldH);
   if (foldH || loading || loadErr) { c.innerHTML = h; return; }
@@ -1238,6 +1231,13 @@ function setSlot(i, v, delay) { SLV[i] = v; const f = {}; f['slot' + (i + 1)] = 
 let NV = { city: '', address: '', sw: '', sat: null }, nightEdit = false, nightJust = false;
 const nightDone = () => !!(NV.city.trim() && NV.address.trim() && NV.sw.trim() && NV.sat != null);
 const nightState = () => nightDone() ? 'done' : (NV.city.trim() || NV.address.trim() || NV.sw.trim() || NV.sat != null) ? 'part' : '';
+// the heading has no name on it, so its line says what the part is (owner's pick, symbol headings)
+function nightLine() {
+  const c = NV.city.trim();
+  if (nightDone()) return foldN ? c + ' \u00b7 ' + NV.sw.trim() + ' \u00b7 ' + satWord(NV.sat) + ' ' + NV.sat + '%' : 'Night stay \u00b7 done';   // open, the card below already says it
+  if (nightState() === 'part') return (c || 'Night stay') + ' \u00b7 not finished';
+  return 'Night stay not filled';
+}
 const satWord = v => v <= 20 ? 'Tough' : v <= 40 ? 'Hard' : v <= 60 ? 'OK' : v <= 80 ? 'Good' : 'Great';
 const normAddr = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 const homesOn = d => HOMES.filter(h => (!h.from_date || h.from_date <= d) && (!h.to_date || h.to_date >= d));
@@ -1273,8 +1273,8 @@ const NI = {
 function renderNight() {
   const c = el('ncard'), st = loading ? '' : nightState(), today = day === todayStr();
   let h = '<div class="oph" role="button" tabindex="0" data-act="foldn" aria-expanded="' + (!foldN) + '">' +
-    '<span class="tick' + (st === 'done' ? ' done' : st === 'part' ? ' part' : '') + '">' + svg(IC.tick) + '</span>' +
-    '<b>' + svg(IC.moon) + 'Night stay</b><small>' + (loading ? 'Loading\u2026' : nightDone() ? 'Done' : 'Not done') + '</small>' +      // ND-36
+    '<span class="tick' + (st === 'done' ? ' done' : st === 'part' ? ' part' : '') + '">' + svg(IC.moon) + '</span>' +
+    '<small>' + esc(loading ? 'Loading\u2026' : loadErr ? 'Not loaded' : nightLine()) + '</small>' +      // ND-36
     '<span class="fold">' + svg(foldN ? IC.down : IC.up) + '</span></div>';
   c.classList.toggle('shut', foldN);
   if (foldN || loading || loadErr) { c.innerHTML = h; return; }
@@ -1467,18 +1467,19 @@ function renderMoney() {
   const c = el('mcard');
   const today = todayStr(), isToday = day === today, w = waitRows();
   const dueN = WAIT.filter(o => o.due === today).length, missN = WAIT.filter(o => o.due < today).length, wereN = isToday ? 0 : WAIT.filter(o => o.due === day).length;
-  let st = loading ? 'Loading\u2026' : LINES.length ? LINES.length + (LINES.length === 1 ? ' line' : ' lines') : noMoney() ? (isToday ? 'Nothing today' : 'No money moved') : 'Not done';
-  if (!loading && !isToday && LINES.length) {       // on a past day the folded line already tells the totals
-    const ex = sum(LINES, l => l.counts_as === 'expense'), iv = sum(LINES, l => l.counts_as === 'investment');
-    if (ex) st += ' \u00b7 ' + inr(ex) + ' spent'; if (iv) st += ' \u00b7 ' + inr(iv) + ' invested';
+  let st = loading ? 'Loading\u2026' : loadErr ? 'Not loaded' : noMoney() ? 'No money moved' : isToday ? 'No money entered yet' : 'No money entered';
+  if (!loading && LINES.length) {       // the line gives the two totals, not a count of lines (owner's pick)
+    const ex = sum(LINES, l => l.counts_as === 'expense'), iv = sum(LINES, l => l.counts_as === 'investment'), p = [];
+    if (ex) p.push(inr(ex) + ' spent'); if (iv) p.push(inr(iv) + ' invested');
+    st = p.length ? p.join(' \u00b7 ') : 'Entered \u00b7 not counted';     // only lines that count in neither total: never "0 spent" on a day that has entries
   }
   if (!loading && isToday && dueN) st += ' \u00b7 ' + dueN + ' due today';                    // ND-34
   if (!loading && isToday && missN) st += ' \u00b7 ' + missN + ' missed';
   if (!loading && wereN) st += ' \u00b7 ' + wereN + (wereN === 1 ? ' was due' : ' were due');
   const ms = loading ? '' : moneyState();
   let h = '<div class="oph" role="button" tabindex="0" data-act="fold" aria-expanded="' + (!folded) + '">' +
-    '<span class="tick' + (ms === 'done' ? ' done' : ms === 'part' ? ' part' : '') + '">' + svg(IC.tick) + '</span>' +
-    '<b>' + svg(IC.rupee) + 'Money</b><small>' + esc(st) + '</small>' +
+    '<span class="tick' + (ms === 'done' ? ' done' : ms === 'part' ? ' part' : '') + '">' + svg(IC.rupee) + '</span>' +
+    '<small>' + esc(st) + '</small>' +
     (!loading && WAIT.length ? '<button type="button" class="wbadge" data-act="waitlist" aria-label="Repeating items, ' + WAIT.length + ' waiting">' + WAIT.length + '</button>' : '') +   // ND-59
     '<span class="fold">' + svg(folded ? IC.down : IC.up) + '</span></div>';
   c.classList.toggle('shut', folded && !loadErr);
