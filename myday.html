@@ -49,6 +49,15 @@
   .ttl b { display:block; font-family:var(--serif); font-size:1.6rem; font-weight:600; letter-spacing:-.02em; line-height:1.25; }
   .ttl.dt small { display:block; font-family:var(--mono); font-size:.75rem; font-weight:600; color:var(--gold); line-height:1.1; }
   .ttl.dt b { font-family:var(--sans); font-size:1rem; font-weight:500; letter-spacing:0; }
+  /* ND-21: Today / Summaries, each its own page (Export joins when it is built). ND-25: the row hides while you type in a box.
+     While it is hidden the band keeps its place in the page with an equal margin, so the box you are typing in does not jump. */
+  .segw { padding:2px 0 10px; background:#16224a; }
+  .seg { display:flex; gap:4px; padding:4px; margin:0 12px; background:rgba(255,255,255,.1); border-radius:14px; }
+  .seg a { flex:1; display:flex; align-items:center; justify-content:center; gap:8px; min-height:40px; border-radius:11px; font-size:.875rem; color:#c3cde6; text-decoration:none; }
+  .seg a.on { background:var(--gold); color:#2a2519; font-weight:500; }
+  .seg svg { font-size:1.05rem; }
+  .band.kb .segw { display:none; }
+  .band.kb { margin-bottom:var(--segh, 52px); }
   .tsub { display:flex; height:40px; padding:0 12px; background:#16224a; }
   .tsub button { flex:1; display:flex; align-items:center; justify-content:center; gap:7px; min-height:40px;
                  padding:6px 2px 8px; font-size:.875rem; color:#a9b5d5; border-bottom:3px solid transparent; }
@@ -89,7 +98,7 @@
     #app { min-height:0 !important; background:#f3f6fb !important; }
     .band { position:static !important; }
     .ph { padding-bottom:14px !important; }
-    .hub, .tsub, .date .nav, .date small, .date .dtap svg, .oph .fold, .oph .wbadge, .sed, .lgq, .hall, .nsaved, .hx.e, .prow, #pop, #toast, .toast { display:none !important; }
+    .hub, .tsub, .segw, .date .nav, .date small, .date .dtap svg, .oph .fold, .oph .wbadge, .sed, .lgq, .hall, .nsaved, .hx.e, .prow, #pop, #toast, .toast { display:none !important; }
     .date { justify-content:center !important; }
     .sr, .hrow, .stay, .stot { break-inside:avoid; }
   }
@@ -462,6 +471,7 @@
       <button class="ttl" id="ttl" type="button"><b>My Day</b></button>
       <span></span>
     </div>
+    <div class="segw" id="segw"><div class="seg"><a class="on" href="myday.html" aria-current="page"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5l-4-4L4 16v4zM13 7l4 4"/></svg>Today</a><a href="summaries.html"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Summaries</a></div></div>
     <div class="tsub" id="tsub"></div>
   </div>
   <div class="ph">
@@ -687,7 +697,7 @@ async function loadDay() {
   loading = true; loadErr = ''; LINES = []; DAYROW = null;
   openG = null; selType = null; chipsOpen = true; selPerson = null; newPerson = false; paidOpen = false;
   amtVal = ''; noteVal = ''; hint = ''; hintBad = false; editG = null; NT = null; link = null; dueAmt = {}; dueErr = {};
-  folded = day !== todayStr(); foldH = true; foldN = true; ledgerOpen = false;      // ND-30 for today; a past day opens with all three folded (owner, phone trial): each day opens with Money open, Hours and Night stay folded
+  folded = arriveOpen ? false : day !== todayStr(); foldH = true; foldN = true; ledgerOpen = false;      // ND-30 for today; a past day opens with all three folded (owner, phone trial): each day opens with Money open, Hours and Night stay folded
   SLV = ['', '', '', '', '', '']; NV = { city: '', address: '', sw: '', sat: null }; nightEdit = false; nightJust = false; slotOpen = 0; hoursAll = false; YEST = null;
   render();
   try {
@@ -725,6 +735,7 @@ async function loadDay() {
     const firstEmpty = SLV.findIndex(v => !v.trim()); slotOpen = firstEmpty;      // -1 when all six are filled: nothing stands open
     if (d !== todayStr()) {             // a past day is for reading: each part that has something opens by itself, an empty part stays folded (owner's pick B)
       folded = !(LINES.length || noMoney()); foldH = !filledSlots(); foldN = !nightShown();
+      if (arriveOpen) { folded = false; arriveOpen = false; }      // ND-85: arriving from Summaries to add or fix, Money stands open even when empty
       slotOpen = -1;                    // hours read as a list; a tap on a slot opens it for writing
     }
     loading = false;
@@ -1917,7 +1928,7 @@ async function goDay(d) {
     toast('No signal: this day\u2019s text is kept on this phone and will be saved by itself.');
     draftT = setTimeout(sendDrafts, RETRY_MS);
   }
-  day = d; window.scrollTo(0, 0); loadDay();
+  arriveOpen = false; day = d; window.scrollTo(0, 0); loadDay();
 }
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-act]'); if (!b) return;
@@ -2043,6 +2054,12 @@ document.addEventListener('click', ev => {        // a tap on the slider without
   if (ev.target.id === 'nrg' && NV.sat == null) { NV.sat = +ev.target.value; nightCommit(true); }
 });
 document.addEventListener('focusout', ev => { if (ev.target.id === 'hta') flushDay(); });
+// ND-25: while you type in a box on the page, the Today / Summaries row hides, and returns when you leave the box
+const isBox = t => !!t && /^(TEXTAREA|INPUT)$/.test(t.tagName || '') && !/^(checkbox|radio|range|button|submit)$/.test(t.type || '') && !!t.closest('#app');
+let kbTimer = null;
+function kbSet(on) { const b = el('band'); if (on === b.classList.contains('kb')) return; if (on) b.style.setProperty('--segh', el('segw').offsetHeight + 'px'); b.classList.toggle('kb', on); }
+document.addEventListener('focusin', ev => { if (isBox(ev.target)) { clearTimeout(kbTimer); kbSet(true); } });
+document.addEventListener('focusout', () => { clearTimeout(kbTimer); kbTimer = setTimeout(() => { if (!isBox(document.activeElement)) kbSet(false); }, 150); });
 // Moving out of Hours closes the writing box, so the six slots read as one finished list (owner, phone trial).
 document.addEventListener('click', ev => {
   if (foldH || slotOpen < 0 || !el('hta')) return;
@@ -2076,7 +2093,7 @@ let titleAsDate = false;
 el('ttl').addEventListener('click', () => { if (titleAsDate && !el('pop').innerHTML) openDP(); else window.scrollTo({ top: 0, behavior: 'smooth' }); });   // ND-201: when the title is the date, a tap chooses a date; otherwise it goes to the top, as before
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(es => { titleAsDate = !es[0].isIntersecting; renderTitle(titleAsDate); },
-    { rootMargin: '-100px 0px 0px 0px' }).observe(el('dateCard'));
+    { rootMargin: '-160px 0px 0px 0px' }).observe(el('dateCard'));      // the band is three rows tall now (ND-21)
 }
 
 /* ---------- a new day begins: if "today" was open, move to the new today (ND-30) ---------- */
@@ -2090,7 +2107,16 @@ setInterval(checkMidnight, 60000);
 document.addEventListener('visibilitychange', () => { flushDay(); if (!document.hidden) { findLanded(); sendDrafts(); checkMidnight(); } });
 
 /* ---------- sign in ---------- */
-async function start(uid) { userId = uid; el('app').classList.remove('hidden'); await loadDay(); sendDrafts(); }
+// ND-85: "Open this day to add or fix" in Summaries arrives as myday.html?day=2026-03-14. Only a real day, not after today, is accepted;
+// it lands on that day with Money open, and the address is tidied so a reload returns to today.
+let arriveOpen = false;
+function dayFromLink() {
+  try { const q = new URLSearchParams(location.search).get('day');
+    if (q && /^\d{4}-\d{2}-\d{2}$/.test(q) && ymd(parseDay(q)) === q && q <= todayStr()) { day = q; arriveOpen = q !== todayStr(); }
+    if (q !== null && window.history && history.replaceState) history.replaceState(null, '', location.pathname);
+  } catch (e) {}
+}
+async function start(uid) { userId = uid; el('app').classList.remove('hidden'); dayFromLink(); await loadDay(); sendDrafts(); }
 async function boot() {
   const { data: { session } } = await supa.auth.getSession();
   el('bootLoading').classList.add('hidden');
