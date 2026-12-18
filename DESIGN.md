@@ -97,6 +97,13 @@ A new page, built fresh from the written spec (docs/new-my-day/MyDay2-3-spec.md)
   - Parked by the owner: Spend's 19 type chips push the amount box a long way down (finding 7); "most used first" is the idea for later.
   - Not re-inspected in this audit: the type editor pop-up, the Due today panel, the waiting list, the home addresses box.
 - Checks after the audit changes, stand-in database only: 169 checks pass (15 new); widths 320, 360 and 390 clean; the contrast walk over twelve screens finds nothing below 4.5. Not checked on a real phone before hand-over.
+- **The four screens the audit had not reached were inspected the same day (type editor, Due today panel, waiting list, home addresses box): no fault, five small mismatches with the day's decisions, all closed (picks A1, B1, D1 from a mock; C and E plain fixes).**
+  - **A1 · No underlined links are left anywhere on the page.** "+ repeating item", "Up", "Down", "Remove" (bin symbol), "Skip" (skip symbol), "Manage home addresses" (its sun symbol), and the quiet "Cancel" / "Close" at the foot of every pop-up are plain, without underline. The underline belongs to the three headings only.
+  - **B1 · Home addresses are lilac, the Night stay colour:** the card's edge and tint, "+ Add a home address", the home chip in Night stay and "Manage home addresses". The green "Current" tag stays. No sand-yellow block is left on the page.
+  - **C · In the type editor, a "every 3 months" or "every year" item takes two tidy rows:** the rhythm and the stop button on the first, month and day together on the second. Monthly, weekly and weekday items stay on one row.
+  - **D1 · The Money heading no longer writes "N due today" or "N missed":** the orange badge beside it carries the count and opens the waiting list; its spoken label keeps the split ("3 waiting: 1 due today, 2 missed"). The line was being cut off on a phone when both were shown. On a past day, "N were due" is still written, because that is about the day and the badge is not.
+  - **E · A slider that has not been set shows an empty track** under "Slide to set"; it fills, in the colour of the answer, at the first touch.
+- Checks after these five, stand-in database only: 186 checks pass (17 new, at 320 and 390 wide); widths 320, 360 and 390 clean; contrast walk clean on all screens (the only pale item is the greyed-out "Up" on the first type, which cannot be used). Not checked on a real phone before hand-over.
 
 ## ND-197 · Stage 2A: the new My Day's eleven tables created on the live database, empty (17 Dec 2026, sql/nd_setup.sql v2, sql/myday_setup.sql, sql/nd_undo_if_empty.sql NEW, tables.js, audit.html, index.html, sql/readme.txt)
 
