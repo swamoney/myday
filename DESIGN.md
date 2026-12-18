@@ -88,6 +88,15 @@ A new page, built fresh from the written spec (docs/new-my-day/MyDay2-3-spec.md)
 - Checks after B2 + E1, stand-in database only: 154 checks pass; widths 320, 360 and 390 clean, also with amounts in lakhs. Not checked on a real phone before hand-over.
 - **Less gold (18 Dec 2026, picks H1 + S2 from a mock).** (1) **The six-part gold line at the top of Hours is removed** (H1): the heading's count and its circle already say how many slots are filled. (2) **The "How was the day?" slider and the bar on the stay card take the colour of the answer** (S2): warm orange up to 40 (Tough, Hard), gold up to 60 (OK), green above (Good, Great); grey before it is set. The stored value is still the number 0 to 100. The small gold marks under slot times and sub-headings stay.
 - Checks after H1 + S2, stand-in database only: 154 checks pass; widths 320, 360 and 390 clean.
+- **Design audit of the built page (18 Dec 2026): twelve screens measured for lettering size, contrast and tap size; eight findings, seven acted on the same day.**
+  - **Pale lettering is one step darker** (fixes 1, 2, 8): hints ("tap to add", "tap to write"), the group word beside a line, "Saved as you type", notes in the ledger, the ✕ that removes a line, and the Morning and Evening slot colours. Every piece of lettering on the twelve screens now has contrast of at least 4.5 against its background. Rule: no lettering below 4.5; do not make hints paler to look quiet.
+  - **A past day's Hours reads as the filled slots only** (fix 3), with one quiet line "N empty · add" that brings all six back with the first empty one open. "Slept through the night" is not offered in the reading view. A past day with no slot filled, opened by hand, shows all six.
+  - **"Done" after "Add or fix a line" is a small navy pill at the right** (G2), as on every pop-up; the dashed sand box is gone.
+  - **Links carry a symbol and no underline** (L1): "Add or fix a line" (pencil), "Slept through the night" (moon), "N empty · add" (pencil), as "Back to today" already did. The underline now belongs to the three headings only.
+  - **An open group, and the Hours slot being written, wear a soft ring in their own colour** (R2), not gold. Gold is left with two meanings only: "started" and "you are here".
+  - Parked by the owner: Spend's 19 type chips push the amount box a long way down (finding 7); "most used first" is the idea for later.
+  - Not re-inspected in this audit: the type editor pop-up, the Due today panel, the waiting list, the home addresses box.
+- Checks after the audit changes, stand-in database only: 169 checks pass (15 new); widths 320, 360 and 390 clean; the contrast walk over twelve screens finds nothing below 4.5. Not checked on a real phone before hand-over.
 
 ## ND-197 · Stage 2A: the new My Day's eleven tables created on the live database, empty (17 Dec 2026, sql/nd_setup.sql v2, sql/myday_setup.sql, sql/nd_undo_if_empty.sql NEW, tables.js, audit.html, index.html, sql/readme.txt)
 
