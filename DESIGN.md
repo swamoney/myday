@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## ND-199 · Stage 3, step a: the count-only report, count.html (18 Dec 2026, count.html NEW)
+
+- **What it is:** a page the owner opens by its address (it is not linked from the Hub). It reads the old My Day and counts what is there, so the size and the awkward cases of the history copy are known before any copy is written. **It only reads.** The page contains no insert, update, upsert, delete or rpc call; checked by test (a stand-in database that counts every write: zero).
+- **What it reads:** `entries` (in pages of 1,000, ordered by day, with a second separate count from the database to compare), `day_budgets`, and the saved home addresses in `user_prefs`. Nothing else.
+- **Two outputs, kept apart on purpose.** (1) **Numbers to send:** counts and rupee totals only, with a Copy button. No name, note or text from any day is in it; checked by test. (2) **For the owner's eyes, stays on the device:** the actual unreadable boxes, the names that would become "old" types, insurance-like names, orphan notes, unreadable lists, satisfaction values out of range, dates that appear twice. Never copied by the button.
+- **It reads each box exactly as the old page does** (digits, dots, plus signs and spaces only; anything else counts as nothing), and reports what the old page silently lost: boxes it could not add up (decision F), and boxes read only in part, such as "500 1000", where the old page took the first number only. The second case was not in the mapping document; the report counts it.
+- **The two lists follow the old page's own rules** for office or home and for the "other" buckets, including the whole-word rule for short names ("spa" does not swallow "spare parts"). It also counts marks on "other" items that the mapping document does not cover (the old page accepts any budget section as a mark).
+- **Records are counted up to 31 Oct 2026;** rows after that day are counted apart and not included in the totals.
+- **WL-1:** the page carries the app lock block, unchanged.
+- Checks, stand-in data only (invented days in the old shape): 17 checks on the counting rules; 23 checks in a browser at 320, 390 and 1100 wide, including 2,301 rows read in three pages, the not-signed-in case and a table that cannot be read. **Not checked:** the owner's real records; the first real run is itself the test of whether the stand-in had the right shape.
+
 ## ND-198 · Stage 2B and 2C: the new My Day's Today page, myday.html (17 Dec 2026, myday.html NEW)
 
 A new page, built fresh from the written spec (docs/new-my-day/MyDay2-3-spec.md). **It is not linked from the Hub.** It is reached only by typing its address, for the owner's quiet trial on a real phone (stage 2C). The Hub's day card still opens the old My Day (daily.html), which is untouched.
