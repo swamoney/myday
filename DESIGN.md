@@ -33,6 +33,24 @@ Written August 2026.
 
 
 
+## ND-200 · Stage 3, steps b to e: the history copy, copy.html (18 Dec 2026, copy.html NEW; rehearsal on the test copy first)
+
+- **What it does:** copies the old My Day, up to 31 Oct 2026, into the new tables. Every row it adds is marked `source = 'old'`. **The old tables (`entries`, `day_budgets`, `user_prefs`) are only read**; the page holds no write command aimed at them, and its one insert routine refuses any table whose name does not start with `nd_`.
+- **Five parts, in order.** (1) Read and check: reads everything in pages, compares the row count with the database's own, and looks for a copy that already exists or for hand-made entries on days up to 31 Oct 2026; either one stops it. (2) The owner places every insurance-like name on one of the five Insurance types, or "Not insurance", and ticks that he has looked at all of them (guesses are filled in but never accepted silently). (3) Dry run: plans every row and compares each month with what the old page adds up; no database call at all. (4) Copy: unlocked only by a passing dry run and by typing COPY; inserts in batches of 400. (5) Proof: reads back what is in the database and repeats the month-by-month comparison.
+- **The comparison, per month:** days, money lines, invested, redeemed, tracked, each of the ten budgets, satisfaction (count and sum), away nights. A month must match to the paisa. The old side is worked out straight from the old rows, not from the plan. Tested to catch: one rupee missing, a line dropped, doubled or moved to another budget, a day lost, a changed satisfaction, a flipped away night.
+- **Rules beyond the mapping document, found while building:**
+  - **Away night follows the old page's real rule,** which the mapping document had simplified: a night is at home if its address is tagged MY HOME on that date, or is simply the address slept at most often that year; anything else with an address is away; no address claims nothing. The old page also has FAMILY HOME and SISTER'S PLACE tags; a night there is away, as on the old page. The answer is worked out once and frozen on the day.
+  - **Home addresses are NOT copied by this page.** The new page already holds addresses from the trial, and old days carry their frozen away answer, so the list matters only for new entries. Decide at the switch.
+  - **The name of an item is kept as the note** wherever its type is a general one (Other, Medicine, Doctor & tests, Salon, Spa, an Insurance type). Where the name is itself the type (bills, "old" types), the note stays empty.
+  - **A type the boxes need but the owner has renamed or removed** is added again as an ordinary type; a name with no type becomes a hidden type marked old (decision B).
+  - **No-sleep nights are not stored,** so they are not part of the copy or its proof. The old page's rule is finer than the new page's (it knows "unable to sleep", "couldn't sleep" and similar); the counts can differ in Summaries. To settle in stage 4.
+- **Safety:** a record `old_copy` is written to `nd_settings` before the first row, listing the type and budget ids the copy will add, so even a copy that stops part-way can be undone. **Undo** (typing UNDO) deletes only rows marked old, the listed types and budget rows, and the record; nothing else. The page will not copy twice.
+- **The page says which database it is on** in a band at the top: green TEST COPY, or red LIVE RECORDS.
+- **WL-1:** the page carries the app lock block, unchanged.
+- Checks, stand-in data only: 22 on the planning rules; 45 in a browser at 390 and 320 wide (dry run, copy, proof, refusal to copy twice, a failure part-way, undo, clashes, an unreadable box, not signed in; every write counted and its table checked; the old tables compared byte for byte before and after). **On a real Postgres 16 holding the real table definitions:** a planned copy of 500 days, 683 lines (89 with paise, text with quotes and line breaks) was accepted with every constraint, the counts and sum matched the plan, and the undo left nothing; run inside a transaction and rolled back. **Not checked: the owner's real records.** That is what the rehearsal on the test copy is for.
+
+- **v2 after the first rehearsal (18 Dec 2026):** a copied note that only repeats the type's own name ("Salon" on a Salon line) is left out; a real note is kept. Totals, days and lines are unchanged; only the count of lines with a note falls. Rehearsed again on the test copy before live.
+
 ## ND-199 · Stage 3, step a: the count-only report, count.html (18 Dec 2026, count.html NEW)
 
 - **What it is:** a page the owner opens by its address (it is not linked from the Hub). It reads the old My Day and counts what is there, so the size and the awkward cases of the history copy are known before any copy is written. **It only reads.** The page contains no insert, update, upsert, delete or rpc call; checked by test (a stand-in database that counts every write: zero).
