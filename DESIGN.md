@@ -79,6 +79,13 @@ A new page, built fresh from the written spec (docs/new-my-day/MyDay2-3-spec.md)
   - The PDF is named "My Day · <the date>". A day that is still loading or failed to load is not printed; the page says so.
   - Known limits: a folded part prints folded, by the owner's "as on screen" rule; some browsers drop background colours unless "Background graphics" is ticked; a long day can break across two sheets between lines.
 - Checks after B2 and Print, stand-in database only: 149 checks pass (18 new for Print and the link); widths 320, 360 and 390 clean. Not checked: printing from a real phone or onto real paper.
+- **Today's Money has more colour, and only where it means something (18 Dec 2026, picks B2 + E1 from mocks; today's entry screen only, past days are a ledger and are untouched).**
+  - **An empty group:** its symbol sits on the group's own pale colour (E1). No tint on the row, no amount.
+  - **A group with entries:** solid symbol, a light tint that fades out by mid-row, the name in the group's colour, and the group's amount small at the right edge (B2). The line under the name then gives only the count ("2 lines").
+  - **A group standing open** keeps the amount under the name ("2 lines · ₹264"), because "Edit types" sits at the right there.
+  - **The totals stay at the foot** (the owner refused totals on top), in one quiet line with Expenses in red and Investments in green, the same line as under a past day's ledger. Small lettering by the owner's wish; nothing under 12px.
+  - Rule to keep: colour on a row means "entered today". Do not give empty groups a tint or a coloured name; that was offered (E2) and not picked.
+- Checks after B2 + E1, stand-in database only: 154 checks pass; widths 320, 360 and 390 clean, also with amounts in lakhs. Not checked on a real phone before hand-over.
 
 ## ND-197 · Stage 2A: the new My Day's eleven tables created on the live database, empty (17 Dec 2026, sql/nd_setup.sql v2, sql/myday_setup.sql, sql/nd_undo_if_empty.sql NEW, tables.js, audit.html, index.html, sql/readme.txt)
 

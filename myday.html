@@ -116,6 +116,16 @@
   .mvn b { display:block; font-size:1rem; font-weight:600; color:var(--ink2); }
   .mvn small { display:block; font-size:.8125rem; color:var(--faint); }
   .mvr.has .mvn small { color:var(--c); }
+  /* Today's Money, owner's picks B2 + E1 (phone trial): an empty group's symbol sits on its own pale colour; a group with
+     entries gets a light tint that fades out, its name in colour, and its amount small at the right. Past days are a ledger and do not use this. */
+  .mvi { background:var(--t,#fff); }
+  .mvr.has { background:linear-gradient(90deg,var(--t,transparent),transparent 55%); border-radius:14px; }
+  .mvr.has .mvn b { color:var(--c); }
+  .mva { flex:none; font-family:var(--mono); font-size:.8125rem; font-weight:500; color:var(--c); white-space:nowrap; }
+  .dayl .tot { justify-content:space-between; gap:2px 12px; }
+  .dayl .tot div { display:flex; align-items:baseline; gap:6px; }
+  .dayl .tot b { display:inline; font-size:.875rem; }
+  .dayl .tot b.e { color:#8a2f22; } .dayl .tot b.v { color:#2e6b45; }
   .mvc { color:#9aa3b8; font-size:1rem; padding:0 6px; display:flex; }
 
   .gp { position:relative; z-index:1; margin-left:44px; }
@@ -1524,9 +1534,10 @@ function renderMoney() {
   }
   for (const g of GROUPS) {
     const ls = linesOf(g.k), on = openG === g.k, editing = on && editG === g.k;
-    h += '<div class="mvw"><button type="button" class="mvr' + (on ? ' on' : '') + (ls.length ? ' has' : '') + '" style="--c:' + g.c + '" data-act="grp" data-g="' + g.k + '" aria-expanded="' + on + '">' +
+    h += '<div class="mvw"><button type="button" class="mvr' + (on ? ' on' : '') + (ls.length ? ' has' : '') + '" style="--c:' + g.c + ';--t:' + g.t + '" data-act="grp" data-g="' + g.k + '" aria-expanded="' + on + '">' +
       '<span class="mvi">' + svg(IC[g.k]) + '</span><span class="mvn"><b>' + g.n + '</b><small>' +
-      (editing ? 'editing types' : ls.length ? ls.length + (ls.length === 1 ? ' line' : ' lines') + ' \u00b7 ' + inr(sum(ls, () => true)) : 'tap to add') + '</small></span>' +
+      (editing ? 'editing types' : ls.length ? ls.length + (ls.length === 1 ? ' line' : ' lines') + (on ? ' \u00b7 ' + inr(sum(ls, () => true)) : '') : 'tap to add') + '</small></span>' +
+      (ls.length && !on ? '<span class="mva">' + inr(sum(ls, () => true)) + '</span>' : '') +      // a closed group shows its amount small at the right; open, "Edit types" sits there, so it stays under the name (owner's pick B2)
       '<span class="mvc">' + svg(on ? IC.down : IC.right) + '</span></button>' +
       (on && !editing ? '<button type="button" class="mve" data-act="etopen">' + svg(PEN) + 'Edit types</button>' : '') + '</div>';   // ND-48
     if (on) h += editing ? editPanel(g) : groupPanel(g);
@@ -1541,8 +1552,8 @@ function renderMoney() {
     h += '<div class="dayl"><h6>' + (day === todayStr() ? 'Today so far' : 'This day') + '</h6>' +
       LINES.map(l => { const t = typeOf(l.type_id) || { name: '(type removed)', grp: 'track' }, who = personOf(l.person_id);
         return '<div class="r" style="--c:' + G[t.grp].c + '"><i></i>' + esc(t.name) + (who ? ' \u00b7 ' + esc(who.name) : '') + ' <em>' + G[t.grp].n + '</em><span>' + inr(l.amount) + '</span></div>'; }).join('') +
-      '<div class="tot"><div>Expenses<b>' + inr(sum(LINES, l => l.counts_as === 'expense')) + '</b></div>' +
-      '<div>Investments<b>' + inr(sum(LINES, l => l.counts_as === 'investment')) + '</b></div>' +
+      '<div class="tot"><div>Expenses<b class="e">' + inr(sum(LINES, l => l.counts_as === 'expense')) + '</b></div>' +
+      '<div>Investments<b class="v">' + inr(sum(LINES, l => l.counts_as === 'investment')) + '</b></div>' +
       (LINES.some(l => l.counts_as === 'taken_out') ? '<div>Taken out<b>' + inr(sum(LINES, l => l.counts_as === 'taken_out')) + '</b></div>' : '') +
       '</div></div>';
   }
