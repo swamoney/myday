@@ -70,8 +70,23 @@
   .date small { display:block; font-family:var(--mono); font-size:.75rem; font-weight:600; color:var(--mut); }
   .date small.pd { font-family:var(--sans); font-weight:500; }
   .date small.pd span { font-family:var(--mono); font-weight:700; color:#9a5a12; }
-  .date .bk { display:inline-flex; align-items:center; min-height:40px; margin:-12px 0; padding:0 4px; font-size:.75rem; font-weight:500; color:#22315e;
-              text-decoration:underline; text-underline-offset:3px; }
+  .date .bk { display:inline-flex; align-items:center; min-height:40px; margin:-12px 0; padding:0 4px; font-size:.75rem; font-weight:500; color:#22315e; gap:4px; vertical-align:middle; }   /* no underline; a forward double arrow says it can be tapped (owner's pick B2) */
+  .date .bk svg { font-size:.85rem; }
+  /* Print: a quiet link at the foot, as in the other rooms (owner's pick P1) */
+  .prow { margin-top:18px; border-top:1px solid #dfe4ee; padding-top:4px; }
+  .prow button { min-height:40px; padding:0 2px; font-family:var(--mono); font-size:.75rem; letter-spacing:.02em; color:#5d6880; }
+  /* On paper (owner's pick W2): the screen's look and colours, as a reading copy; nothing that can only be tapped */
+  @media print {
+    @page { margin:12mm; }
+    html, body { background:#fff !important; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    #app { min-height:0 !important; background:#f3f6fb !important; }
+    .band { position:static !important; }
+    .ph { padding-bottom:14px !important; }
+    .hub, .tsub, .date .nav, .date small, .oph .fold, .oph .wbadge, .sed, .lgq, .hall, .nsaved, .hx.e, .prow, #pop, #toast, .toast { display:none !important; }
+    .date { justify-content:center !important; }
+    .sr, .hrow, .stay, .stot { break-inside:avoid; }
+  }
 
   /* ---- cards and their headings (ND-33) ---- */
   .card { position:relative; margin-top:8px; padding:12px 14px 14px; background:#f8f9fc; border:1px solid #dfe4ee;
@@ -406,6 +421,7 @@
     <div class="card" id="mcard"></div>
     <div class="card shut" id="hcard"></div>
     <div class="card shut" id="ncard"></div>
+    <div class="prow"><button type="button" data-act="print">Print / PDF</button></div>
   </div>
 </div>
 <div id="pop"></div>
@@ -1202,7 +1218,7 @@ function renderHours() {
   if (!SLV[0].trim() || !SLV[1].trim()) h += '<button type="button" class="hall" data-act="hsleep">' + svg(IC.moon) + '<u>Slept through the night</u></button>';   // ND-68
   h += '<div class="hl">';
   SLOTS.forEach((s, i) => {
-    if (i === slotOpen) {
+    if (i === slotOpen && !printing) {
       h += '<div class="hopen" style="--c:' + s.c + '"><div class="hh"><span class="hic">' + svg(s.ic) + '</span><span class="hb">' + slotLabel(s) + '</span></div>' +
         '<textarea id="hta" data-i="' + i + '" rows="3" maxlength="2000" placeholder="' + (i === 0 ? 'Sleep, or what you did' : 'What you did') + '" aria-label="' + s.n + '">' + esc(SLV[i]) + '</textarea>' +
         '<div class="hch">' + phrasesFor(i).map(p => '<button type="button" data-act="hfill" data-v="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div>' +
@@ -1278,10 +1294,17 @@ function renderNight() {
     '<span class="fold">' + svg(foldN ? IC.down : IC.up) + '</span></div>';
   c.classList.toggle('shut', foldN);
   if (foldN || loading || loadErr) { c.innerHTML = h; return; }
-  if (nightDone() && !nightEdit) {   // ND-73: once everything is filled, the section becomes a stay card
+  if (printing && !nightDone()) {      // on paper an unfinished night shows what is filled, never the boxes
+    const sl = (ic, v) => v ? '<div class="sl">' + svg(ic) + '<span>' + esc(v) + '</span></div>' : '';
+    c.innerHTML = h + '<div class="stay"><small>Night of \u00b7 ' + esc(fmtDay(day).slice(0, -5)) + '</small>' + (NV.city.trim() ? '<h4>' + esc(NV.city.trim()) + '</h4>' : '') +
+      sl(NI.pin, NV.address.trim()) + sl(NI.ppl, NV.sw.trim()) + (NV.sat != null ? '<div class="sat"><b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span></div>' : '') +
+      (nightState() ? '' : '<div class="sl"><span>Not filled</span></div>') + '</div>';
+    return;
+  }
+  if (nightDone() && (!nightEdit || printing)) {   // ND-73: once everything is filled, the section becomes a stay card
     const away = awayFor(day, NV.address);
     h += '<div class="stay"><button type="button" class="sed" data-act="nedit" aria-label="Change this night">' + svg(PEN) + '</button>' +
-      '<small>' + (today ? 'Tonight' : 'Night of') + ' \u00b7 ' + esc(fmtDay(day).slice(0, -5)) + '</small>' +
+      '<small>' + (today && !printing ? 'Tonight' : 'Night of') + ' \u00b7 ' + esc(fmtDay(day).slice(0, -5)) + '</small>' +
       '<h4>' + esc(NV.city.trim()) + (away === true ? '<span class="aw">Away night</span>' : '') + '</h4>' +
       '<div class="sl">' + svg(NI.pin) + '<span>' + esc(NV.address.trim()) + '</span></div><div class="sl">' + svg(NI.ppl) + '<span>' + esc(NV.sw.trim()) + '</span></div>' +
       '<div class="sat"><b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span><div class="bar"><i style="width:' + NV.sat + '%"></i></div></div></div>' +
@@ -1400,7 +1423,7 @@ function renderDate() {             // a past day's card is as quiet as today's:
     '<div class="date">' +
       '<button type="button" class="nav" data-act="prev" aria-label="The day before">' + svg(IC.left) + '</button>' +
       '<div><b>' + esc(fmtDay(day)) + '</b><small' + (past ? ' class="pd"' : '') + '><span>' + esc(relDay(day)) + '</span>' +
-        (past ? ' \u00b7 <button type="button" class="bk" data-act="today">Back to today</button>' : '') + '</small></div>' +
+        (past ? ' \u00b7 <button type="button" class="bk" data-act="today">' + svg('<path d="M13 6l6 6-6 6M6 6l6 6-6 6"/>') + 'Back to today</button>' : '') + '</small></div>' +
       '<button type="button" class="nav" data-act="next" aria-label="The day after"' + (past ? '' : ' disabled') + '>' + svg(IC.right) + '</button>' +
     '</div>';
 }
@@ -1490,7 +1513,7 @@ function renderMoney() {
       '<br><button type="button" data-act="retry">Try again</button></div>';
     return;
   }
-  if (!isToday && !ledgerOpen) { c.innerHTML = h + ledgerHtml(); return; }     // ND-43: a past day's Money is a ledger
+  if ((!isToday && !ledgerOpen) || printing) { c.innerHTML = h + ledgerHtml(); return; }     // ND-43: a past day's Money is a ledger
   h += '<div class="rows">';
   if (isToday && w.due.length) {                    // ND-41: "Due today" comes first, as a line that opens on tap
     const on = openG === 'due';
@@ -1541,7 +1564,27 @@ function ledgerHtml() {             // slim, like the old My Day ledger: one thi
        '<button type="button" class="lgq" data-act="ledger">Add or fix a line</button></div>';
   return h;
 }
-function render() { renderDate(); renderMoney(); renderHours(); renderNight(); spy(); renderBand(); renderTitle(titleAsDate); }
+function render() { renderDate(); renderMoney(); renderHours(); renderNight(); spy(); renderBand(); renderTitle(printing ? false : titleAsDate); }
+// ---- Print (owner's picks P1 + W2): the page as it stands, as a reading copy. While `printing` is true the three parts draw
+// without entry boxes or buttons: Money as the ledger, Hours as a list, Night stay as its card. Nothing is saved or changed by printing.
+let printing = false, titleKeep = '';
+function printOn() {
+  if (printing) return;
+  flushDay();                                   // text typed a moment ago goes to the database first, as on leaving the box
+  printing = true; titleKeep = document.title; document.title = 'My Day \u00b7 ' + fmtDay(day);     // the name a saved PDF gets
+  document.body.classList.add('prn'); render();
+}
+function printOff() {
+  if (!printing) return;
+  printing = false; document.title = titleKeep; document.body.classList.remove('prn'); render();
+}
+function doPrint() {
+  if (loading || loadErr) { toast('This day is not loaded yet, so there is nothing to print.'); return; }
+  printOn(); setTimeout(() => window.print(), 80);
+}
+window.addEventListener('beforeprint', printOn);          // printing from the browser's own menu gets the same reading copy
+window.addEventListener('afterprint', printOff);
+document.addEventListener('pointerdown', () => { if (printing) printOff(); }, true);   // a browser that never reports "after print": the first touch brings the page back
 function setHint(text, bad) { hint = text || ''; hintBad = !!bad; const h = el('hint'); if (h) { h.textContent = hint; h.className = 'hint' + (hintBad ? ' bad' : ''); } }
 function focusLater(id) { setTimeout(() => { const x = el(id); if (x) x.focus(); }, 0); }
 
@@ -1760,6 +1803,7 @@ document.addEventListener('click', async ev => {
     case 'next': goDay(addDays(day, 1)); break;
     case 'today': goDay(todayStr()); break;
     case 'retry': loadDay(); break;
+    case 'print': doPrint(); break;
     case 'jump': { const to = b.dataset.to, c = el(to);                 // ND-23: a name opens that card and jumps to it
       if (to === 'mcard' && folded) { folded = false; renderMoney(); }
       if (to === 'hcard' && foldH) { foldH = false; slotOpen = SLV.findIndex(v => !v.trim()); renderHours(); }
