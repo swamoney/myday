@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## ND-211 · The switch (2D): the Hub's day card opens the new My Day (19 Dec 2026; clear.html NEW, index.html, summaries.html; rehearsed on the test copy first)
+
+**The owner's decisions.** Real days begin on 18 Dec 2026 in the new My Day. Days up to 31 Oct 2026 are corrected in the new My Day only; the old My Day is a frozen archive and is never corrected again. For 1 Nov to 17 Dec 2026, money comes from bank statements once stage 5 is built, and hours and night stay are typed by hand; the November entries still in the old My Day are ignored, so nothing can be counted twice. No catch-up copy was built.
+
+- **clear.html, a one-time page (owner's picks C1, L1).** It lists every day and money line typed by hand in the new My Day during the trial, asks for two ticks (a fresh backup taken; the list read), then clears them and locks itself.
+  - **Keep first, then clear.** Every row to be cleared is first saved whole in `nd_settings` under the key `trial_cleared` and read back; only then does anything go. If that save fails, nothing is cleared.
+  - **What it deletes:** all `nd_repeat_log` rows (paid and skipped marks, all made in the trial), then `nd_lines` rows marked `source = 'hand'`, then `nd_days` rows marked `source = 'hand'`. Each delete names the rows by id and, for lines and days, carries `source = 'hand'`, so copied history (`source = 'old'`) cannot be reached. **This is the first delete on the nd_ tables.**
+  - **What it never touches:** copied history, types, people, places, accounts, repeating items, budgets, the People plan, any other setting, `entries`, `day_budgets`.
+  - **Proof.** It reads everything again and shows six lines: nothing hand-typed left, copied days and lines the same before and after, the copy kept. Only on a pass does it write `state: 'done'`, which locks the page for good. If it stops midway it stays unlocked, keeps the copy, and finishes on the next press.
+  - **A line typed by hand on a copied day** is cleared; the copied day itself stays. So: clear first, correct old days after.
+- **index.html (Hub).** `ROOMS.daily` is `myday.html`. "Written today" is read from `nd_days` and `nd_lines` (a line that was removed does not count), not from `entries`. The Hub no longer links to or reads the old My Day.
+- **summaries.html.** The History check and "Make the copy agree" (ND-202, ND-206) are removed with their code, and the page no longer carries the old page's arithmetic or reads `entries` or `user_prefs`. Reason: once old days are corrected in the new My Day the two would differ by design. The page's writes are back to two: Set budgets and the People plan.
+- **daily.html, copy.html, count.html** are unchanged and stay on GitHub, unlinked, until stage 7. The old tables are never changed or deleted and stay in every backup (tables.js unchanged).
+- **Order on live:** fresh backup; both spellings of the home address saved as home in the new My Day (ND-206); clear.html uploaded and run, numbers sent; then index.html and summaries.html uploaded. **Way back:** re-upload the previous index.html.
+- **Checked.** clear.html 26 checks, the Hub 11, Summaries 280, on a stand-in database. On the test copy (real Postgres): the clear passed (copied days 2,853 = 2,853, copied lines 5,944 = 5,944) and a copied money line was corrected and saved. Not checked: a phone.
+- **Known after the switch:** Summaries shows November and most of December 2026 without money until stage 5; cash spending is not in a bank statement and needs typing. Walk, reading, meals and feelings were recorded only by the old page.
+
 ## ND-210 · Search and Export reachable from the Today page (19 Dec 2026, myday.html and summaries.html)
 
 - **Today page.** The top band gains a Search pill and the row gains Export, so both pages show the same row: Today, Summaries, Export. They are two plain links; the Today page gains no new code and no new write.
