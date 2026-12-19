@@ -1534,7 +1534,7 @@ function bandT() {
   const T = modelT(); return '<div class="lv"><small>The long view</small><b>Since ' + T.y0 + '</b><div><span><b>' + T.Y.length + '</b>' + (T.Y.length === 1 ? 'year' : 'years') + '</span><span><b>' + T.has.size.toLocaleString('en-IN') + '</b>days logged</span><span><b>' + big(T.A.exp) + '</b>spent in all</span></div></div>';
 }
 /* ---------- Search (ND-208): every money line, every hour slot and every night stay on record, newest first. Reads only. ---------- */
-let SR = { on: false, q: '', f: 'all' }, srT = 0;
+let SR = { on: false, q: '', f: 'all', all: false }, srT = 0;
 const GRPN = { spend: 'Spend', home: 'Home', office: 'Office', invest: 'Invest', track: 'Track', people: 'People' };
 function hl(t, q) { const i = t.toLowerCase().indexOf(q); if (i < 0) return esc(t.length > 96 ? t.slice(0, 94) + '\u2026' : t); const a = Math.max(0, i - 28), b = Math.min(t.length, i + q.length + 44);
   return (a ? '\u2026' : '') + esc(t.slice(a, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length, b)) + (b < t.length ? '\u2026' : ''); }
@@ -1557,8 +1557,9 @@ function doSearch() {
   const res = SR.f === 'all' ? all : all.filter(m => m.sec === SR.f), ml = res.filter(m => m.sec === 'money'), days = new Set(res.map(m => m.d)).size; chips(cnt);
   M.innerHTML = res.length ? '<b>' + res.length.toLocaleString('en-IN') + '</b> ' + (res.length === 1 ? 'match' : 'matches') + ' on <b>' + days.toLocaleString('en-IN') + '</b> ' + (days === 1 ? 'day' : 'days') + (ml.length ? ' \u00b7 money lines add up to <b>' + inr0(ml.reduce((s, m) => s + m.a, 0)) + '</b>' : '')
     : 'No matches for \u201c' + esc(SR.q.trim()) + '\u201d' + (SR.f !== 'all' && all.length ? ' here; ' + all.length + ' under All.' : '.');
-  R.innerHTML = res.slice(0, 60).map(m => '<button type="button" class="sr" data-act="sday" data-d="' + m.d + '" data-s="' + m.sec + '" aria-label="' + esc(fmtDay(m.d)) + '. Open this day"><span class="sd">' + shortDay(m.d) + '<i>' + m.d.slice(0, 4) + '</i></span><span class="sm"><em class="s-' + m.sec + '">' + (m.sec === 'money' ? 'Money' : m.sec === 'hours' ? 'Hours' : 'Night stay') + (m.sec === 'night' ? '' : ' \u00b7 ' + esc(m.lab)) + '</em>' + hl(m.tx, q) + '</span><b>' + (m.sec === 'money' ? inr0(m.a) : '') + '</b></button>').join('') +
-    (res.length > 60 ? '<p class="nil">Showing the newest 60 of ' + res.length.toLocaleString('en-IN') + '. Type more letters to narrow it.</p>' : '');
+  const lim = SR.all ? 2000 : 60;
+  R.innerHTML = res.slice(0, lim).map(m => '<button type="button" class="sr" data-act="sday" data-d="' + m.d + '" data-s="' + m.sec + '" aria-label="' + esc(fmtDay(m.d)) + '. Open this day"><span class="sd">' + shortDay(m.d) + '<i>' + m.d.slice(0, 4) + '</i></span><span class="sm"><em class="s-' + m.sec + '">' + (m.sec === 'money' ? 'Money' : m.sec === 'hours' ? 'Hours' : 'Night stay') + (m.sec === 'night' ? '' : ' \u00b7 ' + esc(m.lab)) + '</em>' + hl(m.tx, q) + '</span><b>' + (m.sec === 'money' ? inr0(m.a) : '') + '</b></button>').join('') +
+    (res.length > lim ? '<p class="nil">Showing the newest ' + lim.toLocaleString('en-IN') + ' of ' + res.length.toLocaleString('en-IN') + '. ' + (SR.all ? 'Type more letters to narrow it.' : 'The count and the total above cover all of them.') + '</p>' + (SR.all ? '' : '<button type="button" class="more" data-act="sall">Show all ' + res.length.toLocaleString('en-IN') + '</button>') : '');
 }
 function searchShell() {
   return '<div class="c open" id="c-search"><div class="sh2"><b>Search</b><small>Every day on record, newest first</small></div><input id="sq" class="sq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-label="Search every day on record" placeholder="Search notes, types, hours, places\u2026" value="' + esc(SR.q) + '">' +
@@ -1746,7 +1747,8 @@ document.addEventListener('click', ev => {
     case 'paid': paidOpen = paidOpen === b.dataset.k ? null : b.dataset.k; render(); break;
     case 'dwall': dwAll = !dwAll; render(); break;
     case 'search': SR.on = !SR.on; closePop(); el('per').innerHTML = ''; window.scrollTo(0, 0); load().then(() => { const i = el('sq'); if (SR.on && i) i.focus(); }); break;
-    case 'sf': SR.f = b.dataset.k; doSearch(); break;
+    case 'sf': SR.f = b.dataset.k; SR.all = false; doSearch(); break;
+    case 'sall': SR.all = true; doSearch(); break;
     case 'sday': DAY = { d: b.dataset.d, money: b.dataset.s === 'money', hours: b.dataset.s === 'hours', night: b.dataset.s === 'night' }; drawDay(); break;
     case 'tab': if (SR.on || UI.tab !== b.dataset.t) { SR.on = false; el('per').innerHTML = ''; UI.tab = b.dataset.t; keep(); closePop(); window.scrollTo(0, 0); load(); } break;
     case 'pm': if (UI.tab === 'week') goWeek(addDays(wk, 7 * +b.dataset.n)); else if (isSpan()) goYear((UI.tab === 'fy' ? fy : yr) + +b.dataset.n); else goMonth(ymAdd(ym, +b.dataset.n)); break;
@@ -1778,7 +1780,7 @@ document.addEventListener('click', ev => {
   }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && el('pop').innerHTML && !(SB && SB.busy)) closePop(); });
-document.addEventListener('input', ev => { if (SB && ev.target.classList && ev.target.classList.contains('sbi')) sbTotals(); if (ev.target.id === 'sq') { SR.q = ev.target.value; clearTimeout(srT); srT = setTimeout(() => { doSearch(); renderTitle(); }, 120); } });
+document.addEventListener('input', ev => { if (SB && ev.target.classList && ev.target.classList.contains('sbi')) sbTotals(); if (ev.target.id === 'sq') { SR.q = ev.target.value; SR.all = false; clearTimeout(srT); srT = setTimeout(() => { doSearch(); renderTitle(); }, 120); } });
 el('ttl').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 if ('IntersectionObserver' in window) new IntersectionObserver(es => { titleAsDate = !es[0].isIntersecting; renderTitle(); }, { rootMargin: '-160px 0px 0px 0px' }).observe(el('per'));
 
