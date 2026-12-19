@@ -51,7 +51,8 @@ Written August 2026.
   6. "no change from ..." replaces "the same as the same period ...".
   7. The Invested tile's "before redemptions" (above).
 - **What the audit confirmed:** a year equals the sum of its months, a financial year likewise, the weeks of a month plus its repeating items equal the month, the ten budget groups equal Expenses, to the paisa; lettering 12px and contrast 4.5 on every tab; every pop-up fits 320px with 40px targets; a removed type, an empty amount and code typed into a note do not break the page; correct names on 29 Feb 2068, in 2099 and on 1 April.
-- **Checks, stand-in database only:** 181 (Year and Fin. year 57, Week and Month 124). Not checked: the owner's real records by Claude, a real phone, Print.
+- **History check shows both numbers and names the nights** (added the same day, after it caught its first real difference on live: January 2026, away nights, after the owner changed a night in the old page while tracing the Away figure). A differing figure reads "away nights (old 6, copied 9)". When away nights differ, the card lists each night that differs with "old records: away · copy: home" and a link that opens that day in the new My Day. The old records are read as they stand now; the copy is corrected by hand, one night at a time. Still read-only.
+- **Checks, stand-in database only:** 182 (Year and Fin. year 57, Week and Month 125). Not checked: the owner's real records by Claude, a real phone, Print.
 
 ## ND-204 · Stage 4, slice 3: the Year and Fin. year tabs (19 Dec 2026, summaries.html; test copy first; from the approved big mock)
 

@@ -175,6 +175,7 @@
   .tiles > div { flex:1; min-width:0; padding:10px 6px; border-radius:12px; background:#edf1f8; text-align:center; }
   .tiles small { display:block; font-size:.75rem; color:#44506c; } .tiles b { display:block; font-size:1rem; font-weight:700; color:#0f1728; }
   button.li.lb { width:100%; text-align:left; min-height:44px; }
+  a.li.lb { min-height:44px; align-items:center; text-decoration:none; color:inherit; } a.li.lb b { font-family:inherit; font-size:.8125rem; font-weight:600; color:#22315e; }
   .soft { margin-top:12px; padding:12px 14px 4px; border-radius:12px; background:#f3eef4; }
   /* Day-wise (ND-91): weekday and date at the left, four daytime lines, how the day felt at the right */
   .dw { display:flex; gap:10px; width:100%; min-height:44px; padding:10px 0; border-bottom:1px solid #e3e7ee; text-align:left; align-items:flex-start; }
@@ -684,7 +685,7 @@ function compare(A, B) {
   return { months: yms.length, diffs: out };
 }
 
-return { oldMonths: oldMonths };
+return { oldMonths: oldMonths, awayMaker: awayMaker };
 })();
 </script>
 <script>
@@ -1341,7 +1342,9 @@ function renderSpan() {
 function hcBody() {
   return '<p class="note" style="margin-top:0">Reads your old My Day records again (it only reads them) and adds up every month to 31 Oct 2026 both ways: from the old records, and with the same arithmetic these pages use on the copied history.</p>' +
     '<div style="margin-top:10px"><button type="button" class="go" data-act="hc"' + (HC.state === 'run' ? ' disabled' : '') + '>' + (HC.state === 'run' ? 'Checking\u2026' : 'Run the check') + '</button></div>' +
-    (HC.text ? '<div class="hcr ' + (HC.state === 'ok' ? 'ok' : HC.state === 'run' ? '' : 'bad') + '" role="status">' + esc(HC.text) + '</div>' : '') + (HC.list ? '<div class="hcl">' + esc(HC.list) + '</div>' : '');
+    (HC.text ? '<div class="hcr ' + (HC.state === 'ok' ? 'ok' : HC.state === 'run' ? '' : 'bad') + '" role="status">' + esc(HC.text) + '</div>' : '') + (HC.list ? '<div class="hcl">' + esc(HC.list) + '</div>' : '') +
+    (HC.days && HC.days.length ? '<div class="dsub" style="color:#44506c">Nights that differ</div>' + HC.days.slice(0, 40).map(x => '<a class="li lb" href="myday.html?day=' + x.d + '"><span>' + fmtDay(x.d) + '<small>old records: ' + (x.old ? 'away' : 'home') + ' \u00b7 copy: ' + (x.cop ? 'away' : 'home') + '</small></span><b>Open</b></a>').join('') +
+      (HC.days.length > 40 ? '<p class="note">\u2026 and ' + (HC.days.length - 40) + ' more</p>' : '') + '<p class="note">The old records are read as they stand now. To make the copy agree, open the day and correct its Night stay.</p>' : '');
 }
 function renderPer() {
   const tab = UI.tab, t = todayStr(), unit = TABS.find(x => x[0] === tab)[2], cur = tab === 'week' ? mondayOf(t) : tab === 'month' ? t.slice(0, 7) : tab === 'year' ? +t.slice(0, 4) : fyOf(t), at = tab === 'week' ? wk : tab === 'month' ? ym : tab === 'year' ? yr : fy;
@@ -1436,16 +1439,22 @@ async function runHC() {
     const nd = await readPaged('nd_days', 'id,day,satisfaction,away,source', q => q.eq('source', 'old')), nl = await readPaged('nd_lines', 'id,day,amount,counts_as,budget,source', q => q.eq('source', 'old').is('deleted_at', null));
     const G = {}; const g = k => G[k] || (G[k] = { lines: [], days: [] });
     nd.forEach(d => g(String(d.day).slice(0, 7)).days.push(d)); nl.forEach(l => g(String(l.day).slice(0, 7)).lines.push(l));
-    const yms = [...new Set(Object.keys(old).concat(Object.keys(G)))].sort(), bad = [];
+    const yms = [...new Set(Object.keys(old).concat(Object.keys(G)))].sort(), bad = [], days = [], awayOld = window.MYDAY_OLD.awayMaker(rows, pq.data && pq.data.prefs ? pq.data.prefs : null);
     for (const k of yms) { const o = old[k], n = figures((G[k] || { lines: [] }).lines, (G[k] || { days: [] }).days), d = [];
       const oe = o ? BUCKETS.reduce((s, b) => s + P(o[b]), 0) : 0;
       const pairs = [['days', o ? o.days : 0, n.days], ['lines', o ? o.lines : 0, n.lines], ['Expenses', oe, n.exp], ['Investments', o ? P(o.invest) : 0, n.invest], ['taken out', o ? P(o.taken) : 0, n.taken],
         ['tracked', o ? P(o.tracked) : 0, n.tracked], ['days rated', o ? o.satN : 0, n.satN], ['satisfaction', o ? o.satSum : 0, n.satSum], ['away nights', o ? o.away : 0, n.away]];
-      pairs.forEach(p => { if (p[1] !== p[2]) d.push(p[0]); }); if (d.length) bad.push(k + ': ' + d.join(', ')); }
+      const money = { Expenses: 1, Investments: 1, 'taken out': 1, tracked: 1 }, show = (nm, v) => money[nm] ? inr(v) : String(v);
+      pairs.forEach(p => { if (p[1] !== p[2]) d.push(p[0] + ' (old ' + show(p[0], p[1]) + ', copied ' + show(p[0], p[2]) + ')'); });
+      if (d.length) { bad.push(k + ': ' + d.join(', '));
+        if (pairs[8][1] !== pairs[8][2]) {          // away nights differ: name the days, so the night that was changed can be found
+          const oa = {}; rows.forEach(r => { const dd = String(r.entry_date || '').slice(0, 10); if (dd.slice(0, 7) === k) oa[dd] = awayOld(dd, r.night_stay) === true; });
+          const na = {}; ((G[k] || { days: [] }).days).forEach(x => { na[x.day] = x.away === true; });
+          [...new Set(Object.keys(oa).concat(Object.keys(na)))].sort().forEach(dd => { if (!!oa[dd] !== !!na[dd]) days.push({ d: dd, old: !!oa[dd], cop: !!na[dd] }); }); } } }
     const when = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     if (!yms.length) HC = { state: 'bad', text: 'No old records and no copied history were found, so there is nothing to compare.', list: '' };
     else if (!bad.length) HC = { state: 'ok', text: 'History check: ' + yms.length + ' of ' + yms.length + ' months agree with the old records.', list: 'Compared for every month: days, lines, Expenses, Investments, taken out, tracked, days rated, satisfaction, away nights.\nOld rows read: ' + rows.length + ' \u00b7 copied days: ' + nd.length + ' \u00b7 copied lines: ' + nl.length + '\nChecked on ' + when };
-    else HC = { state: 'bad', text: 'History check: ' + bad.length + ' of ' + yms.length + ' months differ from the old records.', list: bad.slice(0, 60).join('\n') + (bad.length > 60 ? '\n\u2026 and ' + (bad.length - 60) + ' more' : '') + '\nChecked on ' + when + '\nA month differs if a day up to 31 Oct 2026 was changed on either side after the copy.' };
+    else HC = { state: 'bad', text: 'History check: ' + bad.length + ' of ' + yms.length + ' months differ from the old records.', list: bad.slice(0, 60).join('\n') + (bad.length > 60 ? '\n\u2026 and ' + (bad.length - 60) + ' more' : '') + '\nChecked on ' + when + '\nA month differs if a day up to 31 Oct 2026 was changed on either side after the copy.', days };
   } catch (e) { HC = { state: 'bad', text: 'The check could not finish: ' + errText(e), list: '' }; }
   render();
 }
