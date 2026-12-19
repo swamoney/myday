@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## ND-208 · Stage 4, slice 5: Search (19 Dec 2026, summaries.html; test copy first; from the approved big mock)
+
+- **A round search button sits at the right of the top band** on Summaries, opposite Hub. It opens Search in place of the tab's content; no tab is marked while it is open. A tab leaves Search; the button pressed again returns to the tab that was open. The last word is kept while the page is open. **Search reads every month on record and writes nothing.**
+- **Where it looks:** every money line (the type's name, the person, the note, and the name of the account it was paid from), every one of the six hour slots, and every night stay (city, property, stayed with). Any letter case. Two letters or more.
+- **What it shows:** four buttons with counts (All, Money, Hours, Night stay); one line, "N matches on D days · money lines add up to Rs X"; then the matches, newest first: the date, where it was found, the text with the word marked, and the amount. The newest 60 show; the count and the total cover them all. **A tap opens that day at the right section** in the day pop-up.
+- **"Money lines add up to" adds every matched money line together**, expenses, investments and tracked alike, as the mock did. It is a quick total for one word, not an Expenses figure.
+- **Two additions to the mock, flagged to the owner:** a number (5000, or 5,000) also finds lines of exactly that amount; an account's name finds what was paid from it.
+- **Different from the old search, on purpose** (the page says so): the old one showed one match a day and stopped at 50.
+- **A note is always shown as text.** Code typed into a note is escaped and never runs (tested).
+- **Not done yet:** the same button on the Today page. Today is untouched; the button can be added with the next Today update and would open this search.
+- **Checks, stand-in database only:** 249 (Search 27; Trends 32; Week and Month 133; Year and Fin. year 57). Not checked: the owner's real records by Claude, a real phone, the first-search loading time on the full history.
+
 ## ND-207 · Stage 4, slice 4: the Trends tab (19 Dec 2026, summaries.html; test copy first; from the approved big mock)
 
 - **The row is Week · Month · Year · Fin. year · Trends.** Trends reads every month from the first record to today and **writes nothing**. It has no period bar; a navy band, "The long view · Since 2019", shows the years, the days logged and all spending.

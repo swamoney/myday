@@ -232,6 +232,22 @@
   .kh { margin:14px 0 0; font-size:.8125rem; font-weight:600; color:#44506c; }
   .li.in { padding-left:17px; font-size:.875rem; color:#44506c; } .li.in b { font-weight:500; }
   .dpg { margin:0 -4px; }
+  /* Search (ND-208) */
+  .srb { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.1); color:#fff; font-size:1.05rem; }
+  .srb.on { background:var(--gold); color:#22315e; border-color:var(--gold); }
+  #c-search { padding:14px 16px; } .sh2 b { display:block; font-size:1rem; font-weight:700; } .sh2 small { display:block; font-size:.8125rem; color:#44506c; margin-bottom:10px; }
+  .sq { width:100%; min-height:46px; padding:0 14px; border:1.5px solid #aab5cc; border-radius:12px; background:#fff; font:inherit; font-size:1rem; color:#0f1728; -webkit-appearance:none; appearance:none; }
+  .sq:focus { outline:2px solid #c9a24a; outline-offset:1px; border-color:#22315e; }
+  .sfw { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; } .sfw button { min-height:40px; padding:0 12px; border:1px solid #c9d1e2; border-radius:999px; background:#fff; font-size:.8125rem; color:#1d2540; }
+  .sfw button.on { background:#22315e; border-color:#22315e; color:#fff; font-weight:600; } .sfw i { font-style:normal; margin-left:3px; font-family:var(--mono); font-size:.75rem; }
+  .smeta { margin-top:10px; font-size:.8125rem; color:#44506c; min-height:1.2em; } .smeta b { color:#0f1728; }
+  .c.sres { padding:4px 16px 8px; } .nil { margin:12px 0; font-size:.8125rem; color:#55607a; line-height:1.5; }
+  .sr { display:grid; grid-template-columns:52px 1fr auto; gap:10px; align-items:start; width:100%; min-height:48px; padding:10px 0; border-bottom:1px dashed #c9d1e2; text-align:left; }
+  .sd { font-size:.8125rem; font-weight:600; color:#0f1728; } .sd i { display:block; font-style:normal; font-weight:400; font-size:.75rem; color:#626c84; }
+  .sm { min-width:0; font-size:.875rem; color:#1d2540; overflow-wrap:anywhere; } .sm em { display:block; font-style:normal; font-size:.75rem; font-weight:600; margin-bottom:1px; }
+  .sm em.s-money { color:#8a2f25; } .sm em.s-hours { color:#2f5a94; } .sm em.s-night { color:#4c3f91; }
+  .sm mark { background:#f6e7a8; color:inherit; border-radius:2px; padding:0 1px; }
+  .sr > b { font-family:var(--mono); font-size:.8125rem; font-weight:600; white-space:nowrap; padding-top:1px; }
   /* Trends (ND-207) */
   .lv { margin:0 0 2px; padding:16px 14px 14px; border-radius:18px; background:linear-gradient(#22315e,#16224a); text-align:center; color:#fff; }
   .lv > small { display:block; font-size:.8125rem; color:#ecd58f; } .lv > b { display:block; font-family:var(--serif, Georgia, serif); font-size:1.5rem; font-weight:700; margin:2px 0 10px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.22); }
@@ -374,7 +390,7 @@
     <div class="top">
       <a class="hub" href="index.html">&lsaquo; Hub</a>
       <button class="ttl" id="ttl" type="button"><b>My Day</b></button>
-      <span></span>
+      <button class="srb" id="srb" type="button" data-act="search" aria-label="Search every day on record" aria-pressed="false"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     </div>
     <div class="segw"><div class="seg" id="seg"></div></div>
     <div class="tsub" id="tsub"></div>
@@ -726,7 +742,7 @@ return { oldMonths: oldMonths, awayMaker: awayMaker };
 'use strict';
 /* =====================================================================
    NEW MY DAY · Summaries page · stage 4: the frame, the Week tab and the Month tab
-   Rules: docs/new-my-day/MyDay2-3-spec.md (ND-80 ... ND-102). DESIGN.md ND-202 (Month), ND-203 (Week), ND-204 (Year and Fin. year), ND-207 (Trends).
+   Rules: docs/new-my-day/MyDay2-3-spec.md (ND-80 ... ND-102). DESIGN.md ND-202 (Month), ND-203 (Week), ND-204 (Year and Fin. year), ND-207 (Trends), ND-208 (Search).
    THIS PAGE READS, with ONE exception: the "Set budgets" box (saveBudgets) writes
      1. the ten budget amounts of the running month to nd_budgets, and
      2. the People plan amount, one number, to nd_settings under the key people_plan (only when it was changed).
@@ -741,7 +757,7 @@ const el = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const svg = d => '<svg class="i" aria-hidden="true" viewBox="0 0 24 24">' + d + '</svg>';
 const IC = { right: '<path d="M9 6l6 6-6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', up: '<path d="M6 15l6-6 6 6"/>', left: '<path d="M15 6l-6 6 6 6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
-  today: '<path d="M4 20h4L18.5 9.5l-4-4L4 16v4zM13 7l4 4"/>', sum: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' };
+  today: '<path d="M4 20h4L18.5 9.5l-4-4L4 16v4zM13 7l4 4"/>', sum: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>' };
 
 /* ---------- dates, on the device's own clock ---------- */
 const pad = n => String(n).padStart(2, '0');
@@ -913,7 +929,7 @@ async function load() {
       TYPES = r[0]; REPEATS = r[1]; PAID = r[2]; PEOPLE = r[3]; OWED = r[4]; listsOk = true; }
     if (!firstYear) { const x = await ask(supa.from('nd_days').select('day').eq('user_id', userId).order('day', { ascending: true }).limit(1)); const y = await ask(supa.from('nd_lines').select('day').eq('user_id', userId).is('deleted_at', null).order('day', { ascending: true }).limit(1));
       if (!x.error && !y.error) { const c = [x.data && x.data[0] && x.data[0].day, y.data && y.data[0] && y.data[0].day].filter(Boolean).sort(); firstDay = c[0] || todayStr(); firstYear = +firstDay.slice(0, 4); } }
-    if (UI.tab === 'trends') await ensure((firstDay || todayStr()).slice(0, 7), todayStr().slice(0, 7));          // every month on record
+    if (UI.tab === 'trends' || SR.on) await ensure((firstDay || todayStr()).slice(0, 7), todayStr().slice(0, 7));          // every month on record
     else if (week) await ensure(addDays(wk, -7).slice(0, 7), m);          // the week, and the week before it to compare
     else if (isSpan()) { const ms = spanMonths(UI.tab, UI.tab === 'fy' ? fy : yr); await ensure(ymAdd(ms[0], -12), ms[11]); }      // the twelve months, and the twelve before them to compare
     else { await ensure(ymAdd(m, -7), m); if (m >= NEW_FROM && !DUE[m]) DUE[m] = await loadDue(m); }
@@ -1517,6 +1533,41 @@ function renderTrends() {
 function bandT() {
   const T = modelT(); return '<div class="lv"><small>The long view</small><b>Since ' + T.y0 + '</b><div><span><b>' + T.Y.length + '</b>' + (T.Y.length === 1 ? 'year' : 'years') + '</span><span><b>' + T.has.size.toLocaleString('en-IN') + '</b>days logged</span><span><b>' + big(T.A.exp) + '</b>spent in all</span></div></div>';
 }
+/* ---------- Search (ND-208): every money line, every hour slot and every night stay on record, newest first. Reads only. ---------- */
+let SR = { on: false, q: '', f: 'all' }, srT = 0;
+const GRPN = { spend: 'Spend', home: 'Home', office: 'Office', invest: 'Invest', track: 'Track', people: 'People' };
+function hl(t, q) { const i = t.toLowerCase().indexOf(q); if (i < 0) return esc(t.length > 96 ? t.slice(0, 94) + '\u2026' : t); const a = Math.max(0, i - 28), b = Math.min(t.length, i + q.length + 44);
+  return (a ? '\u2026' : '') + esc(t.slice(a, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length, b)) + (b < t.length ? '\u2026' : ''); }
+function findAll(q) {
+  const out = [], num = /^\u20b9?[\d,]+(\.\d+)?$/.test(q) ? Math.round(parseFloat(q.replace(/[\u20b9,]/g, '')) * 100) : null, has = s => s.toLowerCase().includes(q);
+  Object.keys(MON).sort().reverse().forEach(k => { const x = MON[k], by = {}, put = m => { (by[m.d] || (by[m.d] = [])).push(m); };
+    x.lines.forEach(l => { const t = typeOf(l.type_id), p = l.person_id ? person(l.person_id) : null, pb = l.paid_by_id ? PAID.find(a => a.id === l.paid_by_id) : null;
+      const tx = [t ? t.name : '(type removed)', p ? p.name : '', String(l.note || '').trim()].filter(Boolean).join(' \u00b7 '), inTx = has(tx), inPb = !!pb && has(String(pb.name || ''));
+      if (inTx || inPb || (num !== null && P(l.amount) === num)) put({ d: l.day, sec: 'money', o: 0, lab: t ? GRPN[t.grp] || t.grp : 'Money', tx: tx + (!inTx && inPb ? ' \u00b7 paid from ' + pb.name : ''), a: P(l.amount) }); });
+    x.days.forEach(d => { slotsOf(d).forEach((v, j) => { if (v && has(v)) put({ d: d.day, sec: 'hours', o: 1 + j, lab: SLOT[j], tx: v.replace(/\s*\n\s*/g, ' / ') }); });
+      const ns = [d.night_city, d.night_address, d.stayed_with].map(v => String(v || '').trim()).filter(Boolean).join(' \u00b7 '); if (ns && has(ns)) put({ d: d.day, sec: 'night', o: 9, lab: 'Night stay', tx: ns }); });
+    Object.keys(by).sort().reverse().forEach(dd => by[dd].sort((a, b) => a.o - b.o).forEach(m => out.push(m))); });
+  return out;
+}
+function doSearch() {
+  const R = el('sres'), M = el('smeta'); if (!R || !M) return; const q = SR.q.trim().toLowerCase();
+  const chips = cnt => document.querySelectorAll('#per [data-act=sf]').forEach(b => { const on = b.dataset.k === SR.f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('i').textContent = cnt ? cnt[b.dataset.k] : 0; });
+  if (q.length < 2) { chips(null); M.innerHTML = ''; R.innerHTML = '<p class="nil">Type two letters or more. It looks in every money line (type, person, note, account), every hour slot and every night stay. A number such as 5000 also finds lines of that amount.</p>'; return; }
+  const all = findAll(q), cnt = { all: all.length, money: 0, hours: 0, night: 0 }; all.forEach(m => cnt[m.sec]++);
+  const res = SR.f === 'all' ? all : all.filter(m => m.sec === SR.f), ml = res.filter(m => m.sec === 'money'), days = new Set(res.map(m => m.d)).size; chips(cnt);
+  M.innerHTML = res.length ? '<b>' + res.length.toLocaleString('en-IN') + '</b> ' + (res.length === 1 ? 'match' : 'matches') + ' on <b>' + days.toLocaleString('en-IN') + '</b> ' + (days === 1 ? 'day' : 'days') + (ml.length ? ' \u00b7 money lines add up to <b>' + inr0(ml.reduce((s, m) => s + m.a, 0)) + '</b>' : '')
+    : 'No matches for \u201c' + esc(SR.q.trim()) + '\u201d' + (SR.f !== 'all' && all.length ? ' here; ' + all.length + ' under All.' : '.');
+  R.innerHTML = res.slice(0, 60).map(m => '<button type="button" class="sr" data-act="sday" data-d="' + m.d + '" data-s="' + m.sec + '" aria-label="' + esc(fmtDay(m.d)) + '. Open this day"><span class="sd">' + shortDay(m.d) + '<i>' + m.d.slice(0, 4) + '</i></span><span class="sm"><em class="s-' + m.sec + '">' + (m.sec === 'money' ? 'Money' : m.sec === 'hours' ? 'Hours' : 'Night stay') + (m.sec === 'night' ? '' : ' \u00b7 ' + esc(m.lab)) + '</em>' + hl(m.tx, q) + '</span><b>' + (m.sec === 'money' ? inr0(m.a) : '') + '</b></button>').join('') +
+    (res.length > 60 ? '<p class="nil">Showing the newest 60 of ' + res.length.toLocaleString('en-IN') + '. Type more letters to narrow it.</p>' : '');
+}
+function searchShell() {
+  return '<div class="c open" id="c-search"><div class="sh2"><b>Search</b><small>Every day on record, newest first</small></div><input id="sq" class="sq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-label="Search every day on record" placeholder="Search notes, types, hours, places\u2026" value="' + esc(SR.q) + '">' +
+    '<div class="sfw" role="group" aria-label="Where to look">' + [['all', 'All'], ['money', 'Money'], ['hours', 'Hours'], ['night', 'Night stay']].map(o => '<button type="button" data-act="sf" data-k="' + o[0] + '" class="' + (SR.f === o[0] ? 'on' : '') + '" aria-pressed="' + (SR.f === o[0]) + '">' + o[1] + ' <i>0</i></button>').join('') + '</div><div class="smeta" id="smeta" role="status"></div></div>';
+}
+function renderSearch() {
+  el('v').innerHTML = '<div class="c open sres"><div id="sres"></div></div><div class="tnot"><b>Different from the old search, on purpose:</b> the old one showed one match a day and stopped at 50. This shows every matching line, adds up the money ones, and a tap opens that day at the right section.</div>';
+  doSearch();
+}
 function hcBody() {
   return '<p class="note" style="margin-top:0">Reads your old My Day records again (it only reads them) and adds up every month to 31 Oct 2026 both ways: from the old records, and with the same arithmetic these pages use on the copied history.</p>' +
     '<div style="margin-top:10px"><button type="button" class="go" data-act="hc"' + (HC.state === 'run' ? ' disabled' : '') + '>' + (HC.state === 'run' ? 'Checking\u2026' : 'Run the check') + '</button></div>' +
@@ -1558,6 +1609,7 @@ async function runAgree() {
   await runHC(); HC.done = done + (done === 1 ? ' night was' : ' nights were') + ' changed in the copy to agree with the old records, and each was read back.'; render();
 }
 function renderPer() {
+  if (SR.on) { if (!el('sq')) el('per').innerHTML = loading || loadErr ? '' : searchShell(); return; }
   if (UI.tab === 'trends') { el('per').innerHTML = loading || loadErr ? '' : bandT(); return; }
   const tab = UI.tab, t = todayStr(), unit = TABS.find(x => x[0] === tab)[2], cur = tab === 'week' ? mondayOf(t) : tab === 'month' ? t.slice(0, 7) : tab === 'year' ? +t.slice(0, 4) : fyOf(t), at = tab === 'week' ? wk : tab === 'month' ? ym : tab === 'year' ? yr : fy;
   let sub = '';
@@ -1569,13 +1621,15 @@ function renderPer() {
     '<button type="button" class="nav" data-act="pm" data-n="1" aria-label="The ' + unit + ' after"' + (at >= cur ? ' disabled' : '') + '>' + svg(IC.right) + '</button></div>';
 }
 let titleAsDate = false;
-function renderTitle() { const t = el('ttl'); if (titleAsDate) { t.className = 'ttl dt'; t.innerHTML = '<small>' + TABS.find(x => x[0] === UI.tab)[1] + '</small><b>' + esc(perName()) + '</b>'; } else { t.className = 'ttl'; t.innerHTML = '<b>My Day</b>'; } }
+function renderTitle() { const t = el('ttl'); if (titleAsDate) { t.className = 'ttl dt'; t.innerHTML = SR.on ? '<small>Search</small><b>' + (SR.q.trim() ? '\u201c' + esc(SR.q.trim().slice(0, 18)) + '\u201d' : 'Every day') + '</b>' : '<small>' + TABS.find(x => x[0] === UI.tab)[1] + '</small><b>' + esc(perName()) + '</b>'; } else { t.className = 'ttl'; t.innerHTML = '<b>My Day</b>'; } }
 function render() {
   el('seg').innerHTML = '<a href="myday.html">' + svg(IC.today) + 'Today</a><a class="on" href="summaries.html" aria-current="page">' + svg(IC.sum) + 'Summaries</a>';
-  el('tsub').innerHTML = TABS.map(x => '<button type="button" data-act="tab" data-t="' + x[0] + '" class="' + (UI.tab === x[0] ? 'on' : '') + '" aria-pressed="' + (UI.tab === x[0]) + '">' + x[1] + '</button>').join('');      // ND-22: tabs join this row as they are built
+  el('tsub').innerHTML = TABS.map(x => '<button type="button" data-act="tab" data-t="' + x[0] + '" class="' + (!SR.on && UI.tab === x[0] ? 'on' : '') + '" aria-pressed="' + (!SR.on && UI.tab === x[0]) + '">' + x[1] + '</button>').join('');
+  el('srb').classList.toggle('on', SR.on); el('srb').setAttribute('aria-pressed', SR.on);      // ND-22: tabs join this row as they are built
   renderPer(); renderTitle();
-  if (loading) { el('v').innerHTML = '<div class="wait">Adding up ' + esc(perName()) + '\u2026</div>'; return; }
+  if (loading) { el('v').innerHTML = '<div class="wait">' + (SR.on ? 'Reading every day on record' : 'Adding up ' + esc(perName())) + '\u2026</div>'; return; }
   if (loadErr) { el('v').innerHTML = '<div class="msg err" role="alert">Not loaded: ' + esc(loadErr) + '<br><button type="button" data-act="retry">Try again</button></div>'; return; }
+  if (SR.on) { renderSearch(); return; }
   if (UI.tab === 'week') { renderWeek(); return; }
   if (isSpan()) { renderSpan(); return; }
   if (UI.tab === 'trends') { renderTrends(); return; }
@@ -1691,7 +1745,10 @@ document.addEventListener('click', ev => {
     case 'cal': UI.cal = b.dataset.v; keep(); render(); break;
     case 'paid': paidOpen = paidOpen === b.dataset.k ? null : b.dataset.k; render(); break;
     case 'dwall': dwAll = !dwAll; render(); break;
-    case 'tab': if (UI.tab !== b.dataset.t) { UI.tab = b.dataset.t; keep(); closePop(); window.scrollTo(0, 0); load(); } break;
+    case 'search': SR.on = !SR.on; closePop(); el('per').innerHTML = ''; window.scrollTo(0, 0); load().then(() => { const i = el('sq'); if (SR.on && i) i.focus(); }); break;
+    case 'sf': SR.f = b.dataset.k; doSearch(); break;
+    case 'sday': DAY = { d: b.dataset.d, money: b.dataset.s === 'money', hours: b.dataset.s === 'hours', night: b.dataset.s === 'night' }; drawDay(); break;
+    case 'tab': if (SR.on || UI.tab !== b.dataset.t) { SR.on = false; el('per').innerHTML = ''; UI.tab = b.dataset.t; keep(); closePop(); window.scrollTo(0, 0); load(); } break;
     case 'pm': if (UI.tab === 'week') goWeek(addDays(wk, 7 * +b.dataset.n)); else if (isSpan()) goYear((UI.tab === 'fy' ? fy : yr) + +b.dataset.n); else goMonth(ymAdd(ym, +b.dataset.n)); break;
     case 'thism': if (UI.tab === 'week') goWeek(mondayOf(todayStr())); else if (isSpan()) goYear(UI.tab === 'fy' ? fyOf(todayStr()) : +todayStr().slice(0, 4)); else goMonth(todayStr().slice(0, 7)); break;
     case 'pyy': { const y = +b.dataset.y; closePop(); goYear(y); break; }
@@ -1721,7 +1778,7 @@ document.addEventListener('click', ev => {
   }
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && el('pop').innerHTML && !(SB && SB.busy)) closePop(); });
-document.addEventListener('input', ev => { if (SB && ev.target.classList && ev.target.classList.contains('sbi')) sbTotals(); });
+document.addEventListener('input', ev => { if (SB && ev.target.classList && ev.target.classList.contains('sbi')) sbTotals(); if (ev.target.id === 'sq') { SR.q = ev.target.value; clearTimeout(srT); srT = setTimeout(() => { doSearch(); renderTitle(); }, 120); } });
 el('ttl').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 if ('IntersectionObserver' in window) new IntersectionObserver(es => { titleAsDate = !es[0].isIntersecting; renderTitle(); }, { rootMargin: '-160px 0px 0px 0px' }).observe(el('per'));
 
