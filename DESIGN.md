@@ -33,6 +33,35 @@ Written August 2026.
 
 
 
+## ND-215 · Tax year snapshot as two panels; entries open their own day (20 Dec 2026, summaries.html and myday.html; owner's picks A, L2)
+
+- **The card (A).** Two panels: **Taxes paid** and **Office cost**, each with its big figure (tap for every entry) and its own breakdown. Taxes paid "By kind" is ND-205 unchanged in rule: Advance tax opens to its four due dates, now with each payment listed under its date; other kinds open to their payments. Office cost "By type" is new: one row for each type in the Office budget, largest first, opening to its entries. Under the panels, "Also this tax year" as small cells: Insurance, Gross investment (says "before redemptions" when anything was taken out), Taken out of investments, Given to family and friends, GST. The navy block and the three rows of ND-212 and ND-214 are gone.
+- **Layout.** Desktop: panels side by side, cells in one line. Phone: panels stacked, cells two by two.
+- **Entries are links (L2).** `entRow()` and `dayHref()`. Every entry in a pop-up list (`drawList`, used by every card), the payments and Office entries inside this card, and Tracked-only entries link to `myday.html?day=YYYY-MM-DD`. An Away from home trip links to its first night with `&sec=night`; a No-sleep night links with `&sec=hours`. Links are plain `<a>`; nothing is written.
+- **myday.html.** `dayFromLink()` already opened a linked day with Money open (ND-85). It now also reads `sec`: only `hours` or `night` are accepted; that part is opened and scrolled into view once. Any other word is ignored. The address is tidied as before, so a reload returns to today.
+- **Left alone on purpose.** Search still opens the small day preview (`sday`); the owner did not ask to change it.
+- **Checked.** Links 26 checks on phone and desktop; the card's figures, kinds and types against the entries; no figure cut at 320 or 390; targets 40px; contrast 4.5. Stand-in database only. Not checked: a phone, the owner's own desktop.
+
+## ND-214 · Tax year snapshot: Taxes paid and Office cost lead; full width on a desktop (20 Dec 2026, summaries.html; owner's picks F1, K1, O1)
+
+- **Office cost (O1)** is every expense in the Office budget (P0), for the tax year: `TAXK.off`. New Office-group types take that budget automatically (myday.html), and copied old entries that carried it count too. It is a plain total of what was logged, not a statement of what is allowable.
+- **Lead figures (K1).** The card leads with Taxes paid and Office cost only; Insurance and Gross investment moved below under "Also this tax year". The separate "Office costs" row at the foot was the same figure and is gone. How the two are drawn was replaced the same day by ND-215.
+- **Desktop (F1).** `TOPC = { fy: ['tax'] }`: on the Fin. year tab the snapshot is first, across the full width, and the two columns under it are the Calendar year's (`RIGHT.fy` no longer holds `tax`).
+
+## ND-213 · Desktop width: 920, like My Why and the Library (19 and 20 Dec 2026, myday.html and summaries.html)
+
+- **Rule.** Everything here is inside `@media screen and (min-width:900px)` or behind `WIDE.matches`. Below 900px nothing applies; the phone view was proven pixel for pixel unchanged at 320, 390, 460, 768 and 899.
+- **myday.html (owner's picks B, U1).** `#app` 920. The Money card splits when it has both its groups and the day's lines: groups left, "Today so far" right, with a short gold line under that heading. A day with no lines keeps the groups full width; a past day keeps its ledger in one wide column; Hours and Night stay are full width below. CSS only; it uses `:has()`, and a browser without it shows one wide column.
+- **summaries.html (the owner's own column plan; picks D1, M1).** `RIGHT` names the right column's cards for each tab, in order; every other card stays left in its usual order; `arrange()` moves the cards into `.colL` and `.colR` after each draw. Week: Day-wise summary. Month: Day-wise summary. Calendar year: Month by month, Away from home, No-sleep nights. Fin. year: the same three (with the snapshot on top, ND-214). Trends: Records, What changes how you feel, People all time. Cards never change side.
+- **Open by default, desktop only.** `isOpen()`: a right-column card the owner has never opened or closed is open on a desktop. His own choice (1 or 0 in `UI.o`) always wins and is kept for the sitting. On a phone nothing extra opens.
+- **Search and Export** stay one column (`render()` takes `.cols` off). Narrowing the window below 900px redraws into one column; widening restores the two.
+- **Known:** the columns are often uneven in length; this is the owner's layout.
+
+## ND-212 · "CY 2026" (19 Dec 2026, summaries.html; owner's pick H1)
+
+- The Year tab's heading reads "CY 2026", the pair of "FY 2026-27"; the tab itself still says "Year"; the chooser is titled "Choose a calendar year". Sentences inside cards still say "in 2026".
+- The same build laid the Tax year figures out as three rows (T1) and renamed "Invested" there to **Gross investment**, with "before redemptions" beside it. The rows were replaced by ND-214 and ND-215; the name stays, and "Net invested" in Cash flow is unchanged.
+
 ## ND-211 · The switch (2D): the Hub's day card opens the new My Day (19 Dec 2026; clear.html NEW, index.html, summaries.html; rehearsed on the test copy first)
 
 **The owner's decisions.** Real days begin on 18 Dec 2026 in the new My Day. Days up to 31 Oct 2026 are corrected in the new My Day only; the old My Day is a frozen archive and is never corrected again. For 1 Nov to 17 Dec 2026, money comes from bank statements once stage 5 is built, and hours and night stay are typed by hand; the November entries still in the old My Day are ignored, so nothing can be counted twice. No catch-up copy was built.

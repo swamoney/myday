@@ -58,6 +58,15 @@
   .seg svg { font-size:1.05rem; }
   .seg a { flex:1 1 auto; gap:6px; min-width:0; padding:0 6px; white-space:nowrap; }
   @media (max-width:359px) { .seg { margin:0 8px; gap:2px; } .seg a { font-size:.8125rem; gap:4px; padding:0 4px; } .seg svg { font-size:.9rem; } }
+  /* ND-213 (19 Dec 2026, owner's picks B + U1): on a desktop the page is as wide as My Why and the Library (920). The Money card splits: the six groups on the
+     left, the day's lines on the right, with a short gold line under their heading. Below 900px wide nothing here applies, so the phone view is unchanged. */
+  @media screen and (min-width:900px) {
+    #app { max-width:920px; }
+    #mcard:not(.shut):has(> .rows):has(> .dayl) { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); column-gap:22px; align-items:start; }
+    #mcard:not(.shut):has(> .rows):has(> .dayl) > .oph { grid-column:1 / -1; }
+    #mcard:not(.shut):has(> .rows):has(> .dayl) > .dayl { border-top:none; border-left:1px solid #dbe1ee; padding-left:22px; margin-top:0; }
+    #mcard:not(.shut):has(> .rows):has(> .dayl) > .dayl h6 { display:inline-block; padding-bottom:4px; border-bottom:2px solid #c9a227; margin-bottom:6px; }
+  }
   /* Search and Export open on the Summaries page (ND-210); this page gains two links and no new code */
   .srb { min-width:40px; height:40px; padding:0 12px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.1); color:#fff; font-size:1.05rem; text-decoration:none; }
   .srb span { font-size:.75rem; } @media (max-width:369px) { .srb { width:40px; padding:0; } .srb span { display:none; } }
@@ -743,12 +752,14 @@ async function loadDay() {
       if (arriveOpen) { folded = false; arriveOpen = false; }      // ND-85: arriving from Summaries to add or fix, Money stands open even when empty
       slotOpen = -1;                    // hours read as a list; a tap on a slot opens it for writing
     }
+    if (arriveSec === 'hours') foldH = false; else if (arriveSec === 'night') foldN = false;      // ND-215: a Summaries link that names Hours or Night stay opens that part too
     loading = false;
   } catch (e) {
     if (tok !== loadTok) return;
     loading = false; loadErr = errText(e);
   }
   render();
+  if (arriveSec) { const c = el(arriveSec === 'hours' ? 'hcard' : 'ncard'); arriveSec = ''; if (c && c.scrollIntoView) c.scrollIntoView({ block: 'start' }); }      // ...and brings it into view, once
 }
 
 /* ---------- repeating items (ND-55 to ND-60) ---------- */
@@ -2114,10 +2125,10 @@ document.addEventListener('visibilitychange', () => { flushDay(); if (!document.
 /* ---------- sign in ---------- */
 // ND-85: "Open this day to add or fix" in Summaries arrives as myday.html?day=2026-03-14. Only a real day, not after today, is accepted;
 // it lands on that day with Money open, and the address is tidied so a reload returns to today.
-let arriveOpen = false;
+let arriveOpen = false, arriveSec = '';      // ND-215: myday.html?day=...&sec=hours or &sec=night also opens and shows that part; Money needs no word, it is on top
 function dayFromLink() {
   try { const q = new URLSearchParams(location.search).get('day');
-    if (q && /^\d{4}-\d{2}-\d{2}$/.test(q) && ymd(parseDay(q)) === q && q <= todayStr()) { day = q; arriveOpen = q !== todayStr(); }
+    if (q && /^\d{4}-\d{2}-\d{2}$/.test(q) && ymd(parseDay(q)) === q && q <= todayStr()) { day = q; arriveOpen = q !== todayStr(); const s = new URLSearchParams(location.search).get('sec'); if (s === 'hours' || s === 'night') arriveSec = s; }
     if (q !== null && window.history && history.replaceState) history.replaceState(null, '', location.pathname);
   } catch (e) {}
 }
