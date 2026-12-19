@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## ND-209 · Stage 4, slice 6: Export to Excel (19 Dec 2026, summaries.html; test copy first; from the approved big mock)
+
+- **Where.** A third button, Export, beside Today and Summaries. The Search button is now a labelled pill (label hidden under 370px).
+- **Which days.** All days, This month, This fin. year, Choose dates; the page counts the days and money lines in the range before any download.
+- **Files.** The full workbook has eleven sheets: Money lines, Days, Budgets, Types, Repeating items, Places, Budget lines, Accounts, People (all time), Remembered names, Bank checks. "One part only" gives Money lines, Days, Budgets, or Accounts and checks as their own files. Remembered names and Bank checks carry headings and no rows until stage 5.
+- **Writer.** A small built-in Excel writer inside the page; no outside library. Every text is stored as text, so a note starting with = + - or @ can never become a formula. Headings and values of a sheet come from one list; new columns are only ever added at the end.
+- **Writes.** None to the database. The date of the last full export (full workbook, All days) is kept in this device's own storage only.
+- **Not the backup.** These files are for reading and for the accountant; they cannot restore the app. The page says so.
+- **Left out by choice.** Year book (PDF), to be built as its own piece; Sign-out on this device.
+- **Checked.** 31 checks against a stand-in database: each download read back with a standard Excel reader, rows one for one, amounts to the paisa. On the test copy the full workbook opened in Excel with no repair warning, eleven sheets. Not checked: a phone, speed on the full history.
+
 ## ND-208 · Stage 4, slice 5: Search (19 Dec 2026, summaries.html; test copy first; from the approved big mock)
 
 - **A round search button sits at the right of the top band** on Summaries, opposite Hub. It opens Search in place of the tab's content; no tab is marked while it is open. A tab leaves Search; the button pressed again returns to the tab that was open. The last word is kept while the page is open. **Search reads every month on record and writes nothing.**
