@@ -696,8 +696,11 @@ return { oldMonths: oldMonths, awayMaker: awayMaker };
    THIS PAGE READS, with ONE exception: the "Set budgets" box (saveBudgets) writes
      1. the ten budget amounts of the running month to nd_budgets, and
      2. the People plan amount, one number, to nd_settings under the key people_plan (only when it was changed).
-   These are the only two upserts in this file. There is no insert, update or delete anywhere, and nothing else is ever written.
-   Its History check reads (never writes) entries and user_prefs.
+   A THIRD write exists, in the History check only (runAgree, ND-206), and only on the owner's press after a confirm box:
+     3. the home/away mark (one column, away) of the copied nights the check has just listed is set to what the old records say.
+        Before that, the marks as they stand are kept in nd_settings under the key away_fix_log, so the change can be undone.
+   There is no insert or delete anywhere, and nothing else is ever written.
+   The History check reads (never writes) entries and user_prefs.
    ===================================================================== */
 const supa = window.supabase.createClient(window.MYDAY_CONFIG.SUPABASE_URL, window.MYDAY_CONFIG.SUPABASE_ANON_KEY);
 const el = id => document.getElementById(id);
@@ -1344,7 +1347,40 @@ function hcBody() {
     '<div style="margin-top:10px"><button type="button" class="go" data-act="hc"' + (HC.state === 'run' ? ' disabled' : '') + '>' + (HC.state === 'run' ? 'Checking\u2026' : 'Run the check') + '</button></div>' +
     (HC.text ? '<div class="hcr ' + (HC.state === 'ok' ? 'ok' : HC.state === 'run' ? '' : 'bad') + '" role="status">' + esc(HC.text) + '</div>' : '') + (HC.list ? '<div class="hcl">' + esc(HC.list) + '</div>' : '') +
     (HC.days && HC.days.length ? '<div class="dsub" style="color:#44506c">Nights that differ</div>' + HC.days.slice(0, 40).map(x => '<a class="li lb" href="myday.html?day=' + x.d + '"><span>' + fmtDay(x.d) + '<small>old records: ' + (x.old ? 'away' : 'home') + ' \u00b7 copy: ' + (x.cop ? 'away' : 'home') + '</small></span><b>Open</b></a>').join('') +
-      (HC.days.length > 40 ? '<p class="note">\u2026 and ' + (HC.days.length - 40) + ' more</p>' : '') + '<p class="note">The old records are read as they stand now. To make the copy agree, open the day and correct its Night stay.</p>' : '');
+      (HC.days.length > 40 ? '<p class="note">\u2026 and ' + (HC.days.length - 40) + ' more</p>' : '') +
+      (agreeList().length ? '<div style="margin-top:12px"><button type="button" class="go" data-act="agree"' + (HC.state === 'run' ? ' disabled' : '') + '>Make the copy agree for ' + (agreeList().length === 1 ? 'this night' : 'these ' + agreeList().length + ' nights') + '</button></div>' : '') +
+      '<p class="note">The old records are read as they stand now. The button changes only the home or away mark of the copied nights listed here, to what the old records say. Or open a day and correct its Night stay by hand.</p>' : '') +
+    (HC.done ? '<div class="hcl">' + esc(HC.done) + '</div>' : '');
+}
+/* ---------- the third and last thing this page writes (ND-206): the home/away mark of copied nights that the History check lists ---------- */
+const agreeList = () => (HC.days || []).filter(x => x.inCopy && x.inOld && x.d <= '2026-10-31');
+function drawAgree(err, busy) {
+  const L = agreeList(), toHome = L.filter(x => !x.old).length, toAway = L.length - toHome, per = {}; L.forEach(x => { per[x.d.slice(0, 7)] = (per[x.d.slice(0, 7)] || 0) + 1; });
+  sheet('<button type="button" class="sx" data-act="close" aria-label="Close">' + svg(IC.x) + '</button><h3>Make the copy agree</h3><p>' + L.length + (L.length === 1 ? ' copied night' : ' copied nights') + ' will take the old records\u2019 answer.</p>' +
+    '<div class="li"><span>Marked home<small>now away in the copy</small></span><b>' + toHome + '</b></div><div class="li"><span>Marked away<small>now home in the copy</small></span><b>' + toAway + '</b></div>' +
+    Object.keys(per).sort().map(k => '<div class="li z"><span>' + esc(ymName(k)) + '</span><b>' + per[k] + '</b></div>').join('') +
+    '<p class="note">Only the home or away mark of these nights changes. No money, hours, address or satisfaction is touched, and the old records are not written. The marks as they are now are kept first, so the change can be undone. Each night is read back after it is changed, and the check runs again.</p>' +
+    (err ? '<div class="hcr bad" role="alert">' + esc(err) + '</div>' : '') +
+    '<div class="sbact"><button type="button" class="cn" data-act="close"' + (busy ? ' disabled' : '') + '>Cancel</button><button type="button" class="sv" data-act="agreego"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Changing\u2026' : 'Change ' + L.length + (L.length === 1 ? ' night' : ' nights')) + '</button></div>');
+}
+let agreeBusy = false;
+async function runAgree() {
+  if (agreeBusy) return; const L = agreeList(); if (!L.length) return; agreeBusy = true; drawAgree('', true); let done = 0;
+  try {
+    // first keep the marks as they are now, so the change can be undone; if this cannot be kept, nothing is changed
+    const cur = await ask(supa.from('nd_settings').select('value').eq('user_id', userId).eq('key', 'away_fix_log').maybeSingle()); if (cur.error) throw cur.error;
+    const log = cur.data && Array.isArray(cur.data.value) ? cur.data.value.slice() : [];
+    log.push({ at: new Date().toISOString(), nights: L.map(x => ({ day: x.d, was: x.cop, now: x.set })) });
+    const w = await ask(supa.from('nd_settings').upsert({ user_id: userId, key: 'away_fix_log', value: log, updated_at: new Date().toISOString() }, { onConflict: 'user_id,key' })); if (w.error) throw w.error;
+    for (const x of L) {
+      const r = await supa.from('nd_days').update({ away: x.set }).eq('user_id', userId).eq('day', x.d).eq('source', 'old').select('day,away');
+      if (r.error) throw r.error;
+      if (!r.data || r.data.length !== 1 || (r.data[0].away === true) !== (x.set === true)) throw new Error('the database did not confirm ' + x.d);
+      done++;
+    }
+  } catch (e) { agreeBusy = false; drawAgree('Stopped: ' + errText(e) + '. ' + done + ' of ' + L.length + ' nights were changed before it stopped. Close this box and run the check again to see what is left.', false); if (done) { for (const k in MON) delete MON[k]; load(); } return; }
+  agreeBusy = false; closePop(); for (const k in MON) delete MON[k]; await load();           // the figures on this page are read again, then the check
+  await runHC(); HC.done = done + (done === 1 ? ' night was' : ' nights were') + ' changed in the copy to agree with the old records, and each was read back.'; render();
 }
 function renderPer() {
   const tab = UI.tab, t = todayStr(), unit = TABS.find(x => x[0] === tab)[2], cur = tab === 'week' ? mondayOf(t) : tab === 'month' ? t.slice(0, 7) : tab === 'year' ? +t.slice(0, 4) : fyOf(t), at = tab === 'week' ? wk : tab === 'month' ? ym : tab === 'year' ? yr : fy;
@@ -1448,9 +1484,9 @@ async function runHC() {
       pairs.forEach(p => { if (p[1] !== p[2]) d.push(p[0] + ' (old ' + show(p[0], p[1]) + ', copied ' + show(p[0], p[2]) + ')'); });
       if (d.length) { bad.push(k + ': ' + d.join(', '));
         if (pairs[8][1] !== pairs[8][2]) {          // away nights differ: name the days, so the night that was changed can be found
-          const oa = {}; rows.forEach(r => { const dd = String(r.entry_date || '').slice(0, 10); if (dd.slice(0, 7) === k) oa[dd] = awayOld(dd, r.night_stay) === true; });
+          const oa = {}; const raw = {}; rows.forEach(r => { const dd = String(r.entry_date || '').slice(0, 10); if (dd.slice(0, 7) === k) { raw[dd] = awayOld(dd, r.night_stay); oa[dd] = raw[dd] === true; } });
           const na = {}; ((G[k] || { days: [] }).days).forEach(x => { na[x.day] = x.away === true; });
-          [...new Set(Object.keys(oa).concat(Object.keys(na)))].sort().forEach(dd => { if (!!oa[dd] !== !!na[dd]) days.push({ d: dd, old: !!oa[dd], cop: !!na[dd] }); }); } } }
+          [...new Set(Object.keys(oa).concat(Object.keys(na)))].sort().forEach(dd => { if (!!oa[dd] !== !!na[dd]) days.push({ d: dd, old: !!oa[dd], cop: !!na[dd], set: raw[dd] === undefined ? null : raw[dd], inCopy: dd in na, inOld: dd in raw }); }); } } }
     const when = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     if (!yms.length) HC = { state: 'bad', text: 'No old records and no copied history were found, so there is nothing to compare.', list: '' };
     else if (!bad.length) HC = { state: 'ok', text: 'History check: ' + yms.length + ' of ' + yms.length + ' months agree with the old records.', list: 'Compared for every month: days, lines, Expenses, Investments, taken out, tracked, days rated, satisfaction, away nights.\nOld rows read: ' + rows.length + ' \u00b7 copied days: ' + nd.length + ' \u00b7 copied lines: ' + nl.length + '\nChecked on ' + when };
@@ -1467,7 +1503,7 @@ function goWeek(mon) { if (mon > mondayOf(todayStr()) || mon < firstOf('week')) 
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b) return;
   switch (b.dataset.act) {
-    case 'bg': if (ev.target === b && !SB) closePop(); break;      // a tap outside does not throw away budgets being typed
+    case 'bg': if (ev.target === b && !SB && !agreeBusy) closePop(); break;      // a tap outside does not throw away budgets being typed
     case 'setbud': { const m = todayStr().slice(0, 7); if (ym !== m) break; const f = flexOf(m), pl = planOf(m); SB = { m, v: {}, p: pl ? String(pl / 100) : '', err: '', busy: false }; BUCKETS.forEach(x => SB.v[x] = f[x] ? String(f[x] / 100) : ''); drawSB(); break; }
     case 'sbsave': saveBudgets(); break;
     case 'close': closePop(); break;
@@ -1487,6 +1523,8 @@ document.addEventListener('click', ev => {
     case 'long': LONG[b.dataset.k] = 1; render(); break;
     case 'omon': { const m = b.dataset.m; UI.tab = 'month'; keep(); ym = m; window.scrollTo(0, 0); load(); break; }      // a month tapped in Month by month opens on the Month tab
     case 'tlines': { const M = modelS(UI.tab, UI.tab === 'fy' ? fy : yr), k = b.dataset.k, id = k.slice(1); openList(tname(id) + ' \u00b7 ' + M.label, M.lines.filter(l => l.counts_as === 'expense' && String(canon(l.type_id)) === id && (k[0] === 'r') === !!l.repeat_id), true); break; }
+    case 'agree': if (agreeList().length) drawAgree('', false); break;
+    case 'agreego': runAgree(); break;
     case 'taxk': TAXO[b.dataset.k] = TAXO[b.dataset.k] ? 0 : 1; render(); break;
     case 'taxl': { const M = modelS('fy', fy), k = b.dataset.k; openList(TAXK[k][0] + ' \u00b7 ' + M.label, M.lines.filter(TAXK[k][1])); break; }
     case 'listall': if (LIST) { LIST.all = true; drawList(); } break;

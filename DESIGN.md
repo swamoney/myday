@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## ND-206 · "Make the copy agree": the home/away mark of copied nights (19 Dec 2026, summaries.html)
+
+- **Why:** January 2026 showed 30 away nights. The owner's home address had been typed with one extra character on those nights, and the old page calls a night home only if its address is a registered MY HOME on that date or is the address slept at most that year. The copy (ND-200) carried the old marks across unchanged. The owner registered the misspelt address as MY HOME in the old page, which put the old side right; the copy then disagreed.
+- **The button** sits in the History check (Month tab) and appears only when the check has just listed nights whose home/away mark differs. It is **the page's third and last write** (after Set budgets and the People plan, ND-202).
+- **What it writes:** for each listed night, one column, `away`, on that night's row in `nd_days` (matched by user, day and `source = 'old'`), set to what the old records say as they stand at that moment. Only nights up to 31 Oct 2026 that exist on both sides. **No money, hours, address or satisfaction is touched. The old records are never written.**
+- **Order, and it must stay this order:** (1) a box shows how many nights become home, how many away, and the count per month; nothing is written; (2) on the owner's press, the marks as they stand are appended to `nd_settings` under the key `away_fix_log` (when, and for each night: day, was, now); **if that cannot be kept, nothing is changed**; (3) each night is changed and read back; a night the database does not confirm stops the run with "N of M changed"; pressing again finishes the rest; (4) the months on screen are read again and the check is run again.
+- **To undo:** the earlier marks are in `away_fix_log`. There is no undo button; it would be built from that record if ever needed.
+- **Trap:** the button trusts the old records as they stand when pressed. Check the list first.
+- **Not rehearsed on the test copy** (owner's choice: the test copy has its own old records without the new home tag, and repeating the tag there caused confusion). Accepted because the write is one column on listed rows, the earlier marks are kept first, and every step is confirmed or it stops.
+- **For the switch (2D):** the new My Day tells home from away by an exact match with a saved home address. Both spellings of the home address must be saved as home there, or the same error returns.
+- **Checks, stand-in database only:** 190 (Week and Month 133, Year and Fin. year 57), including: nothing written before the press, Cancel writes nothing, the kept marks are written before the change, a failed change says how many were done, a failed keep changes nothing, nothing else in the copy moves, the old records are not written.
+
 ## ND-205 · Taxes paid, by kind, and the first Summaries audit (19 Dec 2026, summaries.html; test copy first; mock first, owner picked C1)
 
 - **Why:** the owner could not see how much advance tax was paid, because the Tax year snapshot showed every tax as one figure.
