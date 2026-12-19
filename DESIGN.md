@@ -33,6 +33,22 @@ Written August 2026.
 
 
 
+## ND-207 · Stage 4, slice 4: the Trends tab (19 Dec 2026, summaries.html; test copy first; from the approved big mock)
+
+- **The row is Week · Month · Year · Fin. year · Trends.** Trends reads every month from the first record to today and **writes nothing**. It has no period bar; a navy band, "The long view · Since 2019", shows the years, the days logged and all spending.
+- **Cards, in order** (open to start: Then and now, All years, What changes how you feel, Records):
+  - **Then and now:** the first full year against the latest full year. **A full year has something recorded in every one of its twelve months**, so a year the records began partway through is not the first. One bar a year for Expenses with a line for net invested on one scale; then Expenses, Net invested, Invested per Rs 100 spent, Satisfaction and Nights away side by side, each with its change ("up 52% · about 9% a year", or "2.3 times"). The running year is left out. Prices rose over the years and that is not taken out; the card says so. **Built from the mock's code, not its picture:** the mock's data had only two years, so this card was first seen filled in on the owner's real history.
+  - **All years:** one row a year, latest first, its twelve months as small bars on one scale for all rows; decades are headed; a month with nothing recorded is left blank; a star marks the highest finished year. Five views: Expenses (red), Invested (net, purple), Per Rs 100 (**navy**, owner's pick C3 after the first teal read like Satisfaction), Satisfaction (bars start at 50% and take the rose-to-green scale), Away (blue). Ten years show, then "Show all". **A tap on a year opens it on the Year tab.**
+  - **Where it went, all time:** the ten budget groups, largest first, with the share of all spending and one small bar a year; a tap lists it year by year.
+  - **What changes how you feel:** over every rated day: after a no-sleep night against other days; away against home; the highest-spending quarter of days against the rest; the best weekday against the others. Each is a gap in points, largest first. A group needs five days on each side. **A gap under 3 points is called "No clear link."** The card says these show what went together, not what caused what.
+  - **Records:** best month for how you felt (needs ten rated days), most invested (net), highest and lowest spending month, most nights away, and the longest run of days with no blank day, with what is running now. **Whole months only:** the running month and a part first month are left out. "set this year" marks a record from the current year. A tap opens that month on the Month tab.
+  - **People, all time:** what each person still owes with what came back, what was given to each with the last month, and year by year. A merged name counts as one person. A tap on a name lists every line. People lines begin with the new My Day, so this is nearly empty at first.
+  - A closing note names what the new summaries no longer hold (walking, reading, feelings, heart points, meals, introspection and the insights built on them), still visible in the old page.
+- **The band's figures** are bold and spread across the band (owner's pick B4, after the first build looked shrunk beside the heading).
+- **Known limits on the copied history:** as in ND-204: "Miscellaneous" is large in old years; 2026 shows blank months after October until the switch.
+- **ND-206 on live, for the record:** "Make the copy agree" was run on live on 19 Dec 2026: 120 nights changed and read back; the History check returned to 94 of 94; the owner confirmed the away figures match the old page. The test copy was not corrected and still shows the old away figures.
+- **Checks, stand-in database only:** 219 (Trends 29, on eight invented years; Week and Month 133; Year and Fin. year 57). Not checked: the owner's real records by Claude, a real phone, Print, the loading time on the full history.
+
 ## ND-206 · "Make the copy agree": the home/away mark of copied nights (19 Dec 2026, summaries.html)
 
 - **Why:** January 2026 showed 30 away nights. The owner's home address had been typed with one extra character on those nights, and the old page calls a night home only if its address is a registered MY HOME on that date or is the address slept at most that year. The copy (ND-200) carried the old marks across unchanged. The owner registered the misspelt address as MY HOME in the old page, which put the old side right; the copy then disagreed.
