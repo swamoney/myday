@@ -47,7 +47,9 @@ Written August 2026.
 - **The band's figures** are bold and spread across the band (owner's pick B4, after the first build looked shrunk beside the heading).
 - **Known limits on the copied history:** as in ND-204: "Miscellaneous" is large in old years; 2026 shows blank months after October until the switch.
 - **ND-206 on live, for the record:** "Make the copy agree" was run on live on 19 Dec 2026: 120 nights changed and read back; the History check returned to 94 of 94; the owner confirmed the away figures match the old page. The test copy was not corrected and still shows the old away figures.
-- **Checks, stand-in database only:** 219 (Trends 29, on eight invented years; Week and Month 133; Year and Fin. year 57). Not checked: the owner's real records by Claude, a real phone, Print, the loading time on the full history.
+- **Audit of Trends after it went live (owner asked; four fixed, one left):** (1) **a month needs twenty recorded days to hold "Lowest-spending month"**: on live, November 2026 held only trial entries and would have been shown as the lowest month ever; (2) a negative Per Rs 100 carries a proper minus; (3) the band says "1 crore", not "100 lakh", at that point; (4) "1 rated day". **Left as it is (5):** one enormous month flattens the other bars in All years, because all rows share one scale; the shared scale is the point of the card and the figure beside each row stays right. To revisit only if the real history shows it.
+- **What the audit confirmed:** the years and the months each add up to the all-time total to the paisa, and so do net invested, the ten budget groups and away nights; a year in Trends equals the same year on the Year tab; an empty database and a one-month database hold; forty years fit a 320px screen; every button has a name and every graph a description.
+- **Checks, stand-in database only:** 222 (Trends 32, on eight invented years; Week and Month 133; Year and Fin. year 57). Not checked: the owner's real records by Claude, a real phone, Print, the loading time on the full history.
 
 ## ND-206 · "Make the copy agree": the home/away mark of copied nights (19 Dec 2026, summaries.html)
 

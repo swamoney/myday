@@ -1379,15 +1379,15 @@ function renderSpan() {
 }
 /* ---------- Trends: every year on record, side by side (ND-207). Reads only. ---------- */
 const TG = '#a07a1c';
-const big = p => { const r = p / 100; return r >= 1e7 ? '\u20b9' + (r / 1e7).toFixed(2).replace(/\.?0+$/, '') + ' crore' : r >= 1e5 ? '\u20b9' + (r / 1e5).toFixed(r >= 1e6 ? 0 : 1).replace(/\.0$/, '') + ' lakh' : inr0(p); };
+const big = p => { const r = p / 100; return r >= 995e4 ? '\u20b9' + (r / 1e7).toFixed(2).replace(/\.?0+$/, '') + ' crore' : r >= 1e5 ? '\u20b9' + (r / 1e5).toFixed(r >= 1e6 ? 0 : 1).replace(/\.0$/, '') + ' lakh' : inr0(p); };
 let TCACHE = null, twOpen = null, taAll = false;
 function modelT() {
   if (TCACHE) return TCACHE;
   const t = todayStr(), tm = t.slice(0, 7), y1 = +t.slice(0, 4), fd = firstDay || t, y0 = +fd.slice(0, 4), fm = fd.slice(0, 7), Y = [], lines = [], days = [];
   for (let y = y0; y <= y1; y++) { const M = [], L = [], D = [];
     for (let m = 1; m <= 12; m++) { const k = y + '-' + pad(m), fut = k > tm, x = fut ? null : MON[k], f = x ? figures(x.lines, x.days) : null;
-      if (x) { x.lines.forEach(l => { L.push(l); lines.push(l); }); x.days.forEach(d => { D.push(d); days.push(d); }); }
-      M.push({ m: k, fut, now: k === tm, any: !!(x && x.lines.length + x.days.length), whole: !fut && k !== tm && (k > fm || (k === fm && fd.slice(8) === '01')), exp: f ? f.exp : 0, net: f ? f.invest - f.taken : 0, sat: f && f.satN ? f.satSum / f.satN : null, satN: f ? f.satN : 0, away: f ? f.away : 0 }); }
+      const lg = new Set(); if (x) { x.lines.forEach(l => { L.push(l); lines.push(l); lg.add(l.day); }); x.days.forEach(d => { D.push(d); days.push(d); if (dayHas(d)) lg.add(d.day); }); }
+      M.push({ m: k, fut, log: lg.size, now: k === tm, any: !!(x && x.lines.length + x.days.length), whole: !fut && k !== tm && (k > fm || (k === fm && fd.slice(8) === '01')), exp: f ? f.exp : 0, net: f ? f.invest - f.taken : 0, sat: f && f.satN ? f.satSum / f.satN : null, satN: f ? f.satN : 0, away: f ? f.away : 0 }); }
     const F = figures(L, D);
     Y.push({ y, M, F, run: y === y1, exp: F.exp, net: F.invest - F.taken, sat: F.satN ? F.satSum / F.satN : null, away: F.away, per: F.exp ? (F.invest - F.taken) / F.exp * 100 : 0, full: y !== y1 && M.every(m => m.any) }); }
   const has = new Set(); lines.forEach(l => has.add(l.day)); days.forEach(d => { if (dayHas(d)) has.add(d.day); });
@@ -1397,7 +1397,7 @@ function modelT() {
 const TAK = {
   exp: { tab: 'Expenses', n: 'Expenses', c: '#8a1f1a', mv: m => m.exp, ys: y => y.exp, yv: y => inr0(y.exp) },
   inv: { tab: 'Invested', n: 'Net invested', c: '#534ab7', mv: m => Math.max(m.net, 0), ys: y => y.net, yv: y => inr0(y.net) },
-  per: { tab: 'Per \u20b9100', n: 'Invested per \u20b9100 spent', c: '#22315e', mv: m => m.exp ? Math.max(m.net, 0) / m.exp * 100 : 0, ys: y => y.per, yv: y => '\u20b9' + Math.round(y.per) },
+  per: { tab: 'Per \u20b9100', n: 'Invested per \u20b9100 spent', c: '#22315e', mv: m => m.exp ? Math.max(m.net, 0) / m.exp * 100 : 0, ys: y => y.per, yv: y => (Math.round(y.per) < 0 ? '\u2212' : '') + '\u20b9' + Math.abs(Math.round(y.per)) },
   sat: { tab: 'Satisfaction', n: 'Satisfaction', c: '#356b4e', b0: 50, mv: m => m.sat || 0, ys: y => y.sat || 0, yv: y => y.sat == null ? '\u2013' : Math.round(y.sat) + '%', mc: m => { const s = m.sat || 0; return s >= 75 ? '#2e7a4e' : s >= 60 ? '#b89a2e' : s >= 45 ? '#c2703d' : '#a8456f'; } },
   away: { tab: 'Away', n: 'Nights away', c: '#2f7fb8', mv: m => m.away, ys: y => y.away, yv: y => y.away + (y.away === 1 ? ' night' : ' nights') } };
 function allYearsBody(T) {
@@ -1458,7 +1458,7 @@ function feelSum(T) {
   ins.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); return { n: D.length, ins };
 }
 function feelBody(T) {
-  const S = feelSum(T); if (!S.ins.length) return '<p class="note" style="margin-top:0">This fills in once enough days are rated. ' + S.n + ' rated so far.</p>';
+  const S = feelSum(T); if (!S.ins.length) return '<p class="note" style="margin-top:0">This fills in once enough days are rated: at least five on each side of a comparison. ' + S.n + ' rated so far.</p>';
   return '<p class="flc">' + S.n.toLocaleString('en-IN') + ' rated days counted</p>' + S.ins.map((x, i) => { const weak = Math.abs(x.d) < 3, col = weak ? '#667089' : x.d < 0 ? '#8a2f45' : '#2f6b4b', bg = weak ? '#f1f3f8' : x.d < 0 ? '#f8eeee' : '#eef4ef';
     return '<div class="fl" style="background:' + bg + '"><div class="fln" style="background:' + col + '"><b>' + (x.d > 0 ? '+' : x.d < 0 ? '\u2212' : '') + Math.abs(x.d) + '</b><small>pt</small></div><div class="flt">' + (weak ? '<small>No clear link</small>' : i === 0 ? '<small style="color:#7a5c10">Strongest link</small>' : '') + '<b>' + x.t + '</b><p>' + x.s + '</p>' +
       '<div class="flb"><i style="width:' + x.p + '%;background:' + (weak ? '#b3bbcf' : col) + '"></i><span>' + x.p + '%</span></div><div class="flb"><i style="width:' + x.q + '%;background:#b3bbcf"></i><span>' + x.q + '%</span></div></div></div>'; }).join('') +
@@ -1471,7 +1471,7 @@ function recSum(T) {
   put('felt', 'Best month for how you felt', '#2f6b4b', Ms.filter(m => m.satN >= 10), m => Math.round(m.sat), v => v + '%');
   put('inv', 'Most invested in a month', '#534ab7', Ms.filter(m => m.net > 0), m => m.net, inr0);
   put('hi', 'Highest-spending month', '#8a1f1a', Ms.filter(m => m.exp > 0), m => m.exp, inr0);
-  put('lo', 'Lowest-spending month', '#2f6b4b', Ms.filter(m => m.exp > 0), m => m.exp, inr0, -1);
+  put('lo', 'Lowest-spending month', '#2f6b4b', Ms.filter(m => m.exp > 0 && m.log >= 20), m => m.exp, inr0, -1);          // a thinly recorded month is not a low-spending month
   put('away', 'Most nights away in a month', '#3d4f9c', Ms.filter(m => m.away > 0), m => m.away, v => v + (v === 1 ? ' night' : ' nights'));
   // the longest run of days in a row with something recorded
   const ds = [...T.has].sort(); let best = 0, ba = '', bz = '', run = 0, ra = '';
@@ -1484,7 +1484,7 @@ function recBody(T) {
   const medal = '<span class="med" aria-hidden="true">\u2605</span>', d3 = d => shortDay(d) + ' ' + d.slice(0, 4);
   return S.R.map(r => '<button type="button" class="rc" data-act="omon" data-m="' + r.m + '" aria-label="' + r.title + ': ' + r.val + ', ' + r.when + '. Open this month">' + medal + '<span><small>' + r.title + '</small><b style="color:' + r.col + '">' + r.val + '</b><em>' + r.when + (r.fresh ? '<i>set this year</i>' : '') + '</em>' + (r.next ? '<small class="nx">Next best: ' + r.next + '</small>' : '') + '</span></button>').join('') +
     (S.run ? '<div class="rc">' + medal + '<span><small>Longest run with no blank day</small><b style="color:#22315e">' + S.run.n.toLocaleString('en-IN') + (S.run.n === 1 ? ' day' : ' days') + '</b><em>' + d3(S.run.a) + ' to ' + d3(S.run.z) + '</em><i class="bar s" style="display:block;margin-top:6px"><i style="display:block;width:' + Math.min(100, Math.round(S.run.cur / S.run.n * 100)) + '%;--k:#a07a1c"></i></i><small class="nx">Running now: ' + S.run.cur + (S.run.cur === 1 ? ' day' : ' days') + '</small></span></div>' : '') +
-    '<p class="note">Full months only; the running month is left out. Best month for how you felt needs ten rated days in the month. Tap a record to open that month.</p>';
+    '<p class="note">Full months only; the running month is left out. Best month for how you felt needs ten rated days in the month, and lowest-spending month needs twenty days recorded. Tap a record to open that month.</p>';
 }
 function pplSum(T) {
   const by = {}, yr = {}; T.lines.forEach(l => { if (l.counts_as !== 'given' && l.counts_as !== 'lent' && l.counts_as !== 'got_back') return; const p = person(l.person_id), k = p ? p.id : 'none', o = by[k] || (by[k] = { k, name: p ? p.name : 'No name given', given: 0, lent: 0, got: 0, last: '' });
@@ -1509,7 +1509,7 @@ function renderTrends() {
     card('then', TG, 'Then and now', X ? X.line : 'Needs two full years', () => thenBody(T)) +
     card('ally', TG, 'All years', T.Y.length + (T.Y.length === 1 ? ' year' : ' years') + (hi ? ' \u00b7 highest ' + hi.y + ' ' + inr0(hi.exp) : ''), () => allYearsBody(T)) +
     card('wall', TG, 'Where it went, all time', T.A.exp ? inr0(T.A.exp) + ' in all \u00b7 most on ' + BUDGET[topB[0]] : 'nothing spent yet', () => whereAllBody(T)) +
-    card('feel', TG, 'What changes how you feel', F.ins.length ? F.ins[0].t + ': ' + (F.ins[0].d > 0 ? '+' : F.ins[0].d < 0 ? '\u2212' : '') + Math.abs(F.ins[0].d) + ' points' : F.n + ' rated days so far', () => feelBody(T)) +
+    card('feel', TG, 'What changes how you feel', F.ins.length ? F.ins[0].t + ': ' + (F.ins[0].d > 0 ? '+' : F.ins[0].d < 0 ? '\u2212' : '') + Math.abs(F.ins[0].d) + ' points' : F.n + (F.n === 1 ? ' rated day so far' : ' rated days so far'), () => feelBody(T)) +
     card('rec', TG, 'Records', R.run ? 'Longest run with no blank day: ' + R.run.n.toLocaleString('en-IN') + (R.run.n === 1 ? ' day' : ' days') : 'none yet', () => recBody(T)) +
     card('ppl', TG, 'People, all time', P2.lent.length || P2.given.length ? [P2.owed ? 'owed to you ' + inr0(P2.owed) : '', P2.giv ? 'given ' + inr0(P2.giv) + ' in all' : ''].filter(Boolean).join(' \u00b7 ') || 'all returned' : 'nothing yet', () => pplBody(T)) +
     '<div class="tnot"><b>Not in the new summaries,</b> because the new My Day no longer records them: walking and long walks, reading and podcasts, feelings, heart points, meals, introspection, and the insights built on them (\u201cwalking helps\u201d, \u201creading helps\u201d, longest reading streak, most-walked month). They stay visible for the years to October 2026 in the old page.</div>';
