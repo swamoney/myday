@@ -33,6 +33,54 @@ Written August 2026.
 
 
 
+## ND-205 · Taxes paid, by kind, and the first Summaries audit (19 Dec 2026, summaries.html; test copy first; mock first, owner picked C1)
+
+- **Why:** the owner could not see how much advance tax was paid, because the Tax year snapshot showed every tax as one figure.
+- **Taxes paid, by kind** sits under the three figures of the Tax year snapshot (Fin. year tab). "Taxes paid" stays as the total; the kinds add up to it and the total is shown again at the foot of the list.
+- **How a kind is found, in this order:** (1) the type's name says "advance" or "self"; (2) for any other type, the note says "advance" or "self"; (3) a type with its own name (for example "Professional tax") is its own line; (4) a general type ("Tax", "Taxes", "Other", "Miscellaneous") with no kind in the note is **"Other taxes · kind not written"**. **The app never guesses a kind.** A misspelt note lands under Other taxes until the entry is corrected.
+- **Advance tax opens to the four due dates** (15 June, 15 September, 15 December, 15 March; a payment up to 31 March counts for the year, so the last line is "16 Dec to 31 Mar"). Each line shows what was paid in that window and on which dates; an empty window says "nothing paid", "nothing yet" or "still to come". **It shows what was paid, never what was due.** Source for the dates: the Income Tax Department's advance tax pages (section 211; the Income-tax Act, 2025 carries the same four dates in section 408). If the law changes the dates, change the one table in `taxBody`.
+- **Every other tax opens to each payment** with its date and the owner's own note. Advance tax is open to start; a tap opens or closes any kind.
+- **A payment counts in the year it was paid.** Self-assessment tax paid after 31 March belongs to the year before but shows in the year of payment; the card says so. The app does not move it.
+- **"Invested" in the snapshot is what went in, before anything taken out** (the In short tile shows net). The tile says "before redemptions" when anything was taken out, and redemptions have their own line.
+- **Audit of Week, Month, Year and Fin. year (owner asked; seven findings, all fixed):**
+  1. No monthly average until thirty days are on record ("too early for a monthly average"); before this, three days into a year showed ten times the real figure.
+  2. Averages run from the first record, not from 1 January or 1 April.
+  3. **Nothing before the first record can be opened:** the back arrow stops there on all four tabs, and earlier months and days are shut in the pickers. The first record is the earlier of the first day row and the first money line.
+  4. A rise above 999% reads "many times more".
+  5. The week picker fits a 320px screen.
+  6. "no change from ..." replaces "the same as the same period ...".
+  7. The Invested tile's "before redemptions" (above).
+- **What the audit confirmed:** a year equals the sum of its months, a financial year likewise, the weeks of a month plus its repeating items equal the month, the ten budget groups equal Expenses, to the paisa; lettering 12px and contrast 4.5 on every tab; every pop-up fits 320px with 40px targets; a removed type, an empty amount and code typed into a note do not break the page; correct names on 29 Feb 2068, in 2099 and on 1 April.
+- **Checks, stand-in database only:** 181 (Year and Fin. year 57, Week and Month 124). Not checked: the owner's real records by Claude, a real phone, Print.
+
+## ND-204 · Stage 4, slice 3: the Year and Fin. year tabs (19 Dec 2026, summaries.html; test copy first; from the approved big mock)
+
+- **The row is Week · Month · Year · Fin. year** (ND-22). Each tab keeps its own period and its own open cards (ND-81). **Both tabs only read.** The page's two writes remain Set budgets and the People plan, on Month (ND-202).
+- **Year** is 1 January to 31 December. **Fin. year** is 1 April to 31 March, named by its starting year ("FY 2026-27"); its months and quarters start in April.
+- **A running year is compared with the same period a year earlier**, cut at the same date; a finished year with the whole year before.
+- **Cards, in order:** In short · (Fin. year only, first and open) Tax year snapshot · Cash flow (open) · Where it went · Month by month (open) · Biggest expenses · Hotel, shopping, card bills · Paid from · People · Tracked only · Away from home · No-sleep nights.
+  - **Where it went:** the ten budget groups, largest first, each with its share and its change against last year; a tap shows the types inside.
+  - **Month by month:** bars for Expenses and a line for net invested on one scale, the highest finished month darker, the running month faded; then a table with an average row. A month where more was taken out than invested sits on the base line. **A tap on a month opens it on the Month tab.**
+  - **Biggest expenses:** the five largest repeating items and the five largest of everything else; a tap lists every line. Years copied from the old records have no repeating items, so they show one list.
+  - **Hotel, shopping, card bills** are found by the type's name ("hotel", "shopping") and the card-bill types. A tap shows the twelve months as bars and the four quarters. The mock's small figure above each bar was left out: it could not be 12px on a phone.
+  - **Paid from** is a stacked bar with bank, cards, cash and "not recorded"; the four add up to Expenses.
+  - **Away from home and No-sleep nights** list latest first and show twelve, then "Show all".
+  - **Tax year snapshot:** Taxes paid, Insurance, Invested; then Taken out, Given to family and friends, Office costs, GST payments. Every figure opens its entries. **Only what was logged, added up. No tax rule is applied.** (Extended in ND-205.)
+- **Two types with the same name show as one row** (found by the owner on the test copy: "Regular" appeared twice, once from the old records and once from the new page). Wherever Summaries lists types, types with the same name in the same group and of the same kind are added together under the one in use. **Nothing in the records is merged or changed; the Today page is unaffected.** Trap: two types that share a name but mean different things are added together; rename one.
+- **Known limits on the copied history:** "Miscellaneous" and "Other" look large in old years (1,559 unsorted items, ND-200); Paid from says "not recorded"; an old hotel bill copied as "Other" is not counted under Hotel stay; 2026 averages are low until the days after 31 Oct are entered at the switch (2D).
+- **Open, the owner's own data:** Away from home for 2026 looks too large to the owner, on the old page as well; likely a home address spelt differently. To trace later with a list kept on the owner's device.
+- **Left out of the mock, flagged:** tapping a person's name in People to see their lines (Month does not have it either).
+
+## ND-203 · Stage 4, slice 2: the Week tab (19 Dec 2026, summaries.html; test copy first; from the approved big mock)
+
+- **Summaries opens on Week** the first time in a visit, then remembers the tab (ND-80). A week is Monday to Sunday (ND-14); no future week; "Back to this week" (ND-84).
+- **The week name opens a month calendar:** a tap on any day opens its whole week.
+- **Cards (ND-90):** In short · Cash flow (open) · Day by day · Day-wise summary (open). A running week is compared with the same days of the week before (ND-83).
+- **A repeating item paid in the week is not in the week's Expenses** (ND-14). It is listed apart in Cash flow, "counted in the month, not in this week's Expenses". So the weeks of a month do not add up to the month when a repeating item was paid; the audit in ND-205 checks that weeks plus repeating items equal the month.
+- **Day by day:** one row per day, latest first: a bar against the week's highest day, what was invested or taken out, the amount, and how the day felt. The card says "week felt 60%" (the mock said "60% satisfaction", which read as that one day's figure).
+- **Day-wise summary (ND-91):** weekday and date at the left, the four daytime slots, the percent at the right; a day with nothing says "no hours logged". **Month's Day-wise card now uses the same layout**, and a day opened from it opens Hours and Night stay.
+- **Week writes nothing.**
+
 ## ND-202 · Stage 4, slice 1a: the Summaries page and the Month tab's figures (18 Dec 2026, summaries.html NEW, myday.html update12; test copy first)
 
 - **A separate page** (owner's pick): `summaries.html`, with the same navy band. Today stays untouched while Summaries is built, so a fault here cannot break daily entry. **This page only reads.** It holds no insert, update, upsert or delete; a test fails if any request is not a read.
