@@ -344,7 +344,7 @@
 // If your OneLife app is served at a different path (e.g. "/" or "index.html"),
 // change ROOMS.daily below to match. The other two match the files you shipped.
 const ROOMS = {
-  daily: 'daily.html',
+  daily: 'myday.html',     // ND-211 (the switch, 19 Dec 2026): the day card opens the new My Day. The old page, daily.html, is no longer linked from here.
   favourites: 'favourites.html',
   why: 'why.html',
   wealth: 'wealth.html',
@@ -488,8 +488,11 @@ async function loadPulses(uid) {
   const q = async (fn) => { try { const r = await fn(); return r && !r.error ? r : null; } catch (e) { return null; } };
   const v = {};
   // the day: does today's row exist?
-  const e = await q(() => supa.from('entries').select('updated_at').eq('user_id', uid).eq('entry_date', today).limit(1));
-  v.dayWritten = !!(e && e.data && e.data.length); v.dayAt = v.dayWritten ? (e.data[0].updated_at || '') : '';
+  // ND-211: read from the new My Day. "Written" means today has anything at all: a day row (hours, night stay, a rating) or a money line that has not been removed.
+  const e = await q(() => supa.from('nd_days').select('updated_at').eq('user_id', uid).eq('day', today).limit(1));
+  const e2 = await q(() => supa.from('nd_lines').select('updated_at').eq('user_id', uid).eq('day', today).is('deleted_at', null).order('updated_at', { ascending: false }).limit(1));
+  { const a = e && e.data && e.data.length ? (e.data[0].updated_at || '') : null, b = e2 && e2.data && e2.data.length ? (e2.data[0].updated_at || '') : null;
+    v.dayWritten = a !== null || b !== null; v.dayAt = [a, b].filter(Boolean).sort().pop() || ''; }
   // why. BKT-1: a DECISION is a choice to make; a BUCKET LIST item is something to live. Both are kept in why_decisions (the hidden label kind = 'dream'
   // marks a Bucket List item). They are never counted together: the figures under My Why count decisions only; the knock line shows the Bucket List only.
   const dc = await q(() => supa.from('why_decisions').select('id, status, kind').eq('user_id', uid).neq('status', 'trail'));

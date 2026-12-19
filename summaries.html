@@ -372,12 +372,11 @@
   .dpk.on { background:#22315e; color:#fff; }
   .dpk:disabled { color:#b3bac9; cursor:default; }
 
-  /* History check */
+  /* result notes (used by Export) */
   #c-hc button.go { min-height:42px; padding:0 18px; border-radius:999px; background:#22315e; color:#fff; font-size:.875rem; font-weight:600; }
   #c-hc button.go:disabled { opacity:.5; }
   .hcr { margin-top:12px; padding:12px 14px; border-radius:12px; font-size:.875rem; font-weight:600; }
   .hcr.ok { background:#e6efe6; color:#1f4a31; border:1px solid #b9d3bf; } .hcr.bad { background:#fce9e2; color:#8a1f1a; border:1px solid #f0c7bb; }
-  .hcl { margin-top:8px; font-family:var(--mono); font-size:.75rem; color:#44506c; line-height:1.6; white-space:pre-wrap; }
 
   /* ---- sign in and loading, as in the other rooms ---- */
   .auth-overlay { position:fixed; inset:0; background:#eef2f8; z-index:250; display:flex; align-items:center; justify-content:center; padding:20px; }
@@ -435,346 +434,16 @@ if (!window.MYDAY_CONFIG || !window.MYDAY_CONFIG.SUPABASE_URL) {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 
 <script>
-/* The old My Day's own way of reading its records, exactly as the count and copy pages use it (ND-199, ND-200). Read-only arithmetic: there is no database call in this block. */
-window.MYDAY_OLD = (function () {
-'use strict';
-// ===== count-only analysis: reads rows already fetched; writes nothing anywhere =====
-const CUT = '2026-10-31';          // the old My Day's records are taken up to this day
-const MONEY = [   // column, label, class
-  ['regular_investment','Regular investment','invest'],['top_up','Top-up investment','invest'],['direct_equity','Direct equity','invest'],['global_invest','Global investment','invest'],
-  ['investment_redemption','Investment redemption','redeem'],
-  ['food','Food','expense'],['dmart','Groceries','expense'],['daily_transport','Transport','expense'],['shopping','Shopping','expense'],['hotel_stay','Hotel stay','expense'],
-  ['travel','Travel booking','expense'],['entertainment','Entertainment','expense'],['taxes','Taxes','expense'],
-  ['credit_card_bill','Card bill','tracked'],['gst_payment','GST payment','tracked']];
-const NOTE = { food:'food_note', dmart:'groceries_note', daily_transport:'transport_note', shopping:'shopping_note', hotel_stay:'hotel_stay_note', travel:'travel_note',
-  entertainment:'entertainment_note', taxes:'taxes_note', credit_card_bill:'credit_card_bill_note', gst_payment:'gst_payment_note' };
-const DROPPED = ['breakfast','lunch','dinner','walk','heart','reading','reading_takeaway','introspection','emotions'];
-const NEW_HOME = ['flat rent','flat light bill','mngl gas','netflix','mobile bill','ironing','home cleaning','society maintenance'];
-const NEW_OFFICE = ['ai usage','software','printing & stationery','books & magazines','office rent','office light bill','workspace gmail','workspace com','chatgpt'];
-const O_OFFICIAL = ['ai usage','software','printing & stationery','books & magazines'], O_HOME = ['home cleaning','ironing'], O_LIFE = ['salon','spa'], O_HEALTH = ['medicine','chemist','pharmacy','doctor','lab test'];
-const ENV_OK = ['official','home','health','lifestyle','misc'];
-const BUD_OK = ['official','home','food','health','transport','lifestyle','hotel','misc','taxes'];
-const txt = v => v === null || v === undefined ? '' : String(v).trim();
-const hit = (low, x) => x.length > 3 ? low.includes(x) : (low === x || new RegExp('\\b' + x + '\\b').test(low));     // the old page's own rule
-// one money box, read exactly as the old page reads it; also says what the old page silently lost
-function readBox(v) {
-  if (v === null || v === undefined || v === '') return { state: 'empty' };
-  if (typeof v === 'number') return { state: 'ok', parts: [v], sum: v };
-  const s = String(v).trim();
-  if (!s) return { state: 'empty' };
-  if (!/^[\d+.\s]+$/.test(s)) return { state: 'unreadable' };
-  const raw = s.split('+').map(p => p.trim()).filter(Boolean);
-  if (!raw.length) return { state: 'unreadable' };
-  const parts = []; let odd = false;
-  for (const p of raw) { const n = parseFloat(p); if (isNaN(n)) return { state: 'unreadable' }; if (String(n) !== p && !/^\d+(\.\d+)?$/.test(p)) odd = true; parts.push(n); }
-  return { state: 'ok', parts, sum: parts.reduce((a, b) => a + b, 0), odd };     // odd: a space or a second dot inside one part, e.g. "500 1000": the old page read only the first number
-}
-function readLog(raw) {
-  if (raw === undefined || raw === null || raw === '') return { items: [], bad: false };
-  let a = raw;
-  if (!Array.isArray(a)) { try { a = JSON.parse(raw); } catch (e) { return { items: [], bad: true }; } }
-  if (!Array.isArray(a)) return { items: [], bad: true };
-  return { bad: false, items: a.filter(r => r && typeof r === 'object').map(r => ({ name: String(r.name || '').trim(), amt: Number(r.amt) || 0, grp: r.grp ? String(r.grp) : '', env: r.env ? String(r.env) : '' })) };
-}
-function recGroup(it) {
-  if (it.grp === 'office') return 'office';
-  if (it.grp === 'home' || it.grp === 'subscriptions') return 'home';
-  const n = it.name.toLowerCase();
-  return (n.includes('office') || n.includes('workspace') || n.includes('gmail') || n.includes('chatgpt')) ? 'office' : 'home';
-}
-function otherBucket(it) {
-  const low = it.name.toLowerCase();
-  if (low === 'ai' || low === 'ai usage') return 'official';
-  if (ENV_OK.includes(it.env)) return it.env;
-  if (it.env) return 'mark:' + it.env;                // a mark the mapping document does not cover
-  if (O_OFFICIAL.some(x => hit(low, x))) return 'official';
-  if (O_HOME.some(x => hit(low, x))) return 'home';
-  if (O_HEALTH.some(x => hit(low, x))) return 'health';
-  if (O_LIFE.some(x => hit(low, x))) return 'lifestyle';
-  return 'misc';
-}
-const isIns = n => /insurance|premium/i.test(n);
-function analyse(rows, budgets, prefs) {
-  const R = { rows: rows.length, first: '', last: '', upTo: 0, after: 0, dupDays: 0, badDate: 0,
-    emptyRows: 0, droppedOnly: 0, hoursOnly: 0, moneyDays: 0,
-    box: {}, unreadable: 0, oddParts: 0, zeroParts: 0, decimals: 0, multi: 0, multiWithNote: 0, orphanNotes: 0, notes: 0,
-    rec: { days: 0, items: 0, bad: 0, noAmt: 0, neg: 0, noName: 0, office: 0, home: 0, officeAmt: 0, homeAmt: 0, marked: 0, unmarked: 0, subsMark: 0, names: 0, known: 0, old: 0, ins: 0, insAmt: 0 },
-    oth: { days: 0, items: 0, bad: 0, noAmt: 0, neg: 0, noName: 0, marked: 0, unmarked: 0, names: 0, ins: 0, insAmt: 0, by: {}, oddMarks: 0 },
-    slots: [0, 0, 0, 0, 0, 0], anySlot: 0, allSlots: 0, city: 0, addr: 0, sw: 0, nightFull: 0, nightPart: 0, sat: 0, satOut: 0, satSum: 0, noSleep: 0,
-    lines: 0, newDays: 0, years: {},
-    bud: { rows: budgets.length, months: 0, bySec: {}, unknown: 0, after: 0 }, homes: 0 };
-  const L = { unreadable: [], odd: [], orphan: [], badJson: [], oldNames: {}, insNames: {}, oddMarks: {}, satOut: [], dup: [] };     // these lists stay on the device
-  MONEY.forEach(m => R.box[m[0]] = { filled: 0, parts: 0, sum: 0 });
-  const seen = new Set(), recNames = new Set(), othNames = new Set();
-  const Y = y => R.years[y] || (R.years[y] = { days: 0, expense: 0, bills: 0, invest: 0, redeem: 0, tracked: 0, lines: 0 });
-  for (const r of rows) {
-    const d = txt(r.entry_date).slice(0, 10);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { R.badDate++; continue; }
-    if (seen.has(d)) { R.dupDays++; L.dup.push(d); } seen.add(d);
-    if (!R.first || d < R.first) R.first = d; if (!R.last || d > R.last) R.last = d;
-    if (d > CUT) { R.after++; continue; }
-    R.upTo++;
-    const y = Y(d.slice(0, 4)); let money = false, lines = 0;
-    for (const [col, label, cls] of MONEY) {
-      const b = readBox(r[col]), note = NOTE[col] ? txt(r[NOTE[col]]) : '';
-      if (note) R.notes++;
-      if (b.state === 'unreadable') { R.unreadable++; L.unreadable.push(d + ' \u00b7 ' + label + ' \u00b7 "' + txt(r[col]) + '"'); if (note) { R.orphanNotes++; L.orphan.push(d + ' \u00b7 ' + label); } continue; }
-      const live = b.state === 'ok' ? b.parts.filter(n => n > 0) : [];
-      if (b.state === 'ok') { R.zeroParts += b.parts.length - live.length; if (b.odd) { R.oddParts++; L.odd.push(d + ' \u00b7 ' + label + ' \u00b7 "' + txt(r[col]) + '"'); } }
-      if (!live.length) { if (note) { R.orphanNotes++; L.orphan.push(d + ' \u00b7 ' + label); } continue; }
-      money = true; const bx = R.box[col]; bx.filled++; bx.parts += live.length; bx.sum += b.sum; lines += live.length;
-      if (live.some(n => n !== Math.round(n))) R.decimals++;
-      if (live.length > 1) { R.multi++; if (note) R.multiWithNote++; }
-      if (cls === 'expense') y.expense += b.sum; else if (cls === 'invest') y.invest += b.sum; else if (cls === 'redeem') y.redeem += b.sum; else y.tracked += b.sum;
-    }
-    const rl = readLog(r.recurring_log);
-    if (rl.bad) { R.rec.bad++; L.badJson.push(d + ' \u00b7 bills list'); }
-    if (rl.items.length) R.rec.days++;
-    for (const it of rl.items) {
-      R.rec.items++;
-      if (it.amt < 0) R.rec.neg++;
-      if (it.amt <= 0) { R.rec.noAmt++; continue; }
-      if (!it.name) R.rec.noName++;
-      if (it.grp) { R.rec.marked++; if (it.grp === 'subscriptions') R.rec.subsMark++; } else R.rec.unmarked++;
-      const g = recGroup(it), low = it.name.toLowerCase(); recNames.add(low);
-      R.rec[g]++; R.rec[g + 'Amt'] += it.amt; y.bills += it.amt; money = true; lines++;
-      if (isIns(it.name)) { R.rec.ins++; R.rec.insAmt += it.amt; const k = L.insNames[it.name] || (L.insNames[it.name] = { n: 0, amt: 0 }); k.n++; k.amt += it.amt; }
-      else if ((g === 'office' ? NEW_OFFICE : NEW_HOME).includes(low)) R.rec.known++;
-      else { R.rec.old++; const k = L.oldNames[it.name + ' \u00b7 bills \u00b7 ' + g] || (L.oldNames[it.name + ' \u00b7 bills \u00b7 ' + g] = { n: 0, amt: 0 }); k.n++; k.amt += it.amt; }
-    }
-    const ol = readLog(r.other_log);
-    if (ol.bad) { R.oth.bad++; L.badJson.push(d + ' \u00b7 other list'); }
-    if (ol.items.length) R.oth.days++;
-    for (const it of ol.items) {
-      R.oth.items++;
-      if (it.amt < 0) R.oth.neg++;
-      if (!it.amt) { R.oth.noAmt++; continue; }
-      if (!it.name) R.oth.noName++;
-      if (it.env) R.oth.marked++; else R.oth.unmarked++;
-      othNames.add(it.name.toLowerCase());
-      const bk = otherBucket(it); const o = R.oth.by[bk] || (R.oth.by[bk] = { n: 0, amt: 0 }); o.n++; o.amt += it.amt;
-      if (bk.startsWith('mark:')) { R.oth.oddMarks++; L.oddMarks[it.env] = (L.oddMarks[it.env] || 0) + 1; }
-      y.expense += it.amt; money = true; lines++;
-      if (isIns(it.name)) { R.oth.ins++; R.oth.insAmt += it.amt; const k = L.insNames[it.name] || (L.insNames[it.name] = { n: 0, amt: 0 }); k.n++; k.amt += it.amt; }
-      else if (bk === 'misc' || bk === 'home' || bk === 'official') {
-        const low = it.name.toLowerCase(), known = bk === 'official' ? NEW_OFFICE.includes(low) || low === 'ai' : bk === 'home' ? NEW_HOME.includes(low) : false;
-        if (!known && bk !== 'misc') { const k = L.oldNames[it.name + ' \u00b7 other \u00b7 ' + bk] || (L.oldNames[it.name + ' \u00b7 other \u00b7 ' + bk] = { n: 0, amt: 0 }); k.n++; k.amt += it.amt; }
-      }
-    }
-    const sl = [1, 2, 3, 4, 5, 6].map(i => txt(r['slot' + i])); const nSl = sl.filter(Boolean).length;
-    sl.forEach((v, i) => { if (v) R.slots[i]++; }); if (nSl) R.anySlot++; if (nSl === 6) R.allSlots++;
-    if (sl[0] && !sl[0].toLowerCase().includes('sleep')) R.noSleep++;
-    const c = txt(r.night_city), a = txt(r.night_stay), w = txt(r.stayed_with); if (c) R.city++; if (a) R.addr++; if (w) R.sw++;
-    const sv = r.overall_satisfaction, hasSat = !(sv === null || sv === undefined || sv === '');
-    if (hasSat) { const n = Number(sv); if (isNaN(n) || n < 0 || n > 1) { R.satOut++; L.satOut.push(d + ' \u00b7 "' + sv + '"'); } else { R.sat++; R.satSum += n; } }
-    if (c && a && w && hasSat) R.nightFull++; else if (c || a || w || hasSat) R.nightPart++;
-    const dayStuff = nSl || c || a || w || hasSat;
-    if (money) R.moneyDays++;
-    if (money || dayStuff) { R.newDays++; y.days++; y.lines += lines; R.lines += lines; if (!money) R.hoursOnly++; }
-    else if (DROPPED.some(k => { const v = r[k]; return v !== null && v !== undefined && v !== '' && v !== '[]' && v !== false && v !== 0 && v !== '0'; })) R.droppedOnly++;
-    else R.emptyRows++;
-  }
-  R.rec.names = recNames.size; R.oth.names = othNames.size;
-  const ms = new Set();
-  for (const b of budgets) { const s = txt(b.section), ym = txt(b.ym); ms.add(ym); R.bud.bySec[s] = (R.bud.bySec[s] || 0) + 1; if (!BUD_OK.includes(s)) R.bud.unknown++; if (ym > CUT.slice(0, 7)) R.bud.after++; }
-  R.bud.months = ms.size;
-  const ha = prefs && (prefs.homeAddresses || prefs.addresses); R.homes = Array.isArray(ha) ? ha.length : 0;
-  R.oldTypes = Object.keys(L.oldNames).length; R.insNames = Object.keys(L.insNames).length;
-  return { R, L };
-}
-const inr = n => '\u20b9' + Math.round(n).toLocaleString('en-IN');
-function report(R) {
-  const o = [], p = s => o.push(s);
-  p('MYDAY COUNT-ONLY REPORT (numbers only, no names, no text)');
-  p('Rows read: ' + R.rows + ' | first day ' + (R.first || '-') + ' | last day ' + (R.last || '-'));
-  p('Up to 31 Oct 2026: ' + R.upTo + ' | after 31 Oct 2026 (not counted below): ' + R.after + ' | same day twice: ' + R.dupDays + ' | bad dates: ' + R.badDate);
-  p('Days that will be copied: ' + R.newDays + ' (with money ' + R.moneyDays + ', hours or night only ' + R.hoursOnly + ') | rows left out: empty ' + R.emptyRows + ', only dropped fields ' + R.droppedOnly);
-  p('Money lines that will be made: ' + R.lines);
-  p('');
-  p('BOXES (filled / lines / total)');
-  MONEY.forEach(m => { const b = R.box[m[0]]; p('  ' + m[1] + ': ' + b.filled + ' / ' + b.parts + ' / ' + inr(b.sum)); });
-  p('Boxes with more than one amount: ' + R.multi + ' (of these with a note: ' + R.multiWithNote + ')');
-  p('Boxes the old page could not read: ' + R.unreadable + ' | boxes read only in part (a space or stray dot): ' + R.oddParts + ' | zero amounts skipped: ' + R.zeroParts + ' | boxes with paise: ' + R.decimals);
-  p('Notes: ' + R.notes + ' | notes with no amount beside them: ' + R.orphanNotes);
-  p('');
-  const c = R.rec; p('BILLS LIST: days ' + c.days + ' | items ' + c.items + ' | unreadable lists ' + c.bad + ' | items with no amount ' + c.noAmt + ' (negative ' + c.neg + ') | no name ' + c.noName);
-  p('  office ' + c.office + ' / ' + inr(c.officeAmt) + ' | home ' + c.home + ' / ' + inr(c.homeAmt) + ' | marked ' + c.marked + ' (old "subscriptions" mark ' + c.subsMark + ') | unmarked ' + c.unmarked);
-  p('  different names ' + c.names + ' | items matching a new type ' + c.known + ' | items needing an "old" type ' + c.old + ' | insurance-like ' + c.ins + ' / ' + inr(c.insAmt));
-  const t = R.oth; p('OTHER LIST: days ' + t.days + ' | items ' + t.items + ' | unreadable lists ' + t.bad + ' | items with no amount ' + t.noAmt + ' (negative ' + t.neg + ') | no name ' + t.noName);
-  p('  marked ' + t.marked + ' | unmarked ' + t.unmarked + ' | different names ' + t.names + ' | insurance-like ' + t.ins + ' / ' + inr(t.insAmt) + ' | marks the plan does not cover ' + t.oddMarks);
-  Object.keys(t.by).sort().forEach(k => p('  ' + (k.startsWith('mark:') ? 'uncovered mark' : k) + ': ' + t.by[k].n + ' / ' + inr(t.by[k].amt)));
-  p('Names needing an "old" type (both lists): ' + R.oldTypes + ' | insurance-like names: ' + R.insNames);
-  p('');
-  p('HOURS: slots filled ' + R.slots.join(', ') + ' | days with any ' + R.anySlot + ' | all six ' + R.allSlots + ' | no-sleep nights ' + R.noSleep);
-  p('NIGHT: city ' + R.city + ' | address ' + R.addr + ' | stayed with ' + R.sw + ' | all four ' + R.nightFull + ' | some ' + R.nightPart);
-  p('SATISFACTION: given ' + R.sat + ' | average ' + (R.sat ? (R.satSum / R.sat * 100).toFixed(1) + '%' : '-') + ' | outside 0 to 1: ' + R.satOut);
-  p('');
-  p('BY YEAR (days / lines / expenses / bills / invested / redeemed / tracked)');
-  Object.keys(R.years).sort().forEach(y => { const v = R.years[y]; p('  ' + y + ': ' + v.days + ' / ' + v.lines + ' / ' + inr(v.expense) + ' / ' + inr(v.bills) + ' / ' + inr(v.invest) + ' / ' + inr(v.redeem) + ' / ' + inr(v.tracked)); });
-  p('');
-  p('BUDGETS: rows ' + R.bud.rows + ' | months ' + R.bud.months + ' | after Oct 2026: ' + R.bud.after + ' | unknown sections ' + R.bud.unknown + ' | ' + Object.keys(R.bud.bySec).sort().map(k => (BUD_OK.includes(k) ? k : 'unknown') + ' ' + R.bud.bySec[k]).join(', '));
-  p('HOME ADDRESSES saved in settings: ' + R.homes);
-  return o.join('\n');
-}
-
-// ===== the history copy: pure planning. Nothing here talks to the database. =====
-// Uses readBox, readLog, recGroup, otherBucket, isIns, hit, txt, MONEY, NOTE, CUT from the count-only report (same rules, same file).
-const BOXMAP = {   // column -> [group, type name, budget, counts_as]
-  regular_investment: ['invest', 'Regular', null, 'investment'], top_up: ['invest', 'Top-up', null, 'investment'], direct_equity: ['invest', 'Direct equity', null, 'investment'],
-  global_invest: ['invest', 'Global', null, 'investment'], investment_redemption: ['invest', 'Redemption', null, 'taken_out'],
-  food: ['spend', 'Food', 'P2', 'expense'], dmart: ['spend', 'Groceries', 'P2', 'expense'], daily_transport: ['spend', 'Transport', 'P4', 'expense'], shopping: ['spend', 'Shopping', 'P5', 'expense'],
-  hotel_stay: ['spend', 'Hotel stay', 'P6', 'expense'], travel: ['spend', 'Travel booking', 'P6', 'expense'], entertainment: ['spend', 'Entertainment', 'P5', 'expense'], taxes: ['spend', 'Taxes', 'TAX', 'expense'],
-  credit_card_bill: ['track', 'Card bill', null, 'tracked'], gst_payment: ['track', 'GST payment', null, 'tracked'] };
-const INS_TYPES = ['Insurance \u00b7 Health', 'Insurance \u00b7 Car', 'Insurance \u00b7 Term life', 'Insurance \u00b7 Home', 'Insurance \u00b7 Office'];
-const BUD_MAP = { official: 'P0', home: 'P1', food: 'P2', health: 'P3', transport: 'P4', lifestyle: 'P5', hotel: 'P6', misc: 'MISC', taxes: 'TAX' };
-const BUCKETS = ['P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'INS', 'MISC', 'TAX'];
-const lc = s => String(s || '').trim().toLowerCase();
-function guessIns(name) {
-  const n = lc(name);
-  if (/health|medi|hospital/.test(n)) return INS_TYPES[0];
-  if (/car|motor|vehicle|bike/.test(n)) return INS_TYPES[1];
-  if (/term|life|lic\b/.test(n)) return INS_TYPES[2];
-  if (/office|professional|indemnity/.test(n)) return INS_TYPES[4];
-  if (/home|house|flat/.test(n)) return INS_TYPES[3];
-  return '';
-}
-// every name in the two lists that looks like insurance, for the owner to place (decision C)
-function insNames(rows) {
-  const o = {};
-  for (const r of rows) { const d = txt(r.entry_date).slice(0, 10); if (d > CUT) continue;
-    for (const [list, bad] of [[readLog(r.recurring_log).items, a => a <= 0], [readLog(r.other_log).items, a => !a]])
-      for (const it of list) { if (bad(it.amt) || !isIns(it.name)) continue; const k = lc(it.name); const e = o[k] || (o[k] = { name: it.name, n: 0, amt: 0 }); e.n++; e.amt += it.amt; } }
-  return Object.keys(o).sort().map(k => o[k]);
-}
-// the old page's "home": a registered MY HOME address on that date, or simply where you slept most that year
-function awayMaker(rows, prefs) {
-  const tags = (prefs && Array.isArray(prefs.homeAddresses) ? prefs.homeAddresses : prefs && Array.isArray(prefs.addresses) ? prefs.addresses : []).filter(a => a && typeof a.value === 'string');
-  const norm = v => String(v || '').trim().toLowerCase().slice(0, 64), per = {};
-  for (const r of rows) { const d = txt(r.entry_date).slice(0, 10), v = norm(r.night_stay); if (!v || d.length !== 10) continue; const y = per[d.slice(0, 4)] || (per[d.slice(0, 4)] = new Map()); y.set(v, (y.get(v) || 0) + 1); }
-  const modal = {}; Object.keys(per).forEach(y => { let k = null, c = 0; for (const [a, n] of per[y].entries()) if (n > c) { k = a; c = n; } modal[y] = k; });
-  return (d, addr) => {
-    const v = norm(addr); if (!v) return null;                               // no address: nothing is claimed either way
-    let kind = null; tags.filter(a => lc(a.value) === v).forEach(a => { if (d >= (a.from || '0000-01-01') && d < (a.to || '9999-12-31')) kind = a.kind || 'home'; });
-    if (kind === 'home') return false;
-    return v !== modal[d.slice(0, 4)];
-  };
-}
-// typesIn: the user's existing nd_types rows. picks: { lower-case insurance name : 'Insurance · X' | 'no' }. uuid: a function giving a fresh id.
-function plan(rows, budgets, prefs, typesIn, picks, uuid, uid) {
-  const types = typesIn.map(t => Object.assign({}, t)), newTypes = [], problems = [];
-  const find = (grp, name) => types.find(t => t.grp === grp && lc(t.name) === lc(name));
-  const need = (grp, name, budget, counts_as, old) => {
-    let t = find(grp, name);
-    if (!t) { t = { id: uuid(), user_id: uid, grp, name: String(name).trim(), counts_as, budget, sort_order: 9000 + newTypes.length, hidden: !!old, is_old: !!old }; types.push(t); newTypes.push(t); }
-    return t;
-  };
-  const away = awayMaker(rows, prefs), days = [], lines = []; let seq = 0;
-  const t0 = Date.now();
-  // a note that only repeats the type's own name ("Salon" on a Salon line) says nothing and is left out (seen in the rehearsal, 18 Dec 2026)
-  const add = (d, t, amount, note, together, budgetOverride) => { lines.push({ id: uuid(), user_id: uid, day: d, type_id: t.id, amount, note: note && lc(note) !== lc(t.name) ? note : '', paid_by_id: null, person_id: null,
-    counts_as: t.counts_as, budget: budgetOverride === undefined ? t.budget : budgetOverride, source: 'old', together_id: together || null, created_at: new Date(t0 + (seq++)).toISOString() }); };
-  const insType = name => { const p = picks[lc(name)]; if (!isIns(name) || p === 'no') return null; if (!INS_TYPES.includes(p)) { problems.push('No Insurance type chosen for a name'); return null; } return need('spend', p, 'INS', 'expense', false); };
-  const sorted = rows.filter(r => /^\d{4}-\d{2}-\d{2}/.test(txt(r.entry_date))).slice().sort((a, b) => txt(a.entry_date).localeCompare(txt(b.entry_date)));
-  const seen = new Set();
-  for (const r of sorted) {
-    const d = txt(r.entry_date).slice(0, 10); if (d > CUT) continue;
-    if (seen.has(d)) { problems.push('The date ' + d + ' appears twice'); continue; } seen.add(d);
-    const n0 = lines.length;
-    for (const [col] of MONEY) {
-      const b = readBox(r[col]), note = NOTE[col] ? txt(r[NOTE[col]]) : '';
-      if (b.state === 'unreadable') { problems.push(d + ': a box cannot be added up'); continue; }
-      const live = b.state === 'ok' ? b.parts.filter(n => n > 0) : [];
-      if (b.state === 'ok' && b.odd) problems.push(d + ': a box was read only in part');
-      if (!live.length) { if (note) problems.push(d + ': a note has no amount beside it'); continue; }
-      const m = BOXMAP[col], t = need(m[0], m[1], m[2], m[3], false), tg = live.length > 1 ? uuid() : null;
-      live.forEach((amt, i) => add(d, t, amt, i === 0 ? note : '', tg, m[2]));       // decision A: the note sits on the first line; the budget is the box's own, frozen
-    }
-    const rl = readLog(r.recurring_log); if (rl.bad) problems.push(d + ': the bills list cannot be read');
-    for (const it of rl.items) {
-      if (it.amt <= 0) continue;
-      const g = recGroup(it), ins = insType(it.name);
-      if (ins) add(d, ins, it.amt, it.name, null, 'INS');
-      else add(d, need(g, it.name || 'No name', g === 'office' ? 'P0' : 'P1', 'expense', true), it.amt, '', null, g === 'office' ? 'P0' : 'P1');
-    }
-    const ol = readLog(r.other_log); if (ol.bad) problems.push(d + ': the other list cannot be read');
-    for (const it of ol.items) {
-      if (!it.amt) continue;
-      if (it.amt < 0) { problems.push(d + ': an item has a negative amount'); continue; }
-      const bk = otherBucket(it), low = lc(it.name), ins = insType(it.name);
-      if (ins) add(d, ins, it.amt, it.name, null, 'INS');
-      else if (low === 'ai' || low === 'ai usage') add(d, need('office', 'AI usage', 'P0', 'expense', false), it.amt, '', null, 'P0');
-      else if (bk === 'official') add(d, need('office', it.name || 'No name', 'P0', 'expense', true), it.amt, '', null, 'P0');
-      else if (bk === 'home') add(d, need('home', it.name || 'No name', 'P1', 'expense', true), it.amt, '', null, 'P1');
-      else if (bk === 'health') add(d, need('spend', (hit(low, 'doctor') || hit(low, 'lab test')) ? 'Doctor & tests' : 'Medicine', 'P3', 'expense', false), it.amt, it.name, null, 'P3');
-      else if (bk === 'lifestyle') add(d, need('spend', hit(low, 'spa') ? 'Spa' : 'Salon', 'P5', 'expense', false), it.amt, it.name, null, 'P5');
-      else if (bk === 'misc') add(d, need('spend', 'Other', 'MISC', 'expense', false), it.amt, it.name, null, 'MISC');
-      else problems.push(d + ': an item carries a mark the plan does not cover');
-    }
-    const sl = [1, 2, 3, 4, 5, 6].map(i => txt(r['slot' + i])), c = txt(r.night_city), a = txt(r.night_stay), w = txt(r.stayed_with);
-    const sv = r.overall_satisfaction, hasSat = !(sv === null || sv === undefined || sv === ''); let sat = null;
-    if (hasSat) { const n = Number(sv); if (isNaN(n) || n < 0 || n > 1) problems.push(d + ': the satisfaction value is outside 0 to 1'); else sat = Math.round(n * 100); }
-    const money = lines.length > n0, stuff = sl.some(Boolean) || c || a || w || hasSat;
-    if (!money && !stuff) continue;                                           // decision G: an empty row is not copied
-    days.push({ id: uuid(), user_id: uid, day: d, slot1: sl[0], slot2: sl[1], slot3: sl[2], slot4: sl[3], slot5: sl[4], slot6: sl[5], night_city: c, night_address: a, stayed_with: w,
-      away: away(d, a), satisfaction: sat, no_money: !money, source: 'old', old_updated_at: r.updated_at || null });      // decision E: hours or night only = no money moved
-  }
-  const buds = [];
-  for (const b of budgets) { const ym = txt(b.ym), bk = BUD_MAP[txt(b.section)]; if (ym > CUT.slice(0, 7)) continue; if (!bk) { problems.push('A budget row has an unknown section'); continue; }
-    buds.push({ id: uuid(), user_id: uid, ym, bucket: bk, amount: Number(b.amount) || 0 }); }
-  return { days, lines, newTypes, types, buds, problems: [...new Set(problems)] };
-}
-const blank = () => { const o = { invest: 0, taken: 0, tracked: 0, days: 0, lines: 0, satN: 0, satSum: 0, away: 0 }; BUCKETS.forEach(b => o[b] = 0); return o; };
-// what the OLD page adds up, month by month, straight from the old rows (does not use the plan)
-function oldMonths(rows, prefs, picks) {
-  const M = {}, away = awayMaker(rows, prefs), pk = n => { const p = picks[lc(n)]; return isIns(n) && p !== 'no'; };
-  for (const r of rows) {
-    const d = txt(r.entry_date).slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > CUT) continue;
-    const m = M[d.slice(0, 7)] || (M[d.slice(0, 7)] = blank()); let money = false;
-    for (const [col, , cls] of MONEY) { const b = readBox(r[col]); if (b.state !== 'ok') continue; const live = b.parts.filter(n => n > 0); if (!live.length) continue; const s = live.reduce((x, y) => x + y, 0);
-      money = true; m.lines += live.length; if (cls === 'invest') m.invest += s; else if (cls === 'redeem') m.taken += s; else if (cls === 'tracked') m.tracked += s; else m[BOXMAP[col][2]] += s; }
-    for (const it of readLog(r.recurring_log).items) { if (it.amt <= 0) continue; money = true; m.lines++; m[pk(it.name) ? 'INS' : recGroup(it) === 'office' ? 'P0' : 'P1'] += it.amt; }
-    for (const it of readLog(r.other_log).items) { if (!it.amt) continue; money = true; m.lines++; const low = lc(it.name), bk = otherBucket(it);
-      m[pk(it.name) ? 'INS' : (low === 'ai' || low === 'ai usage') ? 'P0' : BUD_MAP[bk] || 'MISC'] += it.amt; }
-    const sv = r.overall_satisfaction, hasSat = !(sv === null || sv === undefined || sv === '');
-    const stuff = [1, 2, 3, 4, 5, 6].some(i => txt(r['slot' + i])) || txt(r.night_city) || txt(r.night_stay) || txt(r.stayed_with) || hasSat;
-    if (money || stuff) m.days++;
-    if (hasSat) { m.satN++; m.satSum += Math.round(Number(sv) * 100); }
-    if (away(d, r.night_stay) === true) m.away++;
-  }
-  return M;
-}
-// the same table from the NEW rows (planned, or read back from the database)
-function newMonths(days, lines) {
-  const M = {};
-  for (const d of days) { const m = M[String(d.day).slice(0, 7)] || (M[String(d.day).slice(0, 7)] = blank()); m.days++; if (d.satisfaction !== null && d.satisfaction !== undefined) { m.satN++; m.satSum += Number(d.satisfaction); } if (d.away === true) m.away++; }
-  for (const l of lines) { const m = M[String(l.day).slice(0, 7)] || (M[String(l.day).slice(0, 7)] = blank()); const a = Number(l.amount); m.lines++;
-    if (l.counts_as === 'investment') m.invest += a; else if (l.counts_as === 'taken_out') m.taken += a; else if (l.counts_as === 'tracked') m.tracked += a; else if (l.counts_as === 'expense') m[l.budget || 'MISC'] += a; }
-  return M;
-}
-const KEYS = ['days', 'lines', 'invest', 'taken', 'tracked', 'satN', 'satSum', 'away'].concat(BUCKETS);
-function compare(A, B) {
-  const out = [], yms = [...new Set(Object.keys(A).concat(Object.keys(B)))].sort();
-  for (const ym of yms) { const a = A[ym] || blank(), b = B[ym] || blank(); const bad = KEYS.filter(k => Math.abs(a[k] - b[k]) > 0.004); if (bad.length) out.push({ ym, bad, a, b }); }
-  return { months: yms.length, diffs: out };
-}
-
-return { oldMonths: oldMonths, awayMaker: awayMaker };
-})();
-</script>
-<script>
 'use strict';
 /* =====================================================================
    NEW MY DAY · Summaries page · stage 4: the frame, the Week tab and the Month tab
-   Rules: docs/new-my-day/MyDay2-3-spec.md (ND-80 ... ND-102). DESIGN.md ND-202 (Month), ND-203 (Week), ND-204 (Year and Fin. year), ND-207 (Trends), ND-208 (Search), ND-209 (Export).
+   Rules: docs/new-my-day/MyDay2-3-spec.md (ND-80 ... ND-102). DESIGN.md ND-202 (Month), ND-203 (Week), ND-204 (Year and Fin. year), ND-207 (Trends), ND-208 (Search), ND-209 (Export), ND-211 (the switch).
    THIS PAGE READS, with ONE exception: the "Set budgets" box (saveBudgets) writes
      1. the ten budget amounts of the running month to nd_budgets, and
      2. the People plan amount, one number, to nd_settings under the key people_plan (only when it was changed).
-   A THIRD write exists, in the History check only (runAgree, ND-206), and only on the owner's press after a confirm box:
-     3. the home/away mark (one column, away) of the copied nights the check has just listed is set to what the old records say.
-        Before that, the marks as they stand are kept in nd_settings under the key away_fix_log, so the change can be undone.
    There is no insert or delete anywhere, and nothing else is ever written.
    Export (ND-209) makes its Excel files on the device from what was read; it writes nothing to the database. The date of the last full export is kept in this device's own storage.
-   The History check reads (never writes) entries and user_prefs.
+   Since the switch (ND-211) this page no longer reads the old My Day's records at all: the History check and its "Make the copy agree" button were taken out, with their code.
    ===================================================================== */
 const supa = window.supabase.createClient(window.MYDAY_CONFIG.SUPABASE_URL, window.MYDAY_CONFIG.SUPABASE_ANON_KEY);
 const el = id => document.getElementById(id);
@@ -833,8 +502,7 @@ async function readPaged(table, cols, shape, orderBy) {
 const BUCKETS = ['P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'INS', 'MISC', 'TAX'];
 const BUDGET = { P0: 'Office', P1: 'Home', P2: 'Food', P3: 'Health', P4: 'Daily transport', P5: 'Lifestyle', P6: 'Hotel + Travel', INS: 'Insurance', MISC: 'Miscellaneous', TAX: 'Taxes' };
 const satWord = v => v <= 20 ? 'Tough' : v <= 40 ? 'Hard' : v <= 60 ? 'OK' : v <= 80 ? 'Good' : 'Great';
-// ONE function adds up a set of lines and days. The Month tab shows what it returns, and the History check
-// runs the very same function over every old month, so the check tests the figures you actually see.
+// ONE function adds up a set of lines and days. Every tab shows what it returns.
 function figures(lines, days) {
   const f = { exp: 0, invest: 0, taken: 0, tracked: 0, given: 0, lent: 0, got: 0, satN: 0, satSum: 0, away: 0, days: days.length, lines: lines.length, bud: {} };
   BUCKETS.forEach(b => f.bud[b] = 0);
@@ -890,7 +558,7 @@ const isSpan = () => UI.tab === 'year' || UI.tab === 'fy';
 const spanMonths = (kind, y) => { const out = []; let k = y + (kind === 'fy' ? '-04' : '-01'); for (let i = 0; i < 12; i++) { out.push(k); k = ymAdd(k, 1); } return out; };
 const perName = () => UI.tab === 'week' ? weekName(wk) : UI.tab === 'month' ? ymName(ym) : UI.tab === 'year' ? String(yr) : UI.tab === 'trends' ? 'Since ' + (firstDay || todayStr()).slice(0, 4) : fyName(fy);
 const keep = () => { try { sessionStorage.setItem(SS, JSON.stringify(UI)); } catch (e) {} };
-let budOpen = null, howOpen = false, paidOpen = null, dwAll = false, SB = null, DAY = null, PICK = null, HC = { state: '', text: '', list: '' }, wiwOpen = null, watchOpen = null, LONG = {}, LIST = null, firstDay = null, TAXO = { adv: 1 };
+let budOpen = null, howOpen = false, paidOpen = null, dwAll = false, SB = null, DAY = null, PICK = null, wiwOpen = null, watchOpen = null, LONG = {}, LIST = null, firstDay = null, TAXO = { adv: 1 };
 const typeOf = id => TYPES.find(t => t.id === id);
 const isCard = id => { const t = typeOf(id); return !!t && /card\s*bill|credit\s*card/i.test(t.name); };
 const tname = id => { const t = typeOf(id); return t ? t.name : '(type removed)'; };
@@ -1686,46 +1354,6 @@ function renderExport() {
     '<div class="tnot"><b>Two safety rules built in.</b> Every text is stored as text, so a note starting with = + - or @ can never turn into a formula. And each sheet\u2019s headings and values come from one list, with new columns only ever added at the end, so columns never slip out of step.</div>';
   el('v').innerHTML = h;
 }
-function hcBody() {
-  return '<p class="note" style="margin-top:0">Reads your old My Day records again (it only reads them) and adds up every month to 31 Oct 2026 both ways: from the old records, and with the same arithmetic these pages use on the copied history.</p>' +
-    '<div style="margin-top:10px"><button type="button" class="go" data-act="hc"' + (HC.state === 'run' ? ' disabled' : '') + '>' + (HC.state === 'run' ? 'Checking\u2026' : 'Run the check') + '</button></div>' +
-    (HC.text ? '<div class="hcr ' + (HC.state === 'ok' ? 'ok' : HC.state === 'run' ? '' : 'bad') + '" role="status">' + esc(HC.text) + '</div>' : '') + (HC.list ? '<div class="hcl">' + esc(HC.list) + '</div>' : '') +
-    (HC.days && HC.days.length ? '<div class="dsub" style="color:#44506c">Nights that differ</div>' + HC.days.slice(0, 40).map(x => '<a class="li lb" href="myday.html?day=' + x.d + '"><span>' + fmtDay(x.d) + '<small>old records: ' + (x.old ? 'away' : 'home') + ' \u00b7 copy: ' + (x.cop ? 'away' : 'home') + '</small></span><b>Open</b></a>').join('') +
-      (HC.days.length > 40 ? '<p class="note">\u2026 and ' + (HC.days.length - 40) + ' more</p>' : '') +
-      (agreeList().length ? '<div style="margin-top:12px"><button type="button" class="go" data-act="agree"' + (HC.state === 'run' ? ' disabled' : '') + '>Make the copy agree for ' + (agreeList().length === 1 ? 'this night' : 'these ' + agreeList().length + ' nights') + '</button></div>' : '') +
-      '<p class="note">The old records are read as they stand now. The button changes only the home or away mark of the copied nights listed here, to what the old records say. Or open a day and correct its Night stay by hand.</p>' : '') +
-    (HC.done ? '<div class="hcl">' + esc(HC.done) + '</div>' : '');
-}
-/* ---------- the third and last thing this page writes (ND-206): the home/away mark of copied nights that the History check lists ---------- */
-const agreeList = () => (HC.days || []).filter(x => x.inCopy && x.inOld && x.d <= '2026-10-31');
-function drawAgree(err, busy) {
-  const L = agreeList(), toHome = L.filter(x => !x.old).length, toAway = L.length - toHome, per = {}; L.forEach(x => { per[x.d.slice(0, 7)] = (per[x.d.slice(0, 7)] || 0) + 1; });
-  sheet('<button type="button" class="sx" data-act="close" aria-label="Close">' + svg(IC.x) + '</button><h3>Make the copy agree</h3><p>' + L.length + (L.length === 1 ? ' copied night' : ' copied nights') + ' will take the old records\u2019 answer.</p>' +
-    '<div class="li"><span>Marked home<small>now away in the copy</small></span><b>' + toHome + '</b></div><div class="li"><span>Marked away<small>now home in the copy</small></span><b>' + toAway + '</b></div>' +
-    Object.keys(per).sort().map(k => '<div class="li z"><span>' + esc(ymName(k)) + '</span><b>' + per[k] + '</b></div>').join('') +
-    '<p class="note">Only the home or away mark of these nights changes. No money, hours, address or satisfaction is touched, and the old records are not written. The marks as they are now are kept first, so the change can be undone. Each night is read back after it is changed, and the check runs again.</p>' +
-    (err ? '<div class="hcr bad" role="alert">' + esc(err) + '</div>' : '') +
-    '<div class="sbact"><button type="button" class="cn" data-act="close"' + (busy ? ' disabled' : '') + '>Cancel</button><button type="button" class="sv" data-act="agreego"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Changing\u2026' : 'Change ' + L.length + (L.length === 1 ? ' night' : ' nights')) + '</button></div>');
-}
-let agreeBusy = false;
-async function runAgree() {
-  if (agreeBusy) return; const L = agreeList(); if (!L.length) return; agreeBusy = true; drawAgree('', true); let done = 0;
-  try {
-    // first keep the marks as they are now, so the change can be undone; if this cannot be kept, nothing is changed
-    const cur = await ask(supa.from('nd_settings').select('value').eq('user_id', userId).eq('key', 'away_fix_log').maybeSingle()); if (cur.error) throw cur.error;
-    const log = cur.data && Array.isArray(cur.data.value) ? cur.data.value.slice() : [];
-    log.push({ at: new Date().toISOString(), nights: L.map(x => ({ day: x.d, was: x.cop, now: x.set })) });
-    const w = await ask(supa.from('nd_settings').upsert({ user_id: userId, key: 'away_fix_log', value: log, updated_at: new Date().toISOString() }, { onConflict: 'user_id,key' })); if (w.error) throw w.error;
-    for (const x of L) {
-      const r = await supa.from('nd_days').update({ away: x.set }).eq('user_id', userId).eq('day', x.d).eq('source', 'old').select('day,away');
-      if (r.error) throw r.error;
-      if (!r.data || r.data.length !== 1 || (r.data[0].away === true) !== (x.set === true)) throw new Error('the database did not confirm ' + x.d);
-      done++;
-    }
-  } catch (e) { agreeBusy = false; drawAgree('Stopped: ' + errText(e) + '. ' + done + ' of ' + L.length + ' nights were changed before it stopped. Close this box and run the check again to see what is left.', false); if (done) { for (const k in MON) delete MON[k]; load(); } return; }
-  agreeBusy = false; closePop(); for (const k in MON) delete MON[k]; await load();           // the figures on this page are read again, then the check
-  await runHC(); HC.done = done + (done === 1 ? ' night was' : ' nights were') + ' changed in the copy to agree with the old records, and each was read back.'; render();
-}
 function renderPer() {
   if (EX.on) { el('per').innerHTML = ''; return; }
   if (SR.on) { if (!el('sq')) el('per').innerHTML = loading || loadErr ? '' : searchShell(); return; }
@@ -1764,8 +1392,7 @@ function render() {
         card('track', '#6b778e', 'Tracked only', F.tracked ? inr0(F.tracked) + ' \u00b7 not in Expenses' : 'nothing tracked', () => trackBody(M)) +
         card('away', '#2f7d86', 'Away from home', nights ? nights + (nights === 1 ? ' night' : ' nights') + ' \u00b7 ' + T.length + (T.length === 1 ? ' trip' : ' trips') : 'no night away', () => awayBody(M)) +
         card('nosleep', '#8a6a1e', 'No-sleep nights', M.nosleep ? M.nosleep + (M.nosleep === 1 ? ' night' : ' nights') : 'none', () => nosleepBody(M)) +
-        card('daywise', '#5b4a96', 'Day-wise summary', dn ? (dn > 7 ? 'latest 7 of ' + dn + ' days' : dn + (dn === 1 ? ' day' : ' days')) : 'nothing written', () => daywiseBody(M)); })() +
-    card('hc', '#44506c', 'History check', HC.state === 'ok' ? 'agrees with the old records' : 'the old records against these pages', hcBody);
+        card('daywise', '#5b4a96', 'Day-wise summary', dn ? (dn > 7 ? 'latest 7 of ' + dn + ' days' : dn + (dn === 1 ? ' day' : ' days')) : 'nothing written', () => daywiseBody(M)); })();
 }
 
 /* ---------- a day, opened from the calendar (ND-85) ---------- */
@@ -1815,37 +1442,6 @@ function drawWeekPick() {
     '<b class="dpmy">' + MOL[m - 1] + ' ' + y + '</b><button type="button" class="dpb" data-act="pwm" data-n="1" aria-label="The month after"' + (PICK.ym >= tym ? ' disabled' : '') + '>' + svg(IC.right) + '</button></div><div class="dpg">' + g + '</div><p class="note">Tap any day: its whole week opens, Monday to Sunday.</p>');
 }
 
-/* ---------- the History check: the old records against this page's own arithmetic. SELECT only. ---------- */
-async function runHC() {
-  HC = { state: 'run', text: 'Reading the old records\u2026', list: '' }; render();
-  try {
-    const rows = await readPaged('entries', '*', null, 'entry_date');
-    const pq = await ask(supa.from('user_prefs').select('prefs').eq('user_id', userId).maybeSingle()); if (pq.error) throw pq.error;
-    const old = window.MYDAY_OLD.oldMonths(rows, pq.data && pq.data.prefs ? pq.data.prefs : null, {});
-    HC.text = 'Reading the copied history\u2026'; render();
-    const nd = await readPaged('nd_days', 'id,day,satisfaction,away,source', q => q.eq('source', 'old')), nl = await readPaged('nd_lines', 'id,day,amount,counts_as,budget,source', q => q.eq('source', 'old').is('deleted_at', null));
-    const G = {}; const g = k => G[k] || (G[k] = { lines: [], days: [] });
-    nd.forEach(d => g(String(d.day).slice(0, 7)).days.push(d)); nl.forEach(l => g(String(l.day).slice(0, 7)).lines.push(l));
-    const yms = [...new Set(Object.keys(old).concat(Object.keys(G)))].sort(), bad = [], days = [], awayOld = window.MYDAY_OLD.awayMaker(rows, pq.data && pq.data.prefs ? pq.data.prefs : null);
-    for (const k of yms) { const o = old[k], n = figures((G[k] || { lines: [] }).lines, (G[k] || { days: [] }).days), d = [];
-      const oe = o ? BUCKETS.reduce((s, b) => s + P(o[b]), 0) : 0;
-      const pairs = [['days', o ? o.days : 0, n.days], ['lines', o ? o.lines : 0, n.lines], ['Expenses', oe, n.exp], ['Investments', o ? P(o.invest) : 0, n.invest], ['taken out', o ? P(o.taken) : 0, n.taken],
-        ['tracked', o ? P(o.tracked) : 0, n.tracked], ['days rated', o ? o.satN : 0, n.satN], ['satisfaction', o ? o.satSum : 0, n.satSum], ['away nights', o ? o.away : 0, n.away]];
-      const money = { Expenses: 1, Investments: 1, 'taken out': 1, tracked: 1 }, show = (nm, v) => money[nm] ? inr(v) : String(v);
-      pairs.forEach(p => { if (p[1] !== p[2]) d.push(p[0] + ' (old ' + show(p[0], p[1]) + ', copied ' + show(p[0], p[2]) + ')'); });
-      if (d.length) { bad.push(k + ': ' + d.join(', '));
-        if (pairs[8][1] !== pairs[8][2]) {          // away nights differ: name the days, so the night that was changed can be found
-          const oa = {}; const raw = {}; rows.forEach(r => { const dd = String(r.entry_date || '').slice(0, 10); if (dd.slice(0, 7) === k) { raw[dd] = awayOld(dd, r.night_stay); oa[dd] = raw[dd] === true; } });
-          const na = {}; ((G[k] || { days: [] }).days).forEach(x => { na[x.day] = x.away === true; });
-          [...new Set(Object.keys(oa).concat(Object.keys(na)))].sort().forEach(dd => { if (!!oa[dd] !== !!na[dd]) days.push({ d: dd, old: !!oa[dd], cop: !!na[dd], set: raw[dd] === undefined ? null : raw[dd], inCopy: dd in na, inOld: dd in raw }); }); } } }
-    const when = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    if (!yms.length) HC = { state: 'bad', text: 'No old records and no copied history were found, so there is nothing to compare.', list: '' };
-    else if (!bad.length) HC = { state: 'ok', text: 'History check: ' + yms.length + ' of ' + yms.length + ' months agree with the old records.', list: 'Compared for every month: days, lines, Expenses, Investments, taken out, tracked, days rated, satisfaction, away nights.\nOld rows read: ' + rows.length + ' \u00b7 copied days: ' + nd.length + ' \u00b7 copied lines: ' + nl.length + '\nChecked on ' + when };
-    else HC = { state: 'bad', text: 'History check: ' + bad.length + ' of ' + yms.length + ' months differ from the old records.', list: bad.slice(0, 60).join('\n') + (bad.length > 60 ? '\n\u2026 and ' + (bad.length - 60) + ' more' : '') + '\nChecked on ' + when + '\nA month differs if a day up to 31 Oct 2026 was changed on either side after the copy.', days };
-  } catch (e) { HC = { state: 'bad', text: 'The check could not finish: ' + errText(e), list: '' }; }
-  render();
-}
-
 /* ---------- taps ---------- */
 const firstOf = tab => { const f = firstDay || todayStr(); return tab === 'week' ? mondayOf(f) : tab === 'month' ? f.slice(0, 7) : tab === 'year' ? +f.slice(0, 4) : fyOf(f); };
 function goMonth(k) { if (k > todayStr().slice(0, 7) || k < firstOf('month')) return; ym = k; window.scrollTo(0, 0); load(); }
@@ -1854,7 +1450,7 @@ function goWeek(mon) { if (mon > mondayOf(todayStr()) || mon < firstOf('week')) 
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b) return;
   switch (b.dataset.act) {
-    case 'bg': if (ev.target === b && !SB && !agreeBusy) closePop(); break;      // a tap outside does not throw away budgets being typed
+    case 'bg': if (ev.target === b && !SB) closePop(); break;      // a tap outside does not throw away budgets being typed
     case 'setbud': { const m = todayStr().slice(0, 7); if (ym !== m) break; const f = flexOf(m), pl = planOf(m); SB = { m, v: {}, p: pl ? String(pl / 100) : '', err: '', busy: false }; BUCKETS.forEach(x => SB.v[x] = f[x] ? String(f[x] / 100) : ''); drawSB(); break; }
     case 'sbsave': saveBudgets(); break;
     case 'close': closePop(); break;
@@ -1883,8 +1479,6 @@ document.addEventListener('click', ev => {
     case 'long': LONG[b.dataset.k] = 1; render(); break;
     case 'omon': { const m = b.dataset.m; UI.tab = 'month'; keep(); ym = m; window.scrollTo(0, 0); load(); break; }      // a month tapped in Month by month opens on the Month tab
     case 'tlines': { const M = modelS(UI.tab, UI.tab === 'fy' ? fy : yr), k = b.dataset.k, id = k.slice(1); openList(tname(id) + ' \u00b7 ' + M.label, M.lines.filter(l => l.counts_as === 'expense' && String(canon(l.type_id)) === id && (k[0] === 'r') === !!l.repeat_id), true); break; }
-    case 'agree': if (agreeList().length) drawAgree('', false); break;
-    case 'agreego': runAgree(); break;
     case 'tam': UI.ta = b.dataset.k; keep(); render(); break;
     case 'taall': taAll = true; render(); break;
     case 'tyear': UI.tab = 'year'; keep(); yr = +b.dataset.y; window.scrollTo(0, 0); load(); break;      // a year tapped in All years opens on the Year tab
@@ -1900,7 +1494,6 @@ document.addEventListener('click', ev => {
     case 'pmo': { const k = b.dataset.m; closePop(); goMonth(k); break; }
     case 'day': { const felt = b.classList.contains('dw') || (UI.tab === 'month' && UI.cal === 'sat' && !!b.closest('.cal')); DAY = { d: b.dataset.d, money: !felt, hours: felt, night: felt }; drawDay(); break; }      // ND-97: from the Satisfaction view, only Hours and Night stay open
     case 'dsec': DAY[b.dataset.k] = !DAY[b.dataset.k]; drawDay(); break;
-    case 'hc': if (HC.state !== 'run') runHC(); break;
   }
 });
 document.addEventListener('change', ev => { if (EX.on && (ev.target.id === 'exf' || ev.target.id === 'ext')) { if (ev.target.id === 'exf') EX.from = ev.target.value; else EX.to = ev.target.value; EX.done = null; renderExport(); } });
