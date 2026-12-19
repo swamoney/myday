@@ -33,6 +33,13 @@ Written August 2026.
 
 
 
+## ND-210 · Search and Export reachable from the Today page (19 Dec 2026, myday.html and summaries.html)
+
+- **Today page.** The top band gains a Search pill and the row gains Export, so both pages show the same row: Today, Summaries, Export. They are two plain links; the Today page gains no new code and no new write.
+- **How it lands.** The links open `summaries.html?go=search` and `summaries.html?go=export`. Summaries opens straight in that mode, then takes the mark off the address so a reload opens it as usual. Any other mark is ignored.
+- **One home for each.** Search and Export live only in summaries.html; a fix there fixes both entries.
+- **Checked.** 10 new checks plus every earlier Today and Summaries suite, against a stand-in database. Not checked: a phone.
+
 ## ND-209 · Stage 4, slice 6: Export to Excel (19 Dec 2026, summaries.html; test copy first; from the approved big mock)
 
 - **Where.** A third button, Export, beside Today and Summaries. The Search button is now a labelled pill (label hidden under 370px).
