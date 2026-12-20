@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## ND-219 · Bank check: choosing a type looks like Money on My Day (20 Dec 2026, statement.html; owner's pick C)
+
+**Why.** The row "Food · Transport · Groceries · Miscellaneous · More · Leave out" mixed three kinds of thing (types, a door to more types, an action) as look-alike chips. The owner asked for the picture he already knows from My Day.
+
+**Rule.**
+- Every line that needs a type shows the six groups in My Day's order, symbols and colours (Invest, Spend, Home, Office, People, Track), three to a row. A group with no types is not shown.
+- **Spend is open** until another group is tapped; if the line already has a type, that type's group is open. The open group's types sit under it on the group's tint, in sort order, all of them.
+- The four "most used" chips and **More** are gone, and with them the read of recent `nd_lines` that fed them (one read fewer).
+- "Leave out" is no longer a chip: a quiet link "Leave this line out" under the groups; pressed it reads "Left out ✓ (tap to undo)" and the types close.
+- A refund of money in uses the same chooser without the link. People still asks Who.
+- Nothing about what is saved changed: same writes, same "Filled in for you", same "Same for every line with".
+- The refusal now reads "Pick a type, or leave the line out, on each line of this day first."
+
+**Options shown** (mock, deleted after the build): A six full rows as on My Day (too tall on every line), B groups small with nothing open (one more tap on every line), C = B with Spend open.
+
+**Checked** on a stand-in database with invented statements: tcheck.py 102 checks and tstmt.py 61 checks pass, widths 320 / 390 / 1280. Not checked: the live database, his real statement, a real phone.
+
 ## ND-218 · "Needs a note" follows the type, not its name (20 Dec 2026, myday.html; owner's pick: plain "Miscellaneous")
 
 **Why.** The Spend type "Other" read like a button ("other options") beside More in the statement page's quick chips. The owner asked to rename it. The check found that "Miscellaneous" is also the name of the MISC budget this type sits in; that is a matter of look only (the same word at two levels in Summaries), nothing is counted twice. "Everything else" was offered; the owner chose plain "Miscellaneous", without an emoji (emoji draw differently on each device).

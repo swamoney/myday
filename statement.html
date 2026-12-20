@@ -115,6 +115,12 @@
   .pr.off .w, .pr.off b { color:#626c84; text-decoration:line-through; }
   .rw { font-size:.75rem; color:var(--mut); margin-top:10px; font-weight:600; } .rw + .chips { margin-top:4px; }
   .chip.s { padding:6px 12px; font-size:.8125rem; }
+  .gr { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; }
+  .gb { min-height:42px; border-radius:10px; border:1px solid var(--c); color:var(--c); background:#fff; font-size:.875rem; font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 4px; }
+  .gb svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; } .gb.on { background:var(--c); color:#fff; }
+  .tyb { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; padding:8px; border-radius:10px; background:var(--t); }
+  .tyb .chip { border-color:var(--c); color:var(--c); } .tyb .chip.on { background:var(--c); border-color:var(--c); color:#fff; }
+  .lo { display:inline-flex; align-items:center; min-height:40px; margin-top:4px; padding:0 2px; font-size:.8125rem; color:var(--mut); text-decoration:underline; } .lo.on { color:var(--red); font-weight:600; }
   .ed { font-size:.8125rem; font-weight:600; color:var(--gc); text-decoration:underline; min-height:40px; display:inline-flex; align-items:center; }
   input.fld { display:block; width:100%; border:1px solid #9fb0cf; border-radius:10px; padding:10px 12px; margin-top:4px; font-size:1rem; background:#fff; min-height:44px; font-family:inherit; color:var(--ink); }
   .tk { display:flex; gap:10px; align-items:center; min-height:44px; margin-top:6px; font-size:.875rem; cursor:pointer; } .tk input { width:22px; height:22px; flex:none; accent-color:var(--navy); }
@@ -493,7 +499,7 @@ document.addEventListener('change', ev => { const t = ev.target;
 })();
 
 /* ================= stage 5B (ND-217): the bank check, one day at a time =================
-   READS    nd_types, nd_people, nd_settings (keys stmt_leave, stmt_same), nd_checks, nd_lines (the days of the file; a recent page for the quick chips).
+   READS    nd_types, nd_people, nd_settings (keys stmt_leave, stmt_same), nd_checks, nd_lines (the days of the file).
    WRITES   nd_lines     upsert by id: one row per bank line you approve, marked source 'statement', paid by the chosen account, with a short mark of the bank line.
                          An investment paid twice on one day to one type is one row (ND-153). Undo sets deleted_at; it never removes a row for good.
             nd_checks    insert / update / delete: one row per month of the statement for this account (kind 'bank'): counts and totals, and the marks of lines left out.
@@ -556,7 +562,6 @@ async function ckStart() {
     const pq = await supa.from('nd_people').select('id,name,merged_into').eq('user_id', uid); if (pq.error) throw new Error(pq.error.message);
     const sq = await supa.from('nd_settings').select('key,value').eq('user_id', uid).in('key', [LEAVEKEY, SAMEKEY]); if (sq.error) throw new Error(sq.error.message);
     const cq = await supa.from('nd_checks').select('*').eq('user_id', uid).eq('paid_by_id', acct).eq('kind', 'bank'); if (cq.error) throw new Error(cq.error.message);
-    const rq = await supa.from('nd_lines').select('type_id,deleted_at,day').eq('user_id', uid).order('day', { ascending: false }).limit(1000); if (rq.error) throw new Error(rq.error.message);
     const db = await stmtLines(R.from, R.to);
     const types = (tq.data || []).filter(t => !t.hidden && !t.is_old).sort((a, b) => (a.sort_order - b.sort_order) || (a.name < b.name ? -1 : 1)), tById = {}; types.forEach(t => { tById[t.id] = t; });
     const kept = {}, typed = {}, join = {};
@@ -564,14 +569,12 @@ async function ckStart() {
       String(l.match_mark || '').split(',').forEach(m => { if (m) kept[m] = l; }); const t = tById[l.type_id]; if (t && t.grp === 'invest' && Number(l.amount) > 0) join[l.day + '|' + l.type_id] = pickRow(l); });
     const leftM = {}; (cq.data || []).forEach(c => { ((c.totals || {}).left_marks || []).forEach(m => { leftM[m] = 1; }); });
     lines.forEach(l => { const k = kept[l.mark]; if (k) { l.st = 'kept0'; l.kind = Number(k.amount) < 0 ? 'refund' : (l.dir === 'in' ? 'back' : ''); } else if (leftM[l.mark]) l.st = 'left0'; else if (typed[l.d]) l.st = 'aside'; });
-    const cnt = {}; (rq.data || []).forEach(l => { const t = tById[l.type_id]; if (!l.deleted_at && t && t.counts_as === 'expense') cnt[l.type_id] = (cnt[l.type_id] || 0) + 1; });
-    const quick = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 4).map(id => tById[id]); types.forEach(t => { if (quick.length < 4 && t.counts_as === 'expense' && quick.indexOf(t) < 0) quick.push(t); });
     const sv = {}; (sq.data || []).forEach(r => { sv[r.key] = r.value; });
     const leaveAll = sv[LEAVEKEY] && sv[LEAVEKEY].accts ? sv[LEAVEKEY] : { v: 1, accts: {} }, saved = (leaveAll.accts[acct] || {}).begins || [];
     const bg = {}; lines.forEach(l => { if (l.st !== 'todo') return; const b = bg[l.begin] || (bg[l.begin] = { key: l.begin, show: beginRaw(l.t) || l.begin, n: 0 }); b.n++; });
     const begins = Object.keys(bg).map(k => bg[k]).sort((a, b) => b.n - a.n || (a.key < b.key ? -1 : 1)), tick = {}; saved.forEach(k => { tick[k] = true; });
     let seenIt = false; try { seenIt = localStorage.getItem(SEEN2) === '1'; } catch (e) {}
-    CK = { lines, types, tById, people: (pq.data || []).filter(p => !p.merged_into).sort((a, b) => a.name < b.name ? -1 : 1), checks: cq.data || [], quick, join, leaveAll, saved, begins, tick, allBegins: false,
+    CK = { lines, types, tById, people: (pq.data || []).filter(p => !p.merged_into).sort((a, b) => a.name < b.name ? -1 : 1), checks: cq.data || [], join, leaveAll, saved, begins, tick, allBegins: false,
            same: (sv[SAMEKEY] && sv[SAMEKEY].map) || {}, has: (sv[SAMEKEY] && sv[SAMEKEY].has) || {}, sess: {}, sessHas: {}, from: R.from, to: R.to, ch: {}, chg: {}, open: {}, asked: {}, excl: {}, msg: '', dayNow: null, skip: {}, total: 0, ret: 'day', busy: false, err: '', seen: seenIt, proof: null, undo: false, gotBack: types.find(t => t.counts_as === 'got_back') || null };
     ST.busy = false; toStep('pre');
   } catch (e) { ST.busy = false; ST.err = 'The check could not start: ' + String(e && e.message || e) + '. Nothing was changed.'; draw(); }
@@ -582,13 +585,20 @@ const ckDays = () => { const s = {}; CK.lines.forEach(l => { if (l.st === 'todo'
 const sumP = ls => ls.reduce((s, l) => s + l.p, 0);
 const ckDone = c => !!c && (c.leave || c.kind === 'left' || (c.kind === 'back' ? !!CK.gotBack : !!CK.tById[c.type_id]));
 const ckLabel = c => c.leave ? 'Leave out' : (CK.tById[c.type_id] ? GRPS.find(g => g[0] === CK.tById[c.type_id].grp)[1] + ' \u00b7 ' + CK.tById[c.type_id].name : '');
+/* ND-219: the same six groups, symbols and colours as Money on My Day. Spend is open until you pick another group. */
+const GLOOK = { invest: ['#2e7a4e', '#eaf5ee', '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'], spend: ['#2f5a94', '#d6e4f7', '<path d="M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 0 1 6 0v2"/>'],
+  home: ['#7a5a45', '#f4ede8', '<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>'], office: ['#6b4f9a', '#f1ecf8', '<path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18"/>'],
+  people: ['#8a3f6b', '#f8ecf3', '<path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3.5 5.5"/>'],
+  track: ['#5d6880', '#eef1f6', '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>'] };
+const GORDER = ['invest', 'spend', 'home', 'office', 'people', 'track'];
 function ckChooser(tk, c, quick, noLeave) {
-  const chip = (act, v, label, on) => '<button class="chip s' + (on ? ' on' : '') + '" data-act="' + act + '" data-k="' + esc(tk) + '" data-v="' + esc(v) + '" aria-pressed="' + !!on + '">' + esc(label) + '</button>';
-  const leave = noLeave ? '' : chip('c-leave', '1', 'Leave out', !!c.leave); let h = '';
-  if (quick && CK.quick.length && !c.more) { const extra = c.type_id && !c.leave && !CK.quick.some(t => t.id === c.type_id) ? chip('c-type', c.type_id, CK.tById[c.type_id].name, true) : '';
-    h += '<div class="chips">' + CK.quick.map(t => chip('c-type', t.id, t.name, c.type_id === t.id && !c.leave)).join('') + extra + chip('c-more', '1', 'More', false) + leave + '</div>'; }
-  else { h += '<div class="rw">Group</div><div class="chips">' + GRPS.filter(g => CK.types.some(t => t.grp === g[0])).map(g => chip('c-grp', g[0], g[1], c.grp === g[0] && !c.leave)).join('') + leave + '</div>';
-    if (c.grp && !c.leave) h += '<div class="rw">Type</div><div class="chips">' + CK.types.filter(t => t.grp === c.grp).map(t => chip('c-type', t.id, t.name, c.type_id === t.id)).join('') + '</div>'; }
+  const has = g => CK.types.some(t => t.grp === g), shown = GORDER.filter(has);
+  const tg = CK.tById[c.type_id], open = c.leave ? null : (c.grp && has(c.grp) ? c.grp : (tg ? tg.grp : (has('spend') ? 'spend' : null)));
+  let h = '<div class="gr">' + shown.map(g => '<button class="gb' + (open === g ? ' on' : '') + '" style="--c:' + GLOOK[g][0] + '" data-act="c-grp" data-k="' + esc(tk) + '" data-v="' + g + '" aria-pressed="' + (open === g) + '">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' + GLOOK[g][2] + '</svg>' + GRPS.find(x => x[0] === g)[1] + '</button>').join('') + '</div>';
+  if (open) h += '<div class="tyb" style="--c:' + GLOOK[open][0] + ';--t:' + GLOOK[open][1] + '">' + CK.types.filter(t => t.grp === open).map(t =>
+    '<button class="chip s' + (c.type_id === t.id ? ' on' : '') + '" data-act="c-type" data-k="' + esc(tk) + '" data-v="' + esc(t.id) + '" aria-pressed="' + (c.type_id === t.id) + '">' + esc(t.name) + '</button>').join('') + '</div>';
+  if (!noLeave) h += '<div><button class="lo' + (c.leave ? ' on' : '') + '" data-act="c-leave" data-k="' + esc(tk) + '" data-v="1" aria-pressed="' + !!c.leave + '">' + (c.leave ? 'Left out \u2713 (tap to undo)' : 'Leave this line out') + '</button></div>';
   const t = CK.tById[c.type_id]; if (t && t.grp === 'people' && !c.leave) h += ckWho(tk, c);
   return h;
 }
@@ -730,7 +740,7 @@ async function ckWriteChecks(final) {
 async function ckWriteSetting(key, value) { const r = await supa.from('nd_settings').upsert({ user_id: ST.uid, key, value, updated_at: new Date().toISOString() }, { onConflict: 'user_id,key' }); if (r.error) throw new Error(r.error.message || 'no answer'); }
 async function ckKeepDay() {
   if (CK.busy) return; const d = ckDays().day, ls = CK.lines.filter(l => l.st === 'todo' && l.d === d);
-  if (ls.some(l => !ckDone(ckChoice(l)))) { CK.err = 'Press a type, or Leave out, on each line of this day first.'; draw(); return; }
+  if (ls.some(l => !ckDone(ckChoice(l)))) { CK.err = 'Pick a type, or leave the line out, on each line of this day first.'; draw(); return; }
   const items = ls.map(l => ({ l, c: ckChoice(l), keep: noteOf(l.t) }));
   CK.busy = true; CK.err = ''; draw(); let stage = 'lines';
   try { await ckWriteLines(items);
@@ -819,7 +829,6 @@ function ckClick(a, b) {
     if (a === 'c-type') { c.type_id = v; c.grp = CK.tById[v].grp; c.leave = false; }
     else if (a === 'c-grp') { if (c.grp !== v) c.type_id = null; c.grp = v; c.leave = false; }
     else if (a === 'c-leave') { c.leave = !c.leave; if (c.leave) c.type_id = null; }
-    else if (a === 'c-more') c.more = true;
     else if (a === 'c-who') c.person_id = v || null;
     else if (a === 'c-rule') { c.rule = v || null; c.unt = {}; c.fillOnly = false; c.listAll = false; }
     else if (a === 'c-kind') { c.kind = v; if (v !== 'refund') c.type_id = null; }
