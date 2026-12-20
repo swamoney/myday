@@ -179,6 +179,7 @@ const ST = { step: 1, uid: null, accts: [], acct: null, sheets: null, six: 0, sh
 const layouts = () => { try { return JSON.parse(localStorage.getItem(LSK) || '{}') || {}; } catch (e) { return {}; } };
 const saveLayout = (id, v) => { try { const L = layouts(); if (v) L[id] = v; else delete L[id]; localStorage.setItem(LSK, JSON.stringify(L)); } catch (e) {} };
 const seen = () => { try { return localStorage.getItem(SEEN) === '1'; } catch (e) { return false; } };
+const acctKind = () => { const a = ST.accts.find(x => x.id === ST.acct); return a && a.kind === 'card' ? 'card' : 'bank'; };   // ND-225: the label of the month record
 const acctName = () => { const a = ST.accts.find(x => x.id === ST.acct); return a ? a.name : ''; };
 const rowsNow = () => ST.sheets[ST.six].rows;
 
@@ -509,7 +510,7 @@ document.addEventListener('change', ev => { const t = ev.target;
    READS    nd_types, nd_people, nd_settings (keys stmt_leave, stmt_same), nd_checks, nd_lines (the days of the file).
    WRITES   nd_lines     upsert by id: one row per bank line you approve, marked source 'statement', paid by the chosen account, with a short mark of the bank line.
                          An investment paid twice on one day to one type is one row (ND-153). Undo sets deleted_at; it never removes a row for good.
-            nd_checks    insert / update / delete: one row per month of the statement for this account (kind 'bank'): counts and totals, and the marks of lines left out.
+            nd_checks    insert / update / delete: one row per month of the statement for this account (kind 'bank', or 'card' for a card account): counts and totals, and the marks of lines left out.
             nd_settings  upsert, key stmt_leave: per account, the beginnings of bank lines you ticked "leave out every time" (your own money moving).
             nd_settings  upsert, key stmt_same:  the wording of a bank line (without numbers and ids) and the type you gave it, so the same wording is filled in next time;
                          and the words you tapped under "Same for every line with", with their type.
@@ -547,7 +548,7 @@ const firstSep = t => { let at = -1, c = ''; SEPS.forEach(x => { const i = t.ind
 const beginRaw = t => { const c = firstSep(t); return (c ? t.split(c)[0] : (t.trim().split(/\s+/)[0] || '')).trim(); };
 const beginOf = t => cleanWords(beginRaw(t)) || '(NO WORDS)';
 const wordKey = t => String(t).toUpperCase().split(/[\s\/|*:;,]+/).filter(w => w && w.indexOf('@') < 0 && w.replace(/\D/g, '').length < 3 && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(w)).join(' ').replace(/[^A-Z0-9 .&'()\-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
-const piecesOf = t => { const c = firstSep(t), out = []; if (!c) return out; t.split(c).slice(1).forEach(p => { const w = cleanWords(p); if (w.replace(/[^A-Z]/g, '').length >= 2 && out.indexOf(w) < 0) out.push(w); }); return out; };
+const piecesOf = t => { const c = firstSep(t), out = []; (c ? t.split(c).slice(1) : (t.indexOf(',') >= 0 ? t.split(',') : [])).forEach(p => { const w = cleanWords(p); if (w.replace(/[^A-Z]/g, '').length >= 2 && out.indexOf(w) < 0) out.push(w); }); return out; };
 /* the short title of a row: the bank's words without the first word, numbers, ids and codes of three letters or fewer; the full line is one tap away */
 const titleOf = t => { const c = firstSep(t), raw = c ? t.split(c).slice(1) : [t], ok = p => hasWords(p) && cleanWords(p).replace(/[^A-Z]/g, '').length > 3, nice = p => p.split(/\s+/).filter(w => w && w.indexOf('@') < 0 && w.replace(/\D/g, '').length < 3).join(' ').trim();
   const a = raw.filter(ok).map(nice).filter(Boolean); return (a.length ? a : raw.filter(hasWords).map(nice).filter(Boolean)).join(' \u00b7 ') || (t || '').trim() || '(no details)'; };
@@ -568,7 +569,9 @@ async function ckStart() {
     const tq = await supa.from('nd_types').select('id,grp,name,counts_as,budget,sort_order,hidden,is_old').eq('user_id', uid); if (tq.error) throw new Error(tq.error.message);
     const pq = await supa.from('nd_people').select('id,name,merged_into').eq('user_id', uid); if (pq.error) throw new Error(pq.error.message);
     const sq = await supa.from('nd_settings').select('key,value').eq('user_id', uid).in('key', [LEAVEKEY, SAMEKEY]); if (sq.error) throw new Error(sq.error.message);
-    const cq = await supa.from('nd_checks').select('*').eq('user_id', uid).eq('paid_by_id', acct).eq('kind', 'bank'); if (cq.error) throw new Error(cq.error.message);
+    const cq = await supa.from('nd_checks').select('*').eq('user_id', uid).eq('paid_by_id', acct).in('kind', ['bank', 'card']); if (cq.error) throw new Error(cq.error.message);
+    // ND-225: a month recorded for a card before this fix carries the label 'bank'. Put it right once; if that small save fails, the next save of the month does it.
+    for (const c of (cq.data || [])) if (c.kind !== acctKind() && c.id) { const r = await supa.from('nd_checks').update({ kind: acctKind() }).eq('id', c.id).eq('user_id', uid); if (!r.error) c.kind = acctKind(); }
     const db = await stmtLines(R.from, R.to);
     const types = (tq.data || []).filter(t => !t.hidden && !t.is_old).sort((a, b) => (a.sort_order - b.sort_order) || (a.name < b.name ? -1 : 1)), tById = {}; types.forEach(t => { tById[t.id] = t; });
     const kept = {}, typed = {}, join = {};
@@ -749,8 +752,8 @@ async function ckWriteChecks(final) {
     add(l.dir === 'out' ? m.out : m.in); if (l.st === 'kept' || l.st === 'kept0') add(m.kept); else if (l.st === 'left' || l.st === 'left0') { add(m.left); m.left_marks.push(l.mark); } else if (l.st === 'aside') add(m.aside); else m.todo++; });
   for (const ym of Object.keys(by)) { const m = by[ym], a = ym + '-01', b = lastDay(ym), whole = CK.from <= a && CK.to >= b, now = new Date().toISOString();
     const row = { status: final && whole && !m.todo && !m.aside.n ? 'tallied' : 'part', totals: Object.assign({ v: 1, unit: 'paise', from: CK.from > a ? CK.from : a, to: CK.to < b ? CK.to : b }, m), checked_at: now, updated_at: now }, ex = CK.checks.find(c => c.ym === ym);
-    if (ex) { const r = await supa.from('nd_checks').update(row).eq('id', ex.id).eq('user_id', ST.uid); if (r.error) throw new Error(r.error.message || 'no answer'); Object.assign(ex, row); }
-    else { const r = await supa.from('nd_checks').insert([Object.assign({ user_id: ST.uid, paid_by_id: ST.acct, ym, kind: 'bank' }, row)]).select(); if (r.error) throw new Error(r.error.message || 'no answer'); CK.checks.push((r.data && r.data[0]) || Object.assign({ ym }, row)); } }
+    if (ex) { row.kind = acctKind(); const r = await supa.from('nd_checks').update(row).eq('id', ex.id).eq('user_id', ST.uid); if (r.error) throw new Error(r.error.message || 'no answer'); Object.assign(ex, row); }
+    else { const r = await supa.from('nd_checks').insert([Object.assign({ user_id: ST.uid, paid_by_id: ST.acct, ym, kind: acctKind() }, row)]).select(); if (r.error) throw new Error(r.error.message || 'no answer'); CK.checks.push((r.data && r.data[0]) || Object.assign({ ym }, row)); } }
 }
 async function ckWriteSetting(key, value) { const r = await supa.from('nd_settings').upsert({ user_id: ST.uid, key, value, updated_at: new Date().toISOString() }, { onConflict: 'user_id,key' }); if (r.error) throw new Error(r.error.message || 'no answer'); }
 async function ckKeepDay() {
@@ -795,7 +798,7 @@ async function undoMonth(c) {
   } catch (e) { ST.err = 'Not undone: ' + String(e && e.message || e) + '. Nothing else was touched; try again.'; }
   ST.busy = false; ST.undoYm = null; draw();
 }
-async function loadChecks() { const q = await supa.from('nd_checks').select('*').eq('user_id', ST.uid).eq('kind', 'bank'); ST.checks = q.error ? [] : (q.data || []); }
+async function loadChecks() { const q = await supa.from('nd_checks').select('*').eq('user_id', ST.uid).in('kind', ['bank', 'card']); ST.checks = q.error ? [] : (q.data || []); }
 function checksCard() {
   const cs = (ST.checks || []).filter(c => c.paid_by_id === ST.acct).sort((a, b) => a.ym < b.ym ? 1 : -1); if (!cs.length) return '';
   return '<div class="card"><h6>Checks kept for ' + esc(acctName()) + '</h6>' + cs.map(c => { const k = (c.totals && c.totals.kept) || { n: 0 };

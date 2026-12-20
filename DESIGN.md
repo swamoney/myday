@@ -33,6 +33,26 @@ Written August 2026.
 
 
 
+## ND-225 · Card files in the check: comma parts for "Same for every line"; the month record says 'card' (20 Dec 2026, statement.html; owner said "build")
+
+**What the owner found.** On his card file the "Same for every line like this" button was missing. No build had removed it: it had never shown on card lines. The page found the "words to match" only by cutting a line at `/`, `|` or `*`, the marks of a bank line; a card line is written `Shop name,City` and has none of them.
+
+**Rule 1 · comma parts.**
+- A line with none of `/ | *` is cut at its **commas**, and every part with words is offered, with its count, exactly as a bank line's parts are. A line with one of those marks is cut as before; nothing changed for bank lines that have them.
+- The city part is offered like any other. The page does not decide which part is a city (ND-147). The owner sees the count and the full list with ticks before anything is kept.
+- Marks, ids, the exact-wording fill-in, notes and titles are unchanged, so lines already kept are still recognised.
+
+**Rule 2 · the label.** The check built for the bank (ND-217) also opens for a card account. Read rule by rule it is right for a card: lines are saved as paid by the card; a bill payment received is money in and left out by default; a refund has "A refund"; days with typed entries are set aside. One thing was wrong: `nd_checks.kind` was always written 'bank'.
+- `kind` is now 'card' for an account of kind card, 'bank' otherwise. The page reads both labels.
+- A card month recorded before this fix is put right when the check for that account opens (one small `nd_checks` update per such row); if that save fails the check still opens and the next save of the month sets it. A bank account's rows are never touched by this.
+- On-screen wording still says "the bank" in places for a card file. Left as it is; to be settled with the card stage.
+
+**Writes.** No new table or key. `nd_checks` update gains the one-off label fix described above.
+
+**Still not built:** the card stage proper (5E: PDF statements, unbilled tick-off) and matching (5D).
+
+**Checked** on a stand-in database with invented files: tcard.py 18 checks (new), tcheck.py 110, tstmt.py 66, all pass. Not checked: his real card file, the live database, a real phone.
+
 ## ND-224 · Bank check: the details of each line sit on a soft band, red for money out, green for money in (20 Dec 2026, statement.html; owner's pick T3)
 
 **Why.** The owner asked for the details of each line (name and amount) to stand out on a subtle red background.
