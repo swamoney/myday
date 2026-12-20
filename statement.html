@@ -105,6 +105,8 @@
   .kl .kr b { display:block; font-family:var(--sans); font-size:.875rem; font-weight:600; color:var(--ink); white-space:normal; } .kr small { display:block; font-size:.75rem; color:var(--mut); }
   .got { margin-top:8px; font-size:.8125rem; font-weight:600; color:#0d4a2c; background:var(--okt); border-radius:8px; padding:6px 10px; }
   .r1 .d { width:46px; flex:none; color:var(--mut); font-size:.8125rem; } .r1 b.in { color:var(--ok); } .r1 b.out { color:var(--red); }
+  .rvf { display:flex; gap:6px; margin-top:10px; } .rvf input { flex:1; min-width:0; min-height:44px; border:1px solid #b9c4d8; border-radius:10px; padding:0 12px; background:#fff; font:inherit; font-size:1rem; color:var(--ink); }
+  .rvf select { min-height:44px; max-width:46%; border:1px solid #b9c4d8; border-radius:10px; padding:0 8px; background:#fff; font-size:.875rem; }
   .rvp { padding:6px 0 12px; border-bottom:1px dashed #d5dbe8; } .rvp .full { font-family:var(--mono); font-size:.75rem; line-height:1.6; overflow-wrap:anywhere; } .rvp .full em { font-style:normal; color:#626c84; } .rvp .btn { margin-top:8px; }
   .r1 .w { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .r1 b { font-family:var(--mono); font-size:.875rem; white-space:nowrap; }
   .r1 .ty { font-style:normal; font-size:.75rem; font-weight:600; color:#0d4a2c; background:var(--okt); border-radius:999px; padding:3px 8px; white-space:nowrap; max-width:46%; overflow:hidden; text-overflow:ellipsis; } .r1 .ty.lo { background:#eef1f6; color:var(--mut); }
@@ -785,16 +787,29 @@ async function ckKeepDay() {
 }
 /* ND-226: when no day is left, the list of every line comes first ("Look it over"); the proof is made only after it */
 function ckAfter() { CK.fixing = false; if (CK.reviewed) ckFinish(); else toStep('rev'); }
-function ckRev() {
-  const ls = CK.lines.slice().sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.ix - b.ix), P = ckParts();
-  const tag = l => { if (l.st === 'aside') return ['Set aside', ' lo']; if (l.st === 'left' || l.st === 'left0') return ['Left out', ' lo']; const t = CK.tById[l.tid]; return [(l.kind === 'refund' ? 'Refund \u00b7 ' : '') + (t ? t.name : 'Kept'), '']; };
-  let h = '<div class="card"><p><b>Every line of this statement, with what you chose.</b> Tap a line to see the bank\u2019s wording or to change it. The proof is made after this.</p>'
-    + '<div class="li"><span>Kept in My Day</span><b>' + P.kept.length + '</b></div><div class="li"><span>Left out</span><b>' + P.left.length + '</b></div>' + (P.aside.length ? '<div class="li"><span>Set aside<small>days you already typed</small></span><b>' + P.aside.length + '</b></div>' : '') + '</div>';
-  h += '<div class="sec"><span>' + nLines(ls.length).toUpperCase() + ' \u00b7 TAP ONE TO CHANGE IT</span></div><div class="box">' + ls.map(l => { const g = tag(l), open = CK.rvOpen === l.ix;
+const rvKey = l => l.st === 'aside' ? '~aside' : (l.st === 'left' || l.st === 'left0') ? '~left' : (l.tid || '');
+const rvTag = l => { if (l.st === 'aside') return ['Set aside', ' lo']; if (l.st === 'left' || l.st === 'left0') return ['Left out', ' lo']; const t = CK.tById[l.tid]; return [(l.kind === 'refund' ? 'Refund \u00b7 ' : '') + (t ? t.name : 'Kept'), '']; };
+/* ND-228: the rows of "Look it over", after the search box and the type list. Hiding rows changes nothing that is saved. */
+function rvList() {
+  const all = CK.lines.slice().sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.ix - b.ix), q = String(CK.rvQ || '').trim().toUpperCase(), k = CK.rvT || '';
+  const ls = all.filter(l => (!k || rvKey(l) === k) && (!q || String(l.t || '').toUpperCase().indexOf(q) >= 0)), on = !!(q || k), o = sumP(ls.filter(l => l.dir === 'out')), i = sumP(ls.filter(l => l.dir === 'in'));
+  return '<div class="sec"><span>' + (on ? 'SHOWING ' + ls.length + ' OF ' + nLines(all.length).toUpperCase() : nLines(all.length).toUpperCase()) + ' \u00b7 TAP ONE TO CHANGE IT</span><span>' + (o ? money(o) : '') + (i ? (o ? ' \u00b7 ' : '') + '+ ' + money(i) : '') + '</span></div>'
+    + (ls.length ? '<div class="box">' + ls.map(l => { const g = rvTag(l), open = CK.rvOpen === l.ix;
     return '<button class="r1" data-act="rv-open" data-k="' + l.ix + '" aria-expanded="' + open + '"><span class="d">' + fmtD(l.d) + '</span><span class="w">' + esc(titleOf(l.t)) + '</span><i class="ty' + g[1] + '">' + esc(g[0]) + '</i><b class="' + (l.dir === 'in' ? 'in' : 'out') + '">' + (l.dir === 'in' ? '+ ' : '') + money(l.p) + '</b></button>'
       + (open ? '<div class="rvp"><div class="full">' + bankText(l.t || '(no details)') + '</div>' + (l.st === 'aside' ? '<p class="note">Set aside: this day already has entries you typed, so nothing is saved for this line here.</p>'
-        : '<button class="btn q' + (CK.busy ? ' off' : '') + '" data-act="rv-change" data-k="' + l.ix + '">Change this line</button><p class="note">It goes back to its day, where you choose again and keep it. Then you return here. Until you keep it, what is saved stays as it is.</p>') + '</div>' : ''); }).join('') + '</div>';
-  return h + ckErr() + ckBtn('rv-ok', 'All correct \u00b7 make the proof') + '<p class="note">Nothing is locked. After the proof you can still look again, or change a line in My Day.</p>';
+        : '<button class="btn q' + (CK.busy ? ' off' : '') + '" data-act="rv-change" data-k="' + l.ix + '">Change this line</button><p class="note">It goes back to its day, where you choose again and keep it. Then you return here. Until you keep it, what is saved stays as it is.</p>') + '</div>' : ''); }).join('') + '</div>'
+      : '<div class="card"><p>No line matches. <button class="ed" data-act="rv-clear">Show all lines</button></p></div>');
+}
+function ckRev() {
+  const P = ckParts(), cnt = {}; CK.lines.forEach(l => { const k = rvKey(l); cnt[k] = (cnt[k] || 0) + 1; });
+  const nameOf = k => k === '~left' ? 'Left out' : k === '~aside' ? 'Set aside' : (CK.tById[k] ? CK.tById[k].name : 'Kept'), last = k => k.charAt(0) === '~' ? 1 : 0;
+  const keys = Object.keys(cnt).sort((a, b) => last(a) - last(b) || cnt[b] - cnt[a] || (nameOf(a) < nameOf(b) ? -1 : 1)); if (CK.rvT && !cnt[CK.rvT]) CK.rvT = '';
+  let h = '<div class="card"><p><b>Every line of this statement, with what you chose.</b> Tap a line to see the bank\u2019s wording or to change it. The proof is made after this.</p>'
+    + '<div class="li"><span>Kept in My Day</span><b>' + P.kept.length + '</b></div><div class="li"><span>Left out</span><b>' + P.left.length + '</b></div>' + (P.aside.length ? '<div class="li"><span>Set aside<small>days you already typed</small></span><b>' + P.aside.length + '</b></div>' : '') + '</div>';
+  h += '<div class="rvf"><input id="rvQ" type="search" autocomplete="off" placeholder="Search a name, e.g. cafe" aria-label="Search the lines" value="' + esc(CK.rvQ || '') + '">'
+    + '<select id="rvT" aria-label="Show one type"><option value="">All types</option>' + keys.map(k => '<option value="' + esc(k) + '"' + (CK.rvT === k ? ' selected' : '') + '>' + esc(nameOf(k)) + ' (' + cnt[k] + ')</option>').join('') + '</select></div>';
+  h += '<div id="rvList">' + rvList() + '</div>';
+  return h + ckErr() + ckBtn('rv-ok', 'All correct \u00b7 make the proof') + '<p class="note">' + (CK.rvQ || CK.rvT ? 'The proof covers every line of the statement, not only the ones showing. ' : '') + 'Nothing is locked. After the proof you can still look again, or change a line in My Day.</p>';
 }
 /* a line sent back from the review. What is saved for it stays until the new choice is kept (ckWriteLines then puts it right). */
 async function ckRedo(ix) {
@@ -879,7 +894,8 @@ function ckClick(a, b) {
   else if (a === 'ck-begins') { CK.allBegins = true; draw(); }
   else if (a === 'ck-keep') { CK.msg = ''; ckKeepDay(); }
   else if (a === 'ck-proof') { CK.err = ''; ckFinish(); }
-  else if (a === 'rv-open') { CK.rvOpen = CK.rvOpen === +k ? null : +k; CK.err = ''; draw(); }
+  else if (a === 'rv-open') { CK.rvOpen = CK.rvOpen === +k ? null : +k; CK.err = ''; const y = window.scrollY; draw(); window.scrollTo(0, y); }
+  else if (a === 'rv-clear') { CK.rvQ = ''; CK.rvT = ''; CK.rvOpen = null; draw(); }
   else if (a === 'rv-change') ckRedo(+k);
   else if (a === 'rv-ok') { CK.reviewed = true; CK.err = ''; ckFinish(); }
   else if (a === 'rv-again') { CK.reviewed = false; CK.rvOpen = null; toStep('rev'); }
@@ -907,8 +923,10 @@ function ckClick(a, b) {
     draw(); }
 }
 document.addEventListener('input', ev => { const t = ev.target; if (!CK) return;
+  if (t.id === 'rvQ') { CK.rvQ = t.value; CK.rvOpen = null; const b = el('rvList'); if (b) b.innerHTML = rvList(); return; }   // ND-228: only the rows are redrawn, so the box keeps its place
   if (t.dataset.per) { CK[t.dataset.per] = fromDmy(t.value); const r = el('perRead'); if (r) r.textContent = perRead(); } });
-document.addEventListener('change', ev => { const t = ev.target; if (!CK) return; if (t.dataset.begin != null) { CK.tick[t.dataset.begin] = t.checked; draw(); }
+document.addEventListener('change', ev => { const t = ev.target; if (!CK) return;
+  if (t.id === 'rvT') { CK.rvT = t.value; CK.rvOpen = null; draw(); return; } if (t.dataset.begin != null) { CK.tick[t.dataset.begin] = t.checked; draw(); }
   else if (t.dataset.untick != null) { const c = CK.ch[t.dataset.untick]; if (c) { (c.unt || (c.unt = {}))[t.dataset.ix] = !t.checked; draw(); } } });
 </script>
 <!-- App lock (PIN) — unlock once per app session, covers all pages; + sign-out-all -->

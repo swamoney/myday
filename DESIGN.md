@@ -33,6 +33,26 @@ Written August 2026.
 
 
 
+## ND-228 · "Look it over": a search box and a type list (20 Dec 2026, statement.html; owner's pick F2)
+
+**Why.** The owner's first full bank statement gave a list of 513 lines (411 kept, 102 left out). He asked for a way to show selected lines, to check and correct them more easily.
+
+**Rule.**
+- Above the list of ND-226 sit a **search box** and a **type list**.
+- The type list offers "All types", then every type used in this statement with its count (most used first), then "Left out" and "Set aside". The counts add up to the number of lines. A refund is listed under its type.
+- The search box matches any part of the bank's wording, in any letter case, so a shop's name or a reference number both work. Both controls can be used together.
+- While either is in use the heading reads "SHOWING n OF N LINES" and gives the total of what is showing: money out, and money in after a "+" when there is any.
+- If nothing matches, the screen says so and offers "Show all lines", which clears both.
+- **Hiding rows changes nothing that is saved**, and "All correct · make the proof" always covers every line of the statement; a note says so while a filter is on.
+- The filter stays on after "Change this line": you return to the same view.
+- Typing redraws only the rows, so the box keeps the cursor.
+
+**Writes.** None.
+
+**Options shown** (mock, deleted after the build): F1 a row of type chips with counts, F2 search box and type list, F3 both with "largest first" (my pick).
+
+**Checked** on a stand-in database with invented files: trev.py 38 checks (10 new), tcheck.py 110, tred.py 15, tcard.py 18, tstmt.py 66; widths 320 / 390 / 1280. With the list stretched to 520 lines the whole screen drew in about 30 ms and one keystroke in about 10 ms on the test machine. Not checked: the live database, his real statement, a real phone.
+
 ## ND-227 · Money received: "Investment redemption" as a fourth choice, in a list with meanings (20 Dec 2026, statement.html; owner's pick R2)
 
 **Why.** A redemption arriving in the bank could only be left out, so it never reached "Taken out" in My Day unless typed by hand. The owner asked for it as a choice.
