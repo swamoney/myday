@@ -100,6 +100,8 @@
   .sec { font-size:.75rem; font-weight:700; color:var(--mut); margin:14px 2px 4px; display:flex; justify-content:space-between; gap:10px; } .sec span + span { font-family:var(--mono); }
   .box { background:#fff; border:1px solid var(--line); border-radius:12px; padding:0 12px; margin-top:6px; }
   .r1 { display:flex; width:100%; align-items:center; gap:8px; min-height:46px; border-bottom:1px dashed #d5dbe8; font-size:.875rem; } .r1:last-child { border-bottom:none; }
+  .r1 .d { width:46px; flex:none; color:var(--mut); font-size:.8125rem; } .r1 b.in { color:var(--ok); } .r1 b.out { color:var(--red); }
+  .rvp { padding:6px 0 12px; border-bottom:1px dashed #d5dbe8; } .rvp .full { font-family:var(--mono); font-size:.75rem; line-height:1.6; overflow-wrap:anywhere; } .rvp .full em { font-style:normal; color:#626c84; } .rvp .btn { margin-top:8px; }
   .r1 .w { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .r1 b { font-family:var(--mono); font-size:.875rem; white-space:nowrap; }
   .r1 .ty { font-style:normal; font-size:.75rem; font-weight:600; color:#0d4a2c; background:var(--okt); border-radius:999px; padding:3px 8px; white-space:nowrap; max-width:46%; overflow:hidden; text-overflow:ellipsis; } .r1 .ty.lo { background:#eef1f6; color:var(--mut); }
   .ln.nc { border-left:4px solid #b4523f; padding:0 12px 10px; margin-top:6px; overflow:hidden; } .ln.nc.in { border-left-color:#3d8a63; }
@@ -468,8 +470,8 @@ async function onFile(f) {
   } catch (e) { forgetFile(); ST.busy = false; ST.err = String(e && e.message || e); ST.step = 1; draw(); }
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
-  if (CK && a === 'back') { if (CK.busy) return; if (ST.step === 'pre') { CK = null; toStep(4); } else if (ST.step === 'day') toStep('pre'); else toStep(CK.ret || 'day'); return; }
-  if (CK && (a.indexOf('ck-') === 0 || a.indexOf('c-') === 0)) { ckClick(a, b); return; }
+  if (CK && a === 'back') { if (CK.busy) return; if (ST.step === 'pre') { CK = null; toStep(4); } else if (ST.step === 'day' || ST.step === 'rev') toStep('pre'); else toStep(CK.ret || 'day'); return; }
+  if (CK && (a.indexOf('ck-') === 0 || a.indexOf('c-') === 0 || a.indexOf('rv-') === 0)) { ckClick(a, b); return; }
   if (a === 'check') { const R = ST.res; if (ST.busy || !R || !R.E.length || (R.pf && R.pf.bad)) return; ckStart(); return; }
   if (a === 'undo-m') { ST.undoYm = b.dataset.v; draw(); return; }
   if (a === 'undo-no') { ST.undoYm = null; draw(); return; }
@@ -578,7 +580,7 @@ async function ckStart() {
     db.forEach(l => { if (l.deleted_at) return; if (l.source !== 'statement') { typed[l.day] = 1; return; } if (l.paid_by_id !== acct) return;
       String(l.match_mark || '').split(',').forEach(m => { if (m) kept[m] = l; }); const t = tById[l.type_id]; if (t && t.grp === 'invest' && Number(l.amount) > 0) join[l.day + '|' + l.type_id] = pickRow(l); });
     const leftM = {}; (cq.data || []).forEach(c => { ((c.totals || {}).left_marks || []).forEach(m => { leftM[m] = 1; }); });
-    lines.forEach(l => { const k = kept[l.mark]; if (k) { l.st = 'kept0'; l.kind = Number(k.amount) < 0 ? 'refund' : (l.dir === 'in' ? 'back' : ''); } else if (leftM[l.mark]) l.st = 'left0'; else if (typed[l.d]) l.st = 'aside'; });
+    lines.forEach(l => { const k = kept[l.mark]; if (k) { l.st = 'kept0'; l.tid = k.type_id; l.kind = Number(k.amount) < 0 ? 'refund' : (l.dir === 'in' ? 'back' : ''); } else if (leftM[l.mark]) l.st = 'left0'; else if (typed[l.d]) l.st = 'aside'; });
     const sv = {}; (sq.data || []).forEach(r => { sv[r.key] = r.value; });
     const leaveAll = sv[LEAVEKEY] && sv[LEAVEKEY].accts ? sv[LEAVEKEY] : { v: 1, accts: {} }, saved = (leaveAll.accts[acct] || {}).begins || [];
     const bg = {}; lines.forEach(l => { if (l.st !== 'todo') return; const b = bg[l.begin] || (bg[l.begin] = { key: l.begin, show: beginRaw(l.t) || l.begin, n: 0 }); b.n++; });
@@ -657,13 +659,13 @@ async function ckRuleKeep(tk) {
   const items = on.map(x => ({ l: x, c: { type_id: c.type_id, person_id: c.person_id, leave: c.leave }, keep: noteOf(x.t) }));
   CK.busy = true; CK.err = ''; CK.msg = ''; draw(); let stage = 'lines';
   try { await ckWriteLines(items);
-    on.forEach(x => { x.st = out ? 'left' : 'kept'; x.kind = ''; if (x.wk) { CK.same[x.wk] = m; CK.sess[x.wk] = Object.assign({ d: x.d }, m); } });
+    on.forEach(x => { x.st = out ? 'left' : 'kept'; x.kind = ''; x.tid = out ? null : c.type_id; if (x.wk) { CK.same[x.wk] = m; CK.sess[x.wk] = Object.assign({ d: x.d }, m); } });
     off.forEach(x => { CK.excl[x.ix] = true; delete CK.ch['L' + x.ix]; });
     CK.has[c.rule] = m; CK.sessHas[c.rule] = Object.assign({ d: l.d }, m);
     CK.msg = nLines(on.length) + ' with ' + c.rule + (out ? ' left out' : ' kept as ' + ckLabel(c)) + ', ' + money(sumP(on)) + '.' + (off.length ? ' ' + nLines(off.length) + ' left for ' + (off.length === 1 ? 'its' : 'their') + ' own day.' : '');
     stage = 'notes'; await ckWriteSetting(SAMEKEY, { v: 1, map: CK.same, has: CK.has }); await ckWriteChecks(false);
   } catch (e) { CK.err = stage === 'lines' ? 'Not saved: ' + String(e && e.message || e) + '. None of these lines was kept. Press the button again.' : 'The lines were kept, but the note of this check was not saved (' + String(e && e.message || e) + '). It is saved with your next day.'; }
-  CK.busy = false; if (ckDays().day) { draw(); window.scrollTo(0, 0); } else ckFinish();
+  CK.busy = false; if (ckDays().day) { draw(); window.scrollTo(0, 0); } else ckAfter();
 }
 function ckPre() {
   const P = ckParts(), n0 = CK.lines.filter(l => l.st === 'kept0' || l.st === 'left0').length, auto = CK.lines.filter(l => l.auto).length;
@@ -728,7 +730,7 @@ function ckFin() {
     + CK.checks.filter(c => CK.lines.some(l => l.d.slice(0, 7) === c.ym)).sort((a, b) => a.ym < b.ym ? -1 : 1).map(c => '<div class="li"><span>' + ymName(c.ym) + ' \u00b7 ' + esc(acctName()) + (c.status === 'part' ? '<small>' + fmtD(c.totals.from) + ' to ' + fmtD(c.totals.to) + (c.totals.aside && c.totals.aside.n ? ' \u00b7 lines set aside' : '') + '</small>' : '') + '</span><i class="tag' + (c.status === 'tallied' ? '' : ' w') + '">' + (c.status === 'tallied' ? 'Tallied' : 'Part') + '</i></div>').join('')
     + '<p class="note">Still yours to type: what the cash bought, hours and night stay.</p></div><div class="card"><p><b>The file is not kept.</b> Close this page and it is gone; only what you approved stays.</p></div>';
   h += CK.undo ? '<div class="card bad"><h6>Undo this whole check?</h6><p>This removes the ' + nLines(F.rows) + ' this statement added to My Day, and the check marks for its months. Lines you typed by hand are not touched. What the app has learnt stays.</p>' + ckBtn('ck-undo2', 'Yes, remove them') + ckBtn('ck-undo0', 'No, keep everything', false, true) + '</div>'
-    : '<p class="note"><button class="ed" data-act="ck-step" data-v="left">See what was left out</button>' + (P.aside.length ? ' &nbsp; <button class="ed" data-act="ck-step" data-v="aside">See what was set aside</button>' : '') + '</p>' + ckBtn('ck-undo1', 'Undo this whole check', false, true) + '<a class="btn" href="summaries.html">Open Summaries</a>';
+    : '<p class="note"><button class="ed" data-act="rv-again">Look at the lines again</button> &nbsp; <button class="ed" data-act="ck-step" data-v="left">See what was left out</button>' + (P.aside.length ? ' &nbsp; <button class="ed" data-act="ck-step" data-v="aside">See what was set aside</button>' : '') + '</p>' + ckBtn('ck-undo1', 'Undo this whole check', false, true) + '<a class="btn" href="summaries.html">Open Summaries</a>';
   return h + ckErr();
 }
 
@@ -744,6 +746,8 @@ async function ckWriteLines(items) {
     rows[row.id] = row; });
   const list = Object.keys(rows).map(k => rows[k]);
   for (let i = 0; i < list.length; i += 100) { const r = await supa.from('nd_lines').upsert(list.slice(i, i + 100), { onConflict: 'id' }).select(); if (r.error) throw new Error(r.error.message || 'no answer'); }
+  const gone = items.filter(it => it.l.redo && !rows[it.l.id]).map(it => it.l.id); if (gone.length) await softDelete(gone);   // ND-226
+  items.forEach(it => { it.l.redo = false; });
   CK.join = join;
 }
 async function ckWriteChecks(final) {
@@ -762,14 +766,39 @@ async function ckKeepDay() {
   const items = ls.map(l => ({ l, c: ckChoice(l), keep: noteOf(l.t) }));
   CK.busy = true; CK.err = ''; draw(); let stage = 'lines';
   try { await ckWriteLines(items);
-    let learnt = false; items.forEach(it => { const l = it.l, c = it.c, out = c.leave || c.kind === 'left'; l.st = out ? 'left' : 'kept'; l.kind = c.kind || '';
+    let learnt = false; items.forEach(it => { const l = it.l, c = it.c, out = c.leave || c.kind === 'left'; l.st = out ? 'left' : 'kept'; l.kind = c.kind || ''; l.tid = out ? null : (c.kind === 'back' ? CK.gotBack.id : c.type_id);
       if (l.dir === 'out' && l.wk) { const m = out ? { leave: true } : { t: c.type_id, p: c.person_id || undefined }, old = CK.same[l.wk]; CK.sess[l.wk] = Object.assign({ d: l.d }, m);
         if (!old || old.t !== m.t || !!old.leave !== !!m.leave || (old.p || null) !== (m.p || null)) { CK.same[l.wk] = m; learnt = true; }
         if (c.rule && l.ps.indexOf(c.rule) >= 0) { CK.has[c.rule] = m; CK.sessHas[c.rule] = Object.assign({ d: l.d }, m); learnt = true; } } });
     stage = 'notes'; if (learnt) await ckWriteSetting(SAMEKEY, { v: 1, map: CK.same, has: CK.has }); await ckWriteChecks(false);
   } catch (e) { CK.err = stage === 'lines' ? 'Not saved: ' + String(e && e.message || e) + '. Nothing from this day was kept. Press the button again.' : 'The lines were kept, but the note of this check was not saved (' + String(e && e.message || e) + '). It is saved with your next day.'; }
   CK.busy = false; if (CK.err) { draw(); return; }
-  delete CK.skip[d]; if (ckDays().day) { draw(); window.scrollTo(0, 0); } else ckFinish();
+  delete CK.skip[d]; if (ckDays().day) { draw(); window.scrollTo(0, 0); } else ckAfter();
+}
+/* ND-226: when no day is left, the list of every line comes first ("Look it over"); the proof is made only after it */
+function ckAfter() { CK.fixing = false; if (CK.reviewed) ckFinish(); else toStep('rev'); }
+function ckRev() {
+  const ls = CK.lines.slice().sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.ix - b.ix), P = ckParts();
+  const tag = l => { if (l.st === 'aside') return ['Set aside', ' lo']; if (l.st === 'left' || l.st === 'left0') return ['Left out', ' lo']; const t = CK.tById[l.tid]; return [(l.kind === 'refund' ? 'Refund \u00b7 ' : '') + (t ? t.name : 'Kept'), '']; };
+  let h = '<div class="card"><p><b>Every line of this statement, with what you chose.</b> Tap a line to see the bank\u2019s wording or to change it. The proof is made after this.</p>'
+    + '<div class="li"><span>Kept in My Day</span><b>' + P.kept.length + '</b></div><div class="li"><span>Left out</span><b>' + P.left.length + '</b></div>' + (P.aside.length ? '<div class="li"><span>Set aside<small>days you already typed</small></span><b>' + P.aside.length + '</b></div>' : '') + '</div>';
+  h += '<div class="sec"><span>' + nLines(ls.length).toUpperCase() + ' \u00b7 TAP ONE TO CHANGE IT</span></div><div class="box">' + ls.map(l => { const g = tag(l), open = CK.rvOpen === l.ix;
+    return '<button class="r1" data-act="rv-open" data-k="' + l.ix + '" aria-expanded="' + open + '"><span class="d">' + fmtD(l.d) + '</span><span class="w">' + esc(titleOf(l.t)) + '</span><i class="ty' + g[1] + '">' + esc(g[0]) + '</i><b class="' + (l.dir === 'in' ? 'in' : 'out') + '">' + (l.dir === 'in' ? '+ ' : '') + money(l.p) + '</b></button>'
+      + (open ? '<div class="rvp"><div class="full">' + bankText(l.t || '(no details)') + '</div>' + (l.st === 'aside' ? '<p class="note">Set aside: this day already has entries you typed, so nothing is saved for this line here.</p>'
+        : '<button class="btn q' + (CK.busy ? ' off' : '') + '" data-act="rv-change" data-k="' + l.ix + '">Change this line</button><p class="note">It goes back to its day, where you choose again and keep it. Then you return here. Until you keep it, what is saved stays as it is.</p>') + '</div>' : ''); }).join('') + '</div>';
+  return h + ckErr() + ckBtn('rv-ok', 'All correct \u00b7 make the proof') + '<p class="note">Nothing is locked. After the proof you can still look again, or change a line in My Day.</p>';
+}
+/* a line sent back from the review. What is saved for it stays until the new choice is kept (ckWriteLines then puts it right). */
+async function ckRedo(ix) {
+  const l = CK.lines[ix]; if (!l || CK.busy || l.st === 'aside' || l.st === 'todo') return; const wasKept = l.st === 'kept' || l.st === 'kept0';
+  if (wasKept) { CK.busy = true; CK.err = ''; draw();
+    try { const db = await stmtLines(l.d, l.d), row = db.find(r => !r.deleted_at && r.source === 'statement' && r.paid_by_id === ST.acct && String(r.match_mark || '').split(',').indexOf(l.mark) >= 0);
+      if (row && String(row.match_mark || '').split(',').filter(Boolean).length > 1) { CK.busy = false; CK.err = 'This payment was added to another payment of the same investment on ' + fmtD(l.d) + ', as one line. It cannot be changed here: open that day in My Day and change the line there.'; draw(); return; }
+    } catch (e) { CK.busy = false; CK.err = 'Could not read that day: ' + String(e && e.message || e) + '. Nothing was changed; try again.'; draw(); return; }
+    CK.busy = false; l.redo = true; Object.keys(CK.join).forEach(k => { if (CK.join[k] && CK.join[k].id === l.id) delete CK.join[k]; }); }
+  l.st = 'todo'; l.auto = false; l.nobegin = true; l.kind = ''; l.tid = null; CK.excl[l.ix] = true; if (l.dir === 'out') CK.ch['L' + l.ix] = {}; else delete CK.ch['L' + l.ix];
+  CK.reviewed = false; CK.fixing = true; CK.rvOpen = null; CK.dayNow = null; CK.skip = {}; CK.total = Math.max(CK.total, ckDays().all.length);
+  ckWriteChecks(false).catch(() => {}); toStep('day');
 }
 async function ckFinish() {
   if (CK.busy || ckParts().todo.length) return; CK.busy = true; CK.err = ''; draw();
@@ -806,11 +835,12 @@ function checksCard() {
       + (ST.undoYm === c.id ? '<div class="ask"><b>Undo the check of ' + ymName(c.ym) + '?</b>Every line the bank check added for ' + esc(acctName()) + ' in ' + ymName(c.ym) + ' is removed from My Day. Lines you typed by hand are not touched.<div class="chips"><button class="chip" data-act="undo-yes" data-v="' + esc(c.id) + '">Yes, remove them</button><button class="chip on" data-act="undo-no">No</button></div></div>' : ''); }).join('') + '</div>';
 }
 function ckDraw() {
+  if (ST.step === 'day' && !ckDays().day && !CK.reviewed) { ST.step = 'rev'; CK.fixing = false; }   // ND-226
   const A = acctName().toUpperCase(), span = (fmtD(CK.from, CK.from.slice(0, 4) !== CK.to.slice(0, 4)) + ' TO ' + fmtD(CK.to, true)).toUpperCase(), P = ckParts(), v = el('v'), D = ST.step === 'day' ? ckDays() : null;
   if (ST.step === 'day' && !D.day) { band(A + ' \u00b7 ' + span, 'Bank check'); el('steps').innerHTML = ''; v.innerHTML = '<div class="card"><p>Making the proof\u2026</p></div>' + ckErr() + (CK.err ? ckBtn('ck-proof', 'Try again') : ''); if (!CK.busy && !CK.err) ckFinish(); return; }
-  const T = { pre: [A + ' \u00b7 ' + span, 'Before you start'], day: D ? ['DAY ' + (CK.total - D.all.length + 1) + ' OF ' + CK.total + ' \u00b7 ' + P.todo.length + ' TO GO', dayTitle(D.day)] : null, left: ['LEFT OUT \u00b7 ' + nLines(P.left.length).toUpperCase(), 'Not counted'], aside: ['SET ASIDE \u00b7 ' + nLines(P.aside.length).toUpperCase(), 'Waiting'], fin: [A + ' \u00b7 ' + span, 'Check finished'] }[ST.step];
+  const T = { pre: [A + ' \u00b7 ' + span, 'Before you start'], day: D ? [CK.fixing ? 'CHANGING ' + nLines(P.todo.length).toUpperCase() + ' \u00b7 THEN BACK TO THE LIST' : 'DAY ' + (CK.total - D.all.length + 1) + ' OF ' + CK.total + ' \u00b7 ' + P.todo.length + ' TO GO', dayTitle(D.day)] : null, left: ['LEFT OUT \u00b7 ' + nLines(P.left.length).toUpperCase(), 'Not counted'], aside: ['SET ASIDE \u00b7 ' + nLines(P.aside.length).toUpperCase(), 'Waiting'], fin: [A + ' \u00b7 ' + span, 'Check finished'], rev: [A + ' \u00b7 ' + span, 'Look it over'] }[ST.step];
   band(T[0], T[1]); el('steps').innerHTML = '';
-  v.innerHTML = ST.step === 'pre' ? ckPre() : ST.step === 'day' ? ckDay() : ST.step === 'fin' ? ckFin() : ckLeft(ST.step);
+  v.innerHTML = ST.step === 'pre' ? ckPre() : ST.step === 'day' ? ckDay() : ST.step === 'fin' ? ckFin() : ST.step === 'rev' ? ckRev() : ckLeft(ST.step);
   fitRows();
 }
 /* ND-222: after a draw, make each one-row list honest: a chosen type that fell out of the row comes first; the chip says how many are out of sight */
@@ -833,7 +863,7 @@ async function ckGo() {
     if (CK.lines.some(l => l.auto)) await ckWriteChecks(false);
   } catch (e) { CK.busy = false; CK.lines.forEach(l => { if (l.auto) { l.auto = false; l.st = 'todo'; } }); CK.err = 'Could not save what you ticked: ' + String(e && e.message || e) + '. Press Start again.'; draw(); return; }
   CK.busy = false; CK.total = ckDays().all.length; CK.skip = {};
-  if (CK.total) toStep('day'); else ckFinish();
+  if (CK.total) toStep('day'); else ckAfter();
 }
 function ckClick(a, b) {
   const k = b.dataset.k, v = b.dataset.v; if (CK.busy) return;
@@ -841,6 +871,10 @@ function ckClick(a, b) {
   else if (a === 'ck-begins') { CK.allBegins = true; draw(); }
   else if (a === 'ck-keep') { CK.msg = ''; ckKeepDay(); }
   else if (a === 'ck-proof') { CK.err = ''; ckFinish(); }
+  else if (a === 'rv-open') { CK.rvOpen = CK.rvOpen === +k ? null : +k; CK.err = ''; draw(); }
+  else if (a === 'rv-change') ckRedo(+k);
+  else if (a === 'rv-ok') { CK.reviewed = true; CK.err = ''; ckFinish(); }
+  else if (a === 'rv-again') { CK.reviewed = false; CK.rvOpen = null; toStep('rev'); }
   else if (a === 'ck-skip') { CK.msg = ''; CK.skip[ckDays().day] = true; CK.err = ''; draw(); window.scrollTo(0, 0); }
   else if (a === 'ck-step') { CK.ret = ST.step === 'fin' ? 'fin' : 'day'; toStep(v); }
   else if (a === 'ck-ret') { if (CK.ret === 'fin' && ckParts().todo.length) CK.ret = 'day'; toStep(CK.ret || 'day'); }

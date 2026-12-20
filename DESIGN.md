@@ -33,6 +33,28 @@ Written August 2026.
 
 
 
+## ND-226 · "Look it over": the list of every line before the proof (20 Dec 2026, statement.html; owner's picks G1, B)
+
+**Why.** The proof (ND-217) shows that the totals add up. It cannot show that a line sits under the wrong type. The owner asked for one more gate after the last day, where a wrong line can be put right. He chose it for every statement, bank and card.
+
+**Rule.**
+- When no day is left to go through, the page shows **"Look it over"** and not the proof: every line of the statement in date order, each with its date, name, amount and what was chosen (the type, "Refund · type", "Left out", or "Set aside"). Lines kept or left out in an earlier sitting are in the list too, with the type read from the saved line.
+- Tapping a line shows the bank's full wording and one button, **"Change this line"**. A set-aside line can be opened but not changed here (it waits for matching).
+- "Change this line" sends that one line back to its own day screen, with the same chooser as everywhere; the top reads "CHANGING 1 LINE · THEN BACK TO THE LIST". After "Keep this day" the list returns.
+- **Until the new choice is kept, what is saved stays as it was.** On keeping: a new type rewrites the same saved line (same id, no duplicate); "left out" removes the saved line (soft delete, `deleted_at`); a left-out line given a type gets its line back. The wording is learnt again with the corrected choice.
+- A payment that was joined with another payment of the same investment on the same day into one line (ND-153) cannot be changed here; the page says so and points to My Day. Nothing is touched.
+- **"All correct · make the proof"** is the only way to the proof. A month is marked tallied only then, never before. Sending a line back sets its month to "part" again until the proof is remade.
+- From the proof, "Look at the lines again" returns to the list. Back on the list goes to "Before you start"; "Carry on" returns to the list.
+- Nothing is locked afterwards.
+
+**Different from the mock, on purpose.** The mock changed a line in place with a row of chips. The build sends the line to its day screen instead, so there is one chooser in the page (groups, "+N more", People's "Who", refund, "Same for every line"), already tested, not a second smaller one.
+
+**Writes.** No new table or key. `nd_lines` update (`deleted_at`) now also happens when a changed line is left out or is joined into another line; `nd_lines` upsert by id as before; `nd_checks` update as before.
+
+**Options shown** (mock, deleted after the build): G1 one list day by day, G2 grouped by type with totals (my pick), G3 a tick on every line; A card only, B every statement.
+
+**Checked** on a stand-in database with invented files: trev.py 28 checks (new), tcheck.py 110, tcard.py 18, tstmt.py 66. Not checked: the live database, his real statements, a real phone, a 500-line list for speed.
+
 ## ND-225 · Card files in the check: comma parts for "Same for every line"; the month record says 'card' (20 Dec 2026, statement.html; owner said "build")
 
 **What the owner found.** On his card file the "Same for every line like this" button was missing. No build had removed it: it had never shown on card lines. The page found the "words to match" only by cutting a line at `/`, `|` or `*`, the marks of a bank line; a card line is written `Shop name,City` and has none of them.
