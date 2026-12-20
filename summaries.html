@@ -79,7 +79,7 @@
   .stb[hidden] { display:none; } .stb.on { background:var(--gold); color:#22315e; border-color:var(--gold); }
   .stb i { position:absolute; top:-5px; right:-5px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:var(--gold); color:#22315e; font-style:normal; font-size:.75rem; font-weight:700; line-height:18px; text-align:center; }
   .stb.on i { background:#22315e; color:#fff; }
-  .stp { margin-bottom:10px; background:#fff; border:1px solid #c9a227; border-radius:16px; padding:12px 16px 14px; }
+  .stp { padding:0 2px; } .stp h6 { padding-right:44px; }
   .stp h6 { font-size:1rem; font-weight:600; color:#0f1728; margin-bottom:2px; } .stp p { font-size:.875rem; color:#44506c; padding:7px 0; border-top:1px dashed #d5dbe7; } .stp p b { color:#0f1728; font-weight:600; }
   .stp .tn { font-size:.75rem; color:#626c84; border-top:1px dashed #d5dbe7; padding-top:8px; margin-top:10px; }
   .stw { border-top:1px dashed #d5dbe7; padding-bottom:4px; } .stw p { border-top:none; padding-bottom:0; } .stw p + p { padding-top:2px; }
@@ -721,10 +721,11 @@ function renderWait() {
   const W = listsOk ? stWait() : [], b = el('stb'), box = el('stp'); b.hidden = !W.length; b.parentNode.classList.toggle('w', !!W.length); if (!W.length) { stOpen = false; stAsk = null; }
   b.classList.toggle('on', stOpen); b.setAttribute('aria-expanded', stOpen); el('stn').textContent = W.length || '';
   b.setAttribute('aria-label', W.length + (W.length === 1 ? ' month is' : ' months are') + ' not yet checked with a statement');
-  if (!(stOpen && W.length)) { box.innerHTML = ''; return; }
+  box.innerHTML = '';      // ND-233: nothing is put into the page any more, so the tab under it never moves
+  if (!(stOpen && W.length)) { if (el('pop').querySelector('.stp')) el('pop').innerHTML = ''; return; }
   const ids = []; W.forEach(w => { if (ids.indexOf(w.p.id) < 0) ids.push(w.p.id); });
   const off = NOASK.map(id => PAID.find(p => p.id === id)).filter(p => p && (p.kind === 'bank' || p.kind === 'card'));
-  box.innerHTML = '<div class="stp" role="region" aria-label="Not yet checked with the bank"><h6>Not yet checked with the bank</h6>' + ids.map(id => { const ws = W.filter(w => w.p.id === id), nm = esc(ws[0].p.name);
+  sheet('<button type="button" class="sx" data-act="close" aria-label="Close">' + svg(IC.x) + '</button><div class="stp"><h6>Not yet checked with the bank</h6>' + ids.map(id => { const ws = W.filter(w => w.p.id === id), nm = esc(ws[0].p.name);
     return '<div class="stw">' + ws.map(w => { const t = (w.c && w.c.totals) || {}; return '<p><b>' + nm + '</b> \u00b7 ' + ymName(w.m) + ' is ' + (w.c ? 'part-checked' + (t.to ? ' (to ' + shortDay(String(t.to)) + ')' : '') : 'not checked') + '</p>'; }).join('') +
       (!NOASKOK ? '' : stAsk === id      // ND-232 (D1): one confirming step, so a stray tap cannot silence an account
         ? '<div class="stc">Stop asking for statements of <b>' + nm + '</b>? It stays in My Day; only the reminders stop.<div><button type="button" class="y" data-act="styes" data-id="' + esc(id) + '"' + (stBusy ? ' disabled' : '') + '>' + (stBusy ? 'Saving\u2026' : 'Yes, stop asking') + '</button><button type="button" class="n" data-act="stno"' + (stBusy ? ' disabled' : '') + '>No</button></div></div>'
@@ -732,7 +733,7 @@ function renderWait() {
     (stErr ? '<div class="msg err" role="alert">' + esc(stErr) + '</div>' : '') +
     '<a class="stgo" href="statement.html">Check a statement \u203a</a>' +
     (off.length && NOASKOK ? '<div class="tn">Not asked: ' + off.map(p => '<b>' + esc(p.name) + '</b> <button type="button" class="stl" data-act="ston" data-id="' + esc(p.id) + '"' + (stBusy ? ' disabled' : '') + '>ask again</button>').join(' \u00b7 ') + '</div>' : '') +
-    '<div class="tn">Months that have ended, from November 2026, for each bank account and card. Cash is never asked.</div></div>';
+    '<div class="tn">Months that have ended, from November 2026, for each bank account and card. Cash is never asked.</div></div>');
 }
 // ND-232: the one thing Summaries saves here. nd_settings, key stmt_noask: the ids of the accounts not to ask about. Nothing else is touched.
 async function saveNoAsk(id, off) {
@@ -1547,7 +1548,7 @@ function drawDay() {
   sheet(h);
 }
 function sheet(inner) { el('pop').innerHTML = '<div class="ov" data-act="bg"><div class="sheet" role="dialog" aria-modal="true">' + inner + '</div></div>'; }
-function closePop() { el('pop').innerHTML = ''; DAY = null; PICK = null; SB = null; LIST = null; }
+function closePop() { el('pop').innerHTML = ''; DAY = null; PICK = null; SB = null; LIST = null; if (stOpen) { stOpen = false; stAsk = null; stErr = ''; const b = el('stb'); if (b) { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); } } }
 function drawPick() {
   const t = todayStr(), tym = t.slice(0, 7), y0 = Math.min(firstYear || +t.slice(0, 4), +ym.slice(0, 4), PICK.yr), y1 = +t.slice(0, 4);
   let ys = '', ms = '';
@@ -1582,7 +1583,7 @@ document.addEventListener('click', ev => {
     case 'sbsave': saveBudgets(); break;
     case 'close': closePop(); break;
     case 'retry': load(); break;
-    case 'stwait': stOpen = !stOpen; stAsk = null; stErr = ''; renderWait(); break;
+    case 'stwait': { const open = !stOpen; closePop(); stOpen = open; stAsk = null; stErr = ''; renderWait(); break; }      // closePop first: only one pop-up at a time
     case 'stask': stAsk = b.dataset.id; stErr = ''; renderWait(); break;
     case 'stno': stAsk = null; renderWait(); break;
     case 'styes': saveNoAsk(b.dataset.id, true); break;

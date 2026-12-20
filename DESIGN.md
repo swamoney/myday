@@ -33,6 +33,22 @@ Written August 2026.
 
 
 
+## ND-233 · The waiting list opens as a pop-up (21 Dec 2026, summaries.html; owner's pick W1)
+
+**Why.** By ND-231 the waiting list opened inside the page, above the tab, and pushed the Month view down. The owner did not want the monthly view disturbed.
+
+**Rule.**
+- Tapping the symbol beside Search opens the list in **the app's own pop-up** (the same one a day opens in): the page dims and stays exactly where it was. Nothing is put into the page any more.
+- It closes the house way: the cross, a tap outside, or Escape. Tapping the symbol again is not needed, because the dimmed page covers it.
+- Everything inside works as in ND-231 and ND-232: the waiting months, "Do not ask for this account" with its Yes / No step, the "NOT saved" line, "ask again", and "Check a statement". After "Yes, stop asking" the pop-up stays open and shows the shorter list; when nothing waits any more it closes by itself.
+- Only one pop-up at a time: opening the list first closes any other pop-up.
+
+**Write.** None new. The only write from the list is still `nd_settings`, key `stmt_noask` (ND-232).
+
+**Options shown** (mock, deleted after the build): W1 the app's own pop-up, W2 a small panel hanging from the symbol.
+
+---
+
 ## ND-232 · "Do not ask for this account" (21 Dec 2026, summaries.html; owner's picks D1, M1)
 
 **Why.** By ND-231 every bank account and card waits from November 2026. An account the owner never means to check would wait for ever, and there was no screen to stop it.
