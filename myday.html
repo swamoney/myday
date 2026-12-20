@@ -559,7 +559,7 @@ const SEED = [
   ['invest', 'Regular'], ['invest', 'Top-up'], ['invest', 'Direct equity'], ['invest', 'Global'], ['invest', 'Redemption'],
   ['spend', 'Food', 'P2'], ['spend', 'Groceries', 'P2'], ['spend', 'Transport', 'P4'], ['spend', 'Salon', 'P5'], ['spend', 'Entertainment', 'P5'],
   ['spend', 'Taxes', 'TAX'], ['spend', 'Shopping', 'P5'], ['spend', 'Spa', 'P5'], ['spend', 'Hotel stay', 'P6'], ['spend', 'Travel booking', 'P6'],
-  ['spend', 'Medicine', 'P3'], ['spend', 'Doctor & tests', 'P3'], ['spend', 'Vehicle service', 'MISC'], ['spend', 'Donation', 'MISC'], ['spend', 'Other', 'MISC'],
+  ['spend', 'Medicine', 'P3'], ['spend', 'Doctor & tests', 'P3'], ['spend', 'Vehicle service', 'MISC'], ['spend', 'Donation', 'MISC'], ['spend', 'Miscellaneous', 'MISC'],
   ['spend', 'Insurance \u00b7 Health', 'INS'], ['spend', 'Insurance \u00b7 Car', 'INS'], ['spend', 'Insurance \u00b7 Term life', 'INS'], ['spend', 'Insurance \u00b7 Home', 'INS'], ['spend', 'Insurance \u00b7 Office', 'INS'],
   ['home', 'Flat rent', 'P1'], ['home', 'Flat light bill', 'P1'], ['home', 'MNGL gas', 'P1'], ['home', 'Netflix', 'P1'], ['home', 'Mobile bill', 'P1'], ['home', 'Ironing', 'P1'], ['home', 'Home cleaning', 'P1'], ['home', 'Society maintenance', 'P1'],
   ['office', 'AI usage', 'P0'], ['office', 'Software', 'P0'], ['office', 'Printing & stationery', 'P0'], ['office', 'Books & magazines', 'P0'], ['office', 'Office rent', 'P0'], ['office', 'Office light bill', 'P0'], ['office', 'Workspace Gmail', 'P0'], ['office', 'Workspace Com', 'P0'], ['office', 'ChatGPT', 'P0'],
@@ -580,7 +580,6 @@ const TIP = {
   'ChatGPT': 'The monthly subscription only.',
   'Books & magazines': 'Books for work. A personal book goes in Shopping.',
   'Netflix': 'A home subscription, as in the old app.',
-  'Other': 'Anything that fits no other type. A note is required, so you know later what it was.',
   'Donation': 'A donation or charity. Money to family and friends goes in People.',
   'Doctor & tests': 'Doctor fees and lab tests. Medicines go in Medicine.',
   'Medicine': 'Medicines, chemist, pharmacy.',
@@ -589,7 +588,14 @@ const TIP = {
   'Lent': 'You expect it back. It stays as \u201cstill owed\u201d until a Got back line clears it.',
   'Got back': 'Money a person returned to you. It is not income and not a redemption.'
 };
-const needsNote = t => t && t.name === 'Other';
+// ND-218: the "needs a note" rule follows the type itself, not its name, so the type can be renamed.
+// NOTE_IDS is read from nd_settings key note_types; until it is known, the names below decide.
+const NOTE_TIP = 'Anything that fits no other type. A note is required, so you know later what it was.';
+const NOTE_NAMES = ['other', 'miscellaneous', 'everything else'];
+let NOTE_IDS = null;
+const noteName = t => NOTE_NAMES.indexOf(String(t.name || '').trim().toLowerCase()) >= 0;
+const needsNote = t => !!t && (NOTE_IDS ? NOTE_IDS.indexOf(t.id) >= 0 : noteName(t));
+const tipOf = t => !t ? '' : (needsNote(t) ? NOTE_TIP : (TIP[t.name] || ''));
 
 /* ---------- dates, on the device's own clock ---------- */
 const pad = n => String(n).padStart(2, '0');
@@ -700,6 +706,16 @@ async function loadLists() {
     PAID = ins.data || [];
     const st = await supa.from('nd_settings').upsert({ user_id: userId, key: 'paid_seeded', value: { at: now() }, updated_at: now() }, { onConflict: 'user_id,key' });
     if (st.error) throw st.error;
+  }
+  // ND-218: which types need a note. Written once, from the names; after that the ids decide, whatever the type is called.
+  const nt = SET.note_types && Array.isArray(SET.note_types.ids) ? SET.note_types.ids : null;
+  if (nt) NOTE_IDS = nt;
+  else {
+    const ids = TYPES.filter(noteName).map(t => t.id);
+    if (ids.length) {
+      const st = await supa.from('nd_settings').upsert({ user_id: userId, key: 'note_types', value: { v: 1, ids: ids }, updated_at: now() }, { onConflict: 'user_id,key' });
+      if (!st.error) NOTE_IDS = ids;   // if this small save fails, the names go on deciding; nothing is lost
+    }
   }
   SETTLED = (SET.repeat_settled && typeof SET.repeat_settled === 'object') ? SET.repeat_settled : {};
   const last = SET.last_paid_by && SET.last_paid_by.id;
@@ -1546,7 +1562,7 @@ function groupPanel(g) {
                                                          : '<button type="button" class="new" data-act="ntopen" data-w="chips">+ new</button>';
   }
   if (NT && NT.where === 'chips') h += newTypeForm();
-  h += '<div class="rule">' + esc(g.rule) + (mine && TIP[mine.name] ? '<div class="tip"><b>' + esc(mine.name) + ':</b> ' + esc(TIP[mine.name]) + '</div>' : '') + '</div>' +
+  h += '<div class="rule">' + esc(g.rule) + (tipOf(mine) ? '<div class="tip"><b>' + esc(mine.name) + ':</b> ' + esc(tipOf(mine)) + '</div>' : '') + '</div>' +
        svg(IC[g.k], 'i wm') + '</div>';
   h += '<div class="amt"><input id="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="\u20b9 amount" value="' + esc(amtVal) + '" aria-label="Amount">' +
        '<button type="button" data-act="add"' + (saving ? ' disabled' : '') + '>' + (saving ? 'Saving\u2026' : 'Add') + '</button></div>';
@@ -1571,7 +1587,7 @@ function groupPanel(g) {
     h += '</div>';
   }
   h += '<input id="note" class="nt" type="text" maxlength="200" autocomplete="off" value="' + esc(noteVal) + '" placeholder="' +
-       (needsNote(mine) ? 'note (required for Other)' : 'note (optional), e.g. lunch at Vaishali') + '" aria-label="Note">';
+       (needsNote(mine) ? 'note (required for ' + esc(mine.name) + ')' : 'note (optional), e.g. lunch at Vaishali') + '" aria-label="Note">';
   h += '<div class="hint' + (hintBad ? ' bad' : '') + '" id="hint" role="status">' + esc(hint) + '</div>';
   h += linesOf(g.k).map(lineRow).join('');
   return h + '</div>';
@@ -1698,7 +1714,7 @@ async function addLine() {
   if (a.err) { setHint(a.err, true); focusLater('amt'); return; }
   if (t.grp === 'people' && !selPerson) { setHint('Pick the person first: it is required for People.', true); return; }
   const note = noteVal.trim();
-  if (needsNote(t) && !note) { setHint('Other needs a note, so you know later what it was.', true); focusLater('note'); return; }
+  if (needsNote(t) && !note) { setHint(t.name + ' needs a note, so you know later what it was.', true); focusLater('note'); return; }
   // Each line is given its id HERE, before it is sent. If no answer comes back and Add is pressed again for the same entry,
   // the same ids are sent again, and the database overwrites instead of adding: it can never be saved twice.
   const sig = [day, t.id, a.list.join('+'), note, t.grp === 'people' ? selPerson : '', paidId || ''].join('|');
@@ -1813,7 +1829,7 @@ async function saveEdit() {
   const t = typeOf(l.type_id), a = parseAmounts(el('edAmt').value), note = el('edNote').value.trim();
   if (a.err) { el('edErr').textContent = a.err; return; }
   if (a.list.length !== 1) { el('edErr').textContent = 'One amount only here. To split, remove this line and add the parts.'; return; }
-  if (needsNote(t) && !note) { el('edErr').textContent = 'Other needs a note.'; return; }
+  if (needsNote(t) && !note) { el('edErr').textContent = t.name + ' needs a note.'; return; }
   const r = await supa.from('nd_lines').update({ amount: a.list[0], note: note, paid_by_id: edPaid, updated_at: now() }).eq('id', l.id).eq('user_id', userId).select();
   if (r.error || !r.data || !r.data.length) { el('edErr').textContent = 'NOT saved: ' + (r.error ? errText(r.error) : 'the database did not confirm it.'); return; }
   Object.assign(l, r.data[0]);

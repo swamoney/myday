@@ -33,6 +33,26 @@ Written August 2026.
 
 
 
+## ND-218 · "Needs a note" follows the type, not its name (20 Dec 2026, myday.html; owner's pick: plain "Miscellaneous")
+
+**Why.** The Spend type "Other" read like a button ("other options") beside More in the statement page's quick chips. The owner asked to rename it. The check found that "Miscellaneous" is also the name of the MISC budget this type sits in; that is a matter of look only (the same word at two levels in Summaries), nothing is counted twice. "Everything else" was offered; the owner chose plain "Miscellaneous", without an emoji (emoji draw differently on each device).
+
+**The trap this closes.** The rule "this type needs a note" was `t.name === 'Other'`. Renaming the type in Edit types would have switched the rule off without a word, while the hints went on saying "Other".
+
+**Rule.**
+- Which types need a note is kept in `nd_settings`, key `note_types`, value `{v:1, ids:[type ids]}`.
+- It is written **once**, on the first open that finds no such key: the ids of every type named "Other", "Miscellaneous" or "Everything else" at that moment (so it does not matter whether the rename was done before or after this page arrived). After that the ids decide, whatever the type is called later. No type is added to the list by name afterwards.
+- If that one small save fails, the page still opens and those names go on deciding; it tries again on the next open.
+- The hint under the chips, the note box's grey text and both "needs a note" messages use the type's current name.
+- The starter list for a brand-new account now says "Miscellaneous" (was "Other"). An existing account is not touched by this.
+- The rename itself is done by the owner in Edit types. No line, no other type and no old table is touched: lines hold the type's id, so history follows the new name.
+
+**New write.** `myday.html` → `nd_settings` upsert, key `note_types` (once). Nothing else new.
+
+**Known.** `copy.html` (one-time history copy, used and locked) looks for a Spend type named "Other". It must not be run again in any case; after the rename a second run would also create a new "Other".
+
+**Checked** on a stand-in database, 29 checks (tnote.py): written once; rename keeps the rule, hint and messages; a third name too; other types unchanged; renamed before the upload still found; failed save; new account; widths 320 / 390 / 1280. The same test on the page before this change fails where expected. Not checked: the live database, a real phone.
+
 ## ND-217 · Stage 5B: the bank check, one day at a time (20 Dec 2026, statement.html; owner's picks Q1 B, Q4 A, N1, U1, G1, A1, A2, E1)
 
 - **What it is.** After "What I read", the same page goes on: **Before you start** (the period; "is any of this your own money moving?"), then the statement **one day at a time**, then **Check finished** with the proof. Still opened by its address; the link from Summaries comes with the Bank check card.
