@@ -33,6 +33,36 @@ Written August 2026.
 
 
 
+## ND-229 · Audit of statement.html after the day's eleven changes; two faults put right (20 Dec 2026, statement.html; owner asked for "a proper audit")
+
+**What was audited.** The live file (GitHub 830d10b, 129 KB) as it stood after ND-219 to ND-228: mechanical rules, every read and write, every button of the check, and eleven adversarial runs (taudit.py) on a stand-in database.
+
+**Passed.**
+- Rules: app lock present (WL-1); no secret key, no project id, the forbidden word absent (BKT-4); no lettering under 12px; no control under 40px; lettering contrast 4.5 or better (lowest: Invest green on its tint, 4.69); scripts parse; divs balance.
+- Writes: only `nd_lines` (upsert, update `deleted_at`), `nd_checks` (insert, update, delete), `nd_settings` (keys `stmt_leave`, `stmt_same`). A whole run changed no hand-typed or copied line, no day row, no type, person or account, and nothing in the old tables.
+- Names of types, people and accounts, the bank's wording and the search text are shown as text and cannot run as code.
+- The same file under a second account recognises nothing of the first, gets its own ids, and leaves the first account's lines as they were.
+- Notes and remembered wordings carry no long number: tokens with three or more digits, and anything with "@", are dropped before saving.
+
+**Fault 1, put right (introduced with ND-226 the same day).** A line sent back with "Change this line" arrived on its day with **no choice** (money out) or as **"Left out"** (money in). Pressing "Keep" without choosing therefore *removed a kept redemption, refund or paid-back line*. Now the line arrives **open, with the choice it has** (type, person, refund of which type, redemption, or left out). Keeping without touching it changes nothing.
+
+**Fault 2, put right.** A line brought back from "left out" after the proof went, once kept, straight to a new proof, skipping "Look it over". It now passes the list again, as ND-226 says.
+
+**Wording.** The last day's button read "Keep this day · finish"; it now reads "Keep this day · then look it over", and "Keep · back to the list" while one line is being changed. The refusal for a joined investment line now says what to do in My Day (remove the line and add what is right), since My Day's edit cannot change a type.
+
+**Known risks, not changed (each needs the owner's decision).**
+1. **The same statement downloaded again with a line worded differently by the bank** (for example CSV one time, Excel the next, if the bank shortens the text in one) is not recognised: the line is asked again and, if kept, counted twice. Reproduced. A guard is proposed: warn on a line when a statement line of the same day and amount is already kept for this account.
+2. "Change this line" followed by Keep rewrites the saved line from the bank's figures. An amount or note edited by hand in My Day on that line is replaced.
+3. A statement line whose account was changed in My Day is no longer recognised; kept again, it returns to the statement's account.
+4. A statement line removed in My Day is asked again when the same file is read. This is deliberate.
+5. "Undo this whole check" on a statement that overlaps an earlier one also removes the overlap's lines, which the earlier statement had added.
+6. A kept line whose type was later hidden shows as "Kept" in the list, without a type name.
+7. A masked account stub with fewer than three digits (for example XXXXXX12) can survive in a note. No full number can.
+8. The greyed "Keep this day · N need a type" button is below contrast 4.5 by design of a disabled look; it stays pressable and answers with the reason.
+9. Dates: an identical line (same day, direction, amount, wording) twice in a file is told apart by its order in the file. Two files that cut the same day at different points could number them differently.
+
+**Checked** on a stand-in database with invented files: taudit.py 11 (new), tcheck.py 110, trev.py 39, tred.py 15, tcard.py 18, tstmt.py 66. Not checked: the live database, his real statements, a real phone, two browser tabs at once, a lost connection in the middle of a save on a real network.
+
 ## ND-228 · "Look it over": a search box and a type list (20 Dec 2026, statement.html; owner's pick F2)
 
 **Why.** The owner's first full bank statement gave a list of 513 lines (411 kept, 102 left out). He asked for a way to show selected lines, to check and correct them more easily.
