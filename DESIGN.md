@@ -33,6 +33,26 @@ Written August 2026.
 
 
 
+## ND-227 · Money received: "Investment redemption" as a fourth choice, in a list with meanings (20 Dec 2026, statement.html; owner's pick R2)
+
+**Why.** A redemption arriving in the bank could only be left out, so it never reached "Taken out" in My Day unless typed by hand. The owner asked for it as a choice.
+
+**Rule.**
+- A money-in line offers up to four choices, shown as a short list with one line of meaning under each (no longer a row of chips): **Leave out** (salary, own transfer, interest; not counted), **A refund** (reduces that type this month, ND-12), **A person paid me back** (clears what they owe), **Investment redemption** (money taken out of an investment; shown apart; does not reduce Expenses).
+- "Leave out" stays the default. The page never decides by itself that a line is a redemption (ND-147), and money-in wordings are not remembered.
+- "Investment redemption" saves the line under the owner's Invest type that counts as *taken out* (his "Redemption"): amount positive, `counts_as` taken_out, received into this account, source statement, note = the bank's wording. A confirming line shows this before the day is kept.
+- If no such type exists (hidden or removed), the choice is not shown.
+- As for every Invest type (ND-153), two such lines on one day for the same type are saved as one line.
+- A kept redemption is recognised as such when the same file is read again, shows as "Redemption" in "Look it over" (ND-226), and can be changed there like any line.
+
+**Writes.** None new: the same `nd_lines` upsert, with this type.
+
+**Not done.** Which fund was redeemed is not asked; the note carries the bank's wording. Separate types per fund would be a My Day matter.
+
+**Options shown** (mock, deleted after the build): R1 a fourth chip, R2 a list with meanings, R3 R1 with remembering by wording.
+
+**Checked** on a stand-in database with invented files: tred.py 15 checks (new), tcheck.py 110, trev.py 28, tcard.py 18, tstmt.py 66. The joining of two redemptions on one day runs through the code already tested for fund payments; it has no test of its own. Not checked: the live database, his real statements, a real phone.
+
 ## ND-226 · "Look it over": the list of every line before the proof (20 Dec 2026, statement.html; owner's picks G1, B)
 
 **Why.** The proof (ND-217) shows that the totals add up. It cannot show that a line sits under the wrong type. The owner asked for one more gate after the last day, where a wrong line can be put right. He chose it for every statement, bank and card.

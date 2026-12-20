@@ -100,6 +100,10 @@
   .sec { font-size:.75rem; font-weight:700; color:var(--mut); margin:14px 2px 4px; display:flex; justify-content:space-between; gap:10px; } .sec span + span { font-family:var(--mono); }
   .box { background:#fff; border:1px solid var(--line); border-radius:12px; padding:0 12px; margin-top:6px; }
   .r1 { display:flex; width:100%; align-items:center; gap:8px; min-height:46px; border-bottom:1px dashed #d5dbe8; font-size:.875rem; } .r1:last-child { border-bottom:none; }
+  .kl .kr { display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:6px 0; border-bottom:1px dashed #d5dbe8; } .kl .kr:last-child { border-bottom:none; }
+  .kr i { width:20px; height:20px; border-radius:50%; border:2px solid #7b859c; flex:none; } .kr.on i { border-color:var(--navy); background:radial-gradient(var(--navy) 45%, #fff 50%); }
+  .kl .kr b { display:block; font-family:var(--sans); font-size:.875rem; font-weight:600; color:var(--ink); white-space:normal; } .kr small { display:block; font-size:.75rem; color:var(--mut); }
+  .got { margin-top:8px; font-size:.8125rem; font-weight:600; color:#0d4a2c; background:var(--okt); border-radius:8px; padding:6px 10px; }
   .r1 .d { width:46px; flex:none; color:var(--mut); font-size:.8125rem; } .r1 b.in { color:var(--ok); } .r1 b.out { color:var(--red); }
   .rvp { padding:6px 0 12px; border-bottom:1px dashed #d5dbe8; } .rvp .full { font-family:var(--mono); font-size:.75rem; line-height:1.6; overflow-wrap:anywhere; } .rvp .full em { font-style:normal; color:#626c84; } .rvp .btn { margin-top:8px; }
   .r1 .w { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .r1 b { font-family:var(--mono); font-size:.875rem; white-space:nowrap; }
@@ -580,14 +584,14 @@ async function ckStart() {
     db.forEach(l => { if (l.deleted_at) return; if (l.source !== 'statement') { typed[l.day] = 1; return; } if (l.paid_by_id !== acct) return;
       String(l.match_mark || '').split(',').forEach(m => { if (m) kept[m] = l; }); const t = tById[l.type_id]; if (t && t.grp === 'invest' && Number(l.amount) > 0) join[l.day + '|' + l.type_id] = pickRow(l); });
     const leftM = {}; (cq.data || []).forEach(c => { ((c.totals || {}).left_marks || []).forEach(m => { leftM[m] = 1; }); });
-    lines.forEach(l => { const k = kept[l.mark]; if (k) { l.st = 'kept0'; l.tid = k.type_id; l.kind = Number(k.amount) < 0 ? 'refund' : (l.dir === 'in' ? 'back' : ''); } else if (leftM[l.mark]) l.st = 'left0'; else if (typed[l.d]) l.st = 'aside'; });
+    lines.forEach(l => { const k = kept[l.mark]; if (k) { l.st = 'kept0'; l.tid = k.type_id; l.kind = Number(k.amount) < 0 ? 'refund' : (l.dir === 'in' ? ((tById[k.type_id] || {}).counts_as === 'taken_out' ? 'red' : 'back') : ''); } else if (leftM[l.mark]) l.st = 'left0'; else if (typed[l.d]) l.st = 'aside'; });
     const sv = {}; (sq.data || []).forEach(r => { sv[r.key] = r.value; });
     const leaveAll = sv[LEAVEKEY] && sv[LEAVEKEY].accts ? sv[LEAVEKEY] : { v: 1, accts: {} }, saved = (leaveAll.accts[acct] || {}).begins || [];
     const bg = {}; lines.forEach(l => { if (l.st !== 'todo') return; const b = bg[l.begin] || (bg[l.begin] = { key: l.begin, show: beginRaw(l.t) || l.begin, n: 0 }); b.n++; });
     const begins = Object.keys(bg).map(k => bg[k]).sort((a, b) => b.n - a.n || (a.key < b.key ? -1 : 1)), tick = {}; saved.forEach(k => { tick[k] = true; });
     let seenIt = false; try { seenIt = localStorage.getItem(SEEN2) === '1'; } catch (e) {}
     CK = { lines, types, tById, people: (pq.data || []).filter(p => !p.merged_into).sort((a, b) => a.name < b.name ? -1 : 1), checks: cq.data || [], join, leaveAll, saved, begins, tick, allBegins: false,
-           same: (sv[SAMEKEY] && sv[SAMEKEY].map) || {}, has: (sv[SAMEKEY] && sv[SAMEKEY].has) || {}, sess: {}, sessHas: {}, from: R.from, to: R.to, ch: {}, chg: {}, open: {}, asked: {}, excl: {}, msg: '', dayNow: null, skip: {}, total: 0, ret: 'day', busy: false, err: '', seen: seenIt, proof: null, undo: false, gotBack: types.find(t => t.counts_as === 'got_back') || null };
+           same: (sv[SAMEKEY] && sv[SAMEKEY].map) || {}, has: (sv[SAMEKEY] && sv[SAMEKEY].has) || {}, sess: {}, sessHas: {}, from: R.from, to: R.to, ch: {}, chg: {}, open: {}, asked: {}, excl: {}, msg: '', dayNow: null, skip: {}, total: 0, ret: 'day', busy: false, err: '', seen: seenIt, proof: null, undo: false, gotBack: types.find(t => t.counts_as === 'got_back') || null, redeem: types.find(t => t.grp === 'invest' && t.counts_as === 'taken_out') || null };   // ND-227: the Invest type that means money taken out
     ST.busy = false; toStep('pre');
   } catch (e) { ST.busy = false; ST.err = 'The check could not start: ' + String(e && e.message || e) + '. Nothing was changed.'; draw(); }
 }
@@ -595,7 +599,7 @@ function ckParts() { const is = (l, a, b) => l.st === a || l.st === b;
   return { todo: CK.lines.filter(l => l.st === 'todo'), left: CK.lines.filter(l => is(l, 'left', 'left0')), aside: CK.lines.filter(l => l.st === 'aside'), kept: CK.lines.filter(l => is(l, 'kept', 'kept0')) }; }
 const ckDays = () => { const s = {}; CK.lines.forEach(l => { if (l.st === 'todo') s[l.d] = 1; }); const all = Object.keys(s).sort(), now = all.filter(d => !CK.skip[d]); return { all, day: (now.length ? now : all)[0] || null }; };
 const sumP = ls => ls.reduce((s, l) => s + l.p, 0);
-const ckDone = c => !!c && (c.leave || c.kind === 'left' || (c.kind === 'back' ? !!CK.gotBack : !!CK.tById[c.type_id]));
+const ckDone = c => !!c && (c.leave || c.kind === 'left' || (c.kind === 'back' ? !!CK.gotBack : c.kind === 'red' ? !!CK.redeem : !!CK.tById[c.type_id]));
 const ckLabel = c => c.leave ? 'Leave out' : (CK.tById[c.type_id] ? GRPS.find(g => g[0] === CK.tById[c.type_id].grp)[1] + ' \u00b7 ' + CK.tById[c.type_id].name : '');
 /* ND-219: the same six groups, symbols and colours as Money on My Day. Spend is open until you pick another group. */
 const GLOOK = { invest: ['#2e7a4e', '#eaf5ee', '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'], spend: ['#2f5a94', '#d6e4f7', '<path d="M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 0 1 6 0v2"/>'],
@@ -690,11 +694,15 @@ function ckDay() {
   const D = ckDays(), d = D.day, P = ckParts(), ls = CK.lines.filter(l => l.st === 'todo' && l.d === d), placed = CK.lines.length - P.todo.length;
   if (CK.dayNow !== d) { CK.dayNow = d; CK.asked = {}; CK.open = {}; ls.forEach(l => { if (l.dir === 'out' && !ckDone(ckChoice(l))) CK.asked[l.ix] = true; }); }
   const undone = ls.filter(l => !ckDone(ckChoice(l))).length, amt = l => '<b class="' + (l.dir === 'out' ? 'out' : 'in') + '">' + (l.dir === 'in' ? '+ ' : '') + money(l.p) + '</b>';
-  const kind = (tk, v, label, on) => '<button class="chip s' + (on ? ' on' : '') + '" data-act="c-kind" data-k="' + tk + '" data-v="' + v + '" aria-pressed="' + !!on + '">' + label + '</button>';
-  const pill = (l, c) => l.dir === 'in' ? (c.kind === 'refund' ? 'Refund' + (CK.tById[c.type_id] ? ' \u00b7 ' + esc(CK.tById[c.type_id].name) : '') : c.kind === 'back' ? 'Paid back' : 'Left out') : esc(ckLabel(c));
+  // ND-227: the choices for money received are a short list, each with one line saying what it does to the figures
+  const kind = (tk, v, label, on, what) => '<button class="kr' + (on ? ' on' : '') + '" data-act="c-kind" data-k="' + tk + '" data-v="' + v + '" aria-pressed="' + !!on + '"><i></i><span><b>' + label + '</b><small>' + what + '</small></span></button>';
+  const pill = (l, c) => l.dir === 'in' ? (c.kind === 'refund' ? 'Refund' + (CK.tById[c.type_id] ? ' \u00b7 ' + esc(CK.tById[c.type_id].name) : '') : c.kind === 'back' ? 'Paid back' : c.kind === 'red' && CK.redeem ? esc(CK.redeem.name) : 'Left out') : esc(ckLabel(c));
   const inner = (l, c, tk) => l.dir === 'in'
-    ? '<div class="chips">' + kind(tk, 'left', 'Leave out', c.kind === 'left') + kind(tk, 'refund', 'A refund', c.kind === 'refund') + (CK.gotBack ? kind(tk, 'back', 'A person paid me back', c.kind === 'back') : '') + '</div>'
+    ? '<div class="kl">' + kind(tk, 'left', 'Leave out', c.kind === 'left', 'Salary, your own transfer, interest. Not counted in My Day') + kind(tk, 'refund', 'A refund', c.kind === 'refund', 'Money back from a shop. Reduces that type this month')
+        + (CK.gotBack ? kind(tk, 'back', 'A person paid me back', c.kind === 'back', 'Clears what that person still owes you') : '')
+        + (CK.redeem ? kind(tk, 'red', 'Investment redemption', c.kind === 'red', 'Money taken out of an investment. Shown apart; does not reduce Expenses') : '') + '</div>'
       + (c.kind === 'refund' ? '<div class="rw">Refund of which type</div>' + ckChooser(tk, c, true, true) : '') + (c.kind === 'back' ? ckWho(tk, c) : '')
+      + (c.kind === 'red' && CK.redeem ? '<div class="got">Invest \u203a ' + esc(CK.redeem.name) + ' \u00b7 ' + money(l.p) + ' taken out</div>' : '')
     : (c.same && ckDone(c) && !CK.chg[tk] ? '<span class="same">' + c.same + ': ' + esc(ckLabel(c)) + '</span> <button class="ed" data-act="c-chg" data-k="' + tk + '">Change</button>' : ckChooser(tk, c, true))
       + (ckDone(c) && l.ps.length ? (c.ruleOpen || c.rule ? ckRuleRow(l, c, tk) : sameBtn(tk, true)) : (l.ps.length && l.dir === 'out' ? sameBtn(tk, false) : ''));
   const cardOf = l => { const tk = 'L' + l.ix, c = ckChoice(l); return '<div class="ln nc ' + (l.dir === 'in' ? 'in' : 'out') + '"><button class="h" data-act="c-open" data-k="' + tk + '" aria-expanded="' + !!CK.open[tk] + '"><span>' + esc(titleOf(l.t)) + '</span>' + amt(l) + '</button>'
@@ -738,7 +746,7 @@ function ckFin() {
 /* ---- saving: only what you approved ---- */
 async function ckWriteLines(items) {
   const now = new Date().toISOString(), rows = {}, join = Object.assign({}, CK.join);
-  items.forEach(it => { const l = it.l, c = it.c; if (c.leave || c.kind === 'left') return; const t = c.kind === 'back' ? CK.gotBack : CK.tById[c.type_id], amt = (c.kind === 'refund' ? -l.p : l.p) / 100, note = (c.kind === 'refund' ? 'Refund \u00b7 ' : '') + it.keep;
+  items.forEach(it => { const l = it.l, c = it.c; if (c.leave || c.kind === 'left') return; const t = c.kind === 'back' ? CK.gotBack : c.kind === 'red' ? CK.redeem : CK.tById[c.type_id], amt = (c.kind === 'refund' ? -l.p : l.p) / 100, note = (c.kind === 'refund' ? 'Refund \u00b7 ' : '') + it.keep;
     const row = { id: l.id, user_id: ST.uid, day: l.d, type_id: t.id, amount: amt, note, person_id: t.grp === 'people' ? (c.person_id || null) : null, paid_by_id: ST.acct, counts_as: t.counts_as, budget: t.budget || null, source: 'statement', provisional: false, match_mark: l.mark, deleted_at: null, updated_at: now };
     if (t.grp === 'invest' && amt > 0) { const jk = l.d + '|' + t.id, J = join[jk];
       if (J && J.id !== row.id && J.match_mark.split(',').indexOf(l.mark) < 0) { const n = Object.assign({}, J, { amount: Math.round((J.amount + amt) * 100) / 100, match_mark: J.match_mark + ',' + l.mark, note: J.note.indexOf(it.keep) < 0 ? (J.note + ' + ' + it.keep).slice(0, 200) : J.note, updated_at: now }); join[jk] = n; rows[n.id] = n; return; }
@@ -766,7 +774,7 @@ async function ckKeepDay() {
   const items = ls.map(l => ({ l, c: ckChoice(l), keep: noteOf(l.t) }));
   CK.busy = true; CK.err = ''; draw(); let stage = 'lines';
   try { await ckWriteLines(items);
-    let learnt = false; items.forEach(it => { const l = it.l, c = it.c, out = c.leave || c.kind === 'left'; l.st = out ? 'left' : 'kept'; l.kind = c.kind || ''; l.tid = out ? null : (c.kind === 'back' ? CK.gotBack.id : c.type_id);
+    let learnt = false; items.forEach(it => { const l = it.l, c = it.c, out = c.leave || c.kind === 'left'; l.st = out ? 'left' : 'kept'; l.kind = c.kind || ''; l.tid = out ? null : (c.kind === 'back' ? CK.gotBack.id : c.kind === 'red' ? CK.redeem.id : c.type_id);
       if (l.dir === 'out' && l.wk) { const m = out ? { leave: true } : { t: c.type_id, p: c.person_id || undefined }, old = CK.same[l.wk]; CK.sess[l.wk] = Object.assign({ d: l.d }, m);
         if (!old || old.t !== m.t || !!old.leave !== !!m.leave || (old.p || null) !== (m.p || null)) { CK.same[l.wk] = m; learnt = true; }
         if (c.rule && l.ps.indexOf(c.rule) >= 0) { CK.has[c.rule] = m; CK.sessHas[c.rule] = Object.assign({ d: l.d }, m); learnt = true; } } });
