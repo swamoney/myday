@@ -33,6 +33,34 @@ Written August 2026.
 
 
 
+## ND-231 · Stage 5G: statement checks in Summaries (21 Dec 2026, summaries.html; owner's picks K1, N1, S1)
+
+**Why.** The statement page was reached only by its address, and nothing in Summaries said which months had been proven against a statement. This is stage 5G of the plan (ND-86, ND-95, ND-102, ND-158).
+
+**The card (K1).** On the Month tab, for November 2026 and later, a card "Statement check" comes **first, above In short** (on a desktop: first, across the full width, with the two columns under it). It starts closed.
+- Its line says how many accounts are tallied for that month, and "month not over" for the month you are in. Its edge is green when every account is tallied, amber otherwise.
+- Opened, it lists every bank account and card (never cash), each with one status line and a coloured dot: **Tallied** · lines · the day it was checked (green); **Part** · the day it is proven to · kept, left out, set aside, still to do (amber); **Not checked for the month** (red).
+- A button "Check a statement" opens statement.html.
+- A month earlier than November 2026 shows no card.
+
+**The nudge (N1).** A symbol sits beside Search, with a count, on every Summaries tab, **only while something waits**. Tapping it opens a list under the top bar: account, month, and "not checked" or "part-checked (to the day)", and the same button. On a phone, while the symbol shows, Search shows its symbol only, so the title is never touched. With nothing waiting the top bar is exactly as it was.
+
+**What waits (S1).** Every bank account and card, from **November 2026**, for each month that **has ended** and is not tallied. The month you are in never waits. Cash is never asked. An account with `closed_from` is not asked from that month.
+
+**Tallied** is what the statement page records (ND-217, ND-226): one statement covering the whole month, gone through, nothing set aside, proof made.
+
+**Export.** The two sheets that had headings only are filled.
+- "Bank checks": one row per account and month: Account, Period, State, Lines, Proven to, Proof, Checked on.
+- "Remembered names": one row per wording the statement page has learnt: the wording (numbers were removed when it was learnt), the rule (the whole wording; these words anywhere in the line; lines beginning so, in an account), Group, Type, Person. The planned column "Last used" was dropped: no such date was ever stored, and none is invented. A "Rule" column was added so the three kinds of learning can be told apart.
+
+**Reads and writes.** Summaries reads `nd_checks` afresh on every load, and for Export the two settings `stmt_same` and `stmt_leave`. It writes nothing for any of this. If `nd_checks` cannot be read, the rest of the page opens as usual; the card says the records could not be read and no symbol shows.
+
+**Not built, known.** There is no screen yet to mark an account "closed from" a month, so an account you never mean to check keeps waiting from November 2026. A card's month stays "part" until two statements between them cover it, because card statements run mid-month to mid-month.
+
+**Options shown** (mock, deleted after the build): K1 full card first, K2 one slim line, K3 the card last; N1 symbol by Search, N2 no symbol; S1 from November 2026, S2 from each account's first check.
+
+**Checked** on a stand-in database: tsum231.py 33 checks, including: the old and new pages identical pixel for pixel on all five tabs at 320, 390 and 899 when nothing waits; Export read back from the downloaded file; a wording starting with "=" stays text. Not checked: the live database, his own browser, a real phone.
+
 ## ND-230 · Month tab on a desktop: the calendar moves to the right column, first (20 Dec 2026, summaries.html; owner's pick P1)
 
 **Why.** On a desktop the Month tab had eight cards on the left and one on the right; the owner said it was the only section that looked different. He asked for "Expenses & satisfaction, day by day" to go to the right column, first.
