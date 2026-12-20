@@ -119,6 +119,11 @@
   .gb { flex:1; min-width:0; min-height:44px; border-radius:8px; color:var(--c); font-size:.75rem; font-weight:600; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:3px 0; }
   .gb svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; } .gb.on { background:var(--c); color:#fff; }
   .tyb { margin-top:6px; padding:8px; border-radius:10px; background:var(--t); } .tyb .fl { display:flex; flex-wrap:wrap; gap:6px; }
+  .row1 { display:flex; gap:6px; align-items:flex-start; } .row1 .fl.one { flex:1; min-width:0; max-height:44px; padding-bottom:4px; overflow:hidden; } .tyb .chip { white-space:nowrap; }
+  .tyb .chip.more { flex:none; background:transparent; border:1.5px dashed var(--c); color:var(--c); box-shadow:none; }
+  .sameb { display:flex; align-items:center; gap:10px; width:100%; min-height:46px; margin-top:6px; padding:4px 12px; border:1.5px solid var(--navy); border-radius:10px; font-size:.875rem; font-weight:600; color:var(--navy); }
+  .sameb svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; } .sameb i { margin-left:auto; font-style:normal; font-size:1.125rem; }
+  .sameb small { display:block; font-size:.75rem; font-weight:400; } .sameb.wait { border-color:#b9c4d8; color:#5b6680; cursor:default; }
   .tyb .chip { border-color:transparent; color:var(--ink); font-weight:600; padding:8px 13px; box-shadow:0 1px 2px rgba(20,30,60,.10); } .tyb .chip.on { background:var(--c); border-color:var(--c); color:#fff; }
   .lo { display:inline-flex; align-items:center; min-height:40px; margin-top:4px; padding:0 2px; font-size:.8125rem; color:var(--mut); text-decoration:underline; } .lo.on { color:var(--red); font-weight:600; }
   .ed { font-size:.8125rem; font-weight:600; color:var(--gc); text-decoration:underline; min-height:40px; display:inline-flex; align-items:center; }
@@ -598,7 +603,12 @@ function ckChooser(tk, c, quick, noLeave) {
     '<svg viewBox="0 0 24 24" aria-hidden="true">' + GLOOK[g][2] + '</svg>' + GRPS.find(x => x[0] === g)[1] + '</button>').join('') + '</div>';
   if (open) { const ts = CK.types.filter(t => t.grp === open), tb = t => '<button class="chip s' + (c.type_id === t.id ? ' on' : '') + '" data-act="c-type" data-k="' + esc(tk) + '" data-v="' + esc(t.id) + '" aria-pressed="' + (c.type_id === t.id) + '">' + esc(t.name) + '</button>';
     // ND-221: one run of My Day's chips, in your own order; no budget headings (ND-220's headings were withdrawn the same day).
-    h += '<div class="tyb" style="--c:' + GLOOK[open][0] + ';--t:' + GLOOK[open][1] + '"><div class="fl">' + ts.map(tb).join('') + '</div></div>'; }
+    // ND-222: only the first row shows; a dashed "+N more" chip at its end opens the rest for this line. fitRows() (after each draw)
+    // counts what did not fit, brings a chosen type that is out of sight to the front, and hides the chip when everything fits.
+    const moreB = (on, label) => '<button class="chip s more" data-act="c-all" data-k="' + esc(tk) + '" data-v="' + (on ? '1' : '') + '" aria-expanded="' + !on + '">' + label + '</button>';
+    h += '<div class="tyb" style="--c:' + GLOOK[open][0] + ';--t:' + GLOOK[open][1] + '">' + (c.all
+      ? '<div class="fl">' + ts.map(tb).join('') + moreB(false, 'Show fewer') + '</div>'
+      : '<div class="row1"><div class="fl one">' + ts.map(tb).join('') + '</div>' + moreB(true, '<span class="cnt">more</span>') + '</div>') + '</div>'; }
   if (!noLeave) h += '<div><button class="lo' + (c.leave ? ' on' : '') + '" data-act="c-leave" data-k="' + esc(tk) + '" data-v="1" aria-pressed="' + !!c.leave + '">' + (c.leave ? 'Left out \u2713 (tap to undo)' : 'Leave this line out') + '</button></div>';
   const t = CK.tById[c.type_id]; if (t && t.grp === 'people' && !c.leave) h += ckWho(tk, c);
   return h;
@@ -621,6 +631,8 @@ function ckChoice(l) { const tk = 'L' + l.ix; if (CK.ch[tk]) return CK.ch[tk];
 /* S1 + P2: "the same for every line with these words". The owner taps the words; every line still to place that carries them opens in a list,
    each with a tick. He unticks what does not belong, then keeps the ticked ones now, or has them only filled in on their days. */
 const ruleLines = w => CK.lines.filter(x => x.st === 'todo' && x.dir === 'out' && x.ps.indexOf(w) >= 0);
+/* ND-222: the door to "Same for every line with ..." is a full-width button. It waits, greyed, until the line has a type (or is left out). */
+const sameBtn = (tk, ready) => '<button class="sameb' + (ready ? '' : ' wait') + '"' + (ready ? ' data-act="c-ruleopen" data-k="' + tk + '"' : ' disabled aria-disabled="true"') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8M20 4v4h-4M20 12a8 8 0 0 1-13.7 5.6L4 16M4 20v-4h4"/></svg><span>Same for every line like this' + (ready ? '' : '<small>pick a type first</small>') + '</span><i>\u203a</i></button>';
 function ckRuleRow(l, c, tk) { if (!l.ps.length) return '';
   const chip = (v, label, on) => '<button class="chip s' + (on ? ' on' : '') + '" data-act="c-rule" data-k="' + tk + '" data-v="' + esc(v) + '" aria-pressed="' + !!on + '">' + label + '</button>';
   let h = '<div class="rw">Same for every line with</div><div class="chips">' + l.ps.map(w => chip(w, esc(w) + ' \u00b7 ' + nLines(ruleLines(w).length), c.rule === w)).join('') + chip('', 'Not now', !c.rule) + '</div>';
@@ -677,7 +689,7 @@ function ckDay() {
     ? '<div class="chips">' + kind(tk, 'left', 'Leave out', c.kind === 'left') + kind(tk, 'refund', 'A refund', c.kind === 'refund') + (CK.gotBack ? kind(tk, 'back', 'A person paid me back', c.kind === 'back') : '') + '</div>'
       + (c.kind === 'refund' ? '<div class="rw">Refund of which type</div>' + ckChooser(tk, c, true, true) : '') + (c.kind === 'back' ? ckWho(tk, c) : '')
     : (c.same && ckDone(c) && !CK.chg[tk] ? '<span class="same">' + c.same + ': ' + esc(ckLabel(c)) + '</span> <button class="ed" data-act="c-chg" data-k="' + tk + '">Change</button>' : ckChooser(tk, c, true))
-      + (ckDone(c) && l.ps.length ? (c.ruleOpen || c.rule ? ckRuleRow(l, c, tk) : '<div><button class="ed" data-act="c-ruleopen" data-k="' + tk + '">Same for every line like this\u2026</button></div>') : '');
+      + (ckDone(c) && l.ps.length ? (c.ruleOpen || c.rule ? ckRuleRow(l, c, tk) : sameBtn(tk, true)) : (l.ps.length && l.dir === 'out' ? sameBtn(tk, false) : ''));
   const cardOf = l => { const tk = 'L' + l.ix, c = ckChoice(l); return '<div class="ln nc"><button class="h" data-act="c-open" data-k="' + tk + '" aria-expanded="' + !!CK.open[tk] + '"><span>' + esc(titleOf(l.t)) + '</span>' + amt(l) + '</button>'
     + (CK.open[tk] ? '<p class="full">' + bankText(l.t || '(no details)') + '</p>' : '') + inner(l, c, tk) + '</div>'; };
   const rowOf = l => { const tk = 'L' + l.ix, c = ckChoice(l); return CK.open[tk] ? cardOf(l) : '<button class="r1" data-act="c-open" data-k="' + tk + '" aria-expanded="false"><span class="w">' + esc(titleOf(l.t)) + '</span><i class="ty' + (l.dir === 'in' && c.kind === 'left' || c.leave ? ' lo' : '') + '">' + pill(l, c) + '</i>' + amt(l) + '</button>'; };
@@ -794,7 +806,18 @@ function ckDraw() {
   const T = { pre: [A + ' \u00b7 ' + span, 'Before you start'], day: D ? ['DAY ' + (CK.total - D.all.length + 1) + ' OF ' + CK.total + ' \u00b7 ' + P.todo.length + ' TO GO', dayTitle(D.day)] : null, left: ['LEFT OUT \u00b7 ' + nLines(P.left.length).toUpperCase(), 'Not counted'], aside: ['SET ASIDE \u00b7 ' + nLines(P.aside.length).toUpperCase(), 'Waiting'], fin: [A + ' \u00b7 ' + span, 'Check finished'] }[ST.step];
   band(T[0], T[1]); el('steps').innerHTML = '';
   v.innerHTML = ST.step === 'pre' ? ckPre() : ST.step === 'day' ? ckDay() : ST.step === 'fin' ? ckFin() : ckLeft(ST.step);
+  fitRows();
 }
+/* ND-222: after a draw, make each one-row list honest: a chosen type that fell out of the row comes first; the chip says how many are out of sight */
+function fitRows() { document.querySelectorAll('.fl.one').forEach(f => { if (!f.children.length) return;
+  const kids = () => Array.prototype.slice.call(f.children), out = () => { const k = kids(), top = k[0].offsetTop; return k.filter(x => x.offsetTop > top + 5); };
+  const b = f.parentNode.querySelector('.more'), c = b && b.querySelector('.cnt'), on = f.querySelector('.chip.on');
+  let o = []; if (b) b.classList.add('hidden');
+  if (out().length) {   // not everything fits even without the chip: show it, then settle (the chip's own width changes what fits)
+    if (b) b.classList.remove('hidden'); if (on && out().indexOf(on) >= 0) f.insertBefore(on, f.firstChild);
+    o = out(); for (let i = 0; i < 4 && c; i++) { const txt = '+' + o.length + ' more'; if (c.textContent === txt) break; c.textContent = txt; o = out(); } }
+  kids().forEach(k => { const hid = o.indexOf(k) >= 0; if (hid) { k.setAttribute('tabindex', '-1'); k.setAttribute('aria-hidden', 'true'); } else { k.removeAttribute('tabindex'); k.removeAttribute('aria-hidden'); } }); }); }
+let fitT = null; window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitRows, 120); });
 async function ckGo() {
   const R = ST.res; if (!/^\d{4}-\d{2}-\d{2}$/.test(CK.from) || !/^\d{4}-\d{2}-\d{2}$/.test(CK.to) || CK.from > R.from || CK.to < R.to) { CK.err = (!CK.from || !CK.to ? 'Write both dates as day-month-year, for example 01-11-2026. ' : '') + 'The period must cover every line in the file: from ' + fmtD(R.from, true) + ' or earlier, to ' + fmtD(R.to, true) + ' or later.'; draw(); return; }
   if (CK.busy) return; CK.busy = true; CK.err = ''; draw();
@@ -827,8 +850,9 @@ function ckClick(a, b) {
   else if (a === 'c-ruleopen') { (CK.ch[k] || (CK.ch[k] = {})).ruleOpen = true; draw(); }
   else if (a === 'c-back') { const l = CK.lines[+k]; l.st = 'todo'; l.auto = false; l.nobegin = true; delete CK.ch['L' + l.ix]; CK.total = Math.max(CK.total, ckDays().all.length); ckWriteChecks(false).catch(() => {}); draw(); }
   else { const c = CK.ch[k] || (CK.ch[k] = {}); CK.err = ''; delete c.same;
-    if (a === 'c-type') { c.type_id = v; c.grp = CK.tById[v].grp; c.leave = false; }
-    else if (a === 'c-grp') { if (c.grp !== v) c.type_id = null; c.grp = v; c.leave = false; }
+    if (a === 'c-type') { c.type_id = v; c.grp = CK.tById[v].grp; c.leave = false; c.all = false; }
+    else if (a === 'c-grp') { if (c.grp !== v) c.type_id = null; c.grp = v; c.leave = false; c.all = false; }
+    else if (a === 'c-all') c.all = !!v;
     else if (a === 'c-leave') { c.leave = !c.leave; if (c.leave) c.type_id = null; }
     else if (a === 'c-who') c.person_id = v || null;
     else if (a === 'c-rule') { c.rule = v || null; c.unt = {}; c.fillOnly = false; c.listAll = false; }

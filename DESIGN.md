@@ -33,6 +33,28 @@ Written August 2026.
 
 
 
+## ND-222 · Bank check: one row of types with "+N more"; "Same for every line" becomes a button (20 Dec 2026, statement.html; owner's picks H1, R3)
+
+**Why.** On his real statement the owner found (1) the link "Same for every line like this…" "kind of hidden", and (2) the open Spend list, all types at once, too long on every card.
+
+**Rule 1 · one row (R3).**
+- The open group shows **only its first row**: as many of the owner's types as fit on one line of the screen, in his own order, whole chips only. The row ends in a dashed chip "+N more"; N is counted on the screen, not assumed.
+- Tapping it shows every type of the group for **this line**, ending in "Show fewer". Picking a type, or changing group, closes it again.
+- A chosen type that is not in the first row is shown **first** in the row, filled. Nothing else is reordered.
+- When every type of the group fits in the row, there is no "+N more" chip.
+- This holds for every group. The owner sets what the first row is by the order of his types in My Day (Edit types, Up / Down).
+- Known and accepted: "+N more" is a chip that is not a type, sitting beside types, as "More" was before ND-219. The owner chose it over a text link; it is dashed and unfilled to set it apart.
+
+**Rule 2 · the button (H1).**
+- "Same for every line like this" is a full-width outlined button with a repeat symbol, under the types of every money-out line that has words to match.
+- Until the line has a type (or is left out) it is greyed and says "pick a type first"; it cannot be pressed. After that it opens the same "Same for every line with…" chooser as before (ND-217 S1, P2).
+
+Look only. No read and no write changed.
+
+**Options shown** (mock, deleted after the build): H1 outlined button, H2 gold strip with help text, H3 a question after each pick; R1 text link for this line only, R2 text link that stays open, R3 dashed chip.
+
+**Checked** on a stand-in database with invented statements: tcheck.py 109 checks and tstmt.py 61 checks pass; widths 320 / 390 / 1280: no sideways scroll, buttons at least 40px, lettering at least 12px. On the stand-in data two types fit beside the chip at 320 and 390px, three at 1280px; a group whose types all fit (People) shows no chip. Not checked: the live database, his real statement, a real phone.
+
 ## ND-221 · Bank check: slim group strip; ND-220's budget headings withdrawn (20 Dec 2026, statement.html; owner's pick S2)
 
 **Why.** On his real statement the owner found that two rows of large group boxes weighed more than the bank line itself ("main transaction details need to display properly"), and that the budget headings of ND-220 made the card too tall. He cancelled the headings the same day and kept the chips.
