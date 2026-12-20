@@ -33,6 +33,19 @@ Written August 2026.
 
 
 
+## ND-221 · Bank check: slim group strip; ND-220's budget headings withdrawn (20 Dec 2026, statement.html; owner's pick S2)
+
+**Why.** On his real statement the owner found that two rows of large group boxes weighed more than the bank line itself ("main transaction details need to display properly"), and that the budget headings of ND-220 made the card too tall. He cancelled the headings the same day and kept the chips.
+
+**Rule (this replaces the layout parts of ND-219 and ND-220).**
+- The six groups are **one slim strip**: a small My Day symbol over the name, in the group's colour, no border; the open group is filled. About 44px tall (was about 90px). Order, colours, symbols and "Spend is open" are unchanged from ND-219.
+- The open group's types are **one run of My Day's chips** (solid white, bold dark lettering, soft shadow) in the owner's own order. **No budget headings**, for any group.
+- Look only. No read and no write changed.
+
+**Options shown** (mock, deleted after the build): S1 one strip of names only, S2 strip with symbol over name, S3 only the open group shown with "other group" (refused by me: it hides the groups again, as "More" did).
+
+**Checked** on a stand-in database with invented statements: tcheck.py 104 checks and tstmt.py 61 checks pass; at 320 / 390 / 1280 no sideways scroll, every button at least 40px tall and 40px wide, no name cut, lettering at least 12px. Not checked: the live database, his real statement, a real phone.
+
 ## ND-220 · Bank check: My Day's chips, under budget headings (20 Dec 2026, statement.html; owner's pick V2)
 
 **Why.** After ND-219 the open Spend list was one long run of thin outlined chips with light lettering; the owner called it bland.
