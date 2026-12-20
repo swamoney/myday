@@ -82,6 +82,11 @@
   .stp { margin-bottom:10px; background:#fff; border:1px solid #c9a227; border-radius:16px; padding:12px 16px 14px; }
   .stp h6 { font-size:1rem; font-weight:600; color:#0f1728; margin-bottom:2px; } .stp p { font-size:.875rem; color:#44506c; padding:7px 0; border-top:1px dashed #d5dbe7; } .stp p b { color:#0f1728; font-weight:600; }
   .stp .tn { font-size:.75rem; color:#626c84; border-top:1px dashed #d5dbe7; padding-top:8px; margin-top:10px; }
+  .stw { border-top:1px dashed #d5dbe7; padding-bottom:4px; } .stw p { border-top:none; padding-bottom:0; } .stw p + p { padding-top:2px; }
+  .stl { display:inline-flex; align-items:center; min-height:40px; padding:0 2px; font-size:.8125rem; color:#44506c; text-decoration:underline; } .stl[disabled] { opacity:.5; }
+  .sts .stl { margin-left:auto; align-self:center; white-space:nowrap; }
+  .stc { margin:4px 0 8px; padding:10px 12px; border-radius:12px; background:#fbf4d9; font-size:.875rem; color:#4d3a00; } .stc b { font-weight:600; }
+  .stc div { display:flex; gap:8px; margin-top:10px; } .stc button { flex:1; min-height:44px; border-radius:10px; font-weight:600; text-align:center; } .stc .y { background:#22315e; color:#fff; } .stc .n { border:1px solid #b9a45a; color:#4d3a00; }
   .sta { padding:11px 0; border-bottom:1px dashed #d5dbe7; } .sta h5 { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:1.0625rem; font-weight:600; color:#0f1728; }
   .sta h5 em { font-style:normal; font-size:.75rem; font-weight:400; color:#626c84; white-space:nowrap; }
   .sts { display:flex; align-items:baseline; gap:8px; margin-top:3px; font-size:.875rem; color:#44506c; } .sts i { width:8px; height:8px; border-radius:50%; flex:none; background:var(--d); transform:translateY(-1px); }
@@ -582,7 +587,7 @@ const OPEN = () => UI.o[UI.tab];
 // ND-213 (20 Dec 2026, the owner's own column plan): on a desktop (900px and wider) each tab's cards sit in two fixed columns. RIGHT names the cards of the right
 // column, in order; every other card stays on the left in its usual order. The right column's cards are open by default on a desktop only (owner's picks D1, M1).
 // A card the owner has opened or closed himself keeps that choice (1 or 0 in UI.o); only a card he has never touched takes the desktop default.
-let CHECKS = [], CHKERR = '', LEARNT = null, stOpen = false;      // ND-231: every month record the statement page has written (read only here)
+let CHECKS = [], CHKERR = '', LEARNT = null, stOpen = false, NOASK = [], NOASKOK = false, stAsk = null, stBusy = false, stErr = '';      // ND-232: NOASK = accounts you said not to ask about (nd_settings key stmt_noask)      // ND-231: every month record the statement page has written (read only here)
 const RIGHT = { week: ['dw'], month: ['cal', 'daywise'], year: ['mbm', 'away', 'nosleep'], fy: ['mbm', 'away', 'nosleep'], trends: ['rec', 'feel', 'ppl'] };
 const TOPC = { fy: ['tax'], month: ['chk'] };      // ND-214 (owner's pick F1): on a desktop the Tax year snapshot comes first, across the full width, with the two columns under it
 const WIDE = window.matchMedia ? window.matchMedia('screen and (min-width:900px)') : { matches: false };
@@ -672,7 +677,9 @@ async function load() {
       TYPES = r[0]; REPEATS = r[1]; PAID = r[2]; PEOPLE = r[3]; OWED = r[4]; listsOk = true; }
     if (!firstYear) { const x = await ask(supa.from('nd_days').select('day').eq('user_id', userId).order('day', { ascending: true }).limit(1)); const y = await ask(supa.from('nd_lines').select('day').eq('user_id', userId).is('deleted_at', null).order('day', { ascending: true }).limit(1));
       if (!x.error && !y.error) { const c = [x.data && x.data[0] && x.data[0].day, y.data && y.data[0] && y.data[0].day].filter(Boolean).sort(); firstDay = c[0] || todayStr(); firstYear = +firstDay.slice(0, 4); } }
-    try { CHECKS = await readPaged('nd_checks', 'id,paid_by_id,ym,kind,status,totals,checked_at'); CHKERR = ''; } catch (e) { CHECKS = []; CHKERR = errText(e); }      // ND-231: read afresh each time; if it cannot be read the rest of the page still opens
+    try { CHECKS = await readPaged('nd_checks', 'id,paid_by_id,ym,kind,status,totals,checked_at'); CHKERR = ''; } catch (e) { CHECKS = []; CHKERR = errText(e); }
+    try { const q = await ask(supa.from('nd_settings').select('value').eq('user_id', userId).eq('key', 'stmt_noask').maybeSingle()); if (q.error) throw q.error;      // ND-232
+      NOASK = q.data && q.data.value && Array.isArray(q.data.value.ids) ? q.data.value.ids.slice() : []; NOASKOK = true; } catch (e) { NOASK = []; NOASKOK = false; }      // if it cannot be read, nothing is offered that could overwrite it      // ND-231: read afresh each time; if it cannot be read the rest of the page still opens
     if (EX.on && !PLACES) PLACES = await readPaged('nd_places', '*');
     if (EX.on && !LEARNT) { const q = await ask(supa.from('nd_settings').select('key,value').eq('user_id', userId).in('key', ['stmt_same', 'stmt_leave'])); if (q.error) throw q.error; LEARNT = q.data || []; }
     if (UI.tab === 'trends' || SR.on || EX.on) await ensure((firstDay || todayStr()).slice(0, 7), todayStr().slice(0, 7));          // every month on record
@@ -686,6 +693,7 @@ async function load() {
 
 /* ---------- statement checks (ND-231; owner's picks K1, N1, S1). Summaries only reads nd_checks; the statement page writes it. ---------- */
 const stAccts = m => PAID.filter(p => (p.kind === 'bank' || p.kind === 'card') && !(p.closed_from && String(p.closed_from).slice(0, 7) <= m)).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+const stAsked = m => stAccts(m).filter(p => NOASK.indexOf(p.id) < 0);      // ND-232 (M1): an account you said not to ask about is never counted and never waits
 const stOf = (id, m) => { const rs = CHECKS.filter(c => c.paid_by_id === id && c.ym === m && (c.kind === 'bank' || c.kind === 'card')); return rs.find(c => c.status === 'tallied') || rs[0] || null; };
 const stN = (o, k) => (o && o[k] && Number(o[k].n)) || 0;
 function stLine(c, m) {      // [dot colour, words]
@@ -696,24 +704,43 @@ function stLine(c, m) {      // [dot colour, words]
 }
 // S1: every bank account and card is asked from November 2026; only for months that have ended; never cash; not from the month an account was closed
 function stWait() { const out = [], end = ymAdd(todayStr().slice(0, 7), -1); if (CHKERR) return out;
-  for (let m = NEW_FROM; m <= end; m = ymAdd(m, 1)) stAccts(m).forEach(p => { const c = stOf(p.id, m); if (!c || c.status !== 'tallied') out.push({ p, m, c }); });
+  for (let m = NEW_FROM; m <= end; m = ymAdd(m, 1)) stAsked(m).forEach(p => { const c = stOf(p.id, m); if (!c || c.status !== 'tallied') out.push({ p, m, c }); });
   return out; }
 function chkCard(M) {
   const m = M.m; if (m < NEW_FROM) return ''; const A = stAccts(m); if (!A.length) return '';
   if (CHKERR) return card('chk', '#6b778e', 'Statement check', 'could not be read', () => '<div class="tnot">The statement records could not be read: ' + esc(CHKERR) + '. Nothing was changed. The rest of this page is not affected.</div>');
-  const done = A.filter(p => { const c = stOf(p.id, m); return c && c.status === 'tallied'; }).length, over = m < todayStr().slice(0, 7), mo = MOL[+m.slice(5) - 1];
-  const sub = (done === A.length ? (A.length === 1 ? 'tallied' : 'all ' + A.length + ' accounts tallied') : done + ' of ' + A.length + (A.length === 1 ? ' account' : ' accounts') + ' tallied') + ' for ' + mo + (over ? '' : ' \u00b7 month not over');
-  return card('chk', done === A.length ? '#2e6b48' : '#8a6a1e', 'Statement check', sub, () => A.map(p => { const L = stLine(stOf(p.id, m), m);
-    return '<div class="sta"><h5>' + esc(p.name) + '<em>' + (p.kind === 'card' ? 'card' : 'bank account') + '</em></h5><div class="sts" style="--d:' + L[0] + '"><i></i><span>' + esc(L[1]) + '</span></div></div>'; }).join('') +
+  const Q = stAsked(m), done = Q.filter(p => { const c = stOf(p.id, m); return c && c.status === 'tallied'; }).length, over = m < todayStr().slice(0, 7), mo = MOL[+m.slice(5) - 1];
+  const sub = !Q.length ? 'no account is asked' : (done === Q.length ? (Q.length === 1 ? 'tallied' : 'all ' + Q.length + ' accounts tallied') : done + ' of ' + Q.length + (Q.length === 1 ? ' account' : ' accounts') + ' tallied') + ' for ' + mo + (over ? '' : ' \u00b7 month not over');
+  return card('chk', !Q.length ? '#6b778e' : done === Q.length ? '#2e6b48' : '#8a6a1e', 'Statement check', sub, () => A.map(p => { const off = NOASK.indexOf(p.id) >= 0, L = off ? ['#9aa3b8', 'Not asked'] : stLine(stOf(p.id, m), m);
+    return '<div class="sta"><h5>' + esc(p.name) + '<em>' + (p.kind === 'card' ? 'card' : 'bank account') + '</em></h5><div class="sts" style="--d:' + L[0] + '"><i></i><span>' + esc(L[1]) + '</span>' +
+      (off && NOASKOK ? '<button type="button" class="stl" data-act="ston" data-id="' + esc(p.id) + '"' + (stBusy ? ' disabled' : '') + '>ask again</button>' : '') + '</div></div>'; }).join('') +
+    (stErr ? '<div class="msg err" role="alert">' + esc(stErr) + '</div>' : '') +
     '<a class="stgo" href="statement.html">Check a statement \u203a</a><div class="tnot">A month is tallied when one statement covering all of it has been gone through and proven. Cash is never asked.</div>');
 }
 function renderWait() {
-  const W = listsOk ? stWait() : [], b = el('stb'), box = el('stp'); b.hidden = !W.length; b.parentNode.classList.toggle('w', !!W.length); if (!W.length) stOpen = false;
+  const W = listsOk ? stWait() : [], b = el('stb'), box = el('stp'); b.hidden = !W.length; b.parentNode.classList.toggle('w', !!W.length); if (!W.length) { stOpen = false; stAsk = null; }
   b.classList.toggle('on', stOpen); b.setAttribute('aria-expanded', stOpen); el('stn').textContent = W.length || '';
   b.setAttribute('aria-label', W.length + (W.length === 1 ? ' month is' : ' months are') + ' not yet checked with a statement');
-  box.innerHTML = stOpen && W.length ? '<div class="stp" role="region" aria-label="Not yet checked with the bank"><h6>Not yet checked with the bank</h6>' + W.map(w => { const t = (w.c && w.c.totals) || {};
-    return '<p><b>' + esc(w.p.name) + '</b> \u00b7 ' + ymName(w.m) + ' is ' + (w.c ? 'part-checked' + (t.to ? ' (to ' + shortDay(String(t.to)) + ')' : '') : 'not checked') + '</p>'; }).join('') +
-    '<a class="stgo" href="statement.html">Check a statement \u203a</a><div class="tn">Months that have ended, from November 2026, for each bank account and card. Cash is never asked.</div></div>' : '';
+  if (!(stOpen && W.length)) { box.innerHTML = ''; return; }
+  const ids = []; W.forEach(w => { if (ids.indexOf(w.p.id) < 0) ids.push(w.p.id); });
+  const off = NOASK.map(id => PAID.find(p => p.id === id)).filter(p => p && (p.kind === 'bank' || p.kind === 'card'));
+  box.innerHTML = '<div class="stp" role="region" aria-label="Not yet checked with the bank"><h6>Not yet checked with the bank</h6>' + ids.map(id => { const ws = W.filter(w => w.p.id === id), nm = esc(ws[0].p.name);
+    return '<div class="stw">' + ws.map(w => { const t = (w.c && w.c.totals) || {}; return '<p><b>' + nm + '</b> \u00b7 ' + ymName(w.m) + ' is ' + (w.c ? 'part-checked' + (t.to ? ' (to ' + shortDay(String(t.to)) + ')' : '') : 'not checked') + '</p>'; }).join('') +
+      (!NOASKOK ? '' : stAsk === id      // ND-232 (D1): one confirming step, so a stray tap cannot silence an account
+        ? '<div class="stc">Stop asking for statements of <b>' + nm + '</b>? It stays in My Day; only the reminders stop.<div><button type="button" class="y" data-act="styes" data-id="' + esc(id) + '"' + (stBusy ? ' disabled' : '') + '>' + (stBusy ? 'Saving\u2026' : 'Yes, stop asking') + '</button><button type="button" class="n" data-act="stno"' + (stBusy ? ' disabled' : '') + '>No</button></div></div>'
+        : '<button type="button" class="stl" data-act="stask" data-id="' + esc(id) + '">Do not ask for this account</button>') + '</div>'; }).join('') +
+    (stErr ? '<div class="msg err" role="alert">' + esc(stErr) + '</div>' : '') +
+    '<a class="stgo" href="statement.html">Check a statement \u203a</a>' +
+    (off.length && NOASKOK ? '<div class="tn">Not asked: ' + off.map(p => '<b>' + esc(p.name) + '</b> <button type="button" class="stl" data-act="ston" data-id="' + esc(p.id) + '"' + (stBusy ? ' disabled' : '') + '>ask again</button>').join(' \u00b7 ') + '</div>' : '') +
+    '<div class="tn">Months that have ended, from November 2026, for each bank account and card. Cash is never asked.</div></div>';
+}
+// ND-232: the one thing Summaries saves here. nd_settings, key stmt_noask: the ids of the accounts not to ask about. Nothing else is touched.
+async function saveNoAsk(id, off) {
+  if (stBusy || !NOASKOK) return; const next = NOASK.filter(x => x !== id); if (off) next.push(id);
+  stBusy = true; stErr = ''; render();
+  const r = await ask(supa.from('nd_settings').upsert({ user_id: userId, key: 'stmt_noask', value: { v: 1, ids: next }, updated_at: new Date().toISOString() }, { onConflict: 'user_id,key' }));
+  stBusy = false; if (r.error) stErr = 'NOT saved: ' + errText(r.error) + '. Nothing was changed.'; else { NOASK = next; stAsk = null; }
+  render();
 }
 
 /* ---------- the Month, worked out ---------- */
@@ -1555,7 +1582,11 @@ document.addEventListener('click', ev => {
     case 'sbsave': saveBudgets(); break;
     case 'close': closePop(); break;
     case 'retry': load(); break;
-    case 'stwait': stOpen = !stOpen; renderWait(); break;
+    case 'stwait': stOpen = !stOpen; stAsk = null; stErr = ''; renderWait(); break;
+    case 'stask': stAsk = b.dataset.id; stErr = ''; renderWait(); break;
+    case 'stno': stAsk = null; renderWait(); break;
+    case 'styes': saveNoAsk(b.dataset.id, true); break;
+    case 'ston': saveNoAsk(b.dataset.id, false); break;
     case 'fold': OPEN()[b.dataset.k] = isOpen(b.dataset.k) ? 0 : 1; keep(); render(); break;
     case 'how': howOpen = !howOpen; render(); break;
     case 'bud': budOpen = budOpen === b.dataset.b ? null : b.dataset.b; render(); break;

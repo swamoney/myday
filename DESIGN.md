@@ -33,6 +33,25 @@ Written August 2026.
 
 
 
+## ND-232 · "Do not ask for this account" (21 Dec 2026, summaries.html; owner's picks D1, M1)
+
+**Why.** By ND-231 every bank account and card waits from November 2026. An account the owner never means to check would wait for ever, and there was no screen to stop it.
+
+**Rule.**
+- In the waiting list (the symbol beside Search), each waiting account has a link **"Do not ask for this account"**, once per account however many of its months wait. Tapping it only asks: "Stop asking for statements of X? It stays in My Day; only the reminders stop." with **Yes, stop asking** and **No**. Nothing is saved until Yes.
+- **M1: the whole account**, every month, until it is turned back on. There is no "skip one month".
+- A not-asked account never waits and is left out of "N of M accounts tallied". It is still listed in the Statement check card, in grey, as "Not asked", with **"ask again"**; the waiting list also names it at the bottom with "ask again". "ask again" takes effect at once, without a question.
+- If every account is not asked, the symbol does not show and the card reads "no account is asked" with a grey edge; the way back stays in the card.
+- This is **not** closing an account: it stays in My Day's "Paid by", its statements can still be read on the statement page, and no money line or month record is touched.
+
+**Write (new).** `summaries.html` → `nd_settings` upsert, key `stmt_noask`, value `{v:1, ids:[account ids]}`. Nothing else. Summaries already saved month budgets (`nd_budgets`) and the people plan (`nd_settings` key `people_plan`).
+
+**Safety.** The list is read on every load. If it cannot be read, no "Do not ask" or "ask again" is offered, so a partial list can never be saved over the real one; the accounts are then all asked. If the save fails the screen says "NOT saved" and nothing changes.
+
+**Options shown** (mock, deleted after the build): D1 in the waiting list, D2 a switch in the card, D3 on the statement page; M1 the whole account, M2 also one month.
+
+**Checked** on a stand-in database: tsum232.py 28 checks, tsum231.py 33 checks again on this file. With no account switched off, the Month tab and the open card are the same as before this change (body compared as a picture, top bar by markup and positions; the sticky top bar repaints between two full-page pictures of the same page, so it is not compared as a picture). Not checked: the live database, his own browser, a real phone.
+
 ## ND-231 · Stage 5G: statement checks in Summaries (21 Dec 2026, summaries.html; owner's picks K1, N1, S1)
 
 **Why.** The statement page was reached only by its address, and nothing in Summaries said which months had been proven against a statement. This is stage 5G of the plan (ND-86, ND-95, ND-102, ND-158).
