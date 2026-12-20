@@ -33,6 +33,29 @@ Written August 2026.
 
 
 
+## ND-235 · Matching bank lines to what was typed (stage 5D; 21 Dec 2026, statement.html; owner's picks M1, A1, N1)
+
+**Why.** A bank line on a day that already had typed entries was "set aside": nothing was saved for it and the month could never read "tallied". From 18 Dec 2026 every day is typed, so no month could be tallied at all.
+
+**Rule.**
+- **Nothing is set aside any more.** A new bank line on a day that has typed lines is settled in two steps.
+- **Step 1 · "Matched" (green), its own screen, before "Before you start".** Money out with a typed line of the **same day and same amount** is shown as a pair, **ticked**: "Same payment · do not add again". The typed line must be money out, not yet matched, and its "Paid by" must be this account or empty. Each typed line pairs once. One button: "Confirm N as the same · next". Unticked pairs go to step 2. Back leaves the check. If there is no pair, step 1 does not appear.
+- **Step 2 · "No match" (red), on the line's own day.** The title starts "NO MATCH ·"; a red bar gives the count; "You typed on <day>" lists that day's typed lines (matched ones struck through). Each money-out line offers **"It is one I typed"** (tap, then pick which) beside the ordinary type chooser and "Leave this line out". Money in is left out unless the owner says, as on any day.
+- **A1: when the amounts differ** the page asks: "You typed ₹X. The bank says ₹Y." with **"Same payment · change mine to ₹Y"** and **"Not the same"**. Only that button changes a typed amount, and only when the day is kept.
+- On a day that was typed, **nothing is filled in from memory** and "Same for every line like this" is not offered, and a rule set on another day never sweeps such a line in. The owner decides each line.
+- A matched line counts as kept in the proof and the month record. In "Look it over" it is tagged "· typed" and cannot be changed there: the typed line is changed in My Day.
+- "Undo this whole check" removes only the lines a statement added. Typed lines stay, and stay matched; an amount changed under A1 is not put back.
+
+**Write (new).** `statement.html` → `nd_lines` **update on a typed line** (source not 'statement', not deleted, matched by id + user): `match_mark` and `updated_at`; and `amount` only under A1. Type, note, day, person, "Paid by" and source are never touched. No line is added for a matched payment.
+
+**Read change.** A typed line carrying a mark is read as "already kept" for the bank line with that mark, and is read back by the proof.
+
+**Not covered (known).** (1) Money in is never paired or offered "It is one I typed"; it is left out or kept as now. (2) There is no "undo the match" button: a wrong match is put right in My Day. (3) If the typed "Paid by" is another account and the bank later re-words that line, the pair is not offered again by itself; the line comes up under "No match" with the typed line struck through. (4) An amount edited in My Day after matching makes the next proof show the difference.
+
+**Options shown** (mocks, deleted after the build): M1 matches first then the rest, M2 link every line by hand, M3 no linking; A1 the bank's amount wins, A2 exact amounts only; N1 two separate screens, N2 two coloured boxes, N3 two tabs.
+
+---
+
 ## ND-234 · Guard against counting a payment twice (21 Dec 2026, statement.html; owner's pick G2)
 
 **Why.** Risk 1 of ND-229: the same period downloaded again with a line worded differently by the bank. The mark is made from the wording, so the page took the line as new, asked again, and a kept answer counted the payment twice.
