@@ -33,6 +33,27 @@ Written August 2026.
 
 
 
+## ND-234 · Guard against counting a payment twice (21 Dec 2026, statement.html; owner's pick G2)
+
+**Why.** Risk 1 of ND-229: the same period downloaded again with a line worded differently by the bank. The mark is made from the wording, so the page took the line as new, asked again, and a kept answer counted the payment twice.
+
+**Rule.**
+- **What counts as a look-alike.** A line in the file that is not yet known, with the same account, day, direction and amount as a line already kept from a statement, **where that kept line's wording is not in this file**. Each kept line pairs once, in file order. Two real payments of one amount on one day are therefore not flagged while both old wordings are in the file.
+- **G2: one list first.** If there is any pair, the check opens on **"Already kept?"** before "Before you start": each pair shows the day, the kept line (its type and note), the new wording and the amount, **ticked** as "Same payment · do not keep again". Unticking makes it an ordinary new line. One button: "Confirm N as the same · go on" (or "None is the same · go on"). Nothing is saved until it is pressed. The page never decides by itself (ND-147).
+- **Back** on this screen leaves the check. The pairs cannot be skipped.
+- A confirmed line is treated as already kept from then on, and "Change this line" in the review rewrites that same line (same id), never a second one.
+- Reading the first file again (old wording back) shows the pair again, ticked; confirming points the mark back.
+
+**Write (new).** `statement.html` → `nd_lines` **update of `match_mark` (and `updated_at`) only**, one kept line per confirmed pair, matched on id + user + source 'statement' + the old mark + not deleted. Amount, type, note, day, person and account are never touched. If the line changed since the file was read, the save stops and says so.
+
+**Safety.** An unanswered pair counts as "to do" in the month record, so a month can never read "tallied" over it. If a save fails part-way the screen says how many were marked; the rest stay listed and Confirm can be pressed again.
+
+**Not covered (known).** (1) Lines that were left out: only their mark is stored, so a re-worded one is simply asked again; leaving it out again counts nothing. (2) Investment payments joined into one line for the day (several marks) are not paired; a re-worded one is asked as new. (3) A kept line whose type is hidden or old is taken as money out when pairing.
+
+**Options shown** (mock, deleted after the build): G1 asked on each line, G2 one list before day 1, G3 a warning only.
+
+---
+
 ## ND-233 · The waiting list opens as a pop-up (21 Dec 2026, summaries.html; owner's pick W1)
 
 **Why.** By ND-231 the waiting list opened inside the page, above the tab, and pushed the Month view down. The owner did not want the monthly view disturbed.

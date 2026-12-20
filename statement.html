@@ -135,6 +135,13 @@
   .sameb small { display:block; font-size:.75rem; font-weight:400; } .sameb.wait { border-color:#b9c4d8; color:#5b6680; cursor:default; }
   .tyb .chip { border-color:transparent; color:var(--ink); font-weight:600; padding:8px 13px; box-shadow:0 1px 2px rgba(20,30,60,.10); } .tyb .chip.on { background:var(--c); border-color:var(--c); color:#fff; }
   .lo { display:inline-flex; align-items:center; min-height:40px; margin-top:4px; padding:0 2px; font-size:.8125rem; color:var(--mut); text-decoration:underline; } .lo.on { color:var(--red); font-weight:600; }
+  /* ND-234: a pair that looks like the same payment */
+  .tw { border:1px solid #c9a227; background:#fffaf0; border-radius:12px; padding:10px 12px; margin-top:10px; }
+  .tw .dd { font-size:.8125rem; font-weight:700; margin-bottom:2px; }
+  .tw .r { display:flex; justify-content:space-between; gap:10px; align-items:baseline; padding:6px 0; } .tw .r + .r { border-top:1px dashed #d9c68a; }
+  .tw .r span { min-width:0; overflow-wrap:anywhere; font-family:var(--mono); font-size:.8125rem; line-height:1.5; } .tw .r span small { display:block; font-family:var(--sans); font-size:.75rem; color:#6b5a1e; font-weight:700; }
+  .tw .r b { font-family:var(--mono); white-space:nowrap; font-size:.9375rem; }
+  .twk { display:flex; align-items:center; gap:10px; min-height:44px; margin-top:4px; font-size:.875rem; font-weight:600; cursor:pointer; } .twk input { width:22px; height:22px; accent-color:#22315e; flex:none; }
   .ed { font-size:.8125rem; font-weight:600; color:var(--gc); text-decoration:underline; min-height:40px; display:inline-flex; align-items:center; }
   input.fld { display:block; width:100%; border:1px solid #9fb0cf; border-radius:10px; padding:10px 12px; margin-top:4px; font-size:1rem; background:#fff; min-height:44px; font-family:inherit; color:var(--ink); }
   .tk { display:flex; gap:10px; align-items:center; min-height:44px; margin-top:6px; font-size:.875rem; cursor:pointer; } .tk input { width:22px; height:22px; flex:none; accent-color:var(--navy); }
@@ -476,7 +483,7 @@ async function onFile(f) {
   } catch (e) { forgetFile(); ST.busy = false; ST.err = String(e && e.message || e); ST.step = 1; draw(); }
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
-  if (CK && a === 'back') { if (CK.busy) return; if (ST.step === 'pre') { CK = null; toStep(4); } else if (ST.step === 'day' || ST.step === 'rev') toStep('pre'); else toStep(CK.ret || 'day'); return; }
+  if (CK && a === 'back') { if (CK.busy) return; if (ST.step === 'pre' || ST.step === 'tw') { CK = null; toStep(4); }   /* ND-234: Back from the pairs leaves the check; they can never be skipped */ else if (ST.step === 'day' || ST.step === 'rev') toStep('pre'); else toStep(CK.ret || 'day'); return; }
   if (CK && (a.indexOf('ck-') === 0 || a.indexOf('c-') === 0 || a.indexOf('rv-') === 0)) { ckClick(a, b); return; }
   if (a === 'check') { const R = ST.res; if (ST.busy || !R || !R.E.length || (R.pf && R.pf.bad)) return; ckStart(); return; }
   if (a === 'undo-m') { ST.undoYm = b.dataset.v; draw(); return; }
@@ -542,6 +549,8 @@ function sha(str) {
     H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0; H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0; }
   return H.map(x => ('00000000' + x.toString(16)).slice(-8)).join('');
 }
+function ckBeginsOf(lines) { const bg = {}; lines.forEach(l => { if (l.st !== 'todo') return; const b = bg[l.begin] || (bg[l.begin] = { key: l.begin, show: beginRaw(l.t) || l.begin, n: 0 }); b.n++; });
+  return Object.keys(bg).map(k => bg[k]).sort((a, b) => b.n - a.n || (a.key < b.key ? -1 : 1)); }
 const uuidOf = h => h.slice(0, 8) + '-' + h.slice(8, 12) + '-4' + h.slice(13, 16) + '-' + '89ab'[parseInt(h[16], 16) % 4] + h.slice(17, 20) + '-' + h.slice(20, 32);
 const dmy = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(8) + '-' + d.slice(5, 7) + '-' + d.slice(0, 4) : '';
 const fromDmy = v => { const m = /^\s*(\d{1,2})\s*[-\/. ]\s*(\d{1,2})\s*[-\/. ]\s*(\d{4})\s*$/.exec(v || ''); return m ? (ymd(+m[3], +m[2], +m[1]) || '') : ''; };
@@ -586,15 +595,20 @@ async function ckStart() {
     db.forEach(l => { if (l.deleted_at) return; if (l.source !== 'statement') { typed[l.day] = 1; return; } if (l.paid_by_id !== acct) return;
       String(l.match_mark || '').split(',').forEach(m => { if (m) kept[m] = l; }); const t = tById[l.type_id]; if (t && t.grp === 'invest' && Number(l.amount) > 0) join[l.day + '|' + l.type_id] = pickRow(l); });
     const leftM = {}; (cq.data || []).forEach(c => { ((c.totals || {}).left_marks || []).forEach(m => { leftM[m] = 1; }); });
-    lines.forEach(l => { const k = kept[l.mark]; if (k) { l.st = 'kept0'; l.tid = k.type_id; l.kind = Number(k.amount) < 0 ? 'refund' : (l.dir === 'in' ? ((tById[k.type_id] || {}).counts_as === 'taken_out' ? 'red' : 'back') : ''); } else if (leftM[l.mark]) l.st = 'left0'; else if (typed[l.d]) l.st = 'aside'; });
+    lines.forEach(l => { const k = kept[l.mark]; if (k) { l.st = 'kept0'; if (String(k.match_mark || '').indexOf(',') < 0) l.id = k.id;   /* ND-234: a line confirmed as "the same" lives under its first id; a later change must rewrite that line, never add one */ l.tid = k.type_id; l.kind = Number(k.amount) < 0 ? 'refund' : (l.dir === 'in' ? ((tById[k.type_id] || {}).counts_as === 'taken_out' ? 'red' : 'back') : ''); } else if (leftM[l.mark]) l.st = 'left0'; });
+    // ND-234: a kept line of this account whose wording is NOT in this file, with a new line of the same day, direction and amount beside it, is most likely the same payment worded differently by the bank.
+    // Such a pair is shown to the owner before anything else; the page never decides by itself. Lines joined into one investment entry (several marks) are not paired.
+    const inFile = {}, orph = {}; lines.forEach(l => { inFile[l.mark] = 1; });
+    db.filter(r => !r.deleted_at && r.source === 'statement' && r.paid_by_id === acct).sort((a, b) => a.id < b.id ? -1 : 1).forEach(r => { const ms = String(r.match_mark || '').split(',').filter(Boolean); if (ms.length !== 1 || inFile[ms[0]]) return;
+      const t = tById[r.type_id] || {}, a = Number(r.amount), dir = (a < 0 || t.counts_as === 'got_back' || t.counts_as === 'taken_out') ? 'in' : 'out', key = r.day + '|' + dir + '|' + Math.round(Math.abs(a) * 100); (orph[key] || (orph[key] = [])).push(r); });
+    lines.forEach(l => { if (l.st !== 'todo') return; const o = orph[l.d + '|' + l.dir + '|' + l.p]; if (o && o.length) { l.tw = o.shift(); l.st = 'twin'; } else if (typed[l.d]) l.st = 'aside'; });
     const sv = {}; (sq.data || []).forEach(r => { sv[r.key] = r.value; });
     const leaveAll = sv[LEAVEKEY] && sv[LEAVEKEY].accts ? sv[LEAVEKEY] : { v: 1, accts: {} }, saved = (leaveAll.accts[acct] || {}).begins || [];
-    const bg = {}; lines.forEach(l => { if (l.st !== 'todo') return; const b = bg[l.begin] || (bg[l.begin] = { key: l.begin, show: beginRaw(l.t) || l.begin, n: 0 }); b.n++; });
-    const begins = Object.keys(bg).map(k => bg[k]).sort((a, b) => b.n - a.n || (a.key < b.key ? -1 : 1)), tick = {}; saved.forEach(k => { tick[k] = true; });
+    const begins = ckBeginsOf(lines), tick = {}; saved.forEach(k => { tick[k] = true; });
     let seenIt = false; try { seenIt = localStorage.getItem(SEEN2) === '1'; } catch (e) {}
     CK = { lines, types, tById, people: (pq.data || []).filter(p => !p.merged_into).sort((a, b) => a.name < b.name ? -1 : 1), checks: cq.data || [], join, leaveAll, saved, begins, tick, allBegins: false,
-           same: (sv[SAMEKEY] && sv[SAMEKEY].map) || {}, has: (sv[SAMEKEY] && sv[SAMEKEY].has) || {}, sess: {}, sessHas: {}, from: R.from, to: R.to, ch: {}, chg: {}, open: {}, asked: {}, excl: {}, msg: '', dayNow: null, skip: {}, total: 0, ret: 'day', busy: false, err: '', seen: seenIt, proof: null, undo: false, gotBack: types.find(t => t.counts_as === 'got_back') || null, redeem: types.find(t => t.grp === 'invest' && t.counts_as === 'taken_out') || null };   // ND-227: the Invest type that means money taken out
-    ST.busy = false; toStep('pre');
+           same: (sv[SAMEKEY] && sv[SAMEKEY].map) || {}, has: (sv[SAMEKEY] && sv[SAMEKEY].has) || {}, sess: {}, sessHas: {}, from: R.from, to: R.to, ch: {}, chg: {}, open: {}, asked: {}, excl: {}, typed, twOff: {}, msg: '', dayNow: null, skip: {}, total: 0, ret: 'day', busy: false, err: '', seen: seenIt, proof: null, undo: false, gotBack: types.find(t => t.counts_as === 'got_back') || null, redeem: types.find(t => t.grp === 'invest' && t.counts_as === 'taken_out') || null };   // ND-227: the Invest type that means money taken out
+    ST.busy = false; toStep(lines.some(l => l.st === 'twin') ? 'tw' : 'pre');
   } catch (e) { ST.busy = false; ST.err = 'The check could not start: ' + String(e && e.message || e) + '. Nothing was changed.'; draw(); }
 }
 function ckParts() { const is = (l, a, b) => l.st === a || l.st === b;
@@ -672,6 +686,28 @@ async function ckRuleKeep(tk) {
     stage = 'notes'; await ckWriteSetting(SAMEKEY, { v: 1, map: CK.same, has: CK.has }); await ckWriteChecks(false);
   } catch (e) { CK.err = stage === 'lines' ? 'Not saved: ' + String(e && e.message || e) + '. None of these lines was kept. Press the button again.' : 'The lines were kept, but the note of this check was not saved (' + String(e && e.message || e) + '). It is saved with your next day.'; }
   CK.busy = false; if (ckDays().day) { draw(); window.scrollTo(0, 0); } else ckAfter();
+}
+/* ND-234: "these look like ones you already kept". Ticked = the same payment, not kept again. Nothing is saved until Confirm. */
+function ckTw() {
+  const ls = CK.lines.filter(l => l.st === 'twin'), n = ls.filter(l => !CK.twOff[l.ix]).length;
+  return '<div class="card"><b>' + nLines(ls.length) + (ls.length === 1 ? ' looks like one' : ' look like ones') + ' you already kept</b><p class="note">Same day and same amount as a line you kept before, and that line\u2019s old wording is not in this file. Ticked = the same payment, <b>not kept again</b>. <b>Untick any that is truly a second payment</b>; it is then asked like a new line.</p></div>'
+    + ls.map(l => { const k = l.tw, t = CK.tById[k.type_id], sg = l.dir === 'in' ? '+ ' : '';
+      return '<div class="tw"><div class="dd">' + fmtD(l.d, true) + '</div><div class="r"><span><small>Already kept' + (t ? ' \u00b7 ' + esc(t.name) : '') + '</small>' + esc(k.note || '(no note)') + '</span><b>' + sg + money(l.p) + '</b></div>'
+        + '<div class="r"><span><small>In this file \u00b7 new wording</small>' + bankText(l.t || '(no details)') + '</span><b>' + sg + money(l.p) + '</b></div>'
+        + '<label class="twk"><input type="checkbox" data-act="ck-tw-t" data-k="' + l.ix + '"' + (CK.twOff[l.ix] ? '' : ' checked') + '> Same payment \u00b7 do not keep again</label></div>'; }).join('')
+    + ckErr() + '<button class="btn' + (CK.busy ? ' off' : '') + '" data-act="ck-tw-go" id="twGo">' + (CK.busy ? 'Saving\u2026' : twLabel(n, ls.length)) + '</button>'
+    + '<p class="note">Confirming changes only the hidden mark on each kept line, so the page knows the new wording next time. Amount, type and note stay as they are.</p>';
+}
+const twLabel = (n, all) => n ? 'Confirm ' + n + ' as the same \u00b7 go on' : 'None is the same \u00b7 go on';
+async function ckTwGo() {
+  if (CK.busy) return; const ls = CK.lines.filter(l => l.st === 'twin'), now = new Date().toISOString(); let done = 0; CK.busy = true; CK.err = ''; draw();
+  try { for (const l of ls) { if (CK.twOff[l.ix]) continue; const k = l.tw;
+      const r = await supa.from('nd_lines').update({ match_mark: l.mark, updated_at: now }).eq('id', k.id).eq('user_id', ST.uid).eq('source', 'statement').eq('match_mark', k.match_mark).is('deleted_at', null).select('id');
+      if (r.error) throw new Error(r.error.message || 'no answer'); if (!r.data || r.data.length !== 1) throw new Error('the kept line of ' + fmtD(l.d) + ' has changed since the file was read');
+      l.st = 'kept0'; l.id = k.id; l.tid = k.type_id; l.kind = Number(k.amount) < 0 ? 'refund' : (l.dir === 'in' ? ((CK.tById[k.type_id] || {}).counts_as === 'taken_out' ? 'red' : 'back') : ''); l.tw = null; done++; }
+  } catch (e) { CK.busy = false; CK.err = 'Could not finish: ' + String(e && e.message || e) + '. ' + (done ? nLines(done) + ' marked as the same so far; ' : '') + 'no amount, type or note was changed. The lines still listed are not settled: press Confirm again.'; draw(); return; }
+  ls.forEach(l => { if (l.st === 'twin') { l.st = CK.typed[l.d] ? 'aside' : 'todo'; l.tw = null; } });   // unticked: an ordinary new line from here on
+  CK.begins = ckBeginsOf(CK.lines); CK.busy = false; toStep('pre');
 }
 function ckPre() {
   const P = ckParts(), n0 = CK.lines.filter(l => l.st === 'kept0' || l.st === 'left0').length, auto = CK.lines.filter(l => l.auto).length;
@@ -763,7 +799,7 @@ async function ckWriteLines(items) {
 async function ckWriteChecks(final) {
   const by = {}, z = () => ({ n: 0, p: 0 });
   CK.lines.forEach(l => { const ym = l.d.slice(0, 7), m = by[ym] || (by[ym] = { out: z(), in: z(), kept: z(), left: z(), aside: z(), todo: 0, left_marks: [] }), add = x => { x.n++; x.p += l.p; };
-    add(l.dir === 'out' ? m.out : m.in); if (l.st === 'kept' || l.st === 'kept0') add(m.kept); else if (l.st === 'left' || l.st === 'left0') { add(m.left); m.left_marks.push(l.mark); } else if (l.st === 'aside') add(m.aside); else m.todo++; });
+    add(l.dir === 'out' ? m.out : m.in); if (l.st === 'kept' || l.st === 'kept0') add(m.kept); else if (l.st === 'left' || l.st === 'left0') { add(m.left); m.left_marks.push(l.mark); } else if (l.st === 'aside') add(m.aside); else m.todo++; });   // 'twin' (ND-234) falls here: not answered yet = still to do
   for (const ym of Object.keys(by)) { const m = by[ym], a = ym + '-01', b = lastDay(ym), whole = CK.from <= a && CK.to >= b, now = new Date().toISOString();
     const row = { status: final && whole && !m.todo && !m.aside.n ? 'tallied' : 'part', totals: Object.assign({ v: 1, unit: 'paise', from: CK.from > a ? CK.from : a, to: CK.to < b ? CK.to : b }, m), checked_at: now, updated_at: now }, ex = CK.checks.find(c => c.ym === ym);
     if (ex) { row.kind = acctKind(); const r = await supa.from('nd_checks').update(row).eq('id', ex.id).eq('user_id', ST.uid); if (r.error) throw new Error(r.error.message || 'no answer'); Object.assign(ex, row); }
@@ -866,9 +902,9 @@ function ckDraw() {
   if (ST.step === 'day' && !ckDays().day && !CK.reviewed) { ST.step = 'rev'; CK.fixing = false; }   // ND-226
   const A = acctName().toUpperCase(), span = (fmtD(CK.from, CK.from.slice(0, 4) !== CK.to.slice(0, 4)) + ' TO ' + fmtD(CK.to, true)).toUpperCase(), P = ckParts(), v = el('v'), D = ST.step === 'day' ? ckDays() : null;
   if (ST.step === 'day' && !D.day) { band(A + ' \u00b7 ' + span, 'Bank check'); el('steps').innerHTML = ''; v.innerHTML = '<div class="card"><p>Making the proof\u2026</p></div>' + ckErr() + (CK.err ? ckBtn('ck-proof', 'Try again') : ''); if (!CK.busy && !CK.err) ckFinish(); return; }
-  const T = { pre: [A + ' \u00b7 ' + span, 'Before you start'], day: D ? [CK.fixing ? 'CHANGING ' + nLines(P.todo.length).toUpperCase() + ' \u00b7 THEN BACK TO THE LIST' : 'DAY ' + (CK.total - D.all.length + 1) + ' OF ' + CK.total + ' \u00b7 ' + P.todo.length + ' TO GO', dayTitle(D.day)] : null, left: ['LEFT OUT \u00b7 ' + nLines(P.left.length).toUpperCase(), 'Not counted'], aside: ['SET ASIDE \u00b7 ' + nLines(P.aside.length).toUpperCase(), 'Waiting'], fin: [A + ' \u00b7 ' + span, 'Check finished'], rev: [A + ' \u00b7 ' + span, 'Look it over'] }[ST.step];
+  const T = { tw: [A + ' \u00b7 ' + span, 'Already kept?'], pre: [A + ' \u00b7 ' + span, 'Before you start'], day: D ? [CK.fixing ? 'CHANGING ' + nLines(P.todo.length).toUpperCase() + ' \u00b7 THEN BACK TO THE LIST' : 'DAY ' + (CK.total - D.all.length + 1) + ' OF ' + CK.total + ' \u00b7 ' + P.todo.length + ' TO GO', dayTitle(D.day)] : null, left: ['LEFT OUT \u00b7 ' + nLines(P.left.length).toUpperCase(), 'Not counted'], aside: ['SET ASIDE \u00b7 ' + nLines(P.aside.length).toUpperCase(), 'Waiting'], fin: [A + ' \u00b7 ' + span, 'Check finished'], rev: [A + ' \u00b7 ' + span, 'Look it over'] }[ST.step];
   band(T[0], T[1]); el('steps').innerHTML = '';
-  v.innerHTML = ST.step === 'pre' ? ckPre() : ST.step === 'day' ? ckDay() : ST.step === 'fin' ? ckFin() : ST.step === 'rev' ? ckRev() : ckLeft(ST.step);
+  v.innerHTML = ST.step === 'tw' ? ckTw() : ST.step === 'pre' ? ckPre() : ST.step === 'day' ? ckDay() : ST.step === 'fin' ? ckFin() : ST.step === 'rev' ? ckRev() : ckLeft(ST.step);
   fitRows();
 }
 /* ND-222: after a draw, make each one-row list honest: a chosen type that fell out of the row comes first; the chip says how many are out of sight */
@@ -896,6 +932,8 @@ async function ckGo() {
 function ckClick(a, b) {
   const k = b.dataset.k, v = b.dataset.v; if (CK.busy) return;
   if (a === 'ck-go') ckGo();
+  else if (a === 'ck-tw-go') ckTwGo();
+  else if (a === 'ck-tw-t') { CK.twOff[k] = !b.checked; const all = CK.lines.filter(l => l.st === 'twin'), g = el('twGo'); if (g) g.textContent = twLabel(all.filter(l => !CK.twOff[l.ix]).length, all.length); }
   else if (a === 'ck-begins') { CK.allBegins = true; draw(); }
   else if (a === 'ck-keep') { CK.msg = ''; ckKeepDay(); }
   else if (a === 'ck-proof') { CK.err = ''; ckFinish(); }
