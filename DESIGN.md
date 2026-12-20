@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## ND-230 · Month tab on a desktop: the calendar moves to the right column, first (20 Dec 2026, summaries.html; owner's pick P1)
+
+**Why.** On a desktop the Month tab had eight cards on the left and one on the right; the owner said it was the only section that looked different. He asked for "Expenses & satisfaction, day by day" to go to the right column, first.
+
+**Rule (this amends the Month line of ND-213).** On a desktop (900px and wider) the Month tab's right column is **the calendar, then Day-wise summary**. The left column keeps its other seven cards in their usual order. One word changed: `RIGHT.month` is `['cal', 'daywise']`.
+
+- The calendar already started open on the Month tab, on every screen; that is unchanged. The owner's own open or closed choice still wins and is kept for the sitting.
+- Week, Year, Fin. year and Trends are untouched.
+- Below 900px nothing changes: the Month tab was compared before and after at 320, 390, 768 and 899, in content and pixel for pixel.
+- The page only reads.
+
+**Options shown** (mock, deleted after the build): P1 calendar first on the right, P2 calendar under Day-wise summary, P3 P1 with Away from home and No-sleep nights also on the right.
+
+**Corrected.** While offering the mock I told the owner the calendar "starts closed today" and would now open by itself. That was wrong: it has always started open on the Month tab. Nothing about opening changed.
+
+**Checked** on a stand-in database: tsum230.py 16 checks. Not checked: the live database, his own desktop browser.
+
 ## ND-229 · Audit of statement.html after the day's eleven changes; two faults put right (20 Dec 2026, statement.html; owner asked for "a proper audit")
 
 **What was audited.** The live file (GitHub 830d10b, 129 KB) as it stood after ND-219 to ND-228: mechanical rules, every read and write, every button of the check, and eleven adversarial runs (taudit.py) on a stand-in database.
