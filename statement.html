@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MyDay &middot; Read a statement</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22115%22 fill=%22%23f2ecdf%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22160%22 stroke=%22%23d0453a%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22192%22 stroke=%22%23e8853a%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22224%22 stroke=%22%23f4c430%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22256%22 stroke=%22%236ba368%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22288%22 stroke=%22%233a9bc0%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22320%22 stroke=%22%233a6ea5%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22296.4%22 y1=%22262.0%22 x2=%22430%22 y2=%22352%22 stroke=%22%235f4b8b%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M252 160 L326 330 L180 330 Z%22 fill=%22%23f2ecdf%22 fill-opacity=%220.001%22 stroke=%22%2316264d%22 stroke-width=%2220%22 stroke-linejoin=%22round%22/%3E%3Cline x1=%2270%22 y1=%22222%22 x2=%22221.8%22 y2=%22231.4%22 stroke=%22%2316264d%22 stroke-width=%2218%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* statement.html (ND-216, stage 5A): reads a bank statement on this device and shows what it understood. It saves no money line. */
+  :root { --serif:'Fraunces',Georgia,serif; --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+          --ink:#1a2238; --mut:#44506c; --line:#e3e7ee; --navy:#22315e; --gold:#ebd590; --gc:#2f5a94; --gt:#d6e4f7; --ok:#1f6b45; --okt:#dff1e6; --warn:#6b4c00; --warnt:#fff1cf; --red:#8a2a1c; }
+  * { box-sizing:border-box; margin:0; padding:0; } html { font-size:16px; }
+  body { font-family:var(--sans); color:var(--ink); background:#d9e0ec; font-size:1rem; line-height:1.4; -webkit-text-size-adjust:100%; }
+  button { font-family:inherit; color:inherit; background:none; border:none; cursor:pointer; text-align:inherit; }
+  select { font-family:inherit; color:inherit; }
+  .hidden { display:none !important; }
+  #app { max-width:460px; margin:0 auto; min-height:100vh; background:linear-gradient(#fbfcfe 0,#e9eef6 55%); box-shadow:0 0 30px rgba(20,30,60,.25); padding-bottom:70px; }
+  .top { position:sticky; top:0; z-index:40; display:flex; align-items:center; min-height:62px; padding:10px 14px; background:linear-gradient(135deg,#22315e,#16224a); color:#fff; }
+  .hub { display:inline-flex; align-items:center; font-size:.75rem; color:#fff; text-decoration:none; padding:5px 12px; min-height:40px; flex:none;
+         border:1px solid rgba(255,255,255,.28); border-radius:999px; background:rgba(255,255,255,.1); }
+  .ttl { flex:1; min-width:0; text-align:center; padding:0 6px 0 2px; margin-right:40px; }
+  .ttl small { display:block; font-family:var(--mono); font-size:.75rem; font-weight:600; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ttl b { display:block; font-family:var(--serif); font-size:1.25rem; font-weight:600; line-height:1.2; }
+  .steps { display:flex; gap:6px; padding:10px 14px 0; } .steps span { flex:1; height:5px; border-radius:3px; background:#cfd7e6; } .steps span.on { background:var(--gc); }
+  .bd { padding:2px 14px 18px; }
+  .card { background:#fff; border:1px solid var(--line); border-left:4px solid var(--gc); border-radius:12px; padding:13px 14px; margin-top:12px; }
+  .card.ok { border-left-color:var(--ok); } .card.bad { border-left-color:var(--red); }
+  h6 { font-family:var(--serif); font-size:1.0625rem; font-weight:600; margin-bottom:4px; }
+  p { font-size:.9375rem; color:#2c3550; }
+  .note { font-size:.8125rem; color:var(--mut); line-height:1.5; margin-top:8px; }
+  .li { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px dashed #c9d1e2; font-size:.9375rem; }
+  .li:last-child { border-bottom:none; }
+  .li > span { min-width:0; overflow-wrap:anywhere; } .li small { display:block; font-size:.8125rem; color:var(--mut); }
+  .li b { font-family:var(--mono); font-weight:600; white-space:nowrap; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .chip { min-height:40px; padding:8px 14px; border:1px solid #b9c4d8; border-radius:999px; background:#fff; font-size:.875rem; display:inline-flex; align-items:center; }
+  .chip.on { background:var(--navy); border-color:var(--navy); color:#fff; font-weight:600; }
+  .btn { display:flex; width:100%; align-items:center; justify-content:center; text-align:center; min-height:46px; margin-top:14px; padding:8px 12px; border-radius:12px; background:var(--navy); color:#fff; font-weight:600; font-size:1rem; }
+  .btn.q { background:#fff; color:var(--navy); border:1px solid #9fb0cf; }
+  .btn[disabled], .btn.off { opacity:.45; cursor:not-allowed; }
+  .tick { list-style:none; margin-top:6px; } .tick li { font-size:.875rem; padding:5px 0 5px 24px; position:relative; color:#2c3550; }
+  .tick li:before { content:""; position:absolute; left:4px; top:11px; width:9px; height:5px; border-left:2px solid var(--ok); border-bottom:2px solid var(--ok); transform:rotate(-45deg); }
+  details.how summary { font-family:var(--serif); font-size:1.0625rem; font-weight:600; min-height:40px; display:flex; align-items:center; cursor:pointer; }
+  .q1 { background:var(--navy); color:#fff; border-radius:12px; padding:12px 14px; margin-top:12px; }
+  .q1 small { display:block; font-family:var(--mono); font-size:.75rem; color:var(--gold); } .q1 b { font-family:var(--serif); font-size:1.1875rem; font-weight:600; }
+  .raw { margin-top:10px; border:1px solid #cdd5e3; border-radius:10px; overflow:hidden; background:#fff; }
+  .raw button { display:flex; align-items:center; gap:8px; width:100%; min-height:42px; padding:9px 10px; border-bottom:1px solid #e3e7ee; font-family:var(--mono); font-size:.75rem; }
+  .raw button:last-child { border-bottom:none; }
+  .raw button span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .raw .dim { color:#626c84; background:#f3f5f9; }
+  .raw .hd { background:var(--gt); color:#12305c; font-weight:600; outline:2px solid var(--gc); outline-offset:-2px; }
+  .raw em { font-style:normal; font-family:var(--sans); font-size:.75rem; background:#12305c; color:#fff; border-radius:999px; padding:2px 9px; flex:none; }
+  .col { padding:11px 0; border-bottom:1px dashed #c9d1e2; display:flex; justify-content:space-between; align-items:center; gap:10px; } .col:last-child { border-bottom:none; }
+  .col > div { min-width:0; } .col b { display:block; font-size:.9375rem; overflow-wrap:anywhere; }
+  .col span { font-family:var(--mono); font-size:.75rem; color:var(--mut); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .role { min-height:40px; max-width:150px; padding:7px 8px; border-radius:10px; border:1px solid #9fb0cf; background:#fff; font-size:.875rem; color:#44506c; flex:none; }
+  .role.set { background:var(--okt); border-color:#8fc4a6; color:#0d4a2c; font-weight:600; }
+  .ask { background:#fff8e6; border:1px solid #e2c877; border-radius:10px; padding:10px 12px; margin-top:10px; font-size:.875rem; } .ask b { display:block; }
+  .pf { display:flex; align-items:flex-start; gap:8px; background:var(--okt); color:#0d4a2c; border-radius:10px; padding:10px 12px; margin-top:10px; font-size:.875rem; font-weight:600; }
+  .pf.w { background:var(--warnt); color:var(--warn); } .pf.n { background:#eef1f6; color:#2c3550; font-weight:400; }
+  .out { color:var(--red); } .in { color:var(--ok); }
+  .lnk { display:inline-flex; align-items:center; min-height:40px; font-size:.875rem; font-weight:600; color:var(--gc); text-decoration:underline; }
+  .sk { font-family:var(--mono); font-size:.75rem; padding:8px 0; border-bottom:1px dashed #c9d1e2; overflow-wrap:anywhere; } .sk:last-child { border-bottom:none; }
+  .sk i { display:block; font-family:var(--sans); font-style:normal; font-size:.75rem; color:var(--warn); font-weight:600; } .sk.t i { color:var(--mut); font-weight:400; }
+  .err { background:#fbeceb; border:1px solid #dba39e; color:#7c2018; border-radius:10px; padding:10px 12px; margin-top:12px; font-size:.875rem; }
+  a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible, label:focus-within { outline:3px solid #2f7fb8; outline-offset:2px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top" id="top"></div>
+  <div class="steps" id="steps"></div>
+  <div class="bd" id="v"><div class="card"><p>Opening&hellip;</p></div></div>
+  <input type="file" id="f" class="hidden" accept=".csv,.txt,.tsv,.xls,.xlsx,.xlsm,.htm,.html,text/csv,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase || document.write('<script src="lib/supabase.min.js"><\/script>');</script>
+<script src="config.js"></script>
+<script>
+/* statement.html (ND-216, stage 5A: the statement reader). What this page does, in full:
+   READS    nd_paid_by (your Paid-by names), and the statement file you choose, on this device only.
+   WRITES   nothing to the database: no insert, no update, no delete, on any table.
+   KEEPS ON THIS DEVICE ONLY (localStorage): the layout you taught for an account (the column headings and what each column is),
+            and that the explanation was seen. Never a line, an amount, a name or a number from the file.
+   The file is read in the browser's memory and is gone when the page is closed. It is never sent anywhere.
+   Outside code: none new. An .xlsx file is unpacked with lib/jszip.min.js, the copy already in this folder (used by restore.html). */
+if (typeof window.MYDAY_CONFIG === 'undefined') {
+  document.body.innerHTML = '<div style="padding:30px;font-family:system-ui;color:#8A1F1A;text-align:center;"><h2>Configuration error</h2><p>config.js is missing or did not load.</p></div>';
+  throw new Error('config.js missing');
+}
+const supa = window.supabase.createClient(window.MYDAY_CONFIG.SUPABASE_URL, window.MYDAY_CONFIG.SUPABASE_ANON_KEY,
+  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+window.__supa = supa;
+const el = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MOL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const LSK = 'myday.stmt.layouts', SEEN = 'myday.stmt.seen';
+const MAXB = 20 * 1024 * 1024, MAXROWS = 50000, MAXCOLS = 40, SHOW = 15, NOMARK = '(none)';
+const ROLES = [['', 'Not needed'], ['date', 'Date'], ['text', 'Details'], ['out', 'Money out'], ['in', 'Money in'], ['amt', 'Amount, one column'], ['mark', 'Out or in mark'], ['bal', 'Balance']];
+const plural = (n, a, b) => n.toLocaleString('en-IN') + ' ' + (n === 1 ? a : b);
+const money = p => (Math.abs(p) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtD = (ymd, yr) => { const p = ymd.split('-').map(Number); return p[2] + ' ' + MO[p[1] - 1] + (yr ? ' ' + p[0] : ''); };
+const txt = c => c == null ? '' : typeof c === 'number' ? (Number.isInteger(c) ? String(c) : String(+c.toFixed(4))) : typeof c === 'object' ? fmtD(c.d, true) : String(c);
+
+/* ---- what the page holds while it is open; none of it is stored ---- */
+const ST = { step: 1, uid: null, accts: [], acct: null, sheets: null, six: 0, shown: SHOW, head: -1, roles: [], order: null, outMark: null, minus: null,
+             res: null, err: '', busy: false, all: false, skip: false, mem: false, tried: false };
+const layouts = () => { try { return JSON.parse(localStorage.getItem(LSK) || '{}') || {}; } catch (e) { return {}; } };
+const saveLayout = (id, v) => { try { const L = layouts(); if (v) L[id] = v; else delete L[id]; localStorage.setItem(LSK, JSON.stringify(L)); } catch (e) {} };
+const seen = () => { try { return localStorage.getItem(SEEN) === '1'; } catch (e) { return false; } };
+const acctName = () => { const a = ST.accts.find(x => x.id === ST.acct); return a ? a.name : ''; };
+const rowsNow = () => ST.sheets[ST.six].rows;
+
+/* ================= reading the file (on this device) ================= */
+function decodeText(buf) {
+  if (buf[0] === 0xFF && buf[1] === 0xFE) return new TextDecoder('utf-16le').decode(buf.subarray(2));
+  if (buf[0] === 0xFE && buf[1] === 0xFF) return new TextDecoder('utf-16be').decode(buf.subarray(2));
+  let z = 0, zo = 0; const n = Math.min(buf.length, 4000); for (let i = 0; i < n; i++) if (buf[i] === 0) { z++; if (i % 2) zo++; }
+  if (z) { if (z > n / 4 && zo === z) return new TextDecoder('utf-16le').decode(buf); throw new Error('This does not look like a statement file I can read. Use the CSV or Excel (.xlsx) download from the bank.'); }
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { return new TextDecoder('windows-1252').decode(buf); }
+}
+function pickDelim(text) {
+  const lines = text.split('\n').filter(l => l.trim() !== '').slice(0, 80); let best = ',', bf = 0, bc = 0;
+  [',', '\t', ';', '|'].forEach(d => { const f = {}; lines.forEach(l => { let q = false, c = 0; for (let i = 0; i < l.length; i++) { const ch = l[i]; if (ch === '"') q = !q; else if (ch === d && !q) c++; } if (c) f[c] = (f[c] || 0) + 1; });
+    Object.keys(f).forEach(c => { if (f[c] > bf || (f[c] === bf && +c > bc)) { best = d; bf = f[c]; bc = +c; } }); });
+  return best;
+}
+function readDelimited(text) {
+  text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); const d = pickDelim(text), rows = []; let row = [], cur = '', q = false, was = false;
+  const put = () => { let v = was ? cur : cur.trim(); const m = /^="(.*)"$/.exec(v); if (m) v = m[1]; row.push(v.trim()); cur = ''; was = false; };
+  for (let i = 0, n = text.length; i < n; i++) { const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; continue; }
+    if (ch === '"' && cur.trim() === '') { q = true; cur = ''; was = true; }
+    else if (ch === d) put();
+    else if (ch === '\n') { put(); rows.push(row); row = []; if (rows.length > MAXROWS) break; }
+    else cur += ch; }
+  if (cur !== '' || row.length) { put(); rows.push(row); }
+  return rows;
+}
+function readHtml(text) {
+  const doc = new DOMParser().parseFromString(text, 'text/html'); let best = null;
+  doc.querySelectorAll('table').forEach(t => { if (!best || t.rows.length > best.rows.length) best = t; });
+  if (!best) return [];
+  return Array.prototype.slice.call(best.rows, 0, MAXROWS).map(r => Array.prototype.map.call(r.cells, c => c.textContent.replace(/\s+/g, ' ').trim()));
+}
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('script')); document.head.appendChild(s); }); }
+const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+const tags = (node, name) => Array.prototype.slice.call(node.getElementsByTagNameNS('*', name));
+const isDateFmt = code => { const c = String(code || '').replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').replace(/\\./g, ''); return /[dmyhs]/i.test(c) && !/general/i.test(c); };
+const serialYmd = (v, d1904) => { const t = new Date(Date.UTC(1899, 11, 30) + (Math.floor(v) + (d1904 ? 1462 : 0)) * 86400000); return t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0') + '-' + String(t.getUTCDate()).padStart(2, '0'); };
+async function readXlsx(buf) {
+  if (!window.JSZip) { try { await loadScript('lib/jszip.min.js'); } catch (e) {} }
+  if (!window.JSZip) throw new Error('The Excel reader did not load (lib/jszip.min.js). Check the connection and try again, or use the CSV download instead.');
+  let zip; try { zip = await window.JSZip.loadAsync(buf); } catch (e) { throw new Error('This Excel file could not be opened. Try the CSV download from the bank instead.'); }
+  const get = async name => { const f = zip.file(name.replace(/^\//, '')); if (!f) return null; const s = await f.async('string'); if (s.length > 80e6) throw new Error('This file is too large to read here.'); return s; };
+  const wbS = await get('xl/workbook.xml'); if (!wbS) throw new Error('This is not an Excel (.xlsx) file I can read. Try the CSV download from the bank instead.');
+  const wb = xml(wbS), pr = tags(wb, 'workbookPr')[0], d1904 = !!pr && /^(1|true)$/.test(pr.getAttribute('date1904') || '');
+  const rel = {}, relS = await get('xl/_rels/workbook.xml.rels'); if (relS) tags(xml(relS), 'Relationship').forEach(r => { rel[r.getAttribute('Id')] = r.getAttribute('Target'); });
+  const shared = [], ssS = await get('xl/sharedStrings.xml');
+  if (ssS) tags(xml(ssS), 'si').forEach(si => { shared.push(tags(si, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('')); });
+  const dateXf = [], stS = await get('xl/styles.xml');
+  if (stS) { const st = xml(stS), custom = {}; tags(st, 'numFmt').forEach(n => { custom[n.getAttribute('numFmtId')] = n.getAttribute('formatCode'); });
+    const cx = tags(st, 'cellXfs')[0]; if (cx) tags(cx, 'xf').forEach(x => { const id = +(x.getAttribute('numFmtId') || 0);
+      dateXf.push(custom[id] != null ? isDateFmt(custom[id]) : ((id >= 14 && id <= 22) || (id >= 27 && id <= 36) || (id >= 45 && id <= 47) || (id >= 50 && id <= 58))); }); }
+  const out = [];
+  for (const sh of tags(wb, 'sheet')) {
+    let rid = null; for (const a of Array.prototype.slice.call(sh.attributes)) if (a.localName === 'id') rid = a.value;
+    let target = rel[rid]; if (!target) continue; target = target.charAt(0) === '/' ? target.slice(1) : 'xl/' + target;
+    const s = await get(target); if (!s) continue; const rows = [];
+    for (const r of tags(xml(s), 'row')) { const row = []; let next = 0;
+      for (const c of tags(r, 'c')) { const ref = /^([A-Z]+)/.exec(c.getAttribute('r') || ''); let j = next;
+        if (ref) { j = 0; for (const ch of ref[1]) j = j * 26 + (ch.charCodeAt(0) - 64); j--; } next = j + 1; if (j >= MAXCOLS) continue;
+        const t = c.getAttribute('t') || 'n', vN = tags(c, 'v')[0], v = vN ? vN.textContent : ''; let val = '';
+        if (t === 's') val = (shared[+v] || '').replace(/\s+/g, ' ').trim();
+        else if (t === 'inlineStr') val = tags(c, 't').map(x => x.textContent).join('').replace(/\s+/g, ' ').trim();
+        else if (t === 'str' || t === 'b') val = String(v).replace(/\s+/g, ' ').trim();
+        else if (t === 'd') val = /^\d{4}-\d{2}-\d{2}/.test(v) ? { d: v.slice(0, 10) } : v;
+        else if (t === 'n' && v !== '' && isFinite(+v)) val = dateXf[+(c.getAttribute('s') || -1)] && +v >= 1 && +v < 2958466 ? { d: serialYmd(+v, d1904) } : +v;
+        while (row.length < j) row.push(''); row[j] = val; }
+      rows.push(row); if (rows.length > MAXROWS) break; }
+    out.push({ name: sh.getAttribute('name') || '', rows });
+  }
+  return out;
+}
+async function readFile(f) {
+  if (!f.size) throw new Error('This file is empty.');
+  if (f.size > MAXB) throw new Error('This file is larger than 20 MB. A statement is far smaller: check that the right file was chosen.');
+  const buf = new Uint8Array(await f.arrayBuffer()); let sheets;
+  if (buf[0] === 0x50 && buf[1] === 0x4B) sheets = await readXlsx(buf);
+  else if (buf[0] === 0xD0 && buf[1] === 0xCF) throw new Error('This is the old Excel format (.xls), or the file has a password. Open it in Excel and save a copy as .xlsx or CSV, without a password, then choose that copy.');
+  else if (buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46) throw new Error('This is a PDF. PDF statements come in a later step. For now use the CSV or Excel download.');
+  else { const text = decodeText(buf); sheets = [{ name: '', rows: /^\s*</.test(text) && /<table/i.test(text) ? readHtml(text) : readDelimited(text) }]; }
+  sheets.forEach(s => { s.rows = s.rows.filter(r => r.some(c => txt(c) !== '')).slice(0, MAXROWS).map(r => r.slice(0, MAXCOLS)); });
+  sheets = sheets.filter(s => s.rows.length);
+  if (!sheets.length) throw new Error('No rows were found in this file.');
+  return sheets;
+}
+
+/* ================= understanding a cell ================= */
+function amount(c) {            // -> { e:true } empty | { p: paise, mark } | null when it cannot be read
+  if (c == null || c === '') return { e: true };
+  if (typeof c === 'number') return { p: Math.round(c * 100), mark: '' };
+  if (typeof c === 'object') return null;
+  let s = String(c).replace(/\u20b9|INR|Rs\.?/gi, '').replace(/[\s,]/g, ''), neg = false, mark = '';
+  if (s === '' || /^-+$/.test(s)) return { e: true };
+  const m = /(dr|cr|db)\.?$/i.exec(s) || /^(dr|cr|db)\.?/i.exec(s); if (m) { mark = m[1].toUpperCase(); s = s.replace(m[0], ''); }
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+  if (/-$/.test(s)) { neg = !neg; s = s.slice(0, -1); } if (/^-/.test(s)) { neg = !neg; s = s.slice(1); } else if (/^\+/.test(s)) s = s.slice(1);
+  if (!/^(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+  const p = Math.round(parseFloat(s) * 100); return { p: neg ? -p : p, mark };
+}
+const okYmd = (y, m, d) => { const t = new Date(Date.UTC(y, m - 1, d)); return m >= 1 && m <= 12 && d >= 1 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d && y >= 1990 && y <= 2100; };
+const ymd = (y, m, d) => okYmd(y, m, d) ? y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0') : null;
+const yr4 = s => s.length <= 2 ? 2000 + +s : +s;
+const monIx = s => { const k = s.slice(0, 3).toLowerCase(); const i = MO.findIndex(x => x.toLowerCase() === k); return i < 0 ? 0 : (MOL[i].toLowerCase().indexOf(s.toLowerCase()) === 0 ? i + 1 : 0); };
+function dateOf(c) {            // -> { d:'yyyy-mm-dd' } certain | { a, b, y } two numbers that may read either way | null
+  if (c == null || c === '') return null;
+  if (typeof c === 'object') return c.d && /^\d{4}-\d{2}-\d{2}$/.test(c.d) ? { d: c.d } : null;
+  if (typeof c === 'number') return null;
+  const s = String(c).trim(); let m;
+  if ((m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?!\d)/.exec(s))) { const d = ymd(+m[1], +m[2], +m[3]); return d ? { d } : null; }
+  if ((m = /^(\d{1,2})[-\/.\s](\d{1,2})[-\/.\s](\d{4}|\d{2})(?!\d)/.exec(s))) return { a: +m[1], b: +m[2], y: yr4(m[3]) };
+  if ((m = /^(\d{1,2})[-\/.\s]*([A-Za-z]{3,9})[-\/.\s,]*(\d{4}|\d{2})(?!\d)/.exec(s))) { const d = monIx(m[2]) ? ymd(yr4(m[3]), monIx(m[2]), +m[1]) : null; return d ? { d } : null; }
+  if ((m = /^([A-Za-z]{3,9})[-\/.\s]*(\d{1,2})[,\s]+(\d{4})(?!\d)/.exec(s))) { const d = monIx(m[1]) ? ymd(+m[3], monIx(m[1]), +m[2]) : null; return d ? { d } : null; }
+  return null;
+}
+const settle = (x, order) => !x ? null : x.d ? x.d : order === 'DMY' ? ymd(x.y, x.b, x.a) : order === 'MDY' ? ymd(x.y, x.a, x.b) : null;
+
+/* ================= the columns ================= */
+function colsOf() { const c = { date: -1, text: -1, out: -1, in: -1, amt: -1, mark: -1, bal: -1 }, n = {}; ST.roles.forEach((r, j) => { if (r) { n[r] = (n[r] || 0) + 1; c[r] = j; } }); c.n = n; return c; }
+const dataRows = () => rowsNow().slice(ST.head + 1);
+function ncols() { let n = 0; rowsNow().slice(ST.head).forEach(r => { if (r.length > n) n = r.length; }); return Math.min(n, MAXCOLS); }
+/* what is still missing, and which questions the file itself raises */
+function probe() {
+  const c = colsOf(), P = [], pr = { c, P, marks: [], needMark: false, needMinus: false, needOrder: false, forced: null, sample: null };
+  const dup = Object.keys(c.n).filter(k => c.n[k] > 1).map(k => ROLES.find(r => r[0] === k)[1]);
+  if (dup.length) P.push('Only one column can be "' + dup[0] + '".');
+  if (c.date < 0) P.push('Say which column is the Date.');
+  if (c.text < 0) P.push('Say which column is the Details.');
+  const two = c.out >= 0 || c.in >= 0;
+  if (two && c.amt >= 0) P.push('Use either Money out and Money in, or "Amount, one column": not both.');
+  else if (two && (c.out < 0 || c.in < 0)) P.push(c.out < 0 ? 'Say which column is Money out. If the file has one amount column only, use "Amount, one column".' : 'Say which column is Money in. If the file has one amount column only, use "Amount, one column".');
+  else if (!two && c.amt < 0) P.push('Say which columns hold the money: Money out and Money in, or "Amount, one column".');
+  if (c.mark >= 0 && c.amt < 0) P.push('"Out or in mark" goes with "Amount, one column".');
+  const rows = dataRows();
+  if (c.date >= 0) { let canD = true, canM = true, n = 0; rows.forEach(r => { const x = dateOf(r[c.date]); if (x && x.a) { n++; if (!ymd(x.y, x.b, x.a)) canD = false; if (!ymd(x.y, x.a, x.b)) canM = false; if (!pr.sample && x.a !== x.b) pr.sample = { raw: txt(r[c.date]), x }; } });
+    if (n) { if (canD && !canM) pr.forced = 'DMY'; else if (canM && !canD) pr.forced = 'MDY'; else if (canD && canM) { if (pr.sample) pr.needOrder = true; else pr.forced = 'DMY'; } } }
+  if (c.amt >= 0 && !(two)) { const seenM = {}; let blank = false, neg = false, any = false;
+    rows.forEach(r => { const a = amount(r[c.amt]); if (!a || a.e || !a.p) return; any = true; if (a.p < 0) neg = true;
+      const mk = c.mark >= 0 ? txt(r[c.mark]).toUpperCase().replace(/\.$/, '') : a.mark; if (mk) seenM[mk] = 1; else blank = true; });
+    const ms = Object.keys(seenM);
+    if (ms.length > 4) P.push('The "Out or in mark" column has too many different values to be a mark. Choose another column.');
+    else if (ms.length) { pr.marks = ms.concat(blank ? [NOMARK] : []); pr.needMark = true; }
+    else if (neg) pr.needMinus = true;
+    else if (any) P.push('This amount column alone does not say which way the money moved. Choose the column with the mark (Dr or Cr) as "Out or in mark".'); }
+  if (!P.length) {
+    if (pr.needOrder && ST.order !== 'DMY' && ST.order !== 'MDY') P.push('Answer the question about the date.');
+    if (pr.needMark && pr.marks.indexOf(ST.outMark) < 0) P.push('Answer which mark means money going out.');
+    if (pr.needMinus && ST.minus !== 'out' && ST.minus !== 'in') P.push('Answer what the minus sign means.');
+  }
+  return pr;
+}
+/* read every row after the headings; nothing here is stored */
+function analyse(pr) {
+  const c = pr.c, order = pr.forced || (pr.needOrder ? ST.order : null), E = [], skip = [];
+  dataRows().forEach(r => {
+    const dRaw = txt(r[c.date]), d = settle(dateOf(r[c.date]), order); let o = 0, i = 0, bad = '', has = false;
+    if (c.amt >= 0) { const a = amount(r[c.amt]); if (!a) { bad = 'the amount could not be read'; has = true; } else if (!a.e && a.p) { has = true; let isOut;
+        if (pr.needMark) { const mk = (c.mark >= 0 ? txt(r[c.mark]).toUpperCase().replace(/\.$/, '') : a.mark) || NOMARK; isOut = mk === ST.outMark; }
+        else isOut = (a.p < 0) === (ST.minus === 'out');
+        if (isOut) o = Math.abs(a.p); else i = Math.abs(a.p); } }
+    else { const a = amount(r[c.out]), b = amount(r[c.in]); if (!a || !b) { bad = 'the amount could not be read'; has = true; } else { o = a.e ? 0 : Math.abs(a.p); i = b.e ? 0 : Math.abs(b.p); has = !!(o || i); if (o && i) bad = 'both money out and money in are filled'; } }
+    if (!bad && has && !d) bad = dRaw === '' ? 'an amount but no date' : 'the date could not be read';
+    if (!bad && !has && d) bad = 'a date but no amount';
+    if (bad || !has) { skip.push({ t: r.map(txt).filter(x => x !== '').join(' | '), why: bad }); return; }
+    let bal = null; if (c.bal >= 0) { const b = amount(r[c.bal]); if (b && !b.e) bal = b.mark === 'DR' || b.mark === 'DB' ? -Math.abs(b.p) : b.p; }
+    E.push({ d, t: txt(r[c.text]).replace(/\s+/g, ' ').trim(), o, i, bal });
+  });
+  const R = { E, skip, look: skip.filter(s => s.why).length, nOut: 0, nIn: 0, out: 0, inn: 0, from: null, to: null, pf: null };
+  E.forEach(e => { if (e.o) { R.nOut++; R.out += e.o; } else { R.nIn++; R.inn += e.i; } if (!R.from || e.d < R.from) R.from = e.d; if (!R.to || e.d > R.to) R.to = e.d; });
+  if (E.length && c.bal >= 0) { let up = 0, dn = 0, fu = -1, fd = -1;
+    for (let k = 1; k < E.length; k++) { const a = E[k - 1], b = E[k];
+      if (a.bal == null || b.bal == null || b.bal !== a.bal - b.o + b.i) { up++; if (fu < 0) fu = k; }
+      if (a.bal == null || b.bal == null || a.bal !== b.bal - a.o + a.i) { dn++; if (fd < 0) fd = k - 1; } }
+    if (E.length === 1 && E[0].bal == null) { up = dn = 1; fu = fd = 0; }
+    const asc = up !== dn ? up < dn : E[0].d <= E[E.length - 1].d, first = asc ? E[0] : E[E.length - 1], last = asc ? E[E.length - 1] : E[0];
+    R.pf = { bad: asc ? up : dn, at: E[asc ? fu : fd] || null, open: first.bal == null ? null : first.bal + first.o - first.i, close: last.bal }; }
+  return R;
+}
+
+/* ================= the screen ================= */
+function band(small, big) {
+  const back = ST.step === 1 ? '<a class="hub" href="summaries.html">&lsaquo; Summaries</a>' : '<button class="hub" data-act="back">&lsaquo; Back</button>';
+  el('top').innerHTML = back + '<div class="ttl"><small>' + esc(small) + '</small><b>' + esc(big) + '</b></div>';
+  el('steps').innerHTML = [1, 2, 3, 4].map(n => '<span' + (n <= ST.step ? ' class="on"' : '') + '></span>').join('');
+}
+const errBox = () => ST.err ? '<div class="err" role="alert">' + esc(ST.err) + '</div>' : '';
+function draw() {
+  const v = el('v');
+  if (!ST.uid) { band('STATEMENT CHECK', 'Read a statement'); v.innerHTML = '<div class="card"><h6>Not signed in</h6><p>Open MyDay, sign in, then come back to this page.</p><a class="lnk" href="index.html">Open the Hub</a></div>'; return; }
+  if (ST.step === 1) { band('STATEMENT CHECK', 'Read a statement'); v.innerHTML = s1(); }
+  else if (ST.step === 2) { band(acctName().toUpperCase() + ' \u00b7 NEW LAYOUT', 'Find the headings'); v.innerHTML = s2(); }
+  else if (ST.step === 3) { band(acctName().toUpperCase() + ' \u00b7 NEW LAYOUT', 'Teach the columns'); v.innerHTML = s3(); }
+  else { const R = ST.res, span = R.from ? (fmtD(R.from, R.from.slice(0, 4) !== R.to.slice(0, 4)) + ' TO ' + fmtD(R.to, true)).toUpperCase() : 'NO ENTRIES';
+    band(acctName().toUpperCase() + ' \u00b7 ' + span, 'What I read'); v.innerHTML = s4(); }
+}
+function s1() {
+  const L = layouts(), has = ST.acct && L[ST.acct];
+  return '<div class="card"><details class="how"' + (seen() ? '' : ' open') + '><summary>How this works</summary><ul class="tick">'
+    + '<li>The file is read on this device only. It is never sent anywhere and never kept.</li>'
+    + '<li>No account number, card number or name from the file is saved.</li>'
+    + '<li>For now this page only reads and shows. It saves no money line.</li>'
+    + '<li>Close the page and the file and all its lines are gone.</li></ul></details></div>'
+    + '<div class="card"><h6>Which account is this statement for?</h6>'
+    + (ST.accts.length ? '<div class="chips">' + ST.accts.map(a => '<button class="chip' + (a.id === ST.acct ? ' on' : '') + '" data-act="acct" data-id="' + esc(a.id) + '" aria-pressed="' + (a.id === ST.acct) + '">' + esc(a.name) + '</button>').join('') + '</div><p class="note">These are your own &ldquo;Paid by&rdquo; names from My Day.</p>'
+        : '<p class="note">No bank or card name was found. Add one under &ldquo;Paid by&rdquo; in My Day first.</p>')
+    + (has ? '<p class="note">The layout for ' + esc(acctName()) + ' is remembered on this device. <button class="lnk" data-act="forget">Forget it</button></p>' : '') + '</div>'
+    + '<button class="btn' + (ST.acct && !ST.busy ? '' : ' off') + '" data-act="pick"' + (ST.acct && !ST.busy ? '' : ' aria-disabled="true"') + '>' + (ST.busy ? 'Reading the file\u2026' : 'Choose the statement file') + '</button>'
+    + (!ST.acct && ST.tried ? '<p class="note" role="alert">Choose the account first.</p>' : '')
+    + '<p class="note">CSV or Excel (.xlsx) for now. PDF comes in a later step.</p>' + errBox();
+}
+function s2() {
+  const rows = rowsNow(), n = Math.min(rows.length, ST.shown);
+  let h = '<div class="q1"><small>STEP 1 OF 2</small><b>Tap the row that holds the column headings</b></div>'
+    + '<p class="note">Banks put a few lines above the table. Everything above the row you tap is skipped: it is not read and not kept.</p>';
+  if (ST.sheets.length > 1) h += '<div class="chips">' + ST.sheets.map((s, i) => '<button class="chip' + (i === ST.six ? ' on' : '') + '" data-act="sheet" data-i="' + i + '">' + esc(s.name || 'Sheet ' + (i + 1)) + '</button>').join('') + '</div>';
+  h += '<div class="raw">';
+  for (let i = 0; i < n; i++) h += '<button data-act="row" data-i="' + i + '" class="' + (i === ST.head ? 'hd' : ST.head >= 0 && i < ST.head ? 'dim' : '') + '">' + (i === ST.head ? '<em>Headings</em>' : '') + '<span>' + esc(rows[i].map(txt).join(' | ')) + '</span></button>';
+  h += '</div>';
+  if (rows.length > n) h += '<button class="lnk" data-act="more">Show more rows</button>';
+  return h + '<button class="btn' + (ST.head >= 0 ? '' : ' off') + '" data-act="heads"' + (ST.head >= 0 ? '' : ' aria-disabled="true"') + '>' + (ST.head >= 0 ? 'Yes, that row \u00b7 next' : 'Tap the headings row first') + '</button>' + errBox();
+}
+function s3() {
+  const head = rowsNow()[ST.head], rows = dataRows().slice(0, 60), pr = probe(), n = ncols();
+  let h = '<div class="q1"><small>STEP 2 OF 2</small><b>Say what each column is</b></div><div class="card" style="padding-top:4px;padding-bottom:4px">';
+  for (let j = 0; j < n; j++) { const name = txt(head[j]), sm = []; rows.forEach(r => { const t = txt(r[j]); if (t !== '' && sm.length < 2 && sm.indexOf(t) < 0) sm.push(t); });
+    if (name === '' && !sm.length) continue;
+    h += '<div class="col"><div><b>' + esc(name || '(no heading)') + '</b><span>' + esc(sm.join(' \u00b7 ') || 'empty') + '</span></div><select class="role' + (ST.roles[j] ? ' set' : '') + '" data-j="' + j + '" aria-label="What is the column ' + esc(name || 'without a heading') + '">'
+      + ROLES.map(r => '<option value="' + r[0] + '"' + ((ST.roles[j] || '') === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select></div>'; }
+  h += '</div>';
+  if (pr.needOrder) { const x = pr.sample.x, a = ymd(x.y, x.b, x.a), b = ymd(x.y, x.a, x.b), nm = d => { const p = d.split('-').map(Number); return p[2] + ' ' + MOL[p[1] - 1]; };
+    h += '<div class="ask"><b>One date reads two ways: ' + esc(pr.sample.raw) + '</b><div class="chips"><button class="chip' + (ST.order === 'DMY' ? ' on' : '') + '" data-act="order" data-v="DMY">' + nm(a) + '</button><button class="chip' + (ST.order === 'MDY' ? ' on' : '') + '" data-act="order" data-v="MDY">' + nm(b) + '</button></div></div>'; }
+  if (pr.needMark) h += '<div class="ask"><b>Which mark means money going out?</b><div class="chips">' + pr.marks.map(m => '<button class="chip' + (ST.outMark === m ? ' on' : '') + '" data-act="mark" data-v="' + esc(m) + '">' + (m === NOMARK ? 'No mark' : esc(m)) + '</button>').join('') + '</div></div>';
+  if (pr.needMinus) h += '<div class="ask"><b>In the amount column, a minus sign means</b><div class="chips"><button class="chip' + (ST.minus === 'out' ? ' on' : '') + '" data-act="minus" data-v="out">Money out</button><button class="chip' + (ST.minus === 'in' ? ' on' : '') + '" data-act="minus" data-v="in">Money in</button></div></div>';
+  if (pr.P.length && ST.tried) h += '<div class="err" role="alert">' + esc(pr.P[0]) + '</div>';
+  return h + '<button class="btn' + (pr.P.length ? ' off' : '') + '" data-act="read">Read the file this way</button>' + errBox();
+}
+function s4() {
+  const R = ST.res, E = R.E, nm = esc(acctName());
+  let h = '<div class="card ' + (E.length ? 'ok' : 'bad') + '"><h6>' + plural(E.length, 'line', 'lines') + ' read</h6>'
+    + '<div class="li"><span>Money out<small>' + plural(R.nOut, 'line', 'lines') + '</small></span><b class="out">' + money(R.out) + '</b></div>'
+    + '<div class="li"><span>Money in<small>' + plural(R.nIn, 'line', 'lines') + '</small></span><b class="in">' + money(R.inn) + '</b></div>'
+    + '<div class="li"><span>Rows not taken as entries<small>' + (R.look ? plural(R.look, 'needs', 'need') + ' a look' : R.skip.length ? 'text only, no date and no amount' : 'none') + '</small></span><b>' + R.skip.length + '</b></div>';
+  if (!E.length) h += '<div class="pf w">No entry could be read with these columns. Teach the columns again.</div>';
+  else if (!R.pf) h += '<div class="pf n">No balance column was given, so the file cannot prove itself. Compare the two totals above with the totals printed on the statement.</div>';
+  else if (!R.pf.bad) h += '<div class="pf">Opening balance ' + money(R.pf.open) + ' + in \u2212 out = closing balance ' + money(R.pf.close) + '. The file was read whole.</div>';
+  else h += '<div class="pf w">The running balance does not agree at ' + plural(R.pf.bad, 'place', 'places') + (R.pf.at ? ', first near ' + fmtD(R.pf.at.d) + ' (' + money(R.pf.at.o || R.pf.at.i) + ')' : '') + '. A row may have been left out or misread: look at the rows not taken, or teach the columns again.</div>';
+  h += '</div>';
+  if (R.skip.length) { h += '<div class="card' + (R.look ? ' bad' : '') + '"><h6>Rows not taken as entries \u00b7 ' + R.skip.length + '</h6>';
+    if (ST.skip) h += R.skip.slice(0, 200).map(s => '<div class="sk' + (s.why ? '' : ' t') + '"><i>' + esc(s.why || 'text only') + '</i>' + esc(s.t) + '</div>').join('') + (R.skip.length > 200 ? '<p class="note">Only the first 200 are shown.</p>' : '') + '<button class="lnk" data-act="skip">Hide</button>';
+    else h += '<p class="note" style="margin-top:0">' + (R.look ? 'Some of these have a date or an amount and still could not be read as an entry.' : 'Text lines such as totals, notes or page breaks.') + '</p><button class="lnk" data-act="skip">Show them</button>';
+    h += '</div>'; }
+  if (E.length) { const list = ST.all ? E : E.slice(0, 5);
+    h += '<div class="card"><h6>' + (ST.all || E.length <= 5 ? 'All ' + plural(E.length, 'line', 'lines') : 'First five lines') + ', as I understood them</h6>'
+      + list.map(e => '<div class="li"><span>' + fmtD(e.d, R.from.slice(0, 4) !== R.to.slice(0, 4)) + '<small>' + esc(e.t || '(no details)') + '</small></span><b class="' + (e.o ? 'out' : 'in') + '">' + (e.o ? money(e.o) : '+ ' + money(e.i)) + '</b></div>').join('')
+      + (E.length > 5 ? '<button class="lnk" data-act="all">' + (ST.all ? 'Show the first five only' : 'Show all ' + E.length) + '</button>' : '') + '</div>'; }
+  h += '<div class="card"><p><b>Nothing has been saved.</b> Close this page and the file and all its lines are gone.</p>'
+    + '<p class="note">' + (ST.mem ? 'This file was read with the layout you taught for ' + nm + ' on this device.' : 'The layout for ' + nm + ' is now remembered on this device (the column headings only), so next time this screen opens straight away.') + '</p></div>'
+    + '<button class="btn q" data-act="reteach">Something is wrong \u00b7 teach the columns again</button><button class="btn q" data-act="again">Read another file</button>';
+  return h;
+}
+
+/* ================= what the taps do ================= */
+function toStep(n) { ST.step = n; ST.err = ''; ST.tried = false; draw(); window.scrollTo(0, 0); }
+function forgetFile() { ST.sheets = null; ST.res = null; ST.head = -1; ST.roles = []; ST.order = ST.outMark = ST.minus = null; ST.all = ST.skip = ST.mem = false; ST.shown = SHOW; }
+function pickSheet() { let b = 0; ST.sheets.forEach((s, i) => { if (s.rows.length > ST.sheets[b].rows.length) b = i; }); ST.six = b; }
+const headKey = r => { const a = r.map(txt); while (a.length && a[a.length - 1] === '') a.pop(); return a; };
+function tryRemembered() {
+  const lay = layouts()[ST.acct]; if (!lay || !Array.isArray(lay.heads) || !lay.heads.length) return false;
+  const want = JSON.stringify(lay.heads);
+  for (let s = 0; s < ST.sheets.length; s++) { const rows = ST.sheets[s].rows, h = rows.findIndex(r => JSON.stringify(headKey(r)) === want); if (h < 0) continue;
+    ST.six = s; ST.head = h; ST.roles = (lay.roles || []).slice(); ST.order = lay.order || null; ST.outMark = lay.outMark || null; ST.minus = lay.minus || null;
+    const pr = probe(); if (pr.P.length) { ST.err = 'This file has the headings you taught, but it now needs one more answer. Check the columns below.'; ST.step = 3; draw(); window.scrollTo(0, 0); return true; }
+    ST.res = analyse(pr); ST.mem = true; toStep(4); return true; }
+  return false;
+}
+async function onFile(f) {
+  ST.busy = true; ST.err = ''; draw();
+  try { forgetFile(); ST.sheets = await readFile(f); pickSheet(); try { localStorage.setItem(SEEN, '1'); } catch (e) {}
+    ST.busy = false; if (!tryRemembered()) toStep(2);
+  } catch (e) { forgetFile(); ST.busy = false; ST.err = String(e && e.message || e); ST.step = 1; draw(); }
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
+  if (a === 'acct') { ST.acct = b.dataset.id; ST.err = ''; draw(); }
+  else if (a === 'pick') { if (ST.busy) return; if (!ST.acct) { ST.tried = true; draw(); return; } el('f').click(); }
+  else if (a === 'forget') { saveLayout(ST.acct, null); draw(); }
+  else if (a === 'back') { if (ST.step === 4 && ST.mem) { forgetFile(); toStep(1); } else { if (ST.step === 2) forgetFile(); toStep(ST.step - 1); } }
+  else if (a === 'sheet') { ST.six = +b.dataset.i; ST.head = -1; ST.shown = SHOW; draw(); }
+  else if (a === 'row') { ST.head = +b.dataset.i; draw(); }
+  else if (a === 'more') { ST.shown += SHOW; draw(); }
+  else if (a === 'heads') { if (ST.head < 0) return; if (dataRows().length === 0) { ST.err = 'There are no rows under that one. Tap the row that holds the column headings.'; draw(); return; } ST.roles = []; ST.order = ST.outMark = ST.minus = null; toStep(3); }
+  else if (a === 'order') { ST.order = b.dataset.v; draw(); }
+  else if (a === 'mark') { ST.outMark = b.dataset.v; draw(); }
+  else if (a === 'minus') { ST.minus = b.dataset.v; draw(); }
+  else if (a === 'read') { const pr = probe(); if (pr.P.length) { ST.tried = true; draw(); return; }
+    ST.res = analyse(pr); ST.mem = false;
+    saveLayout(ST.acct, { heads: headKey(rowsNow()[ST.head]), roles: ST.roles.map(r => r || ''), order: pr.needOrder ? ST.order : null, outMark: pr.needMark ? ST.outMark : null, minus: pr.needMinus ? ST.minus : null });
+    toStep(4); }
+  else if (a === 'all') { ST.all = !ST.all; draw(); }
+  else if (a === 'skip') { ST.skip = !ST.skip; draw(); }
+  else if (a === 'reteach') { saveLayout(ST.acct, null); ST.res = null; ST.head = -1; ST.roles = []; ST.order = ST.outMark = ST.minus = null; ST.mem = false; ST.all = ST.skip = false; toStep(2); }
+  else if (a === 'again') { forgetFile(); toStep(1); }
+});
+document.addEventListener('change', ev => { const t = ev.target;
+  if (t.id === 'f') { const f = t.files && t.files[0]; t.value = ''; if (f) onFile(f); }
+  else if (t.classList.contains('role')) { ST.roles[+t.dataset.j] = t.value; ST.err = ''; draw(); const s = document.querySelector('select.role[data-j="' + t.dataset.j + '"]'); if (s) s.focus(); } });
+(async function boot() {
+  try { const s = await supa.auth.getSession(), uid = s && s.data && s.data.session && s.data.session.user && s.data.session.user.id;
+    if (!uid) { draw(); return; }
+    const q = await supa.from('nd_paid_by').select('id,name,kind,sort_order').eq('user_id', uid).order('sort_order', { ascending: true });
+    if (q.error) throw new Error(q.error.message || 'could not be read');
+    ST.uid = uid; ST.accts = (q.data || []).filter(a => a.kind === 'bank' || a.kind === 'card'); if (ST.accts.length === 1) ST.acct = ST.accts[0].id; draw();
+  } catch (e) { band('STATEMENT CHECK', 'Read a statement'); el('v').innerHTML = '<div class="card bad"><h6>Your Paid-by names could not be read</h6><p>Nothing was changed. Check the connection and open the page again.</p><p class="note">' + esc(String(e && e.message || e)) + '</p></div>'; }
+})();
+</script>
+<!-- App lock (PIN) — unlock once per app session, covers all pages; + sign-out-all -->
+<script>
+(function(){
+  'use strict';
+  if (window.__applockLoaded) return; window.__applockLoaded = true;
+  var LS_PIN='applock.pin.v1', LS_SALT='applock.salt.v1', LS_IDLE='applock.idlemin.v1';
+  var SS_UNLOCKED='applock.unlocked', GRACE_MS=60000;
+  function idleMin(){ var v=parseInt(localStorage.getItem(LS_IDLE)||'5',10); return isNaN(v)?5:v; }
+  function pinSet(){ return !!localStorage.getItem(LS_PIN); }
+  function hasSession(){
+    try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)){ var v=localStorage.getItem(k)||''; if(v.indexOf('access_token')>=0) return true; } } }catch(e){}
+    return false;
+  }
+  function clearSession(){ try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)) localStorage.removeItem(k); } }catch(e){} }
+  function markUnlocked(){ try{ sessionStorage.setItem(SS_UNLOCKED,'1'); }catch(e){} }
+  function markLocked(){ try{ sessionStorage.removeItem(SS_UNLOCKED); }catch(e){} }
+  function unlockedThisSession(){ try{ return sessionStorage.getItem(SS_UNLOCKED)==='1'; }catch(e){ return false; } }
+  function getSalt(){ var s=localStorage.getItem(LS_SALT); if(!s){ var a=crypto.getRandomValues(new Uint8Array(16)); s=Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join(''); localStorage.setItem(LS_SALT,s);} return s; }
+  async function hashPin(pin){ var enc=new TextEncoder().encode(getSalt()+':'+pin); var buf=await crypto.subtle.digest('SHA-256',enc); return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join(''); }
+
+  var css=""
+    +".al-fab{position:fixed;left:14px;bottom:14px;z-index:2147483000;width:42px;height:42px;border-radius:50%;background:#1c2f5e;color:#fff;border:none;display:none;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(20,30,60,.3);cursor:pointer;}"
+    +".al-fab svg{width:19px;height:19px;}"
+    +".al-ov{position:fixed;inset:0;z-index:2147483600;background:linear-gradient(160deg,#f6f0e4,#e8dcc9);display:none;align-items:center;justify-content:center;flex-direction:column;font-family:'IBM Plex Sans',system-ui,sans-serif;padding:20px;}"
+    +".al-ov.show{display:flex;}"
+    +".al-ring{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffdd6e,#f4c430 62%,#d9a922);display:flex;align-items:center;justify-content:center;margin-bottom:18px;box-shadow:0 6px 16px rgba(180,140,40,.35);}"
+    +".al-ring svg{width:30px;height:30px;color:#4a3410;}"
+    +".al-t{font-family:'Fraunces',Georgia,serif;font-size:1.25rem;font-weight:600;color:#182233;margin-bottom:4px;}"
+    +".al-s{font-size:0.7812rem;color:#6a7690;margin-bottom:16px;}"
+    +".al-in{font-size:1.375rem;letter-spacing:8px;text-align:center;width:190px;max-width:70vw;padding:12px;border:1px solid #d8c7b0;border-radius:12px;background:#fff;color:#182233;outline:none;}"
+    +".al-in:focus{border-color:#c9a94a;}"
+    +".al-err{color:#a8443e;font-size:0.75rem;height:16px;margin-top:8px;}"
+    +".al-go{margin-top:12px;background:#1c2f5e;color:#fff;border:none;border-radius:10px;padding:11px 26px;font-size:0.875rem;font-weight:600;cursor:pointer;}"
+    +".al-forgot{margin-top:16px;background:none;border:none;color:#8a7f6a;font-size:0.7188rem;text-decoration:underline;cursor:pointer;}"
+    +".al-panel{position:fixed;inset:0;z-index:2147483500;background:rgba(15,25,45,.45);display:none;align-items:center;justify-content:center;font-family:'IBM Plex Sans',system-ui,sans-serif;padding:20px;}"
+    +".al-panel.show{display:flex;}"
+    +".al-box{background:#fff;border-radius:16px;padding:20px;width:300px;max-width:92vw;box-shadow:0 20px 50px rgba(0,0,0,.3);}"
+    +".al-box h3{font-family:'Fraunces',Georgia,serif;font-size:1.0625rem;margin:0 0 6px;color:#182233;}"
+    +".al-box label{display:block;font-size:0.6875rem;color:#6a7690;margin:12px 0 4px;font-weight:600;}"
+    +".al-box input,.al-box select{width:100%;padding:9px 10px;border:1px solid #dce3ee;border-radius:9px;font-size:0.875rem;box-sizing:border-box;}"
+    +".al-row{display:flex;gap:8px;margin-top:16px;}"
+    +".al-row button{flex:1;border:none;border-radius:9px;padding:10px;font-size:0.8125rem;font-weight:600;cursor:pointer;}"
+    +".al-save{background:#1c2f5e;color:#fff;}.al-cancel{background:#eef1f6;color:#3a4560;}"
+    +".al-danger{width:100%;margin-top:10px;background:#fff;border:1px solid #e3bfc8;color:#a8443e;border-radius:9px;padding:10px;font-size:0.8125rem;font-weight:600;cursor:pointer;}"
+    +".al-note{font-size:0.6562rem;color:#8a94a8;margin-top:10px;line-height:1.45;}";
+  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+
+  var LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+
+  var fab=document.createElement('button'); fab.className='al-fab'; fab.innerHTML=LOCK; fab.title='App lock'; document.body.appendChild(fab);
+
+  var ov=document.createElement('div'); ov.className='al-ov';
+  ov.innerHTML='<div class="al-ring">'+LOCK+'</div><div class="al-t">Locked</div><div class="al-s">Enter your PIN to continue</div>'
+    +'<input class="al-in" id="alIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off">'
+    +'<div class="al-err" id="alErr"></div>'
+    +'<button class="al-go" id="alGo">Unlock</button>'
+    +'<button class="al-forgot" id="alForgot">Forgot PIN? Sign out</button>';
+  document.body.appendChild(ov);
+  var input=ov.querySelector('#alIn'), errEl=ov.querySelector('#alErr');
+
+  var panel=document.createElement('div'); panel.className='al-panel'; document.body.appendChild(panel);
+
+  function showErr(m){ errEl.textContent=m||''; }
+  function lock(){ if(!pinSet())return; markLocked(); ov.classList.add('show'); document.body.style.overflow='hidden'; input.value=''; showErr(''); setTimeout(function(){try{input.focus();}catch(e){}},60); }
+  function unlock(){ markUnlocked(); ov.classList.remove('show'); document.body.style.overflow=''; }
+  async function tryUnlock(){ if(!input.value)return; var h=await hashPin(input.value); if(h===localStorage.getItem(LS_PIN)){ unlock(); resetIdle(); } else { showErr('Wrong PIN'); input.value=''; try{input.focus();}catch(e){} } }
+  ov.querySelector('#alGo').addEventListener('click', tryUnlock);
+  input.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tryUnlock(); } });
+  input.addEventListener('input',function(){ showErr(''); });
+  ov.querySelector('#alForgot').addEventListener('click', async function(){
+    if(!confirm('This signs you out on this device so you can log back in with your account password. Continue?'))return;
+    localStorage.removeItem(LS_PIN); markLocked();
+    try{ if(window.__supa) await window.__supa.auth.signOut({scope:'local'}); }catch(e){}
+    clearSession(); location.reload();
+  });
+
+  var idleT;
+  function resetIdle(){ clearTimeout(idleT); var m=idleMin(); if(m>0 && pinSet() && hasSession()){ idleT=setTimeout(function(){ if(!ov.classList.contains('show')) lock(); }, m*60000); } }
+  ['mousemove','keydown','touchstart','click','scroll'].forEach(function(ev){ document.addEventListener(ev,function(){ if(!ov.classList.contains('show')) resetIdle(); },{passive:true}); });
+  var hiddenAt=0;
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden'){ hiddenAt=Date.now(); }
+    else if(document.visibilityState==='visible'){ if(pinSet() && hasSession() && (Date.now()-hiddenAt)>GRACE_MS && !ov.classList.contains('show')) lock(); }
+  });
+
+  function openPanel(){
+    var set=pinSet();
+    panel.innerHTML='<div class="al-box"><h3>App lock</h3>'
+      +'<div class="al-note" style="margin-top:0">A PIN keeps casual snoopers out. You unlock once per app open; moving between sections won&rsquo;t re-prompt. Use &ldquo;Sign out all devices&rdquo; if a device is lost.</div>'
+      +'<label>'+(set?'Change PIN (blank = keep current)':'Set a PIN (4+ digits)')+'</label>'
+      +'<input id="alNew" type="password" inputmode="numeric" maxlength="12" placeholder="New PIN">'
+      +'<input id="alNew2" type="password" inputmode="numeric" maxlength="12" placeholder="Confirm PIN" style="margin-top:8px;">'
+      +'<label>Auto-lock after</label><select id="alIdle"><option value="0">Off</option><option value="1">1 min</option><option value="3">3 min</option><option value="5">5 min</option><option value="15">15 min</option></select>'
+      +'<div class="al-err" id="alPErr" style="height:auto;margin-top:6px;"></div>'
+      +'<div class="al-row"><button class="al-cancel" id="alCancel">Close</button><button class="al-save" id="alSave">Save</button></div>'
+      +(set?'<button class="al-danger" id="alRemove">Remove PIN</button>':'')
+      +'<button class="al-danger" id="alSignoutAll">Sign out all devices</button>'
+      +'</div>';
+    panel.classList.add('show');
+    panel.querySelector('#alIdle').value=String(idleMin());
+    panel.querySelector('#alCancel').onclick=function(){ panel.classList.remove('show'); };
+    panel.querySelector('#alSave').onclick=async function(){
+      var n=panel.querySelector('#alNew').value, n2=panel.querySelector('#alNew2').value, pe=panel.querySelector('#alPErr');
+      localStorage.setItem(LS_IDLE, panel.querySelector('#alIdle').value);
+      if(!n && set){ panel.classList.remove('show'); resetIdle(); return; }
+      if(!/^[0-9]{4,}$/.test(n)){ pe.textContent='PIN must be at least 4 digits.'; return; }
+      if(n!==n2){ pe.textContent='PINs do not match.'; return; }
+      localStorage.setItem(LS_PIN, await hashPin(n)); markUnlocked();
+      panel.classList.remove('show'); resetIdle(); fab.style.display='flex';
+    };
+    var rm=panel.querySelector('#alRemove'); if(rm) rm.onclick=function(){ if(confirm('Remove the PIN lock?')){ localStorage.removeItem(LS_PIN); markLocked(); panel.classList.remove('show'); } };
+    panel.querySelector('#alSignoutAll').onclick=async function(){
+      if(!confirm('Sign out MyDay on ALL your devices? Other devices will need to log in again.'))return;
+      try{ if(window.__supa) await window.__supa.auth.signOut({scope:'global'}); }catch(e){}
+      clearSession(); location.reload();
+    };
+  }
+  fab.addEventListener('click', openPanel);
+
+  if(hasSession()) fab.style.display='flex';
+  if(pinSet() && hasSession() && !unlockedThisSession()) lock();
+  resetIdle();
+})();
+</script>
+</body>
+</html>
