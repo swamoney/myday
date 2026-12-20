@@ -33,6 +33,20 @@ Written August 2026.
 
 
 
+## ND-224 · Bank check: the details of each line sit on a soft band, red for money out, green for money in (20 Dec 2026, statement.html; owner's pick T3)
+
+**Why.** The owner asked for the details of each line (name and amount) to stand out on a subtle red background.
+
+**Rule.**
+- On the day screen, the heading of every open line (the name and the amount) sits on a soft band that runs edge to edge across the top of its card: **soft red (#fbeae7) for money out, soft green (#e4f3ea) for money in**. The card's left edge follows: red (#b4523f) or green (#3d8a63), in place of the blue it had.
+- The colour says which way the money went, nothing else. It is not an error mark.
+- Lettering is unchanged and stays well above the contrast rule on both bands (ink 13.6 and 13.8 to 1; the red amount 7.4, the green amount 5.6).
+- Look only. No read and no write changed.
+
+**Options shown** (mock, deleted after the build): T1 the same red band on every line, T2 red band with a red edge, T3 red out and green in.
+
+**Checked** on a stand-in database with invented statements: tcheck.py 110 checks and tstmt.py 66 checks pass; both bands seen at 320 / 390 / 1280, no sideways scroll, buttons at least 40px. Not checked: the live database, his real statement, a real phone.
+
 ## ND-223 · Statement reader: dates written 12 Nov '26; a layout that reads nothing is not remembered (20 Dec 2026, statement.html; a fault found by the owner on a card file)
 
 **What happened.** The owner read a card file (Date, Transaction Details, Amount (INR), Debit/Credit). The teaching screen accepted the columns, then "What I read" showed **0 lines read, 70 need a look**. Cause: the dates were written `12 Nov '26`, with an apostrophe before a two-digit year, and the reader did not allow that mark. Two further faults showed with it: the teaching screen gave no warning, and the useless layout was remembered for the account.
