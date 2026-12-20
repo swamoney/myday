@@ -118,8 +118,10 @@
   .gr { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; }
   .gb { min-height:42px; border-radius:10px; border:1px solid var(--c); color:var(--c); background:#fff; font-size:.875rem; font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 4px; }
   .gb svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; } .gb.on { background:var(--c); color:#fff; }
-  .tyb { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; padding:8px; border-radius:10px; background:var(--t); }
-  .tyb .chip { border-color:var(--c); color:var(--c); } .tyb .chip.on { background:var(--c); border-color:var(--c); color:#fff; }
+  .tyb { margin-top:6px; padding:8px; border-radius:10px; background:var(--t); } .tyb .fl { display:flex; flex-wrap:wrap; gap:6px; }
+  .tyb .chip { border-color:transparent; color:var(--ink); font-weight:600; padding:8px 13px; box-shadow:0 1px 2px rgba(20,30,60,.10); } .tyb .chip.on { background:var(--c); border-color:var(--c); color:#fff; }
+  .tyb .bh { font-size:.75rem; font-weight:700; color:var(--c); margin:10px 2px 4px; display:flex; align-items:center; gap:8px; } .tyb .bh:first-child { margin-top:2px; }
+  .tyb .bh::after { content:""; flex:1; height:1px; background:currentColor; opacity:.3; }
   .lo { display:inline-flex; align-items:center; min-height:40px; margin-top:4px; padding:0 2px; font-size:.8125rem; color:var(--mut); text-decoration:underline; } .lo.on { color:var(--red); font-weight:600; }
   .ed { font-size:.8125rem; font-weight:600; color:var(--gc); text-decoration:underline; min-height:40px; display:inline-flex; align-items:center; }
   input.fld { display:block; width:100%; border:1px solid #9fb0cf; border-radius:10px; padding:10px 12px; margin-top:4px; font-size:1rem; background:#fff; min-height:44px; font-family:inherit; color:var(--ink); }
@@ -591,13 +593,20 @@ const GLOOK = { invest: ['#2e7a4e', '#eaf5ee', '<path d="M3 17l6-6 4 4 8-8M15 7h
   people: ['#8a3f6b', '#f8ecf3', '<path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3.5 5.5"/>'],
   track: ['#5d6880', '#eef1f6', '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>'] };
 const GORDER = ['invest', 'spend', 'home', 'office', 'people', 'track'];
+// ND-220: the ten budget names, as on My Day (ND-9). Only for the small headings over the chips.
+const BUDGET = { P0: 'Office', P1: 'Home', P2: 'Food', P3: 'Health', P4: 'Daily transport', P5: 'Lifestyle', P6: 'Hotel + Travel', INS: 'Insurance', MISC: 'Miscellaneous', TAX: 'Taxes' };
 function ckChooser(tk, c, quick, noLeave) {
   const has = g => CK.types.some(t => t.grp === g), shown = GORDER.filter(has);
   const tg = CK.tById[c.type_id], open = c.leave ? null : (c.grp && has(c.grp) ? c.grp : (tg ? tg.grp : (has('spend') ? 'spend' : null)));
   let h = '<div class="gr">' + shown.map(g => '<button class="gb' + (open === g ? ' on' : '') + '" style="--c:' + GLOOK[g][0] + '" data-act="c-grp" data-k="' + esc(tk) + '" data-v="' + g + '" aria-pressed="' + (open === g) + '">' +
     '<svg viewBox="0 0 24 24" aria-hidden="true">' + GLOOK[g][2] + '</svg>' + GRPS.find(x => x[0] === g)[1] + '</button>').join('') + '</div>';
-  if (open) h += '<div class="tyb" style="--c:' + GLOOK[open][0] + ';--t:' + GLOOK[open][1] + '">' + CK.types.filter(t => t.grp === open).map(t =>
-    '<button class="chip s' + (c.type_id === t.id ? ' on' : '') + '" data-act="c-type" data-k="' + esc(tk) + '" data-v="' + esc(t.id) + '" aria-pressed="' + (c.type_id === t.id) + '">' + esc(t.name) + '</button>').join('') + '</div>';
+  if (open) { const ts = CK.types.filter(t => t.grp === open), tb = t => '<button class="chip s' + (c.type_id === t.id ? ' on' : '') + '" data-act="c-type" data-k="' + esc(tk) + '" data-v="' + esc(t.id) + '" aria-pressed="' + (c.type_id === t.id) + '">' + esc(t.name) + '</button>';
+    // ND-220: when a group's types sit in more than one budget, each budget gets a small heading. Budgets come in the order
+    // of their first type in your own list; inside a budget the types keep your order. One budget only: no headings.
+    const buds = []; ts.forEach(t => { const b = t.budget || ''; if (buds.indexOf(b) < 0) buds.push(b); });
+    h += '<div class="tyb" style="--c:' + GLOOK[open][0] + ';--t:' + GLOOK[open][1] + '">' + (buds.length > 1
+      ? buds.map(b => '<div class="bh">' + esc(BUDGET[b] || 'No budget set') + '</div><div class="fl">' + ts.filter(t => (t.budget || '') === b).map(tb).join('') + '</div>').join('')
+      : '<div class="fl">' + ts.map(tb).join('') + '</div>') + '</div>'; }
   if (!noLeave) h += '<div><button class="lo' + (c.leave ? ' on' : '') + '" data-act="c-leave" data-k="' + esc(tk) + '" data-v="1" aria-pressed="' + !!c.leave + '">' + (c.leave ? 'Left out \u2713 (tap to undo)' : 'Leave this line out') + '</button></div>';
   const t = CK.tById[c.type_id]; if (t && t.grp === 'people' && !c.leave) h += ckWho(tk, c);
   return h;

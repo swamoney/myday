@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## ND-220 · Bank check: My Day's chips, under budget headings (20 Dec 2026, statement.html; owner's pick V2)
+
+**Why.** After ND-219 the open Spend list was one long run of thin outlined chips with light lettering; the owner called it bland.
+
+**Rule.**
+- Type chips in the bank check are drawn as Money on My Day draws them: solid white, bold dark lettering, a soft shadow; the chosen one fills with the group's colour.
+- When the open group's types sit in **more than one budget** (Spend), each budget gets a small heading with a hairline, in the group's colour, and its types under it. The heading is the budget's name (ND-9), read from each type's own `budget`. A type with no budget in such a group goes under "No budget set".
+- **Order: nothing is invented.** Budgets come in the order of their first type in the owner's own list; inside a budget the types keep his order.
+- A group whose types all sit in one budget (Home, Office) or in none (Invest, People, Track) shows no headings.
+- Look only. No read and no write changed.
+
+**Known cost.** The open Spend list is about twice as tall as before (measured on the mock). The owner chose it knowing this.
+
+**Options shown** (mock, deleted after the build): V1 My Day's chips only, V2 chips under budget headings, V3 budget names inside one run.
+
+**Checked** on a stand-in database with invented statements: tcheck.py 104 checks and tstmt.py 61 checks pass; widths 320 / 390 / 1280. Not checked: the live database, his real statement, a real phone.
+
 ## ND-219 · Bank check: choosing a type looks like Money on My Day (20 Dec 2026, statement.html; owner's pick C)
 
 **Why.** The row "Food · Transport · Groceries · Miscellaneous · More · Leave out" mixed three kinds of thing (types, a door to more types, an action) as look-alike chips. The owner asked for the picture he already knows from My Day.
