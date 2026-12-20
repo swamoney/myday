@@ -290,7 +290,7 @@ function dateOf(c) {            // -> { d:'yyyy-mm-dd' } certain | { a, b, y } t
   const s = String(c).trim(); let m;
   if ((m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?!\d)/.exec(s))) { const d = ymd(+m[1], +m[2], +m[3]); return d ? { d } : null; }
   if ((m = /^(\d{1,2})[-\/.\s](\d{1,2})[-\/.\s](\d{4}|\d{2})(?!\d)/.exec(s))) return { a: +m[1], b: +m[2], y: yr4(m[3]) };
-  if ((m = /^(\d{1,2})[-\/.\s]*([A-Za-z]{3,9})[-\/.\s,]*(\d{4}|\d{2})(?!\d)/.exec(s))) { const d = monIx(m[2]) ? ymd(yr4(m[3]), monIx(m[2]), +m[1]) : null; return d ? { d } : null; }
+  if ((m = /^(\d{1,2})[-\/.\s]*([A-Za-z]{3,9})[-\/.\s,'\u2018\u2019]*(\d{4}|\d{2})(?!\d)/.exec(s))) { const d = monIx(m[2]) ? ymd(yr4(m[3]), monIx(m[2]), +m[1]) : null; return d ? { d } : null; }
   if ((m = /^([A-Za-z]{3,9})[-\/.\s]*(\d{1,2})[,\s]+(\d{4})(?!\d)/.exec(s))) { const d = monIx(m[1]) ? ymd(+m[3], monIx(m[1]), +m[2]) : null; return d ? { d } : null; }
   return null;
 }
@@ -313,7 +313,8 @@ function probe() {
   else if (!two && c.amt < 0) P.push('Say which columns hold the money: Money out and Money in, or "Amount, one column".');
   if (c.mark >= 0 && c.amt < 0) P.push('"Out or in mark" goes with "Amount, one column".');
   const rows = dataRows();
-  if (c.date >= 0) { let canD = true, canM = true, n = 0; rows.forEach(r => { const x = dateOf(r[c.date]); if (x && x.a) { n++; if (!ymd(x.y, x.b, x.a)) canD = false; if (!ymd(x.y, x.a, x.b)) canM = false; if (!pr.sample && x.a !== x.b) pr.sample = { raw: txt(r[c.date]), x }; } });
+  if (c.date >= 0) { let canD = true, canM = true, n = 0, seen = 0, okD = 0, ex = ''; rows.forEach(r => { const x = dateOf(r[c.date]); if (txt(r[c.date]) !== '') { seen++; if (x) okD++; else if (!ex) ex = txt(r[c.date]); } if (x && x.a) { n++; if (!ymd(x.y, x.b, x.a)) canD = false; if (!ymd(x.y, x.a, x.b)) canM = false; if (!pr.sample && x.a !== x.b) pr.sample = { raw: txt(r[c.date]), x }; } });
+    if (seen && !okD) P.push('The dates in this column could not be read (for example "' + ex.slice(0, 24) + '"). Choose another column, or tell me how the date is written.');
     if (n) { if (canD && !canM) pr.forced = 'DMY'; else if (canM && !canD) pr.forced = 'MDY'; else if (canD && canM) { if (pr.sample) pr.needOrder = true; else pr.forced = 'DMY'; } } }
   if (c.amt >= 0 && !(two)) { const seenM = {}; let blank = false, neg = false, any = false;
     rows.forEach(r => { const a = amount(r[c.amt]); if (!a || a.e || !a.p) return; any = true; if (a.p < 0) neg = true;
@@ -437,7 +438,7 @@ function s4() {
       + (E.length > 5 ? '<button class="lnk" data-act="all">' + (ST.all ? 'Show the first five only' : 'Show all ' + E.length) + '</button>' : '') + '</div>'; }
   const blocked = !E.length || (R.pf && R.pf.bad);
   h += '<div class="card"><p><b>Nothing has been saved yet.</b> Reading the file keeps nothing. Close this page and the file and all its lines are gone.</p>'
-    + '<p class="note">' + (ST.mem ? 'This file was read with the layout you taught for ' + nm + ' on this device.' : 'The layout for ' + nm + ' is now remembered on this device (the column headings only), so next time this screen opens straight away.') + '</p></div>'
+    + '<p class="note">' + (ST.mem ? 'This file was read with the layout you taught for ' + nm + ' on this device.' : (E.length ? 'The layout for ' + nm + ' is now remembered on this device (the column headings only), so next time this screen opens straight away.' : 'This layout read nothing, so it is not remembered.')) + '</p></div>'
     + '<button class="btn' + (blocked || ST.busy ? ' off' : '') + '" data-act="check">' + (ST.busy ? 'Opening the check\u2026' : 'Go on to the check') + '</button>'
     + (blocked ? '<p class="note" role="alert">The check stays closed until the file reads cleanly: ' + (E.length ? 'the running balance must agree first.' : 'no entry was read.') + '</p>' : '') + errBox()
     + '<button class="btn q" data-act="reteach">Something is wrong \u00b7 teach the columns again</button><button class="btn q" data-act="again">Read another file</button>';
@@ -484,7 +485,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-ac
   else if (a === 'minus') { ST.minus = b.dataset.v; draw(); }
   else if (a === 'read') { const pr = probe(); if (pr.P.length) { ST.tried = true; draw(); return; }
     ST.res = analyse(pr); ST.mem = false;
-    saveLayout(ST.acct, { heads: headKey(rowsNow()[ST.head]), roles: ST.roles.map(r => r || ''), order: pr.needOrder ? ST.order : null, outMark: pr.needMark ? ST.outMark : null, minus: pr.needMinus ? ST.minus : null });
+    if (ST.res.E.length) saveLayout(ST.acct, { heads: headKey(rowsNow()[ST.head]), roles: ST.roles.map(r => r || ''), order: pr.needOrder ? ST.order : null, outMark: pr.needMark ? ST.outMark : null, minus: pr.needMinus ? ST.minus : null });
     toStep(4); }
   else if (a === 'all') { ST.all = !ST.all; draw(); }
   else if (a === 'skip') { ST.skip = !ST.skip; draw(); }

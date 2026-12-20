@@ -33,6 +33,19 @@ Written August 2026.
 
 
 
+## ND-223 · Statement reader: dates written 12 Nov '26; a layout that reads nothing is not remembered (20 Dec 2026, statement.html; a fault found by the owner on a card file)
+
+**What happened.** The owner read a card file (Date, Transaction Details, Amount (INR), Debit/Credit). The teaching screen accepted the columns, then "What I read" showed **0 lines read, 70 need a look**. Cause: the dates were written `12 Nov '26`, with an apostrophe before a two-digit year, and the reader did not allow that mark. Two further faults showed with it: the teaching screen gave no warning, and the useless layout was remembered for the account.
+
+**Rule.**
+- A date written day, month name, then the year after an apostrophe (straight or curly) is read. Nothing else about dates changed; the day-or-month-first question (ND-216) still decides the all-number forms.
+- If **no** date in the chosen Date column can be read, the teaching screen says so, with one example from the file, and does not go on.
+- A layout is remembered on the device **only if it read at least one line**. Otherwise the screen says "This layout read nothing, so it is not remembered."
+
+Reader only. No read and no write of the database changed. The card check itself is still not built (stage 5E).
+
+**Checked** on a stand-in database with invented files (one in the shape of the owner's card file): tstmt.py 66 checks and tcheck.py 109 checks pass. Not checked: his real card file, the live database, a real phone.
+
 ## ND-222 · Bank check: one row of types with "+N more"; "Same for every line" becomes a button (20 Dec 2026, statement.html; owner's picks H1, R3)
 
 **Why.** On his real statement the owner found (1) the link "Same for every line like this…" "kind of hidden", and (2) the open Spend list, all types at once, too long on every card.
