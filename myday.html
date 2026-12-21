@@ -92,6 +92,15 @@
   .date b { display:block; font-family:var(--serif); font-size:1.1rem; font-weight:700; color:#2a2519; }
   .date small { display:block; font-family:var(--mono); font-size:.75rem; font-weight:600; color:var(--mut); }
   .date small.pd { font-family:var(--sans); font-weight:500; }
+  /* ND-239: never-miss. A quiet line in the date card (no box, no underline); the list opens in the house pop-up */
+  .date .nm1 { display:flex; align-items:center; justify-content:center; gap:6px; min-height:40px; margin:-2px auto -10px; padding:0 10px; font-size:.8125rem; font-weight:600; color:#8a3f12; }
+  .date .nm1 i { min-width:22px; height:22px; padding:0 5px; border-radius:11px; background:#b4571f; color:#fff; font-family:var(--mono); font-size:.75rem; font-weight:700; font-style:normal; display:grid; place-items:center; }
+  .sheet .nmh { padding-right:0; } .sheet .nmh span { text-decoration:underline; text-decoration-color:#b4571f; text-decoration-thickness:1.5px; text-underline-offset:4px; }
+  .sheet .nmr { display:flex; align-items:center; gap:10px; width:100%; min-height:56px; padding:6px 0; border-top:1px solid #e3e8f2; text-align:left; font-size:.9375rem; color:var(--ink); }
+  .sheet .nmr > span { flex:1; min-width:0; } .sheet .nmr b { display:block; font-weight:600; } .sheet .nmr svg { color:#626c84; }
+  .sheet .nmr em { display:inline-block; font-style:normal; font-size:.75rem; font-weight:600; padding:2px 8px; border-radius:999px; margin:3px 4px 0 0; }
+  .sheet .nmr .e-m { background:#fbeae7; color:#7a2e1f; } .sheet .nmr .e-h { background:#fdf1d8; color:#6b4a00; } .sheet .nmr .e-n { background:#ece8f8; color:#43307a; }
+  .sheet .nmc { display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; margin-top:12px; border-radius:10px; background:var(--navy); color:#fff; font-size:.9375rem; font-weight:600; text-align:center; }
   .date small.pd span { font-family:var(--mono); font-weight:700; color:#9a5a12; }
   .date .bk { display:inline-flex; align-items:center; min-height:40px; margin:-12px 0; padding:0 4px; font-size:.75rem; font-weight:500; color:#22315e; gap:4px; vertical-align:middle; }   /* no underline; a forward double arrow says it can be tapped (owner's pick B2) */
   .date .bk svg { font-size:.85rem; }
@@ -769,7 +778,7 @@ async function loadDay() {
       slotOpen = -1;                    // hours read as a list; a tap on a slot opens it for writing
     }
     if (arriveSec === 'hours') foldH = false; else if (arriveSec === 'night') foldN = false;      // ND-215: a Summaries link that names Hours or Night stay opens that part too
-    loading = false;
+    loading = false; refreshMissed();      // ND-239: not waited for; the date card is drawn again when the answer comes
   } catch (e) {
     if (tok !== loadTok) return;
     loading = false; loadErr = errText(e);
@@ -1530,7 +1539,8 @@ function renderDate() {             // a past day's card is as quiet as today's:
     '<div class="date">' +
       '<button type="button" class="nav" data-act="prev" aria-label="The day before">' + svg(IC.left) + '</button>' +
       '<div><button type="button" class="dtap" data-act="dpick" aria-label="Choose a date. Showing ' + esc(fmtDay(day)) + '"><b>' + esc(fmtDay(day)) + '</b>' + svg(IC.cal) + '</button><small' + (past ? ' class="pd"' : '') + '><span>' + esc(relDay(day)) + '</span>' +
-        (past ? ' \u00b7 <button type="button" class="bk" data-act="today">' + svg('<path d="M13 6l6 6-6 6M6 6l6 6-6 6"/>') + 'Back to today</button>' : '') + '</small></div>' +
+        (past ? ' \u00b7 <button type="button" class="bk" data-act="today">' + svg('<path d="M13 6l6 6-6 6M6 6l6 6-6 6"/>') + 'Back to today</button>' : '') + '</small>' +
+        (MISSED.length ? '<button type="button" class="nm1" data-act="missed"><i>' + MISSED.length + '</i>' + missTitle() + ' \u203a</button>' : '') + '</div>' +      // ND-239
       '<button type="button" class="nav" data-act="next" aria-label="The day after"' + (past ? '' : ' disabled') + '>' + svg(IC.right) + '</button>' +
     '</div>';
 }
@@ -1952,6 +1962,34 @@ function drawDP() {
 function dpGo(d) { popKind = ''; DP = null; closePop(); if (d !== day) goDay(d); }
 
 /* ---------- taps ---------- */
+/* ND-239 (stage 6, never-miss; owner's picks V1, S1, P1). Past days, from 18 Dec 2026, on which Money, Hours or Night stay is not finished.
+   Read only: nothing here writes. A failed read keeps the last list and never blocks the page. Today itself is never counted. */
+const NM_FROM = '2026-12-18', NM_BACK = 92, NMN = { m: 'Money', h: 'Hours', n: 'Night stay' };
+let MISSED = [], missFrom = NM_FROM, missTok = 0;
+const missTitle = () => MISSED.length + ' past day' + (MISSED.length === 1 ? '' : 's') + ' not finished';
+async function refreshMissed() {
+  const tok = ++missTok, t = todayStr(), y = addDays(t, -1); let from = addDays(t, -NM_BACK); if (from < NM_FROM) from = NM_FROM;
+  if (from >= t) { setMissed([], from); return; }
+  try {
+    const dq = await ask(supa.from('nd_days').select('day,no_money,satisfaction,slot1,slot2,slot3,slot4,slot5,slot6,night_city,night_address,stayed_with').eq('user_id', userId).gte('day', from).lte('day', y)); if (dq.error) throw dq.error;
+    const has = {}; let at = 0;
+    for (;;) { const lq = await ask(supa.from('nd_lines').select('day').eq('user_id', userId).gte('day', from).lte('day', y).is('deleted_at', null).order('id', { ascending: true }).range(at, at + 999)); if (lq.error) throw lq.error;
+      (lq.data || []).forEach(r => { has[r.day] = 1; }); if (!lq.data || lq.data.length < 1000) break; at += 1000; }
+    if (tok !== missTok) return;
+    const rows = {}, out = [], f = v => !!(v && String(v).trim()); (dq.data || []).forEach(r => { rows[r.day] = r; });
+    for (let d = addDays(t, -1); d >= from; d = addDays(d, -1)) { const r = rows[d] || {}, miss = [];
+      if (!has[d] && !r.no_money) miss.push('m');                                                      // Money: a line, or "No money moved"
+      if (![1, 2, 3, 4, 5, 6].every(i => f(r['slot' + i]))) miss.push('h');                              // Hours: all six slots
+      if (!(f(r.night_city) && f(r.night_address) && f(r.stayed_with) && r.satisfaction != null)) miss.push('n');   // Night stay: the same four answers the Night stay card asks for
+      if (miss.length) out.push({ d, miss }); }
+    setMissed(out, from);
+  } catch (e) { console.warn('never-miss: ' + errText(e)); }
+}
+function setMissed(a, from) { MISSED = a; missFrom = from; if (el('dateCard') && el('dateCard').firstChild) renderDate(); if (popKind === 'missed') { if (a.length) openMissed(); else { popKind = ''; closePop(); } } }
+function openMissed() { if (!MISSED.length) return; popKind = 'missed';
+  sheet('<h3 class="nmh"><span>' + missTitle() + '</span></h3><p>From ' + esc(fmtDay(missFrom)) + '. Tap a day to open it. A day leaves this list when all three parts are done.</p>'
+    + MISSED.map(x => '<button type="button" class="nmr" data-act="missgo" data-d="' + x.d + '"><span><b>' + esc(fmtDay(x.d)) + '</b><span>' + x.miss.map(k => '<em class="e-' + k + '">' + NMN[k] + '</em>').join('') + '</span></span>' + svg(IC.right) + '</button>').join('')
+    + '<button type="button" class="nmc" data-act="popclose">Close</button>'); }
 async function goDay(d) {
   if (d > todayStr()) return;
   if (!(await flushDay())) {
@@ -1971,6 +2009,8 @@ document.addEventListener('click', async ev => {
     case 'prev': goDay(addDays(day, -1)); break;
     case 'next': goDay(addDays(day, 1)); break;
     case 'today': goDay(todayStr()); break;
+    case 'missed': openMissed(); break;                                              // ND-239
+    case 'missgo': popKind = ''; closePop(); goDay(b.dataset.d); break;
     case 'dpick': openDP(); break;
     case 'dpm': { const y = +DP.ym.slice(0, 4), m = +DP.ym.slice(5) + (+b.dataset.n), k = ymd(new Date(y, m - 1, 1)).slice(0, 7);
       if (k <= todayStr().slice(0, 7)) { DP.ym = k; DP.yr = +k.slice(0, 4); drawDP(); dpLoad(k); } break; }

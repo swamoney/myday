@@ -33,6 +33,28 @@ Written August 2026.
 
 
 
+## ND-239 · Never miss a day (stage 6; 21 Dec 2026, myday.html; owner's picks V1, S1, P1)
+
+**Why.** A past day with Money, Hours or Night stay left empty stayed silent unless the owner happened to open it.
+
+**Rule.**
+- **What counts as not finished,** for a day before today:
+  - *Money:* the day has no line and "No money moved" is not ticked. A removed line does not count.
+  - *Hours:* not all six slots are filled.
+  - *Night stay:* any of the four answers the Night stay card asks for is missing (city, address, stayed with, satisfaction).
+- **From which day (S1):** 18 Dec 2026, when real days began. Today itself is never counted. To keep the read small the page looks back at most 92 days; the pop-up says from which day it counts.
+- **Where it shows (P1):** one quiet line inside the date card, under the day's word: a small count and "N past days not finished ›". Amber text, **no box, no fill, no underline** (the owner asked for a subtle line, not a box above Money). It is there on any day being viewed and disappears completely when every day is finished.
+- **The list (V1):** tapping the line opens the house pop-up. Title "N past days not finished", **underlined** as the card titles are; one row per day, newest first, with a chip for each missing part (Money, Hours, Night stay); tapping a row closes the pop-up and opens that day. One button, "Close", its word centred. A tap outside also closes it.
+- The count is read afresh every time a day is opened, so finishing a day and coming back updates it.
+
+**Write.** None. It reads `nd_days` and the days of `nd_lines` for the window. If the read fails the last list stays and the page works as usual.
+
+**Known.** Text typed without signal and still waiting on the device is not seen, so such a day can show as not finished until it is sent. A part left empty on purpose keeps its day in the list; there is no "skip this day".
+
+**Options shown** (mocks, deleted after the build): V1 a strip with a list, V2 a mark on the date bar, V3 a mark on the Hub; S1 from 18 Dec, S2 from 1 Nov; then Q1 / Q2 quieter strips, and P1 a line in the date card, P2 a count on the Today tab, P3 a count beside the date, P4 a line at the foot.
+
+---
+
 ## ND-238 · "What this page has learnt": see it and remove from it (21 Dec 2026, statement.html; owner's pick R1)
 
 **Why.** The statement page remembers three kinds of answers and the owner could neither see them nor take one back. A rule that is too broad kept filling lines wrongly.
