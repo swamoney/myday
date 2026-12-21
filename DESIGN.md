@@ -33,6 +33,26 @@ Written August 2026.
 
 
 
+## ND-236 · Card spends not yet on a bill (stage 5F; 21 Dec 2026, statement.html; owner's pick U1)
+
+**Why.** The bank's file does not carry unbilled card spends, so between two bills nothing showed what a card still owes from what was typed.
+
+**Rule.**
+- On the first screen of the statement page, **when a card is chosen**, a card "Not yet on a bill" lists the spends typed in My Day as paid by that card which no statement has shown yet, with the total. Bank accounts show no such list.
+- **Listed:** lines from 1 Nov 2026, not from a statement, not removed, money out, "Paid by" = this card, and not matched to a bank line.
+- **Clears by itself (U1).** A spend leaves the list when the card's statement is read and the line is matched (ND-235), or when it is changed or removed in My Day. There is nothing to tick.
+- Grouped by month, newest first, each with its count and sum.
+- **Amber flag:** a spend on a day covered by a bill of this card that is already checked was not on that bill. The list says so: wrong "Paid by", or cancelled; look in My Day.
+- Nothing waiting → the card says so. If the list cannot be read it says so, and the statement check works as usual.
+
+**Write.** None. This list only reads (`nd_lines`, `nd_types`, and the month records already loaded).
+
+**Cannot know.** Spends never typed, and card charges such as fees or interest. It counts only what is in My Day.
+
+**Options shown** (mock, deleted after the build): U1 list that clears by itself, U2 the same with hand ticks, U3 a row in the Summaries pop-up.
+
+---
+
 ## ND-235 · Matching bank lines to what was typed (stage 5D; 21 Dec 2026, statement.html; owner's picks M1, A1, N1)
 
 **Why.** A bank line on a day that already had typed entries was "set aside": nothing was saved for it and the month could never read "tallied". From 18 Dec 2026 every day is typed, so no month could be tallied at all.

@@ -135,6 +135,12 @@
   .sameb small { display:block; font-size:.75rem; font-weight:400; } .sameb.wait { border-color:#b9c4d8; color:#5b6680; cursor:default; }
   .tyb .chip { border-color:transparent; color:var(--ink); font-weight:600; padding:8px 13px; box-shadow:0 1px 2px rgba(20,30,60,.10); } .tyb .chip.on { background:var(--c); border-color:var(--c); color:#fff; }
   .lo { display:inline-flex; align-items:center; min-height:40px; margin-top:4px; padding:0 2px; font-size:.8125rem; color:var(--mut); text-decoration:underline; } .lo.on { color:var(--red); font-weight:600; }
+  /* ND-236: card spends not yet on a bill */
+  .ub8 .uh { display:flex; justify-content:space-between; align-items:baseline; gap:10px; } .ub8 .uh h6 { margin:0; } .ub8 .uh b { font-family:var(--mono); font-size:1.0625rem; }
+  .ug { display:flex; justify-content:space-between; gap:10px; font-size:.75rem; font-weight:700; color:#4a556e; margin:12px 0 2px; } .ug.old { color:#7a4300; }
+  .ur { display:flex; align-items:center; gap:10px; min-height:44px; border-top:1px solid #e3e8f2; font-size:.875rem; } .ur span { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .ur span small { display:block; color:#4a556e; font-size:.75rem; } .ur.late span small { color:#7a4300; font-weight:600; } .ur b { font-family:var(--mono); white-space:nowrap; }
+  .oldb { background:#fff4d6; border:1px solid #c9a227; border-radius:10px; padding:8px 10px; font-size:.8125rem; margin-top:8px; color:#5a3d00; }
   /* ND-235: matched (green) and no match (red) */
   .stepr { display:flex; gap:6px; margin-top:10px; } .stepr span { flex:1; text-align:center; font-size:.75rem; font-weight:700; padding:7px 4px; border-radius:999px; background:#fff; color:#4a556e; border:1px solid #b9c3d8; }
   .stepr span.on.g { background:#2f7a55; color:#fff; border-color:#2f7a55; } .stepr span.on.r { background:#a8402d; color:#fff; border-color:#a8402d; } .stepr span.done { background:#e4f3ea; color:#0d4a2c; border-color:#3d8a63; }
@@ -400,7 +406,7 @@ function draw() {
   const v = el('v');
   if (!ST.uid) { band('STATEMENT CHECK', 'Read a statement'); v.innerHTML = '<div class="card"><h6>Not signed in</h6><p>Open MyDay, sign in, then come back to this page.</p><a class="lnk" href="index.html">Open the Hub</a></div>'; return; }
   if (CK && typeof ST.step === 'string') { ckDraw(); return; }
-  if (ST.step === 1) { band('STATEMENT CHECK', 'Read a statement'); v.innerHTML = s1(); }
+  if (ST.step === 1) { band('STATEMENT CHECK', 'Read a statement'); if (ST.acct && acctKind() === 'card' && !ST.unb) loadUnbilled(); v.innerHTML = s1(); }
   else if (ST.step === 2) { band(acctName().toUpperCase() + ' \u00b7 NEW LAYOUT', 'Find the headings'); v.innerHTML = s2(); }
   else if (ST.step === 3) { band(acctName().toUpperCase() + ' \u00b7 NEW LAYOUT', 'Teach the columns'); v.innerHTML = s3(); }
   else { const R = ST.res, span = R.from ? (fmtD(R.from, R.from.slice(0, 4) !== R.to.slice(0, 4)) + ' TO ' + fmtD(R.to, true)).toUpperCase() : 'NO ENTRIES';
@@ -416,7 +422,7 @@ function s1() {
     + '<div class="card"><h6>Which account is this statement for?</h6>'
     + (ST.accts.length ? '<div class="chips">' + ST.accts.map(a => '<button class="chip' + (a.id === ST.acct ? ' on' : '') + '" data-act="acct" data-id="' + esc(a.id) + '" aria-pressed="' + (a.id === ST.acct) + '">' + esc(a.name) + '</button>').join('') + '</div><p class="note">These are your own &ldquo;Paid by&rdquo; names from My Day.</p>'
         : '<p class="note">No bank or card name was found. Add one under &ldquo;Paid by&rdquo; in My Day first.</p>')
-    + (has ? '<p class="note">The layout for ' + esc(acctName()) + ' is remembered on this device. <button class="lnk" data-act="forget">Forget it</button></p>' : '') + '</div>'
+    + (has ? '<p class="note">The layout for ' + esc(acctName()) + ' is remembered on this device. <button class="lnk" data-act="forget">Forget it</button></p>' : '') + '</div>' + unbCard()
     + '<button class="btn' + (ST.acct && !ST.busy ? '' : ' off') + '" data-act="pick"' + (ST.acct && !ST.busy ? '' : ' aria-disabled="true"') + '>' + (ST.busy ? 'Reading the file\u2026' : 'Choose the statement file') + '</button>'
     + (!ST.acct && ST.tried ? '<p class="note" role="alert">Choose the account first.</p>' : '')
     + '<p class="note">CSV or Excel (.xlsx) for now. PDF comes in a later step.</p>' + errBox() + checksCard();
@@ -476,7 +482,7 @@ function s4() {
 }
 
 /* ================= what the taps do ================= */
-function toStep(n) { ST.step = n; ST.err = ''; ST.tried = false; ST.note = ''; if (CK) CK.err = ''; draw(); window.scrollTo(0, 0); }
+function toStep(n) { if (n === 1) ST.unb = null;   /* ND-236: read the card list afresh each time the first screen comes back */ ST.step = n; ST.err = ''; ST.tried = false; ST.note = ''; if (CK) CK.err = ''; draw(); window.scrollTo(0, 0); }
 function forgetFile() { ST.sheets = null; ST.res = null; ST.head = -1; ST.roles = []; ST.order = ST.outMark = ST.minus = null; ST.all = ST.skip = ST.mem = false; ST.shown = SHOW; }
 function pickSheet() { let b = 0; ST.sheets.forEach((s, i) => { if (s.rows.length > ST.sheets[b].rows.length) b = i; }); ST.six = b; }
 const headKey = r => { const a = r.map(txt); while (a.length && a[a.length - 1] === '') a.pop(); return a; };
@@ -502,7 +508,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-ac
   if (a === 'undo-m') { ST.undoYm = b.dataset.v; draw(); return; }
   if (a === 'undo-no') { ST.undoYm = null; draw(); return; }
   if (a === 'undo-yes') { const c = ST.checks.find(x => String(x.id) === b.dataset.v); if (c && !ST.busy) undoMonth(c); return; }
-  if (a === 'acct') { ST.acct = b.dataset.id; ST.err = ''; ST.note = ''; ST.undoYm = null; draw(); }
+  if (a === 'acct') { ST.acct = b.dataset.id; ST.err = ''; ST.note = ''; ST.undoYm = null; ST.unb = null; draw(); }
   else if (a === 'pick') { if (ST.busy) return; if (!ST.acct) { ST.tried = true; draw(); return; } el('f').click(); }
   else if (a === 'forget') { saveLayout(ST.acct, null); draw(); }
   else if (a === 'back') { if (ST.step === 4 && ST.mem) { forgetFile(); toStep(1); } else { if (ST.step === 2) forgetFile(); toStep(ST.step - 1); } }
@@ -959,6 +965,36 @@ async function undoMonth(c) {
     await loadChecks(); ST.note = 'Undone: ' + nLines(ids.length) + ' of ' + ymName(c.ym) + ' removed from My Day.';
   } catch (e) { ST.err = 'Not undone: ' + String(e && e.message || e) + '. Nothing else was touched; try again.'; }
   ST.busy = false; ST.undoYm = null; draw();
+}
+/* ND-236 (stage 5F, U1): for a card, the spends typed in My Day as paid by that card which no statement has shown yet. Read only: this list saves nothing.
+   A line leaves it when the card's statement is read and the line is matched (ND-235), or when it is changed in My Day. */
+const UNB_FROM = '2026-11-01';
+async function loadUnbilled() {
+  const acct = ST.acct, U = ST.unb = { acct, busy: true, rows: [], err: '' };
+  try {
+    const rows = await pageAll(() => supa.from('nd_lines').select(LCOLS).eq('user_id', ST.uid).eq('paid_by_id', acct).gte('day', UNB_FROM).is('deleted_at', null).order('day', { ascending: true }).order('id', { ascending: true }));
+    const tq = await supa.from('nd_types').select('id,name,counts_as').eq('user_id', ST.uid); if (tq.error) throw new Error(tq.error.message);
+    const tBy = {}; (tq.data || []).forEach(t => { tBy[t.id] = t; });
+    const cs = (ST.checks || []).filter(c => c.paid_by_id === acct && c.totals && c.totals.from && c.totals.to);
+    U.rows = rows.filter(r => { const t = tBy[r.type_id] || {}; return r.source !== 'statement' && !r.deleted_at && !r.match_mark && Number(r.amount) > 0 && t.counts_as !== 'got_back' && t.counts_as !== 'taken_out'; })
+      .map(r => ({ d: r.day, p: Math.round(Number(r.amount) * 100), note: r.note || '', type: (tBy[r.type_id] || {}).name || '', late: cs.some(c => c.totals.from <= r.day && r.day <= c.totals.to) }));
+  } catch (e) { U.err = String(e && e.message || e); }
+  U.busy = false; if (ST.unb === U && ST.step === 1 && ST.acct === acct) draw();
+}
+function unbCard() {
+  const U = ST.unb; if (!ST.acct || acctKind() !== 'card' || !U || U.acct !== ST.acct) return '';
+  if (U.busy) return '<div class="card ub8"><h6>Not yet on a bill</h6><p class="note">Reading\u2026</p></div>';
+  if (U.err) return '<div class="card ub8"><h6>Not yet on a bill</h6><p class="note" role="alert">This list could not be read: ' + esc(U.err) + '. Nothing was changed; the statement check works as usual.</p></div>';
+  if (!U.rows.length) return '<div class="card ub8"><h6>Not yet on a bill</h6><p class="note">Nothing you typed as paid by ' + esc(acctName()) + ' is waiting for a bill.</p></div>';
+  const by = {}; let tot = 0; U.rows.forEach(r => { (by[r.d.slice(0, 7)] || (by[r.d.slice(0, 7)] = [])).push(r); tot += r.p; });
+  const SHOWN = 150; let left = SHOWN;
+  return '<div class="card ub8"><div class="uh"><h6>Not yet on a bill</h6><b>\u20b9' + money(tot) + '</b></div>'
+    + '<p class="note">' + nLines(U.rows.length).replace('line', 'spend') + ' you typed as paid by ' + esc(acctName()) + ' that no statement has shown yet. A spend leaves this list by itself when you read the card\u2019s statement and it is matched. Nothing is saved here.</p>'
+    + Object.keys(by).sort().reverse().map(ym => { const rs = by[ym], late = rs.filter(r => r.late).length, sum = rs.reduce((a, r) => a + r.p, 0), show = rs.slice(0, Math.max(0, left)); left -= show.length;
+      return '<div class="ug' + (late ? ' old' : '') + '"><span>' + ymName(ym).toUpperCase() + ' \u00b7 ' + nLines(rs.length).toUpperCase() + '</span><span>\u20b9' + money(sum) + '</span></div>'
+        + show.map(r => '<div class="ur' + (r.late ? ' late' : '') + '"><span>' + esc(r.note || '(no note)') + (r.type ? ' \u00b7 ' + esc(r.type) : '') + '<small>' + fmtD(r.d) + (r.late ? ' \u00b7 not on the bill already checked' : '') + '</small></span><b>' + money(r.p) + '</b></div>').join('')
+        + (show.length < rs.length ? '<p class="note">and ' + nLines(rs.length - show.length) + ' more in this month.</p>' : '')
+        + (late ? '<div class="oldb">A bill of ' + esc(acctName()) + ' covering ' + (late === 1 ? 'this day' : 'these days') + ' is already checked, and ' + (late === 1 ? 'this spend was' : 'these ' + late + ' spends were') + ' not on it. Wrong \u201cPaid by\u201d, or cancelled? Look at ' + (late === 1 ? 'it' : 'them') + ' in My Day.</div>' : ''); }).join('') + '</div>';
 }
 async function loadChecks() { const q = await supa.from('nd_checks').select('*').eq('user_id', ST.uid).in('kind', ['bank', 'card']); ST.checks = q.error ? [] : (q.data || []); }
 function checksCard() {
