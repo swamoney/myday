@@ -171,6 +171,8 @@
   .t button { position:relative; z-index:1; min-height:40px; padding:9px 13px; font-size:.8125rem; font-weight:600; color:var(--ink);
               background:#fff; border:1px solid transparent; border-radius:999px; box-shadow:0 1px 2px rgba(20,30,60,.06); }
   .t button.on { background:var(--gc); color:#fff; }
+  .t button[hidden] { display:none; }
+  .t button.more { background:transparent; border:1.5px dashed var(--gc); color:var(--gc); box-shadow:none; }   /* ND-245 */
   .t button.chg { background:#fffefb; color:var(--gc); border-color:rgba(47,90,148,.45); border-color:color-mix(in srgb, var(--gc) 45%, transparent); box-shadow:none; }
   .t .rule { position:relative; z-index:1; flex-basis:100%; margin-top:2px; padding-right:62px; font-size:.75rem; color:var(--gc); }
   .t .tip { margin-top:5px; padding-top:5px; border-top:1px dashed rgba(0,0,0,.14); color:#3b4458; }
@@ -1562,7 +1564,8 @@ function lineRow(l) {
 
 function groupPanel(g) {
   const types = shownTypes(g.k), sel = selType && typeOf(selType), mine = sel && sel.grp === g.k ? sel : null;
-  let h = '<div class="gp" style="--gc:' + g.c + ';--gt:' + g.t + '"><div class="t">';
+  const clamp = !mine && !(NT && NT.where === 'chips') && chipsAll !== g.k + '|' + day && !printing;      // ND-245: see clampChips()
+  let h = '<div class="gp" style="--gc:' + g.c + ';--gt:' + g.t + '"><div class="t"' + (clamp ? ' id="tclamp"' : '') + '>';
   if (mine && !chipsOpen) {
     h += '<button type="button" class="on" data-act="type" data-id="' + esc(mine.id) + '">' + esc(mine.name) + '</button>' +
          '<button type="button" class="chg" data-act="chips">Change type \u25be</button>';
@@ -1604,7 +1607,22 @@ function groupPanel(g) {
   return h + '</div>';
 }
 
-function renderMoney() {
+/* ND-245 (owner's pick T2): an open group shows the first two rows of its type chips, in the owner's own order, then a dashed "+N more" chip.
+   The rows are measured on the screen, so a wider screen shows more. A group that fits in two rows is left alone. "+ new" sits in the opened list.
+   Only what is shown changes: nothing is read or saved differently. */
+let chipsAll = '';
+function clampChips() {
+  const t = el('tclamp'); if (!t) return; const old = t.querySelector('button.more'); if (old) old.remove();
+  const bs = [...t.querySelectorAll('button')]; bs.forEach(b => { b.hidden = false; });
+  const chips = bs.filter(b => b.dataset.act === 'type'), tops = [...new Set(bs.map(b => b.offsetTop))].sort((a, b) => a - b); if (tops.length <= 2) return;
+  const more = document.createElement('button'); more.type = 'button'; more.className = 'more'; more.dataset.act = 'chipsall';
+  let shown = chips.filter(b => b.offsetTop <= tops[1]); bs.forEach(b => { if (shown.indexOf(b) < 0) b.hidden = true; });
+  const put = () => { more.textContent = '+' + (chips.length - shown.length) + ' more'; const last = shown[shown.length - 1]; if (last) last.after(more); else t.insertBefore(more, t.firstChild); };
+  put(); while (shown.length > 1 && more.offsetTop > tops[1]) { shown.pop().hidden = true; put(); }
+}
+window.addEventListener('resize', () => { if (el('tclamp')) clampChips(); });
+function renderMoney() { renderMoneyInner(); clampChips(); }
+function renderMoneyInner() {
   const c = el('mcard');
   const today = todayStr(), isToday = day === today, w = waitRows();
   const dueN = WAIT.filter(o => o.due === today).length, missN = WAIT.filter(o => o.due < today).length, wereN = isToday ? 0 : WAIT.filter(o => o.due === day).length;
@@ -2054,12 +2072,13 @@ document.addEventListener('click', async ev => {
     case 'hmnew': HD = { id: '', label: '', city: '', address: '', from_date: '', to_date: '' }; drawHomes(''); focusLater('hmLabel'); break;
     case 'hmsave': saveHome(); break;
     case 'grp': {                                   // ND-41: one thing open at a time
-      const g = b.dataset.g; openG = openG === g ? null : g;
+      const g = b.dataset.g; openG = openG === g ? null : g; chipsAll = '';
       selType = null; chipsOpen = true; selPerson = null; newPerson = false; paidOpen = false; amtVal = ''; noteVal = ''; hint = ''; hintBad = false;
       editG = null; NT = null; link = null;        // ND-48: leaving a group closes Edit types
       renderMoney(); break; }
     case 'type': selType = b.dataset.id; chipsOpen = false; NT = null; link = null; if (hintBad) { hint = ''; hintBad = false; } renderMoney(); focusLater('amt'); checkLink(); break;   // ND-42
     case 'chips': chipsOpen = true; renderMoney(); break;
+    case 'chipsall': chipsAll = openG + '|' + day; renderMoney(); break;      // ND-245: the full list stays open until you leave the group
     case 'add': addLine(); break;
     case 'paidopen': paidOpen = true; renderMoney(); break;
     case 'paid': paidId = b.dataset.id; paidOpen = false; renderMoney(); rememberPaid(); break;

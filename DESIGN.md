@@ -33,6 +33,20 @@ Written August 2026.
 
 
 
+## ND-245 · Today: two rows of type chips, then "+N more"; groups keep one meaning (22 Dec 2026, myday.html; owner's pick T2)
+
+**What.** An open group on Today shows the **first two rows** of its type chips, in the owner's own order from "Edit types", then a dashed **"+N more"** chip. Tapping it shows every type and "+ new"; the full list stays until the group is closed. A group whose chips fit in two rows is left exactly as it was, so on a phone this is mostly Spend. The rows are measured on the screen: a wider screen shows more, and a resize re-measures.
+- Once a type is picked the list shrinks to that chip with "Change type", as before; "Change type" shows the full list.
+- "+ new" sits in the opened list. The order is never changed by the page (T3, "most used first", was not chosen: chips must stay where the thumb learnt them).
+- Only what is shown changes. Nothing is read or saved differently.
+
+**Decided the same day, no build: a group keeps one meaning.** The owner asked to move Taxes from Spend into Office (as "Office & Taxes") and Ironing from Home to Spend. After the code was read:
+- **Taxes stays in Spend.** Summaries counts by the *budget* frozen on each line ("Taxes paid" = Taxes budget, "Office cost" = Office budget), never by group. A mixed "Office & Taxes" group would say one thing while "Office cost" excludes taxes, and every new type added there would need an Office-or-Taxes question for ever. The owner moves Taxes to the end of the Spend order, behind "+ more". A seventh group "Taxes" (always the Taxes budget) is the clean alternative if he ever keeps several tax types.
+- **Ironing: hide and add, not a move.** Hide "Ironing" under Home; add a new Spend type "Ironing", Lifestyle budget. Old lines stay Home, as recorded; new lines are Spend. Known effect: two types of the same name across the changeover.
+- **No "move a type to another group" feature.** A type's group is not changed after it has entries; history is not redrawn.
+
+**Tested** against a stand-in database only (`tchips.py`, 34 checks at 320, 390 and 1280 px).
+
 ## ND-244 · Print / PDF on every Summaries tab (21 Dec 2026, summaries.html; owner's picks B, L1, B2)
 
 **What.** Each Summaries tab (Week, Month, Calendar year, Fin. year, Trends) ends with a **"Print / PDF"** link under its last card (B2), naming the tab and period. One press prints that tab and period.
