@@ -33,6 +33,27 @@ Written August 2026.
 
 
 
+## ND-238 · "What this page has learnt": see it and remove from it (21 Dec 2026, statement.html; owner's pick R1)
+
+**Why.** The statement page remembers three kinds of answers and the owner could neither see them nor take one back. A rule that is too broad kept filling lines wrongly.
+
+**Rule.**
+- A link **"What this page has learnt"** at the foot of the first screen opens its own screen (Back returns).
+- **Three cards, each with its count:** *Rules* ("Same for every line like this": the word and what it does), *Left out by how the line begins* (the tick and its account, by name), *Exact wordings* ("Same as last time": the wording and its type) behind a search box that looks in the wording and the type name; 30 are listed at a time.
+- **Remove only (R1).** Each row has "Remove", which asks first with the app's own Yes / No ("Remove this rule?" / "this tick?" / "this wording?") and says what it means. To give something another type, remove it and answer once more on the next statement; the page also re-learns whenever another type is chosen on a statement line.
+- **What removing does.** Only future lines are affected: they are asked again. No line in My Day is read or touched; lines already kept or left out stay as they are.
+- A type that no longer exists reads "a type that is no longer there"; the row can still be removed.
+- Before each removal the setting is **read afresh**, so anything learnt meanwhile on another device is not lost.
+- If the save fails: "NOT removed", and nothing changed.
+
+**Write.** Nothing new: `nd_settings` upsert of `stmt_same` or `stmt_leave`, the two keys this page already writes. Opening the screen writes nothing.
+
+**Not built.** A "Change" button (R3) and a "Forget all" button (R2).
+
+**Options shown** (mocks, deleted after the build): R1 all three with remove, R2 the strong ones only, R3 remove and change. The owner asked for the Yes / No words to sit centred in their buttons; the build uses the app's own chips, tested to within 1px.
+
+---
+
 ## ND-237 · Three wording fixes (21 Dec 2026, statement.html, myday.html; owner's GO)
 
 Words only. No read, no write and no layout changed.

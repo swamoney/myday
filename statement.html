@@ -135,6 +135,11 @@
   .sameb small { display:block; font-size:.75rem; font-weight:400; } .sameb.wait { border-color:#b9c4d8; color:#5b6680; cursor:default; }
   .tyb .chip { border-color:transparent; color:var(--ink); font-weight:600; padding:8px 13px; box-shadow:0 1px 2px rgba(20,30,60,.10); } .tyb .chip.on { background:var(--c); border-color:var(--c); color:#fff; }
   .lo { display:inline-flex; align-items:center; min-height:40px; margin-top:4px; padding:0 2px; font-size:.8125rem; color:var(--mut); text-decoration:underline; } .lo.on { color:var(--red); font-weight:600; }
+  /* ND-238: what this page has learnt */
+  .lr8 { display:flex; align-items:center; gap:10px; min-height:48px; border-top:1px solid #e3e8f2; font-size:.875rem; } .lr8 span { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .lr8 span b { font-family:var(--mono); font-size:.8125rem; } .lr8 span small { display:block; color:#4a556e; font-size:.75rem; }
+  .rm8 { flex:none; min-height:40px; padding:0 12px; border:1px solid #b4523f; color:#7a2e1f; background:#fff; border-radius:8px; font-size:.8125rem; font-weight:600; } .rm8.off { opacity:.5; }
+  .sr8 { width:100%; min-height:44px; border:1px solid #9fb0cf; border-radius:10px; padding:0 12px; font-size:.875rem; margin:6px 0 2px; background:#fff; color:#1f2a44; }
   /* ND-236: card spends not yet on a bill */
   .ub8 .uh { display:flex; justify-content:space-between; align-items:baseline; gap:10px; } .ub8 .uh h6 { margin:0; } .ub8 .uh b { font-family:var(--mono); font-size:1.0625rem; }
   .ug { display:flex; justify-content:space-between; gap:10px; font-size:.75rem; font-weight:700; color:#4a556e; margin:12px 0 2px; } .ug.old { color:#7a4300; }
@@ -407,6 +412,7 @@ const errBox = () => ST.err ? '<div class="err" role="alert">' + esc(ST.err) + '
 function draw() {
   const v = el('v');
   if (!ST.uid) { band('STATEMENT CHECK', 'Read a statement'); v.innerHTML = '<div class="card"><h6>Not signed in</h6><p>Open MyDay, sign in, then come back to this page.</p><a class="lnk" href="index.html">Open the Hub</a></div>'; return; }
+  if (ST.step === 'lrn') { band('STATEMENT CHECK', 'What this page has learnt'); el('steps').innerHTML = ''; v.innerHTML = lrnView(); return; }   // ND-238
   if (CK && typeof ST.step === 'string') { ckDraw(); return; }
   if (ST.step === 1) { band('STATEMENT CHECK', 'Read a statement'); if (ST.acct && acctKind() === 'card' && !ST.unb) loadUnbilled(); v.innerHTML = s1(); }
   else if (ST.step === 2) { band(acctName().toUpperCase() + ' \u00b7 NEW LAYOUT', 'Find the headings'); v.innerHTML = s2(); }
@@ -427,7 +433,8 @@ function s1() {
     + (has ? '<p class="note">The layout for ' + esc(acctName()) + ' is remembered on this device. <button class="lnk" data-act="forget">Forget it</button></p>' : '') + '</div>' + unbCard()
     + '<button class="btn' + (ST.acct && !ST.busy ? '' : ' off') + '" data-act="pick"' + (ST.acct && !ST.busy ? '' : ' aria-disabled="true"') + '>' + (ST.busy ? 'Reading the file\u2026' : 'Choose the statement file') + '</button>'
     + (!ST.acct && ST.tried ? '<p class="note" role="alert">Choose the account first.</p>' : '')
-    + '<p class="note">CSV or Excel (.xlsx) for now. PDF comes in a later step.</p>' + errBox() + checksCard();
+    + '<p class="note">CSV or Excel (.xlsx) for now. PDF comes in a later step.</p>' + errBox() + checksCard()
+    + '<p class="note"><button class="lnk" data-act="lrn-open">What this page has learnt</button></p>';
 }
 function s2() {
   const rows = rowsNow(), n = Math.min(rows.length, ST.shown);
@@ -504,6 +511,8 @@ async function onFile(f) {
   } catch (e) { forgetFile(); ST.busy = false; ST.err = String(e && e.message || e); ST.step = 1; draw(); }
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
+  if (ST.step === 'lrn') { if (a === 'back') { if (!ST.lrn || !ST.lrn.busy) toStep(1); } else if (a.indexOf('lrn-') === 0) lrnClick(a, b); return; }   // ND-238
+  if (a === 'lrn-open') { if (!ST.busy) lrnOpen(); return; }
   if (CK && a === 'back') { if (CK.busy) return; if (ST.step === 'pre' || ST.step === 'tw' || ST.step === 'am') { CK = null; toStep(4); }   /* ND-234: Back from the pairs leaves the check; they can never be skipped */ else if (ST.step === 'day' || ST.step === 'rev') toStep('pre'); else toStep(CK.ret || 'day'); return; }
   if (CK && (a.indexOf('ck-') === 0 || a.indexOf('c-') === 0 || a.indexOf('rv-') === 0)) { ckClick(a, b); return; }
   if (a === 'check') { const R = ST.res; if (ST.busy || !R || !R.E.length || (R.pf && R.pf.bad)) return; ckStart(); return; }
@@ -968,6 +977,66 @@ async function undoMonth(c) {
   } catch (e) { ST.err = 'Not undone: ' + String(e && e.message || e) + '. Nothing else was touched; try again.'; }
   ST.busy = false; ST.undoYm = null; draw();
 }
+/* ND-238 (R1): "What this page has learnt". Shows the three things the statement page remembers and lets the owner remove any one, after a Yes / No.
+   Removing changes only what happens to FUTURE lines; no line in My Day is read or touched. The only writes are the two settings this page already writes. */
+async function lrnRead() {
+  const sq = await supa.from('nd_settings').select('key,value').eq('user_id', ST.uid).in('key', [LEAVEKEY, SAMEKEY]); if (sq.error) throw new Error(sq.error.message || 'no answer');
+  const sv = {}; (sq.data || []).forEach(r => { sv[r.key] = r.value; });
+  return { same: { v: 1, map: (sv[SAMEKEY] && sv[SAMEKEY].map) || {}, has: (sv[SAMEKEY] && sv[SAMEKEY].has) || {} }, leave: sv[LEAVEKEY] && sv[LEAVEKEY].accts ? sv[LEAVEKEY] : { v: 1, accts: {} } };
+}
+async function lrnOpen() {
+  const L = ST.lrn = { busy: true, err: '', note: '', q: '', ask: null, same: { v: 1, map: {}, has: {} }, leave: { v: 1, accts: {} }, types: {}, loaded: false }; toStep('lrn');
+  try { const r = await lrnRead(); L.same = r.same; L.leave = r.leave;
+    const tq = await supa.from('nd_types').select('id,name').eq('user_id', ST.uid); if (tq.error) throw new Error(tq.error.message || 'no answer'); (tq.data || []).forEach(t => { L.types[t.id] = t.name; }); L.loaded = true;
+  } catch (e) { L.err = 'This could not be read: ' + String(e && e.message || e) + '. Nothing was changed.'; }
+  L.busy = false; if (ST.lrn === L && ST.step === 'lrn') draw();
+}
+const lrnTo = m => !m ? '' : m.leave ? 'Leave out' : (ST.lrn.types[m.t] ? esc(ST.lrn.types[m.t]) : 'a type that is no longer there');
+const lrnAcct = id => { const a = ST.accts.find(x => x.id === id); return a ? a.name : 'an account that is no longer there'; };
+const lrnIs = (kind, key, acct) => { const a = ST.lrn.ask; return !!a && a.kind === kind && a.key === key && (a.acct || '') === (acct || ''); };
+const LRN_ASK = { has: ['Remove this rule?', 'Lines already kept stay as they are. Future lines with this word are asked again.'], map: ['Remove this wording?', 'Lines already kept stay as they are. The next line worded like this is asked again.'], beg: ['Remove this tick?', 'Lines already left out stay left out. Future lines beginning with this are asked again.'] };
+function lrnRow(kind, i, key, sub, acct) {
+  const L = ST.lrn, on = lrnIs(kind, key, acct);
+  return '<div class="lr8"><span><b>' + esc(key) + '</b><small>' + sub + '</small></span><button class="rm8' + (L.busy ? ' off' : '') + '" data-act="lrn-rm" data-kind="' + kind + '" data-i="' + i + '" aria-expanded="' + on + '">Remove</button></div>'
+    + (on ? '<div class="ask"><b>' + LRN_ASK[kind][0] + '</b>' + LRN_ASK[kind][1] + '<div class="chips"><button class="chip' + (L.busy ? ' off' : '') + '" data-act="lrn-yes">' + (L.busy ? 'Removing\u2026' : 'Yes, remove') + '</button><button class="chip on" data-act="lrn-no">No</button></div></div>' : '');
+}
+const LRN_SHOW = 30;
+function lrnLists() { const L = ST.lrn, q = L.q.trim().toLowerCase(), beg = [];
+  Object.keys(L.leave.accts || {}).sort().forEach(a => { ((L.leave.accts[a] || {}).begins || []).forEach(k => beg.push({ a, k })); });
+  const mapAll = Object.keys(L.same.map).sort(), map = q ? mapAll.filter(k => k.toLowerCase().indexOf(q) >= 0 || lrnTo(L.same.map[k]).toLowerCase().indexOf(q) >= 0) : mapAll;
+  return (L.view = { has: Object.keys(L.same.has).sort(), beg, map, mapN: mapAll.length }); }
+function lrnMapRows() { const L = ST.lrn, V = lrnLists(), sh = V.map.slice(0, LRN_SHOW);
+  return (sh.length ? sh.map((k, i) => lrnRow('map', i, k, '\u2192 ' + lrnTo(L.same.map[k]))).join('') : '<p class="note">' + (V.mapN ? 'No wording matches that search.' : 'Nothing yet.') + '</p>')
+    + (V.mapN ? '<p class="note">Showing ' + sh.length + ' of ' + (L.q.trim() ? V.map.length + ' found (' + V.mapN + ' in all)' : V.mapN) + '.' + (V.map.length > sh.length ? ' Search to find one.' : '') + '</p>' : ''); }
+function lrnView() {
+  const L = ST.lrn; if (!L) return '';
+  if (L.busy && !L.loaded) return '<div class="card"><p>Reading\u2026</p></div>';
+  if (!L.loaded) return '<div class="err" role="alert">' + esc(L.err) + '</div>';
+  const V = lrnLists();
+  return '<div class="card"><p class="note">What the statement page remembers from your earlier answers. Removing one changes only what happens to <b>future</b> lines; nothing in My Day is touched.</p></div>'
+    + (L.note ? '<div class="pf" role="status">' + esc(L.note) + '</div>' : '') + (L.err ? '<div class="err" role="alert">' + esc(L.err) + '</div>' : '')
+    + '<div class="card"><h6>Rules \u00b7 ' + V.has.length + '</h6><p class="note">\u201cSame for every line like this\u201d. A rule covers every line that has the word.</p>'
+    + (V.has.length ? V.has.map((k, i) => lrnRow('has', i, k, 'every line with this \u2192 ' + lrnTo(L.same.has[k]))).join('') : '<p class="note">Nothing yet.</p>') + '</div>'
+    + '<div class="card"><h6>Left out by how the line begins \u00b7 ' + V.beg.length + '</h6><p class="note">Ticked on \u201cBefore you start\u201d, per account.</p>'
+    + (V.beg.length ? V.beg.map((x, i) => lrnRow('beg', i, x.k, esc(lrnAcct(x.a)) + ' \u00b7 lines beginning with this are left out', x.a)).join('') : '<p class="note">Nothing yet.</p>') + '</div>'
+    + '<div class="card"><h6>Exact wordings \u00b7 ' + V.mapN + '</h6><p class="note">\u201cSame as last time\u201d: one wording, one type.</p>'
+    + (V.mapN ? '<input class="sr8" id="lrnQ" type="search" autocomplete="off" placeholder="Search a wording or a type" aria-label="Search a wording or a type" value="' + esc(L.q) + '">' : '') + '<div id="lrnM">' + lrnMapRows() + '</div></div>';
+}
+function lrnClick(a, b) { const L = ST.lrn; if (!L || L.busy) return;
+  if (a === 'lrn-rm') { const V = L.view || lrnLists(), kind = b.dataset.kind, x = V[kind][+b.dataset.i]; if (x == null) return; const ask = kind === 'beg' ? { kind, key: x.k, acct: x.a } : { kind, key: x };
+    L.ask = lrnIs(ask.kind, ask.key, ask.acct) ? null : ask; L.note = ''; L.err = ''; draw(); }
+  else if (a === 'lrn-no') { L.ask = null; draw(); }
+  else if (a === 'lrn-yes') lrnYes();
+}
+async function lrnYes() { const L = ST.lrn, a = L.ask; if (!a || L.busy) return; L.busy = true; L.err = ''; L.note = ''; draw();
+  try { const r = await lrnRead();   // read afresh first, so anything learnt meanwhile on another device is not lost
+    if (a.kind === 'beg') { const ac = r.leave.accts[a.acct]; if (ac && (ac.begins || []).indexOf(a.key) >= 0) { ac.begins = ac.begins.filter(x => x !== a.key); await ckWriteSetting(LEAVEKEY, r.leave); } }
+    else { const o = a.kind === 'has' ? r.same.has : r.same.map; if (Object.prototype.hasOwnProperty.call(o, a.key)) { delete o[a.key]; await ckWriteSetting(SAMEKEY, { v: 1, map: r.same.map, has: r.same.has }); } }
+    L.same = r.same; L.leave = r.leave; L.ask = null; L.note = 'Removed: ' + a.key + '. Lines already in My Day were not touched.';
+  } catch (e) { L.err = 'NOT removed: ' + String(e && e.message || e) + '. Nothing was changed; try again.'; }
+  L.busy = false; draw();
+}
+document.addEventListener('input', ev => { if (ev.target.id === 'lrnQ' && ST.lrn) { ST.lrn.q = ev.target.value; ST.lrn.ask = null; el('lrnM').innerHTML = lrnMapRows(); } });
 /* ND-236 (stage 5F, U1): for a card, the spends typed in My Day as paid by that card which no statement has shown yet. Read only: this list saves nothing.
    A line leaves it when the card's statement is read and the line is matched (ND-235), or when it is changed in My Day. */
 const UNB_FROM = '2026-11-01';
