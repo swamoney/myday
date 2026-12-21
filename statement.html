@@ -583,6 +583,7 @@ function sha(str) {
 const handFreeOf = (inFile, acct, tById) => r => { const t = tById[r.type_id] || {}, m = String(r.match_mark || ''); return Number(r.amount) > 0 && t.counts_as !== 'got_back' && t.counts_as !== 'taken_out' && (!m || (!inFile[m] && r.paid_by_id === acct)); };
 function ckBeginsOf(lines) { const bg = {}; lines.forEach(l => { if (l.st !== 'todo') return; const b = bg[l.begin] || (bg[l.begin] = { key: l.begin, show: beginRaw(l.t) || l.begin, n: 0 }); b.n++; });
   return Object.keys(bg).map(k => bg[k]).sort((a, b) => b.n - a.n || (a.key < b.key ? -1 : 1)); }
+const RM_FROM = '2026-12-21T12:30:00Z';   // ND-240 (A4): only removals after this moment are read as "removed in My Day"; before it this page's own Undo also left the mark on, and the two cannot be told apart
 const uuidOf = h => h.slice(0, 8) + '-' + h.slice(8, 12) + '-4' + h.slice(13, 16) + '-' + '89ab'[parseInt(h[16], 16) % 4] + h.slice(17, 20) + '-' + h.slice(20, 32);
 const dmy = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(8) + '-' + d.slice(5, 7) + '-' + d.slice(0, 4) : '';
 const fromDmy = v => { const m = /^\s*(\d{1,2})\s*[-\/. ]\s*(\d{1,2})\s*[-\/. ]\s*(\d{4})\s*$/.exec(v || ''); return m ? (ymd(+m[3], +m[2], +m[1]) || '') : ''; };
@@ -625,10 +626,12 @@ async function ckStart() {
     const types = (tq.data || []).filter(t => !t.hidden && !t.is_old).sort((a, b) => (a.sort_order - b.sort_order) || (a.name < b.name ? -1 : 1)), tById = {}; types.forEach(t => { tById[t.id] = t; });
     const kept = {}, typed = {}, join = {}, hand = {};
     // ND-235: a line typed by hand can carry the mark of the bank line it was matched to. It then counts as kept, like a statement line.
+    // ND-240 (A4): a line this account's statement added, later removed in My Day, still carries its mark. (Lines removed by this page's own Undo have their mark cleared, see softDelete.)
+    const gone = {}; db.forEach(l => { if (l.deleted_at && String(l.deleted_at) >= RM_FROM && l.source === 'statement' && l.paid_by_id === acct) String(l.match_mark || '').split(',').forEach(m => { if (m) gone[m] = 1; }); });
     db.forEach(l => { if (l.deleted_at) return; if (l.source !== 'statement') { typed[l.day] = 1; (hand[l.day] || (hand[l.day] = [])).push(l); const m = String(l.match_mark || ''); if (m && m.indexOf(',') < 0) kept[m] = l; return; } if (l.paid_by_id !== acct) return;
       String(l.match_mark || '').split(',').forEach(m => { if (m) kept[m] = l; }); const t = tById[l.type_id]; if (t && t.grp === 'invest' && Number(l.amount) > 0) join[l.day + '|' + l.type_id] = pickRow(l); });
     const leftM = {}; (cq.data || []).forEach(c => { ((c.totals || {}).left_marks || []).forEach(m => { leftM[m] = 1; }); });
-    lines.forEach(l => { const k = kept[l.mark]; if (k) { l.st = 'kept0'; if (k.source !== 'statement') l.hand = true; else if (String(k.match_mark || '').indexOf(',') < 0) l.id = k.id;   /* ND-234: a line confirmed as "the same" lives under its first id; a later change must rewrite that line, never add one */ l.tid = k.type_id; l.kind = Number(k.amount) < 0 ? 'refund' : (l.dir === 'in' ? ((tById[k.type_id] || {}).counts_as === 'taken_out' ? 'red' : 'back') : ''); } else if (leftM[l.mark]) l.st = 'left0'; });
+    lines.forEach(l => { const k = kept[l.mark]; if (k) { l.st = 'kept0'; l.was0 = true;   /* ND-240 (A3): kept before this check began */ if (k.source !== 'statement') l.hand = true; else if (String(k.match_mark || '').indexOf(',') < 0) l.id = k.id;   /* ND-234: a line confirmed as "the same" lives under its first id; a later change must rewrite that line, never add one */ l.tid = k.type_id; l.kind = Number(k.amount) < 0 ? 'refund' : (l.dir === 'in' ? ((tById[k.type_id] || {}).counts_as === 'taken_out' ? 'red' : 'back') : ''); } else if (leftM[l.mark]) { l.st = 'left0'; l.wasL0 = true; } else if (gone[l.mark]) { l.st = 'left0'; l.wasL0 = true; l.rm = true; } });   // ND-240 (A4): removed in My Day = left out, said so in the review, never asked again
     // ND-234: a kept line of this account whose wording is NOT in this file, with a new line of the same day, direction and amount beside it, is most likely the same payment worded differently by the bank.
     // Such a pair is shown to the owner before anything else; the page never decides by itself. Lines joined into one investment entry (several marks) are not paired.
     const inFile = {}, orph = {}; lines.forEach(l => { inFile[l.mark] = 1; });
@@ -785,7 +788,7 @@ async function ckTwGo() {
   try { for (const l of ls) { if (CK.twOff[l.ix]) continue; const k = l.tw;
       const r = await supa.from('nd_lines').update({ match_mark: l.mark, updated_at: now }).eq('id', k.id).eq('user_id', ST.uid).eq('source', 'statement').eq('match_mark', k.match_mark).is('deleted_at', null).select('id');
       if (r.error) throw new Error(r.error.message || 'no answer'); if (!r.data || r.data.length !== 1) throw new Error('the kept line of ' + fmtD(l.d) + ' has changed since the file was read');
-      l.st = 'kept0'; l.id = k.id; k.match_mark = l.mark; l.tid = k.type_id; l.kind = Number(k.amount) < 0 ? 'refund' : (l.dir === 'in' ? ((CK.tById[k.type_id] || {}).counts_as === 'taken_out' ? 'red' : 'back') : ''); l.tw = null; done++; }
+      l.st = 'kept0'; l.was0 = true; l.id = k.id; k.match_mark = l.mark; l.tid = k.type_id; l.kind = Number(k.amount) < 0 ? 'refund' : (l.dir === 'in' ? ((CK.tById[k.type_id] || {}).counts_as === 'taken_out' ? 'red' : 'back') : ''); l.tw = null; done++; }
   } catch (e) { CK.busy = false; CK.err = 'Could not finish: ' + String(e && e.message || e) + '. ' + (done ? nLines(done) + ' marked as the same so far; ' : '') + 'no amount, type or note was changed. The lines still listed are not settled: press Confirm again.'; draw(); return; }
   ls.forEach(l => { if (l.st === 'twin') { l.st = 'todo'; l.nm = !!CK.typed[l.d]; l.tw = null; } });   // unticked: an ordinary new line from here on
   CK.begins = ckBeginsOf(CK.lines); CK.busy = false; toStep(CK.lines.some(l => l.st === 'pair') ? 'am' : 'pre');
@@ -858,7 +861,7 @@ function ckFin() {
   h += '<div class="card"><h6>What changed in My Day</h6><div class="li"><span>Lines added to My Day<small>for ' + nLines(o.k.length + i.k.length - (F.typed || 0)).replace('line', bk() + ' line') + (F.rows !== o.k.length + i.k.length - (F.typed || 0) ? '; investments paid twice on one day are one line' : '') + '</small></span><b>' + F.rows + '</b></div>' + (F.typed ? '<div class="li"><span>Matched to lines you typed<small>nothing added for these</small></span><b>' + F.typed + '</b></div>' : '') + '<div class="li"><span>Days that got money lines</span><b>' + Object.keys(days).length + '</b></div><div class="li"><span>Wordings remembered for next time</span><b>' + (Object.keys(CK.same).length + Object.keys(CK.has).length) + '</b></div>'
     + CK.checks.filter(c => CK.lines.some(l => l.d.slice(0, 7) === c.ym)).sort((a, b) => a.ym < b.ym ? -1 : 1).map(c => '<div class="li"><span>' + ymName(c.ym) + ' \u00b7 ' + esc(acctName()) + (c.status === 'part' ? '<small>' + fmtD(c.totals.from) + ' to ' + fmtD(c.totals.to) + (c.totals.aside && c.totals.aside.n ? ' \u00b7 lines set aside' : '') + '</small>' : '') + '</span><i class="tag' + (c.status === 'tallied' ? '' : ' w') + '">' + (c.status === 'tallied' ? 'Tallied' : 'Part') + '</i></div>').join('')
     + '<p class="note">Still yours to type: what the cash bought, hours and night stay.</p></div><div class="card"><p><b>The file is not kept.</b> Close this page and it is gone; only what you approved stays.</p></div>';
-  h += CK.undo ? '<div class="card bad"><h6>Undo this whole check?</h6><p>This removes the ' + nLines(F.rows) + ' this statement added to My Day, and the check marks for its months. Lines you typed by hand are not touched: they stay, and stay matched. What the app has learnt stays.</p>' + ckBtn('ck-undo2', 'Yes, remove them') + ckBtn('ck-undo0', 'No, keep everything', false, true) + '</div>'
+  h += CK.undo ? '<div class="card bad"><h6>Undo this whole check?</h6><p>This removes the ' + nLines(F.mine.length) + ' <b>this check added</b> to My Day, and the check marks for months that hold nothing else.' + (F.earlier ? ' <b>' + nLines(F.earlier) + ' kept by an earlier check ' + (F.earlier === 1 ? 'stays' : 'stay') + '</b>; to remove those, use Undo beside the month on the first screen.' : '') + (F.mixed ? ' ' + F.mixed + ' investment line' + (F.mixed === 1 ? '' : 's') + ' that an earlier check began and this one added to ' + (F.mixed === 1 ? 'is' : 'are') + ' left as ' + (F.mixed === 1 ? 'it is' : 'they are') + ': correct ' + (F.mixed === 1 ? 'it' : 'them') + ' in My Day.' : '') + ' Lines you typed by hand are not touched: they stay, and stay matched. What the app has learnt stays.</p>' + ckBtn('ck-undo2', 'Yes, remove them') + ckBtn('ck-undo0', 'No, keep everything', false, true) + '</div>'
     : '<p class="note"><button class="ed" data-act="rv-again">Look at the lines again</button> &nbsp; <button class="ed" data-act="ck-step" data-v="left">See what was left out</button>' + (P.aside.length ? ' &nbsp; <button class="ed" data-act="ck-step" data-v="aside">See what was set aside</button>' : '') + '</p>' + ckBtn('ck-undo1', 'Undo this whole check', false, true) + '<a class="btn" href="summaries.html">Open Summaries</a>';
   return h + ckErr();
 }
@@ -879,11 +882,11 @@ async function ckWriteLines(items) {
   items.forEach(it => { it.l.redo = false; it.l.fix = false; });
   CK.join = join;
 }
-async function ckWriteChecks(final) {
+async function ckWriteChecks(final, only) {
   const by = {}, z = () => ({ n: 0, p: 0 });
   CK.lines.forEach(l => { const ym = l.d.slice(0, 7), m = by[ym] || (by[ym] = { out: z(), in: z(), kept: z(), left: z(), aside: z(), todo: 0, left_marks: [] }), add = x => { x.n++; x.p += l.p; };
     add(l.dir === 'out' ? m.out : m.in); if (l.st === 'kept' || l.st === 'kept0') add(m.kept); else if (l.st === 'left' || l.st === 'left0') { add(m.left); m.left_marks.push(l.mark); } else if (l.st === 'aside') add(m.aside); else m.todo++; });   // 'twin' (ND-234) falls here: not answered yet = still to do
-  for (const ym of Object.keys(by)) { const m = by[ym], a = ym + '-01', b = lastDay(ym), whole = CK.from <= a && CK.to >= b, now = new Date().toISOString();
+  for (const ym of Object.keys(by)) { if (only && !only[ym]) continue; const m = by[ym], a = ym + '-01', b = lastDay(ym), whole = CK.from <= a && CK.to >= b, now = new Date().toISOString();
     const row = { status: final && whole && !m.todo && !m.aside.n ? 'tallied' : 'part', totals: Object.assign({ v: 1, unit: 'paise', from: CK.from > a ? CK.from : a, to: CK.to < b ? CK.to : b }, m), checked_at: now, updated_at: now }, ex = CK.checks.find(c => c.ym === ym);
     if (ex) { row.kind = acctKind(); const r = await supa.from('nd_checks').update(row).eq('id', ex.id).eq('user_id', ST.uid); if (r.error) throw new Error(r.error.message || 'no answer'); Object.assign(ex, row); }
     else { const r = await supa.from('nd_checks').insert([Object.assign({ user_id: ST.uid, paid_by_id: ST.acct, ym, kind: acctKind() }, row)]).select(); if (r.error) throw new Error(r.error.message || 'no answer'); CK.checks.push((r.data && r.data[0]) || Object.assign({ ym }, row)); } }
@@ -908,7 +911,8 @@ async function ckKeepDay() {
 /* ND-226: when no day is left, the list of every line comes first ("Look it over"); the proof is made only after it */
 function ckAfter() { CK.fixing = false; if (CK.reviewed) ckFinish(); else toStep('rev'); }
 const rvKey = l => l.st === 'aside' ? '~aside' : (l.st === 'left' || l.st === 'left0') ? '~left' : (l.tid || '');
-const rvTag = l => { if (l.st === 'aside') return ['Set aside', ' lo']; if (l.st === 'left' || l.st === 'left0') return ['Left out', ' lo']; const t = CK.tById[l.tid]; return [(l.kind === 'refund' ? 'Refund \u00b7 ' : '') + (t ? t.name : 'Kept') + (l.hand ? ' \u00b7 typed' : ''), '']; };
+const rupeeS = p => (p < 0 ? '\u2212' : '') + '\u20b9' + money(Math.abs(p));
+const rvTag = l => { if (l.st === 'aside') return ['Set aside', ' lo']; if (l.st === 'left' || l.st === 'left0') return ['Left out' + (l.rm ? ' \u00b7 removed in My Day' : ''), ' lo']; const t = CK.tById[l.tid]; return [(l.kind === 'refund' ? 'Refund \u00b7 ' : '') + (t ? t.name : 'Kept') + (l.hand ? ' \u00b7 typed' : ''), '']; };
 /* ND-228: the rows of "Look it over", after the search box and the type list. Hiding rows changes nothing that is saved. */
 function rvList() {
   const all = CK.lines.slice().sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.ix - b.ix), q = String(CK.rvQ || '').trim().toUpperCase(), k = CK.rvT || '';
@@ -918,6 +922,7 @@ function rvList() {
     return '<button class="r1" data-act="rv-open" data-k="' + l.ix + '" aria-expanded="' + open + '"><span class="d">' + fmtD(l.d) + '</span><span class="w">' + esc(titleOf(l.t)) + '</span><i class="ty' + g[1] + '">' + esc(g[0]) + '</i><b class="' + (l.dir === 'in' ? 'in' : 'out') + '">' + (l.dir === 'in' ? '+ ' : '') + money(l.p) + '</b></button>'
       + (open ? '<div class="rvp"><div class="full">' + bankText(l.t || '(no details)') + '</div>' + (l.st === 'aside' ? '<p class="note">Set aside: this day already has entries you typed, so nothing is saved for this line here.</p>'
         : l.hand ? '<p class="note">Matched to a line you typed in My Day, so nothing was added for it. To change that line, open ' + fmtD(l.d) + ' in My Day.</p>'
+        : CK.warn && CK.warn.ix === l.ix ? '<div class="ask" role="alert"><b>This line reads differently in My Day</b>In My Day it reads \u201c' + esc(CK.warn.note) + '\u201d, ' + rupeeS(CK.warn.p) + '. The ' + bk() + ' says \u201c' + esc(CK.warn.bnote) + '\u201d, ' + rupeeS(CK.warn.bp) + '. Changing it here puts the ' + bk() + '\u2019s wording and amount back.<div class="chips"><button class="chip" data-act="rv-change2" data-k="' + l.ix + '">Go on</button><button class="chip on" data-act="rv-warn-no">Cancel</button></div></div>'
         : '<button class="btn q' + (CK.busy ? ' off' : '') + '" data-act="rv-change" data-k="' + l.ix + '">Change this line</button><p class="note">It goes back to its day, where you choose again and keep it. Then you return here. Until you keep it, what is saved stays as it is.</p>') + '</div>' : ''); }).join('') + '</div>'
       : '<div class="card"><p>No line matches. <button class="ed" data-act="rv-clear">Show all lines</button></p></div>');
 }
@@ -939,6 +944,10 @@ async function ckRedo(ix) {
     try { const db = await stmtLines(l.d, l.d); row = db.find(r => !r.deleted_at && r.source === 'statement' && r.paid_by_id === ST.acct && String(r.match_mark || '').split(',').indexOf(l.mark) >= 0);
       if (row && String(row.match_mark || '').split(',').filter(Boolean).length > 1) { CK.busy = false; CK.err = 'This payment was added to another payment of the same investment on ' + fmtD(l.d) + ', as one line. It cannot be changed here: open that day in My Day, remove the line there and add what is right.'; draw(); return; }
     } catch (e) { CK.busy = false; CK.err = 'Could not read that day: ' + String(e && e.message || e) + '. Nothing was changed; try again.'; draw(); return; }
+    // ND-240 (A2): if the line in My Day no longer carries the bank's wording or amount, say so first. Nothing is changed until "Go on".
+    if (row && CK.warnOk !== ix) { const expNote = (l.kind === 'refund' ? 'Refund \u00b7 ' : '') + noteOf(l.t), expP = l.kind === 'refund' ? -l.p : l.p;
+      if (String(row.note || '') !== expNote || Math.round(Number(row.amount) * 100) !== expP) { CK.busy = false; CK.warn = { ix, note: String(row.note || ''), p: Math.round(Number(row.amount) * 100), bnote: expNote, bp: expP }; const y = window.scrollY; draw(); window.scrollTo(0, y); return; } }
+    CK.warn = null; CK.warnOk = null;
     CK.busy = false; l.redo = true; Object.keys(CK.join).forEach(k => { if (CK.join[k] && CK.join[k].id === l.id) delete CK.join[k]; }); }
   // ND-229: the line arrives on its day open, with the choice it has now. Pressing "Keep" without choosing anything therefore changes nothing.
   const t0 = CK.tById[l.tid], pid = (row && row.person_id) || null;
@@ -956,16 +965,22 @@ async function ckFinish() {
     CK.lines.forEach(l => { if (l.st !== 'kept' && l.st !== 'kept0') return; exp += l.kind === 'refund' ? -l.p : l.p; const r = have[l.mark]; if (!r) { missing++; return; } rows[r.id] = r; });
     Object.keys(rows).forEach(k => { got += Math.round(Number(rows[k].amount) * 100); });
     const own = Object.keys(rows).filter(k => rows[k].source === 'statement');   // only these were added by a statement; Undo may remove only these
-    CK.proof = { ok: !missing && got === exp, missing, diff: got - exp, rows: own.length, ids: own, typed: Object.keys(rows).length - own.length };
+    // ND-240 (A3): of those, the ones THIS check added: no bank line pointing at the row was kept before the check began. A row an earlier check started and this one added to is "mixed" and is never removed by Undo.
+    const old = {}, fresh = {}; CK.lines.forEach(l => { if (l.st !== 'kept' && l.st !== 'kept0') return; const r = have[l.mark]; if (!r || r.source !== 'statement') return; if (l.was0) old[r.id] = 1; else fresh[r.id] = 1; });
+    const mine = own.filter(k => fresh[k] && !old[k]), mixed = own.filter(k => fresh[k] && old[k]).length;
+    CK.proof = { ok: !missing && got === exp, missing, diff: got - exp, rows: own.length, ids: own, mine, mixed, earlier: own.length - mine.length, typed: Object.keys(rows).length - own.length };
     await ckWriteChecks(true); try { localStorage.setItem(SEEN2, '1'); } catch (e) {} CK.busy = false; toStep('fin');
   } catch (e) { CK.busy = false; CK.err = 'The proof could not be made: ' + String(e && e.message || e) + '. What you approved is kept; press Finish again.'; draw(); }
 }
-async function softDelete(ids) { const now = new Date().toISOString(); for (let i = 0; i < ids.length; i += 100) { const r = await supa.from('nd_lines').update({ deleted_at: now, updated_at: now }).eq('user_id', ST.uid).eq('source', 'statement').in('id', ids.slice(i, i + 100)); if (r.error) throw new Error(r.error.message || 'no answer'); } }
+async function softDelete(ids) { const now = new Date().toISOString(); for (let i = 0; i < ids.length; i += 100) { const r = await supa.from('nd_lines').update({ deleted_at: now, updated_at: now, match_mark: null   /* ND-240 (A4): a line this page removes loses its mark, so a later read asks about it again; only a line removed in My Day keeps the mark */ }).eq('user_id', ST.uid).eq('source', 'statement').in('id', ids.slice(i, i + 100)); if (r.error) throw new Error(r.error.message || 'no answer'); } }
 async function ckUndo() {
   if (CK.busy) return; CK.busy = true; CK.err = ''; draw();
-  try { await softDelete(CK.proof.ids); const yms = {}; CK.lines.forEach(l => { yms[l.d.slice(0, 7)] = 1; });
-    for (const c of CK.checks.filter(c => yms[c.ym] && c.id)) { const r = await supa.from('nd_checks').delete().eq('id', c.id).eq('user_id', ST.uid); if (r.error) throw new Error(r.error.message || 'no answer'); }
-    const n = CK.proof.rows; CK = null; forgetFile(); await loadChecks(); ST.step = 1; ST.err = ''; ST.note = 'Undone: ' + nLines(n) + ' removed from My Day. Nothing else was touched.'; draw(); window.scrollTo(0, 0);
+  try { const F = CK.proof, mineSet = {}; F.mine.forEach(k => { mineSet[k] = 1; }); await softDelete(F.mine);   // ND-240 (A3): only what this check added
+    // what this check decided is taken back; what was there before it began stays, and its months keep a record that says "part"
+    const yms = {}, keepYm = {}; CK.lines.forEach(l => { const ym = l.d.slice(0, 7); yms[ym] = 1; if (l.was0 || l.wasL0) keepYm[ym] = 1; else if (l.st === 'kept' || l.st === 'left' || l.st === 'kept0') l.st = 'todo'; });
+    if (Object.keys(keepYm).length) await ckWriteChecks(false, keepYm);
+    for (const c of CK.checks.filter(c => yms[c.ym] && !keepYm[c.ym] && c.id)) { const r = await supa.from('nd_checks').delete().eq('id', c.id).eq('user_id', ST.uid); if (r.error) throw new Error(r.error.message || 'no answer'); }
+    const n = F.mine.length, e = F.earlier; CK = null; forgetFile(); await loadChecks(); ST.step = 1; ST.err = ''; ST.note = 'Undone: ' + nLines(n) + ' this check added ' + (n === 1 ? 'was' : 'were') + ' removed from My Day.' + (e ? ' ' + nLines(e) + ' kept by an earlier check ' + (e === 1 ? 'stays' : 'stay') + '.' : '') + ' Nothing else was touched.'; draw(); window.scrollTo(0, 0);
   } catch (e) { CK.busy = false; CK.err = 'Not undone: ' + String(e && e.message || e) + '. Press the button again.'; draw(); }
 }
 async function undoMonth(c) {
@@ -1116,7 +1131,9 @@ function ckClick(a, b) {
   else if (a === 'ck-begins') { CK.allBegins = true; draw(); }
   else if (a === 'ck-keep') { CK.msg = ''; ckKeepDay(); }
   else if (a === 'ck-proof') { CK.err = ''; ckFinish(); }
-  else if (a === 'rv-open') { CK.rvOpen = CK.rvOpen === +k ? null : +k; CK.err = ''; const y = window.scrollY; draw(); window.scrollTo(0, y); }
+  else if (a === 'rv-change2') { CK.warnOk = +k; ckRedo(+k); }
+  else if (a === 'rv-warn-no') { CK.warn = null; CK.warnOk = null; const y = window.scrollY; draw(); window.scrollTo(0, y); }
+  else if (a === 'rv-open') { CK.warn = null; CK.warnOk = null; CK.rvOpen = CK.rvOpen === +k ? null : +k; CK.err = ''; const y = window.scrollY; draw(); window.scrollTo(0, y); }
   else if (a === 'rv-clear') { CK.rvQ = ''; CK.rvT = ''; CK.rvOpen = null; draw(); }
   else if (a === 'rv-change') ckRedo(+k);
   else if (a === 'rv-ok') { CK.reviewed = true; CK.err = ''; ckFinish(); }

@@ -33,6 +33,24 @@ Written August 2026.
 
 
 
+## ND-240 · Three audit risks closed (21 Dec 2026, statement.html; owner's picks A2, A3, A4)
+
+These were risks 2, 3 and 4 left open in ND-229.
+
+**A2 · "Change this line" says first when the line reads differently in My Day.** If the kept line no longer carries the bank's wording or amount (edited in My Day, or the bank re-worded it since), the review shows "This line reads differently in My Day" with both versions and "Go on" / "Cancel". Nothing changes until "Go on"; then, as before, keeping the line puts the bank's wording and amount back. A line that still matches opens straight away, as before.
+
+**A3 · "Undo this whole check" removes only what this check added.** A line that was already kept when the check began (by an earlier check, or confirmed as "already kept") stays. The question and the result both give the two counts. A month that still holds earlier lines keeps its record, rewritten as "part"; a month that holds nothing else loses its record, as before. To remove an earlier check's lines, use "Undo" beside that month on the first screen. An investment line that an earlier check began and this one added to is left as it is and named in the question.
+
+**A4 · A statement line removed in My Day is not asked again.** On the next read it is left out by itself and tagged "Left out · removed in My Day" in "Look it over", where it can be brought back (it returns as the same line, not a second one).
+
+**Write changed.** When *this page* removes a line (Undo of a check, Undo of a month, a kept line changed to "left out"), it now also clears that line's hidden mark (`match_mark` → empty) along with setting the removal date. That is how the page tells its own removals (asked again on a later read, as before) from a removal in My Day (mark still on → A4). No other write changed and none was added.
+
+**From when A4 applies.** Only removals after 21 Dec 2026, 18:00 India time. Before that moment this page's own Undo also left the mark on, so older removals cannot be told apart and are asked again, as before.
+
+**Known.** After A3 a month that had read "tallied" from an earlier check reads "part" until that statement is read again. A2's question also appears for a line whose only difference is the bank's own re-wording.
+
+---
+
 ## ND-239 · Never miss a day (stage 6; 21 Dec 2026, myday.html; owner's picks V1, S1, P1)
 
 **Why.** A past day with Money, Hours or Night stay left empty stayed silent unless the owner happened to open it.
