@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## ND-244 · Print / PDF on every Summaries tab (21 Dec 2026, summaries.html; owner's picks B, L1, B2)
+
+**What.** Each Summaries tab (Week, Month, Calendar year, Fin. year, Trends) ends with a **"Print / PDF"** link under its last card (B2), naming the tab and period. One press prints that tab and period.
+- **Everything open (B).** Every card prints in full, whatever is folded on screen, and every "Show all" list is printed whole. Rows the owner opened *inside* a card (a tax kind, a budget line) print as they stand. On Trends the view chosen (Expenses, Invested, Per ₹100, Satisfaction, Away) is the one printed.
+- **As on screen (L1).** Same cards, colours and charts, as Today prints. On paper the cards run in **two columns, a little smaller**, so a month is about three pages; a card is kept whole when it fits in a column.
+- The first page is headed with the tab, the period and the print date. Each page's foot carries the same words and "1 of 3" (in browsers that support page-margin text; others can use the browser's own header and footer). The navy band, the period picker, buttons and the Print link do not print.
+- Search and Export have no Print link and are not printed.
+- Printing from the browser's own menu gives the same paper copy.
+
+**It reads only.** No write, nothing kept on the device: the cards folded before printing are folded again after. Write kinds on this page are unchanged.
+
+**On screen** nothing above the link moved (compared picture for picture with the page before, cards and top band, at four widths).
+
+**Known gaps, accepted.** One tab at a time; all tabs in one go is the Year book (parked). Colours need the browser to print backgrounds; the page asks for it, some browsers still want "Background graphics" ticked. A card taller than a column is cut across columns.
+
+**Tested** against a stand-in database only (`tprint.py`, 81 checks, including a real PDF of each tab).
+
 ## ND-243 · Undo a match; matching for money in; a refund row reads "back" (21 Dec 2026, statement.html, myday.html; owner's picks U1, I1, F1)
 
 **Undo a match (U1).** On "Look it over", a line matched to one the owner typed ("· typed") now has **"Undo this match"**. It asks first. On Yes there is **one write**: the hidden mark comes off the typed line (`nd_lines` update, `match_mark` to null). The typed line's amount, type, note, day and "Paid by" stay exactly as they are at that moment: if the match had changed ₹333 to ₹332.69, it stays ₹332.69 (U2, putting the old amount back, was not chosen; the page does not remember old amounts). The bank line goes back to its day as a line with no match and is asked again; then the owner returns to the list. It works on any later read of the same file too.

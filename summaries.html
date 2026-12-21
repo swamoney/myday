@@ -271,6 +271,22 @@
     #v.cols > :not(.colL):not(.colR) { grid-column:1 / -1; }
     .colL, .colR { min-width:0; }
   }
+  /* ND-244 (owner's picks B, L1, B2): Print / PDF. The link sits at the foot of each tab; on paper the page looks as on screen, every card open, one column. */
+  #prf { margin-top:14px; text-align:center; } #prf button { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; font-size:.9375rem; font-weight:600; color:#2f5a94; }
+  #prf button svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; } #prf small { display:block; font-size:.8125rem; color:#44506c; }
+  #prh { display:none; }
+  @media print {
+    @page { margin:14mm 12mm 16mm; }
+    html, body { background:#fff !important; } * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    #app { max-width:none !important; min-height:0 !important; box-shadow:none !important; background:#f3f6fb !important; }
+    .band, #stp, #per, #prf, #pop, .more, .auth-overlay, .loading { display:none !important; }
+    .ph { padding-bottom:10px !important; }
+    #prh { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0 0 8px; padding:10px 2px 6px; border-bottom:2px solid #ebd590; }
+    #prh b { font-family:var(--serif); font-size:1.25rem; font-weight:600; } #prh span { font-size:.8125rem; color:#44506c; text-align:right; }
+    /* two columns on paper, a little smaller, so a month is about three pages instead of seven; a card is kept whole when it fits in a column */
+    #app { zoom:.8; } #v { display:block !important; columns:2; column-gap:14px; } #v > .c:first-child, #v > :first-child > .c:first-child { margin-top:0; }
+    .c { break-inside:avoid; page-break-inside:avoid; } .c .ch svg { display:none; }
+  }
   /* Export (ND-209) */
   .c.exm { padding:14px 16px 16px; } .exk { margin:0 0 6px; font-size:.8125rem; font-weight:600; color:#44506c; }
   .exseg { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid #c9d1e2; border-radius:10px; overflow:hidden; background:#fff; }
@@ -458,7 +474,9 @@
   <div class="ph">
     <div id="stp"></div>
     <div id="per"></div>
+    <div id="prh"></div>
     <div id="v"></div>
+    <div id="prf"></div>
   </div>
 </div>
 <div id="pop"></div>
@@ -592,7 +610,8 @@ let CHECKS = [], CHKERR = '', LEARNT = null, stOpen = false, NOASK = [], NOASKOK
 const RIGHT = { week: ['dw'], month: ['cal', 'daywise'], year: ['mbm', 'away', 'nosleep'], fy: ['mbm', 'away', 'nosleep'], trends: ['rec', 'feel', 'ppl'] };
 const TOPC = { fy: ['tax'], month: ['chk'] };      // ND-214 (owner's pick F1): on a desktop the Tax year snapshot comes first, across the full width, with the two columns under it
 const WIDE = window.matchMedia ? window.matchMedia('screen and (min-width:900px)') : { matches: false };
-const isOpen = key => { const v = OPEN()[key]; return v === undefined || v === null ? WIDE.matches && (RIGHT[UI.tab] || []).indexOf(key) >= 0 : !!v; };
+let printing = false;      // ND-244: true only while the paper copy is on the page
+const isOpen = key => { if (printing) return true; const v = OPEN()[key]; return v === undefined || v === null ? WIDE.matches && (RIGHT[UI.tab] || []).indexOf(key) >= 0 : !!v; };
 function arrange() {
   const v = el('v'); if (!WIDE.matches || !v.classList.contains('cols') || loading || loadErr) return;
   const cards = [...v.children].filter(x => x.classList.contains('c')); if (!cards.length) return;
@@ -953,7 +972,7 @@ function calBody(M) {
 
 /* ---------- the remaining Month cards (ND-98 to ND-101) ---------- */
 // a long list on Year / Fin. year shows its first twelve, then offers the rest
-function longList(key, rows, M, word) { if (!M.kind || rows.length <= 12 || LONG[key]) return rows.join(''); return rows.slice(0, 12).join('') + '<button type="button" class="more" data-act="long" data-k="' + key + '">Show all ' + rows.length + ' ' + word + '</button>'; }
+function longList(key, rows, M, word) { if (!M.kind || rows.length <= 12 || LONG[key] || printing) return rows.join(''); return rows.slice(0, 12).join('') + '<button type="button" class="more" data-act="long" data-k="' + key + '">Show all ' + rows.length + ' ' + word + '</button>'; }
 const person = id => { let p = PEOPLE.find(x => x.id === id), n = 0; while (p && p.merged_into && n++ < 5) p = PEOPLE.find(x => x.id === p.merged_into) || p; return p; };      // a merged name answers to the one it was merged into
 const KIND = { bank: 'Bank', card: 'Cards', cash: 'Cash' };
 function paidSum(M) {                 // how each Expenses line was paid; the parts add up to the month's Expenses
@@ -1018,7 +1037,7 @@ function dwRows(list) {             // list: [{ day, row }] ; row may be missing
 }
 function daywiseBody(M) {
   const L = dwDays(M); if (!L.length) return '<p class="note" style="margin-top:0">No day has hours or a night written in ' + esc(ymName(M.m)) + '.</p>';
-  const show = dwAll ? L : L.slice(0, 7);
+  const show = dwAll || printing ? L : L.slice(0, 7);
   return dwRows(show.map(d => ({ day: d.day, row: d }))) +
     (L.length > 7 ? '<button type="button" class="more" data-act="dwall">' + (dwAll ? 'Show the latest 7 days' : 'Show all ' + L.length + ' days') + '</button>' : '') + '<p class="note">The four daytime slots of each day, latest first. Tap a day to open it.</p>';
 }
@@ -1236,7 +1255,7 @@ const TAK = {
   away: { tab: 'Away', n: 'Nights away', c: '#2f7fb8', mv: m => m.away, ys: y => y.away, yv: y => y.away + (y.away === 1 ? ' night' : ' nights') } };
 function allYearsBody(T) {
   const k = TAK[UI.ta] ? UI.ta : 'exp', K = TAK[k], Y = T.Y, mx = Math.max(1, ...Y.map(y => Math.max(...y.M.map(m => m.fut ? 0 : K.mv(m))))), top = K.b0 ? Math.max(K.b0 + 10, Math.ceil(mx / 10) * 10) : mx;
-  const done = Y.filter(y => !y.run), pk = done.length ? done.reduce((a, y) => K.ys(y) > K.ys(a) ? y : a) : null, YR = Y.slice().reverse(), sh = taAll ? YR : YR.slice(0, 10);
+  const done = Y.filter(y => !y.run), pk = done.length ? done.reduce((a, y) => K.ys(y) > K.ys(a) ? y : a) : null, YR = Y.slice().reverse(), sh = taAll || printing ? YR : YR.slice(0, 10);
   let h = '<div class="alseg" role="group" aria-label="What to show">' + Object.keys(TAK).map(o => '<button type="button" data-act="tam" data-k="' + o + '" aria-pressed="' + (k === o) + '" style="' + (k === o ? 'background:' + TAK[o].c + ';color:#fff' : 'box-shadow:inset 0 -3px 0 ' + TAK[o].c) + '">' + TAK[o].tab + '</button>').join('') + '</div>' +
     '<p class="alcap"><i style="background:' + K.c + '"></i>Showing <b>' + K.n + '</b>, month by month</p>' +
     (K.mc ? '<p class="alkey"><span><i style="background:#a8456f"></i>under 45%</span><span><i style="background:#c2703d"></i>45 to 59</span><span><i style="background:#b89a2e"></i>60 to 74</span><span><i style="background:#2e7a4e"></i>75 and over</span></p>' : '') +
@@ -1503,7 +1522,27 @@ function renderPer() {
 }
 let titleAsDate = false;
 function renderTitle() { const t = el('ttl'); if (titleAsDate) { t.className = 'ttl dt'; t.innerHTML = EX.on ? '<small>Export</small><b>To Excel</b>' : SR.on ? '<small>Search</small><b>' + (SR.q.trim() ? '\u201c' + esc(SR.q.trim().slice(0, 18)) + '\u201d' : 'Every day') + '</b>' : '<small>' + TABS.find(x => x[0] === UI.tab)[1] + '</small><b>' + esc(perName()) + '</b>'; } else { t.className = 'ttl'; t.innerHTML = '<b>My Day</b>'; } }
-function render() { renderInner(); arrange(); }
+function render() { renderInner(); arrange(); renderPrint(); }
+/* ND-244: Print / PDF. One press prints the tab and period on screen with every card open and every long list in full (pick B), looking as it does on screen (L1).
+   It reads only: nothing is saved, and the cards you had folded are folded again afterwards. Search and Export are not printed. */
+const canPrint = () => !loading && !loadErr && !SR.on && !EX.on;
+const tabName = () => (TABS.find(x => x[0] === UI.tab) || ['', ''])[1].replace('Year', 'Calendar year');
+function renderPrint() {
+  el('prf').innerHTML = canPrint() ? '<button type="button" data-act="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4M7 17H5a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>Print / PDF</button><small>' + esc(tabName()) + ' \u00b7 ' + esc(perName()) + ' \u00b7 every card, in full</small>' : '';
+  el('prh').innerHTML = canPrint() ? '<b>' + esc(tabName()) + ' \u00b7 ' + esc(perName()) + '</b><span>My Day \u00b7 Summaries<br>Printed ' + esc(fmtPrinted()) + '</span>' : '';
+}
+const fmtPrinted = () => { const d = new Date(); return d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + d.getFullYear(); };
+function printOn() {
+  if (printing || !canPrint()) return; printing = true; renderInner(); renderPrint();      // no arrange(): paper is one column, in the tab's own order
+  let st = el('prs'); if (!st) { st = document.createElement('style'); st.id = 'prs'; document.head.appendChild(st); }
+  const q = t => '"' + String(t).replace(/[\\"]/g, ' ') + '"';
+  st.textContent = '@media print { @page { @bottom-left { content:' + q('My Day \u00b7 ' + tabName() + ' \u00b7 ' + perName() + ' \u00b7 printed ' + fmtPrinted()) + '; font:9pt sans-serif; color:#44506c; } @bottom-right { content:counter(page) " of " counter(pages); font:9pt sans-serif; color:#44506c; } } }';
+}
+function printOff() { if (!printing) return; printing = false; render(); }
+function doPrint() { if (!canPrint()) return; printOn(); setTimeout(() => window.print(), 80); }
+window.addEventListener('beforeprint', printOn);      // printing from the browser's own menu gets the same paper copy
+window.addEventListener('afterprint', printOff);
+document.addEventListener('pointerdown', () => { if (printing) printOff(); }, true);      // a browser that never reports "after print": the first touch brings the page back
 function renderInner() {
   el('v').classList.toggle('cols', !SR.on && !EX.on);      // ND-213: on a desktop the summary cards sit in two columns (see arrange); Search and Export stay one column
   el('seg').innerHTML = '<a href="myday.html">' + svg(IC.today) + 'Today</a><a' + (EX.on ? ' data-act="unexport"' : ' class="on" aria-current="page"') + ' href="summaries.html">' + svg(IC.sum) + 'Summaries</a><button type="button" data-act="export" class="' + (EX.on ? 'on' : '') + '" aria-pressed="' + EX.on + '">' + svg(IC.dl) + 'Export</button>';
@@ -1596,6 +1635,7 @@ document.addEventListener('click', ev => {
     case 'stno': stAsk = null; renderWait(); break;
     case 'styes': saveNoAsk(b.dataset.id, true); break;
     case 'ston': saveNoAsk(b.dataset.id, false); break;
+    case 'print': doPrint(); break;
     case 'fold': OPEN()[b.dataset.k] = isOpen(b.dataset.k) ? 0 : 1; keep(); render(); break;
     case 'how': howOpen = !howOpen; render(); break;
     case 'bud': budOpen = budOpen === b.dataset.b ? null : b.dataset.b; render(); break;
