@@ -882,14 +882,56 @@ async function ckWriteLines(items) {
   items.forEach(it => { it.l.redo = false; it.l.fix = false; });
   CK.join = join;
 }
+/* ND-241 (owner's picks C1, J1, D2): a month is added up across files. Each read of a file leaves a "piece" in the month's record: the file's own period, its share of
+   the month and its counts. A month is tallied when the periods of the files read together cover every day of it, each of those checks was finished, and nothing waits.
+   J1, cards only: up to 7 days with no line, lying between two finished bills, are joined by the page (and always named). A record written before this rule has no pieces
+   and is read as one piece made from its own totals. */
+const JOIN_DAYS = 7;
+const dAdd = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const dGap = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+const ymNext = ym => { const k = +ym.slice(0, 4) * 12 + (+ym.slice(5, 7) - 1) + 1; return Math.floor(k / 12) + '-' + String(k % 12 + 1).padStart(2, '0'); };
+function ckPieces(c) { const t = (c && c.totals) || {}; if (Array.isArray(t.pieces)) return t.pieces; if (!t.from || !t.to) return [];
+  return [{ f: [String(t.from), String(t.to)], from: String(t.from), to: String(t.to), fin: c.status === 'tallied' || (!Number(t.todo) && !((t.aside || {}).n)), out: t.out, in: t.in, kept: t.kept, left: t.left, aside: t.aside, todo: Number(t.todo) || 0, marks: t.left_marks || [] }]; }
+function ckTotals(pieces) { const z = () => ({ n: 0, p: 0 }), T = { v: 2, unit: 'paise', from: '', to: '', out: z(), in: z(), kept: z(), left: z(), aside: z(), todo: 0, left_marks: [], pieces }, seen = {};
+  pieces.forEach(p => { if (!T.from || p.from < T.from) T.from = p.from; if (!T.to || p.to > T.to) T.to = p.to;
+    ['out', 'in', 'kept', 'left', 'aside'].forEach(k => { const o = p[k] || {}; T[k].n += Number(o.n) || 0; T[k].p += Number(o.p) || 0; }); T.todo += Number(p.todo) || 0;
+    (p.marks || []).forEach(m => { if (!seen[m]) { seen[m] = 1; T.left_marks.push(m); } }); });
+  return T; }
+/* which days of the month no file covers (gaps), which quiet days the page joined (J1), and whether every file touching the month was finished */
+function ckCover(checks, ym, isCard) {
+  const a = ym + '-01', b = lastDay(ym), sp = {};
+  checks.forEach(c => ckPieces(c).forEach(p => { const k = p.f[0] + '|' + p.f[1], x = sp[k] || (sp[k] = { from: p.f[0], to: p.f[1], fin: true }); if (!p.fin) x.fin = false; }));
+  const S = Object.keys(sp).map(k => sp[k]).sort((x, y) => x.from < y.from ? -1 : x.from > y.from ? 1 : x.to < y.to ? -1 : 1), jr = []; let end = '', endFin = true, fin = true;
+  S.forEach(x => { if (end && x.from > dAdd(end, 1)) { const n = dGap(end, x.from) - 1; if (isCard && n <= JOIN_DAYS && endFin && x.fin) jr.push([dAdd(end, 1), dAdd(x.from, -1)]); }
+    if (!end || x.to > end) { end = x.to; endFin = x.fin; } if (x.from <= b && x.to >= a && !x.fin) fin = false; });
+  const gaps = [], joined = [], push = (arr, d) => { const l = arr[arr.length - 1]; if (l && dAdd(l[1], 1) === d) l[1] = d; else arr.push([d, d]); };
+  for (let d = a; d <= b; d = dAdd(d, 1)) { if (S.some(x => x.from <= d && d <= x.to)) continue; if (jr.some(r => r[0] <= d && d <= r[1])) push(joined, d); else push(gaps, d); }
+  return { gaps, joined, fin }; }
+/* writes every record of this account whose content or standing changed. "touched" = months whose pieces were just rewritten. */
+async function ckSaveChecks(touched) {
+  const isCard = acctKind() === 'card', now = new Date().toISOString();
+  for (const c of CK.checks.slice()) { const v2 = !!(c.totals && Array.isArray(c.totals.pieces)), cov = ckCover(CK.checks, c.ym, isCard), t = c.totals || {};
+    const status = !cov.gaps.length && cov.fin && !Number(t.todo) && !((t.aside || {}).n) && ckPieces(c).length ? 'tallied' : 'part';
+    const same = status === c.status && (!v2 || JSON.stringify(t.cov || null) === JSON.stringify({ gaps: cov.gaps, joined: cov.joined }));
+    if (!touched[c.ym] && same) continue;
+    if (!v2) c.totals = ckTotals(ckPieces(c)); c.totals.cov = { gaps: cov.gaps, joined: cov.joined };
+    const row = { status, totals: c.totals, updated_at: now, kind: acctKind() }; if (touched[c.ym] || !c.id) row.checked_at = now;
+    if (c.id) { const r = await supa.from('nd_checks').update(row).eq('id', c.id).eq('user_id', ST.uid); if (r.error) throw new Error(r.error.message || 'no answer'); Object.assign(c, row); }
+    else { const r = await supa.from('nd_checks').insert([Object.assign({ user_id: ST.uid, paid_by_id: ST.acct, ym: c.ym }, row)]).select(); if (r.error) throw new Error(r.error.message || 'no answer'); Object.assign(c, row, (r.data && r.data[0]) || {}); } }
+}
 async function ckWriteChecks(final, only) {
-  const by = {}, z = () => ({ n: 0, p: 0 });
-  CK.lines.forEach(l => { const ym = l.d.slice(0, 7), m = by[ym] || (by[ym] = { out: z(), in: z(), kept: z(), left: z(), aside: z(), todo: 0, left_marks: [] }), add = x => { x.n++; x.p += l.p; };
-    add(l.dir === 'out' ? m.out : m.in); if (l.st === 'kept' || l.st === 'kept0') add(m.kept); else if (l.st === 'left' || l.st === 'left0') { add(m.left); m.left_marks.push(l.mark); } else if (l.st === 'aside') add(m.aside); else m.todo++; });   // 'twin' (ND-234) falls here: not answered yet = still to do
-  for (const ym of Object.keys(by)) { if (only && !only[ym]) continue; const m = by[ym], a = ym + '-01', b = lastDay(ym), whole = CK.from <= a && CK.to >= b, now = new Date().toISOString();
-    const row = { status: final && whole && !m.todo && !m.aside.n ? 'tallied' : 'part', totals: Object.assign({ v: 1, unit: 'paise', from: CK.from > a ? CK.from : a, to: CK.to < b ? CK.to : b }, m), checked_at: now, updated_at: now }, ex = CK.checks.find(c => c.ym === ym);
-    if (ex) { row.kind = acctKind(); const r = await supa.from('nd_checks').update(row).eq('id', ex.id).eq('user_id', ST.uid); if (r.error) throw new Error(r.error.message || 'no answer'); Object.assign(ex, row); }
-    else { const r = await supa.from('nd_checks').insert([Object.assign({ user_id: ST.uid, paid_by_id: ST.acct, ym, kind: acctKind() }, row)]).select(); if (r.error) throw new Error(r.error.message || 'no answer'); CK.checks.push((r.data && r.data[0]) || Object.assign({ ym }, row)); } }
+  const by = {}, z = () => ({ n: 0, p: 0 }), blank = () => ({ out: z(), in: z(), kept: z(), left: z(), aside: z(), todo: 0, left_marks: [], d0: '', d1: '' });
+  CK.lines.forEach(l => { const ym = l.d.slice(0, 7), m = by[ym] || (by[ym] = blank()), add = x => { x.n++; x.p += l.p; }; if (!m.d0 || l.d < m.d0) m.d0 = l.d; if (l.d > m.d1) m.d1 = l.d;
+    add(l.dir === 'out' ? m.out : m.in); if (l.st === 'kept' || l.st === 'kept0') add(m.kept); else if (l.st === 'left' || l.st === 'left0') { add(m.left); m.left_marks.push(l.mark); } else if (l.st === 'aside') add(m.aside); else m.todo++; });   // 'twin' (ND-234) and 'pair' (ND-235) fall here: not answered yet = still to do
+  for (let ym = CK.from.slice(0, 7); ym <= CK.to.slice(0, 7); ym = ymNext(ym)) if (!by[ym]) by[ym] = blank();   // a month inside the file's period with no line still gets its piece
+  const f = [CK.from, CK.to], touched = {};
+  for (const ym of Object.keys(by).sort()) { if (only && !only[ym]) continue; const m = by[ym], a = ym + '-01', b = lastDay(ym);
+    let from = CK.from > a ? CK.from : a, to = CK.to < b ? CK.to : b; if (m.d0 && m.d0 < from) from = m.d0; if (m.d1 && m.d1 > to) to = m.d1; if (from > to) continue;
+    const piece = { f, from, to, fin: !!final, out: m.out, in: m.in, kept: m.kept, left: m.left, aside: m.aside, todo: m.todo, marks: m.left_marks };
+    let ex = CK.checks.find(c => c.ym === ym); const keep = ckPieces(ex).filter(p => !(p.f[0] === f[0] && p.f[1] === f[1]) && !(p.from >= from && p.to <= to));   // this file's earlier share, and any share lying wholly inside it, is replaced; nothing is counted twice
+    keep.push(piece); keep.sort((x, y) => x.from < y.from ? -1 : 1);
+    if (!ex) { ex = { ym, status: '' }; CK.checks.push(ex); } ex.totals = ckTotals(keep); touched[ym] = 1; }
+  await ckSaveChecks(touched);
 }
 async function ckWriteSetting(key, value) { const r = await supa.from('nd_settings').upsert({ user_id: ST.uid, key, value, updated_at: new Date().toISOString() }, { onConflict: 'user_id,key' }); if (r.error) throw new Error(r.error.message || 'no answer'); }
 async function ckKeepDay() {
@@ -978,8 +1020,14 @@ async function ckUndo() {
   try { const F = CK.proof, mineSet = {}; F.mine.forEach(k => { mineSet[k] = 1; }); await softDelete(F.mine);   // ND-240 (A3): only what this check added
     // what this check decided is taken back; what was there before it began stays, and its months keep a record that says "part"
     const yms = {}, keepYm = {}; CK.lines.forEach(l => { const ym = l.d.slice(0, 7); yms[ym] = 1; if (l.was0 || l.wasL0) keepYm[ym] = 1; else if (l.st === 'kept' || l.st === 'left' || l.st === 'kept0') l.st = 'todo'; });
+    for (let ym = CK.from.slice(0, 7); ym <= CK.to.slice(0, 7); ym = ymNext(ym)) yms[ym] = 1;
     if (Object.keys(keepYm).length) await ckWriteChecks(false, keepYm);
-    for (const c of CK.checks.filter(c => yms[c.ym] && !keepYm[c.ym] && c.id)) { const r = await supa.from('nd_checks').delete().eq('id', c.id).eq('user_id', ST.uid); if (r.error) throw new Error(r.error.message || 'no answer'); }
+    // ND-241: in the other months only THIS file's piece goes. A month that also holds another file's piece keeps its record; a month left with nothing loses it.
+    const touched = {};
+    for (const c of CK.checks.filter(c => yms[c.ym] && !keepYm[c.ym])) { const rest = ckPieces(c).filter(p => !(p.f[0] === CK.from && p.f[1] === CK.to));
+      if (rest.length) { c.totals = ckTotals(rest); touched[c.ym] = 1; }
+      else { if (c.id) { const r = await supa.from('nd_checks').delete().eq('id', c.id).eq('user_id', ST.uid); if (r.error) throw new Error(r.error.message || 'no answer'); } CK.checks.splice(CK.checks.indexOf(c), 1); } }
+    await ckSaveChecks(touched);
     const n = F.mine.length, e = F.earlier; CK = null; forgetFile(); await loadChecks(); ST.step = 1; ST.err = ''; ST.note = 'Undone: ' + nLines(n) + ' this check added ' + (n === 1 ? 'was' : 'were') + ' removed from My Day.' + (e ? ' ' + nLines(e) + ' kept by an earlier check ' + (e === 1 ? 'stays' : 'stay') + '.' : '') + ' Nothing else was touched.'; draw(); window.scrollTo(0, 0);
   } catch (e) { CK.busy = false; CK.err = 'Not undone: ' + String(e && e.message || e) + '. Press the button again.'; draw(); }
 }
@@ -1063,7 +1111,7 @@ async function loadUnbilled() {
     const tBy = {}; (tq.data || []).forEach(t => { tBy[t.id] = t; });
     const cs = (ST.checks || []).filter(c => c.paid_by_id === acct && c.totals && c.totals.from && c.totals.to);
     U.rows = rows.filter(r => { const t = tBy[r.type_id] || {}; return r.source !== 'statement' && !r.deleted_at && !r.match_mark && Number(r.amount) > 0 && t.counts_as !== 'got_back' && t.counts_as !== 'taken_out'; })
-      .map(r => ({ d: r.day, p: Math.round(Number(r.amount) * 100), note: r.note || '', type: (tBy[r.type_id] || {}).name || '', late: cs.some(c => c.totals.from <= r.day && r.day <= c.totals.to) }));
+      .map(r => ({ d: r.day, p: Math.round(Number(r.amount) * 100), note: r.note || '', type: (tBy[r.type_id] || {}).name || '', late: cs.some(c => ckPieces(c).some(p => p.from <= r.day && r.day <= p.to)) }));   // ND-241: inside a file actually read, not merely between two
   } catch (e) { U.err = String(e && e.message || e); }
   U.busy = false; if (ST.unb === U && ST.step === 1 && ST.acct === acct) draw();
 }

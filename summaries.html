@@ -89,6 +89,7 @@
   .stc div { display:flex; gap:8px; margin-top:10px; } .stc button { flex:1; min-height:44px; border-radius:10px; font-weight:600; text-align:center; } .stc .y { background:#22315e; color:#fff; } .stc .n { border:1px solid #b9a45a; color:#4d3a00; }
   .sta { padding:11px 0; border-bottom:1px dashed #d5dbe7; } .sta h5 { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:1.0625rem; font-weight:600; color:#0f1728; }
   .sta h5 em { font-style:normal; font-size:.75rem; font-weight:400; color:#626c84; white-space:nowrap; }
+  .sts .stj { display:block; margin-top:2px; font-size:.75rem; font-weight:600; color:#2e6b48; }   /* ND-241: the quiet days the page joined, always named */
   .sts { display:flex; align-items:baseline; gap:8px; margin-top:3px; font-size:.875rem; color:#44506c; } .sts i { width:8px; height:8px; border-radius:50%; flex:none; background:var(--d); transform:translateY(-1px); }
   .stgo { display:flex; align-items:center; justify-content:center; min-height:46px; margin-top:12px; border-radius:12px; border:1.5px solid #22315e; color:#22315e; font-weight:600; font-size:.9375rem; text-decoration:none; }
 
@@ -696,12 +697,19 @@ const stAccts = m => PAID.filter(p => (p.kind === 'bank' || p.kind === 'card') &
 const stAsked = m => stAccts(m).filter(p => NOASK.indexOf(p.id) < 0);      // ND-232 (M1): an account you said not to ask about is never counted and never waits
 const stOf = (id, m) => { const rs = CHECKS.filter(c => c.paid_by_id === id && c.ym === m && (c.kind === 'bank' || c.kind === 'card')); return rs.find(c => c.status === 'tallied') || rs[0] || null; };
 const stN = (o, k) => (o && o[k] && Number(o[k].n)) || 0;
-function stLine(c, m) {      // [dot colour, words]
-  const mo = MOL[+m.slice(5) - 1]; if (!c) return ['#8a2f25', 'Not checked for ' + mo];
+// ND-241: a month can be made of several files ("pieces"); the statement page says which days none covers (gaps) and which quiet days it joined for a card
+const stDays = rs => rs.map(r => r[0] === r[1] ? shortDay(r[0]) : (+r[1].slice(8) - +r[0].slice(8) === 1 ? +r[0].slice(8) + ' and ' : +r[0].slice(8) + ' to ') + shortDay(r[1])).join(', ');
+function stLine(c, m) {      // [dot colour, words, a second quiet line or '']
+  const mo = MOL[+m.slice(5) - 1]; if (!c) return ['#8a2f25', 'Not checked for ' + mo, ''];
   const t = c.totals || {}, on = c.checked_at ? ' \u00b7 checked ' + shortDay(ymd(new Date(c.checked_at))) : '';
-  if (c.status === 'tallied') return ['#2e6b48', 'Tallied \u00b7 ' + (stN(t, 'out') + stN(t, 'in')) + ' lines' + on];
-  return ['#8a6a1e', 'Part' + (t.to ? ' \u00b7 proven to ' + shortDay(String(t.to)) : '') + ' \u00b7 ' + stN(t, 'kept') + ' kept, ' + stN(t, 'left') + ' left out' + (stN(t, 'aside') ? ', ' + stN(t, 'aside') + ' set aside' : '') + (Number(t.todo) ? ', ' + Number(t.todo) + ' still to do' : '')];
+  const np = Array.isArray(t.pieces) ? t.pieces.length : 1, unit = c.kind === 'card' ? 'bill' : 'file', many = np > 1 ? ' \u00b7 ' + np + ' ' + unit + 's' : '', cov = t.cov || null;
+  const jn = cov && cov.joined && cov.joined.length ? stDays(cov.joined) + ': no spends, between two ' + unit + 's, so joined' : '', kl = stN(t, 'kept') + ' kept, ' + stN(t, 'left') + ' left out';
+  if (c.status === 'tallied') return ['#2e6b48', 'Tallied' + (np > 1 ? many + ' \u00b7 ' + kl : ' \u00b7 ' + (stN(t, 'out') + stN(t, 'in')) + ' lines') + on, jn];
+  const g = cov && cov.gaps ? cov.gaps : null, tail = g && g.length === 1 && g[0][1] === ymLast(m) && g[0][0] > m + '-01';   // only the end of the month is missing: say how far it is proven
+  const why = g && g.length && !tail ? ' \u00b7 ' + stDays(g) + ' not covered' : tail ? ' \u00b7 proven to ' + shortDay(new Date(Date.parse(g[0][0] + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10)) : (!g && t.to ? ' \u00b7 proven to ' + shortDay(String(t.to)) : '');
+  return ['#8a6a1e', 'Part' + why + many + ' \u00b7 ' + kl + (stN(t, 'aside') ? ', ' + stN(t, 'aside') + ' set aside' : '') + (Number(t.todo) ? ', ' + Number(t.todo) + ' still to do' : ''), jn];
 }
+const ymLast = ym => ym + '-' + pad(new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate());
 // S1: every bank account and card is asked from November 2026; only for months that have ended; never cash; not from the month an account was closed
 function stWait() { const out = [], end = ymAdd(todayStr().slice(0, 7), -1); if (CHKERR) return out;
   for (let m = NEW_FROM; m <= end; m = ymAdd(m, 1)) stAsked(m).forEach(p => { const c = stOf(p.id, m); if (!c || c.status !== 'tallied') out.push({ p, m, c }); });
@@ -712,10 +720,10 @@ function chkCard(M) {
   const Q = stAsked(m), done = Q.filter(p => { const c = stOf(p.id, m); return c && c.status === 'tallied'; }).length, over = m < todayStr().slice(0, 7), mo = MOL[+m.slice(5) - 1];
   const sub = !Q.length ? 'no account is asked' : (done === Q.length ? (Q.length === 1 ? 'tallied' : 'all ' + Q.length + ' accounts tallied') : done + ' of ' + Q.length + (Q.length === 1 ? ' account' : ' accounts') + ' tallied') + ' for ' + mo + (over ? '' : ' \u00b7 month not over');
   return card('chk', !Q.length ? '#6b778e' : done === Q.length ? '#2e6b48' : '#8a6a1e', 'Statement check', sub, () => A.map(p => { const off = NOASK.indexOf(p.id) >= 0, L = off ? ['#9aa3b8', 'Not asked'] : stLine(stOf(p.id, m), m);
-    return '<div class="sta"><h5>' + esc(p.name) + '<em>' + (p.kind === 'card' ? 'card' : 'bank account') + '</em></h5><div class="sts" style="--d:' + L[0] + '"><i></i><span>' + esc(L[1]) + '</span>' +
+    return '<div class="sta"><h5>' + esc(p.name) + '<em>' + (p.kind === 'card' ? 'card' : 'bank account') + '</em></h5><div class="sts" style="--d:' + L[0] + '"><i></i><span>' + esc(L[1]) + (L[2] ? '<small class="stj">' + esc(L[2]) + '</small>' : '') + '</span>' +
       (off && NOASKOK ? '<button type="button" class="stl" data-act="ston" data-id="' + esc(p.id) + '"' + (stBusy ? ' disabled' : '') + '>ask again</button>' : '') + '</div></div>'; }).join('') +
     (stErr ? '<div class="msg err" role="alert">' + esc(stErr) + '</div>' : '') +
-    '<a class="stgo" href="statement.html">Check a statement \u203a</a><div class="tnot">A month is tallied when one statement covering all of it has been gone through and proven. Cash is never asked.</div>');
+    '<a class="stgo" href="statement.html">Check a statement \u203a</a><div class="tnot">A month is tallied when the statements gone through cover every day of it and each was proven. Cash is never asked.</div>');
 }
 function renderWait() {
   const W = listsOk ? stWait() : [], b = el('stb'), box = el('stp'); b.hidden = !W.length; b.parentNode.classList.toggle('w', !!W.length); if (!W.length) { stOpen = false; stAsk = null; }

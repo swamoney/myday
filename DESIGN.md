@@ -33,6 +33,38 @@ Written August 2026.
 
 
 
+## ND-241 · A month added up across files; quiet days between card bills joined (21 Dec 2026, statement.html, summaries.html; owner's picks C1, J1, D2)
+
+**Why.** Found on the owner's own card: a card bill runs mid-month to mid-month (15 Oct–14 Nov, 15 Nov–14 Dec), so a calendar month is always spread over two files. The page called a month "tallied" only when *one* file covered all of it, and each read replaced the month's record with that file's own share. So a card month could never be tallied, and the month card showed only the bill read last. A second fault came with it: the later read dropped the earlier file's "left out" marks for the shared month, so those lines were asked again.
+
+**Rule (C1).**
+- Each read of a file leaves a **piece** in the month's record: the file's period, its share of the month, its counts, its left-out marks, and whether the check was finished with a proof.
+- A month is **tallied** when the periods of the files read together cover every day of it, each of those checks was finished, and no line waits or is set aside. Otherwise "part".
+- Counts are the sum of the pieces. Reading a file again replaces its own piece (and any piece lying wholly inside it); nothing is counted twice. Left-out marks are the union of all pieces.
+- A file's period is what the "From" / "To" boxes on "Before you start" say; they start at the first and last line and a typed date always wins. A month inside the period with no line still gets its piece.
+- Bank accounts and cards both work this way. One whole-month file reads exactly as before.
+
+**Rule (J1), cards only.** Up to **7 days** with no line, lying between two bills that were both finished, are **joined** by the page: they count as covered. The joined days are always named. A longer gap, days before the first bill or after the last, and any gap on a bank account are never joined: they read "not covered", with the days named.
+
+**What Summaries says (D2, words only, no day-dots).**
+- One piece, tallied: "Tallied · 306 lines · checked 21 Dec" (as before).
+- Several pieces, tallied: "Tallied · 2 bills · 61 kept, 11 left out · checked 21 Dec" ("files" for a bank), and under it, when days were joined: "13 and 14 Nov: no spends, between two bills, so joined".
+- Part, only the end of the month missing: "Part · proven to 12 Nov · …" (as before).
+- Part, other days missing: "Part · 13 and 14 Nov not covered · 2 files · …".
+- The note under the card: a month is tallied when the statements gone through cover every day of it and each was proven.
+
+**Record.** `nd_checks.totals` version 2: the old fields (`from`, `to`, `out`, `in`, `kept`, `left`, `aside`, `todo`, `left_marks`) now hold the sums, plus `pieces` and `cov` (`gaps`, `joined`). A record written before this rule has no pieces and is read as one piece made from its own totals; it is rewritten in the new form the next time its month is touched. Summaries reads both forms.
+
+**Writes.** The same kinds as before (`nd_checks` insert / update / delete). New: a neighbouring month's record of the same account is updated when a new file changes whether that month is covered. "Undo this whole check" now removes only this file's piece from a shared month; the month's record goes only when no piece is left.
+
+**"Not yet on a bill" (ND-236).** The amber flag now asks whether the day is inside a file actually read, not merely between the first and last day of the month's record.
+
+**Known.** (1) Joining trusts that a card bill lists every spend of its cycle; the joined days are named so they can be checked against the bill. (2) Pieces that overlap only in part (two files sharing some days) are both kept, so the month's counts can include those days twice; the lines themselves are never doubled. (3) For the owner's two card bills read before this rule: reading each again once rebuilds November and December; the first bill's left-out lines for 1–12 Nov will be asked once more, because the old fault had already dropped their marks.
+
+**Options shown** (mocks, deleted after the build): C1 add up across files, C2 as C1 plus asking the bill's dates, C3 custom-range statements, C4 "do not ask"; J1 join quiet days, J2 type the date, J3 ask; D1 day-dots, D2 words only.
+
+---
+
 ## ND-240 · Three audit risks closed (21 Dec 2026, statement.html; owner's picks A2, A3, A4)
 
 These were risks 2, 3 and 4 left open in ND-229.
