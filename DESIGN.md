@@ -33,6 +33,24 @@ Written August 2026.
 
 
 
+## ND-243 · Undo a match; matching for money in; a refund row reads "back" (21 Dec 2026, statement.html, myday.html; owner's picks U1, I1, F1)
+
+**Undo a match (U1).** On "Look it over", a line matched to one the owner typed ("· typed") now has **"Undo this match"**. It asks first. On Yes there is **one write**: the hidden mark comes off the typed line (`nd_lines` update, `match_mark` to null). The typed line's amount, type, note, day and "Paid by" stay exactly as they are at that moment: if the match had changed ₹333 to ₹332.69, it stays ₹332.69 (U2, putting the old amount back, was not chosen; the page does not remember old amounts). The bank line goes back to its day as a line with no match and is asked again; then the owner returns to the list. It works on any later read of the same file too.
+
+**Matching for money in (I1).** A typed line is *money in* when it is a refund (a negative amount), a "paid me back" (`got_back`) or money taken out of an investment (`taken_out`). Money in now follows the same rules as money out (ND-235, ND-242):
+- paired on "Matched" when exactly the same amount on the same day, or within ₹1 with exactly one candidate each way; shown in the same two groups, amounts written with "+";
+- on a near pair the typed amount becomes the bank's and **keeps its sign** (a typed refund stays negative);
+- a money-in bank line on a day that has a free typed money-in line is **asked** ("Is it already in My Day?", "Money in you typed on …"), no longer "left out unless you say". With no such typed line it is left out unless the owner says, as before.
+- "Not here · it is a new line" shows the usual four choices (Leave out, A refund, A person paid me back, Investment redemption).
+
+**A refund row on Today (F1).** In Money, a line with a negative amount reads **"₹1,200 back"** in green, in the open group's list and in "Today so far", never "₹-1,200". The amount is still tapped to change it. Totals are untouched: a group total or "Expenses" that nets below zero still shows the net figure with its minus.
+
+**Writes.** No new kind on either page. statement.html: `nd_lines` update of a typed line (mark on, mark off, amount on a near pair). myday.html: none added.
+
+**Known gaps, accepted.** Undo a match does not restore a changed amount. A typed "paid me back" matched to the bank is not checked against which person paid. The net totals on Today can still show a minus.
+
+**Tested** against a stand-in database with invented statements only (`tin.py` 31 checks, `trefund.py` 16; the older statement and My Day tests still pass).
+
 ## ND-242 · Amounts typed in round figures: near pairs, and one question on a "No match" card (21 Dec 2026, statement.html; owner's picks A and C)
 
 **Why.** First live use of matching (ND-235). The owner types most amounts as round figures (332 or 333 for a bank line of 332.69), so the same-amount rule paired almost nothing and nearly every line landed on "No match". There the card showed three jobs at once (link to a typed line behind a dashed button, the type chips, leave out), and choosing a type for a payment already typed would count it twice.

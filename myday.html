@@ -205,6 +205,7 @@
   .ln .l2 { margin:2px 0 0 14px; font-size:.75rem; color:var(--mut); overflow-wrap:anywhere; }
   .ln .am { min-height:40px; padding:0 2px; font-family:var(--mono); font-size:.95rem; font-weight:600; color:var(--ink);
             white-space:nowrap; text-decoration:underline dotted #aab2c5; text-underline-offset:4px; }
+  .ln .am.rf, .dayl .r span.rf { color:#1f6b45; }
   .ln .x { width:40px; height:40px; display:grid; place-items:center; color:#626c84; font-size:.875rem; flex:none; margin-right:-10px; }
 
   .nomoney { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin-top:12px; padding:10px 16px;
@@ -1555,7 +1556,7 @@ function lineRow(l) {
     (pb ? '<span class="pb">' + esc(pb.name) + '</span>' : '') +
     (t.grp === 'spend' && l.budget && BUDGET[l.budget] ? '<span class="bk">' + esc(BUDGET[l.budget]) + '</span>' : '') +
     '</div><div class="l2">' + esc(sub.join(' \u00b7 ')) + '</div></div>' +
-    '<button type="button" class="am" data-act="edit" data-id="' + esc(l.id) + '" aria-label="Change this line">' + inr(l.amount) + '</button>' +
+    '<button type="button" class="am' + (Number(l.amount) < 0 ? ' rf' : '') + '" data-act="edit" data-id="' + esc(l.id) + '" aria-label="Change this line">' + (Number(l.amount) < 0 ? inr(-Number(l.amount)) + ' back' : inr(l.amount)) + '</button>'   /* ND-243 (F1): a refund reads "\u20b91,200 back", never "\u20b9-1,200" */ +
     '<button type="button" class="x" data-act="del" data-id="' + esc(l.id) + '" aria-label="Remove this line">\u2715</button></div>';
 }
 
@@ -1659,7 +1660,7 @@ function renderMoney() {
     // ND-44: the whole day again, small and quiet
     h += '<div class="dayl"><h6>' + (day === todayStr() ? 'Today so far' : 'This day') + '</h6>' +
       LINES.map(l => { const t = typeOf(l.type_id) || { name: '(type removed)', grp: 'track' }, who = personOf(l.person_id);
-        return '<div class="r" style="--c:' + G[t.grp].c + '"><i></i>' + esc(t.name) + (who ? ' \u00b7 ' + esc(who.name) : '') + ' <em>' + G[t.grp].n + '</em><span>' + inr(l.amount) + '</span></div>'; }).join('') +
+        return '<div class="r" style="--c:' + G[t.grp].c + '"><i></i>' + esc(t.name) + (who ? ' \u00b7 ' + esc(who.name) : '') + ' <em>' + G[t.grp].n + '</em><span' + (Number(l.amount) < 0 ? ' class="rf">' + inr(-Number(l.amount)) + ' back' : '>' + inr(l.amount)) + '</span></div>'; }).join('') +
       '<div class="tot"><div>Expenses<b class="e">' + inr(sum(LINES, l => l.counts_as === 'expense')) + '</b></div>' +
       '<div>Investments<b class="v">' + inr(sum(LINES, l => l.counts_as === 'investment')) + '</b></div>' +
       (LINES.some(l => l.counts_as === 'taken_out') ? '<div>Taken out<b>' + inr(sum(LINES, l => l.counts_as === 'taken_out')) + '</b></div>' : '') +
