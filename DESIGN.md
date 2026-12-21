@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## ND-237 · Three wording fixes (21 Dec 2026, statement.html, myday.html; owner's GO)
+
+Words only. No read, no write and no layout changed.
+
+- **statement.html · a "No match" day.** While a line of such a day waits, the Keep button says "N needs your answer" (was "needs a type", which is wrong when the answer may be "It is one I typed"). An ordinary day still says "needs a type".
+- **statement.html · a card's file.** Where the page says "bank" about the statement, it says "card" when the chosen account is a card: "Card says money out / in", "the card's total", "Card line", "this card line is…", "every line of the card", "the card's wording / full line", "kept from the card", "Card check". On a bank's file every sentence is as before.
+- **myday.html · Today's money line.** When the day's spends net below zero (a refund), the line reads "₹1,200 refunded" (was "₹-1,200 spent"). Spends larger than the refund still read as the net "spent". The rows under it are unchanged and still show a refund as a minus amount.
+
+---
+
 ## ND-236 · Card spends not yet on a bill (stage 5F; 21 Dec 2026, statement.html; owner's pick U1)
 
 **Why.** The bank's file does not carry unbilled card spends, so between two bills nothing showed what a card still owes from what was typed.
