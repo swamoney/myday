@@ -155,6 +155,10 @@
   .ty8 { background:#fff; border:1px dashed #8793ad; border-radius:12px; padding:8px 12px; margin-top:8px; } .ty8 h6 { margin:0 0 2px; font-family:var(--sans); font-size:.75rem; color:#4a556e; font-weight:700; }
   .ty8 .r { display:flex; justify-content:space-between; gap:10px; padding:5px 0; font-size:.875rem; } .ty8 .r span { min-width:0; overflow-wrap:anywhere; } .ty8 .r b { font-family:var(--mono); white-space:nowrap; } .ty8 .r.used { color:#626c84; text-decoration:line-through; }
   .hb8 { display:flex; width:100%; justify-content:space-between; align-items:center; gap:8px; min-height:44px; margin-top:8px; padding:6px 12px; border:1px dashed #6f7d9c; border-radius:10px; background:#fff; font-size:.875rem; font-weight:600; color:#1f2a44; text-align:left; }
+  .bar8.a { background:#fff4d9; border:1px solid #c79a2b; color:#5c4200; } .bar8.a .n { background:#8a6100; }
+  .hq8 { margin-top:8px; color:#1a2238; font-weight:700; font-size:.9375rem; } .hq8 small { display:block; font-weight:500; font-size:.8125rem; color:#4a556e; }
+  .hl8 button .tg { display:inline-block; font-style:normal; margin-left:6px; background:#d6e4f7; color:#1d3f6e; border-radius:999px; padding:0 8px; font-size:.75rem; font-weight:700; } .hl8 button.best { border:2px solid #22315e; }
+  .hl8 button.nw { justify-content:center; text-align:center; border-style:dashed; background:#fff; color:#22315e; }
   .hb8 small { font-weight:500; color:#4a556e; font-size:.75rem; } .hb8.on { border-style:solid; border-color:#22315e; }
   .hl8 { display:flex; flex-direction:column; gap:6px; margin:6px 0 4px; } .hl8 button { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:44px; padding:6px 12px; border:1px solid #9fb0cf; border-radius:10px; background:#f4f7fc; font-size:.875rem; font-weight:600; text-align:left; color:#1f2a44; }
   .hl8 button span { min-width:0; overflow-wrap:anywhere; } .hl8 button b { font-family:var(--mono); white-space:nowrap; }
@@ -580,6 +584,7 @@ function sha(str) {
   return H.map(x => ('00000000' + x.toString(16)).slice(-8)).join('');
 }
 /* ND-235: which typed lines may still be matched to a bank line of this file: money out, and either not matched yet, or matched to a wording of this account that is not in this file (the bank re-worded it) */
+const NEAR_P = 100;   /* ND-242: "nearly the same amount" = within one rupee, in paise */
 const handFreeOf = (inFile, acct, tById) => r => { const t = tById[r.type_id] || {}, m = String(r.match_mark || ''); return Number(r.amount) > 0 && t.counts_as !== 'got_back' && t.counts_as !== 'taken_out' && (!m || (!inFile[m] && r.paid_by_id === acct)); };
 function ckBeginsOf(lines) { const bg = {}; lines.forEach(l => { if (l.st !== 'todo') return; const b = bg[l.begin] || (bg[l.begin] = { key: l.begin, show: beginRaw(l.t) || l.begin, n: 0 }); b.n++; });
   return Object.keys(bg).map(k => bg[k]).sort((a, b) => b.n - a.n || (a.key < b.key ? -1 : 1)); }
@@ -643,6 +648,12 @@ async function ckStart() {
     const hf = handFreeOf(inFile, acct, tById), used = {};
     lines.forEach(l => { if (l.st !== 'todo' || !typed[l.d]) return; l.nm = true; if (l.dir !== 'out') return;
       const r = (hand[l.d] || []).find(x => !used[x.id] && hf(x) && (!x.paid_by_id || x.paid_by_id === acct) && Math.round(Number(x.amount) * 100) === l.p); if (r) { used[r.id] = 1; l.hm = r; l.st = 'pair'; } });
+    // ND-242 (C): amounts typed in round figures. A line still unpaired is offered as a pair when exactly one free typed line of its day is within one rupee of it,
+    // and that typed line is close to no other bank line. Shown apart on "Matched", ticked; confirming changes the typed amount to the bank's. Anything less certain is asked on its day.
+    const open = lines.filter(l => l.st === 'todo' && l.nm && l.dir === 'out'), seenN = {};
+    const cl = open.map(l => (hand[l.d] || []).filter(x => !used[x.id] && hf(x) && (!x.paid_by_id || x.paid_by_id === acct) && Math.abs(Math.round(Number(x.amount) * 100) - l.p) <= NEAR_P));
+    cl.forEach(c => c.forEach(x => { seenN[x.id] = (seenN[x.id] || 0) + 1; }));
+    open.forEach((l, i) => { const c = cl[i]; if (c.length === 1 && seenN[c[0].id] === 1) { used[c[0].id] = 1; l.hm = c[0]; l.st = 'pair'; l.near = true; } });
     const sv = {}; (sq.data || []).forEach(r => { sv[r.key] = r.value; });
     const leaveAll = sv[LEAVEKEY] && sv[LEAVEKEY].accts ? sv[LEAVEKEY] : { v: 1, accts: {} }, saved = (leaveAll.accts[acct] || {}).begins || [];
     const begins = ckBeginsOf(lines), tick = {}; saved.forEach(k => { tick[k] = true; });
@@ -736,14 +747,16 @@ const nmOut = () => CK.lines.filter(l => l.nm && l.st === 'todo').length;
 const amStrip = on => '<div class="stepr"><span class="' + (on === 1 ? 'on g' : 'done') + '">1 \u00b7 Matched' + (on === 1 ? ' ' + CK.lines.filter(l => l.st === 'pair' && !CK.amOff[l.ix]).length : ' \u2713') + '</span><span class="' + (on === 2 ? 'on r' : '') + '">2 \u00b7 No match ' + (nmOut() + (on === 1 ? CK.lines.filter(l => l.st === 'pair' && CK.amOff[l.ix]).length : 0)) + '</span></div>';
 const amLabel = n => n ? 'Confirm ' + n + ' as the same \u00b7 next' : 'None is the same \u00b7 next';
 function ckAm() {
-  const ls = CK.lines.filter(l => l.st === 'pair'), n = ls.filter(l => !CK.amOff[l.ix]).length;
-  return '<div id="amStrip">' + amStrip(1) + '</div><div class="bar8 g"><span class="n">' + ls.length + '</span><span>Match what you typed<small>same day, same amount \u00b7 ticked = the same payment, not added again</small></span></div>'
-    + ls.map(l => { const r = l.hm, t = CK.tById[r.type_id];
-      return '<div class="tw"><div class="dd">' + fmtD(l.d, true) + '</div><div class="r"><span><small>You typed' + (t ? ' \u00b7 ' + esc(t.name) : '') + '</small>' + esc(r.note || '(no note)') + '</span><b>' + money(l.p) + '</b></div>'
+  const ls = CK.lines.filter(l => l.st === 'pair'), ex = ls.filter(l => !l.near), nr = ls.filter(l => l.near), n = ls.filter(l => !CK.amOff[l.ix]).length;
+  const card = l => { const r = l.hm, t = CK.tById[r.type_id];
+      return '<div class="tw' + (l.near ? ' nr' : '') + '"><div class="dd">' + fmtD(l.d, true) + '</div><div class="r"><span><small>You typed' + (t ? ' \u00b7 ' + esc(t.name) : '') + '</small>' + esc(r.note || '(no note)') + '</span><b>' + money(Math.round(Number(r.amount) * 100)) + '</b></div>'
         + '<div class="r"><span><small>' + Bk() + ' line</small>' + bankText(l.t || '(no details)') + '</span><b>' + money(l.p) + '</b></div>'
-        + '<label class="twk"><input type="checkbox" data-act="ck-am-t" data-k="' + l.ix + '"' + (CK.amOff[l.ix] ? '' : ' checked') + '> Same payment \u00b7 do not add again</label></div>'; }).join('')
+        + '<label class="twk"><input type="checkbox" data-act="ck-am-t" data-k="' + l.ix + '"' + (CK.amOff[l.ix] ? '' : ' checked') + '> ' + (l.near ? 'Same payment \u00b7 change mine to ' + rupee(l.p) : 'Same payment \u00b7 do not add again') + '</label></div>'; };
+  return '<div id="amStrip">' + amStrip(1) + '</div>'
+    + (ex.length ? '<div class="bar8 g"><span class="n">' + ex.length + '</span><span>Match what you typed<small>same day, same amount \u00b7 ticked = the same payment, not added again</small></span></div>' + ex.map(card).join('') : '')
+    + (nr.length ? '<div class="bar8 a"><span class="n">' + nr.length + '</span><span>Nearly the same amount<small>same day, within \u20b91 \u00b7 ticked = the same payment; your amount changes to the ' + bk() + '\u2019s</small></span></div>' + nr.map(card).join('') : '')
     + ckErr() + '<button class="btn' + (CK.busy ? ' off' : '') + '" data-act="ck-am-go" id="amGo">' + (CK.busy ? 'Saving\u2026' : amLabel(n)) + '</button>'
-    + '<p class="note">Untick any that is a second payment; it is then asked in step 2. Confirming puts only a hidden mark on your typed line. Its amount, type, note, day and \u201cPaid by\u201d stay as you typed them.</p>';
+    + '<p class="note">Untick any that is a second payment; it is then asked in step 2. ' + (nr.length ? 'Confirming adds no line. On a same-amount pair nothing you typed changes. On a nearly-the-same pair only the amount of your typed line changes, to the ' + bk() + '\u2019s amount; its type, note, day and \u201cPaid by\u201d stay.' : 'Confirming puts only a hidden mark on your typed line. Its amount, type, note, day and \u201cPaid by\u201d stay as you typed them.') + '</p>';
 }
 /* the one write of matching: the hidden mark on a typed line, and (A1, only when the owner pressed that button) the bank's amount */
 async function ckLink(l, r, amt) { const now = new Date().toISOString(), up = { match_mark: l.mark, updated_at: now }; if (amt) up.amount = l.p / 100;
@@ -752,9 +765,9 @@ async function ckLink(l, r, amt) { const now = new Date().toISOString(), up = { 
   r.match_mark = l.mark; if (amt) r.amount = l.p / 100; l.st = 'kept'; l.hand = true; l.nm = false; l.hm = null; l.tid = r.type_id; l.kind = ''; }
 async function ckAmGo() {
   if (CK.busy) return; const ls = CK.lines.filter(l => l.st === 'pair'); let done = 0; CK.busy = true; CK.err = ''; draw();
-  try { for (const l of ls) { if (CK.amOff[l.ix]) continue; await ckLink(l, l.hm, false); l.st = 'kept0'; done++; }
-  } catch (e) { CK.busy = false; CK.err = 'Could not finish: ' + String(e && e.message || e) + '. ' + (done ? nLines(done) + ' matched so far; ' : '') + 'no amount, type or note was changed. The pairs still listed are not settled: press Confirm again.'; draw(); return; }
-  ls.forEach(l => { if (l.st === 'pair') { l.st = 'todo'; l.hm = null; } });   // unticked: asked on its day, in step 2
+  try { for (const l of ls) { if (CK.amOff[l.ix]) continue; await ckLink(l, l.hm, !!l.near); l.st = 'kept0'; done++; }
+  } catch (e) { CK.busy = false; CK.err = 'Could not finish: ' + String(e && e.message || e) + '. ' + (done ? nLines(done) + ' matched so far; ' : '') + (ls.some(l => l.near) ? 'no type or note was changed' : 'no amount, type or note was changed') + '. The pairs still listed are not settled: press Confirm again.'; draw(); return; }
+  ls.forEach(l => { if (l.st === 'pair') { l.st = 'todo'; l.hm = null; l.near = false; } });   // unticked: asked on its day, in step 2
   CK.amN = (CK.amN < 0 ? 0 : CK.amN) + done; CK.begins = ckBeginsOf(CK.lines); CK.busy = false; toStep('pre');
 }
 /* step 2, on the day: the typed lines of that day, and for a bank line the choice "It is one I typed" */
@@ -765,12 +778,17 @@ function handPanel(d) { const rs = CK.hand[d] || [], hf = handFreeOf(CK.inFile, 
     return '<div class="r' + (used ? ' used' : '') + '"><span>' + handName(r) + '</span><b>' + (neg ? '\u2212 ' : '') + money(Math.round(Math.abs(Number(r.amount)) * 100)) + '</b></div>'; }).join('') + '</div>'; }
 function handBlock(l, c, tk) {
   const row = id => (CK.hand[l.d] || []).find(r => r.id === id), p = r => Math.round(Number(r.amount) * 100);
-  if (c.hand) { const r = row(c.hand); return '<div class="got">It is the line you typed: ' + (r ? handName(r) + ' \u00b7 ' + rupee(p(r)) + (c.amt ? ' \u2192 changes to ' + rupee(l.p) : '') : '') + '</div><button class="ed" data-act="c-hno" data-k="' + tk + '">Not this one \u00b7 choose again</button>'; }
+  if (c.hand) { const r = row(c.hand); return '<div class="got">It is the line you typed: ' + (r ? handName(r) + ' \u00b7 ' + rupee(p(r)) + (c.amt ? ' \u2192 changes to ' + rupee(l.p) : '') + '. No new line is added.' : '') + '</div><button class="ed" data-act="c-hno" data-k="' + tk + '">Not this one \u00b7 choose again</button>'; }
   if (c.hask) { const r = row(c.hask); if (r) return '<div class="amb8">You typed <b>' + rupee(p(r)) + '</b> (' + handName(r) + '). The ' + bk() + ' says <b>' + rupee(l.p) + '</b>.<div class="two8"><button class="btn" data-act="c-hyes" data-k="' + tk + '">Same payment \u00b7 change mine to ' + rupee(l.p) + '</button><button class="btn q" data-act="c-hno" data-k="' + tk + '">Not the same</button></div><p class="note">Your type and note stay. Only the amount of the line you typed changes, when you keep this day.</p></div>'; }
+  // ND-242 (A): one question first. The typed lines of the day are listed, closest amount first; the types appear only after "it is a new line".
   const cs = handCands(l, tk); if (!cs.length) return '';
-  return '<button class="hb8' + (c.hopen ? ' on' : '') + '" data-act="c-hopen" data-k="' + tk + '" aria-expanded="' + !!c.hopen + '"><span>It is one I typed</span><small>' + (c.hopen ? 'tap the line' : 'tap, then pick which') + '</small></button>'
-    + (c.hopen ? '<div class="hl8">' + cs.map(r => '<button data-act="c-hpick" data-k="' + tk + '" data-v="' + esc(r.id) + '"><span>' + handName(r) + '</span><b>' + rupee(p(r)) + '</b></button>').join('') + '</div>' : '');
+  if (c.isnew || c.leave || c.type_id) return '<button class="ed" data-act="c-hback" data-k="' + tk + '">It is one I typed after all</button>';
+  const srt = cs.slice().sort((x, y) => Math.abs(p(x) - l.p) - Math.abs(p(y) - l.p));
+  return '<div class="hq8">Is it already in My Day?<small>You typed ' + (srt.length === 1 ? 'this' : 'these') + ' on ' + fmtD(l.d) + '. Tap the one it is.</small></div><div class="hl8">'
+    + srt.map((r, i) => '<button' + (i === 0 && srt.length > 1 ? ' class="best"' : '') + ' data-act="c-hpick" data-k="' + tk + '" data-v="' + esc(r.id) + '"><span>' + handName(r) + (i === 0 && srt.length > 1 ? '<i class="tg">closest</i>' : '') + '</span><b>' + rupee(p(r)) + '</b></button>').join('')
+    + '<button class="nw" data-act="c-hnew" data-k="' + tk + '">Not here \u00b7 it is a new line</button></div><button class="lo" data-act="c-leave" data-k="' + tk + '" data-v="1">Leave this line out</button>';
 }
+const handAsk = (l, c, tk) => !!l.nm && l.dir === 'out' && !c.hand && !c.hask && !c.isnew && !c.leave && !c.type_id && handCands(l, tk).length > 0;
 /* ND-234: "these look like ones you already kept". Ticked = the same payment, not kept again. Nothing is saved until Confirm. */
 function ckTw() {
   const ls = CK.lines.filter(l => l.st === 'twin'), n = ls.filter(l => !CK.twOff[l.ix]).length;
@@ -825,7 +843,7 @@ function ckDay() {
         + (CK.redeem ? kind(tk, 'red', 'Investment redemption', c.kind === 'red', 'Money taken out of an investment. Shown apart; does not reduce Expenses') : '') + '</div>'
       + (c.kind === 'refund' ? '<div class="rw">Refund of which type</div>' + ckChooser(tk, c, true, true) : '') + (c.kind === 'back' ? ckWho(tk, c) : '')
       + (c.kind === 'red' && CK.redeem ? '<div class="got">Invest \u203a ' + esc(CK.redeem.name) + ' \u00b7 ' + money(l.p) + ' taken out</div>' : '')
-    : (l.nm ? handBlock(l, c, tk) : '') + (c.hand || c.hask ? '' : c.same && ckDone(c) && !CK.chg[tk] ? '<span class="same">' + c.same + ': ' + esc(ckLabel(c)) + '</span> <button class="ed" data-act="c-chg" data-k="' + tk + '">Change</button>' : ckChooser(tk, c, true))
+    : (l.nm ? handBlock(l, c, tk) : '') + (c.hand || c.hask || handAsk(l, c, tk) ? '' : c.same && ckDone(c) && !CK.chg[tk] ? '<span class="same">' + c.same + ': ' + esc(ckLabel(c)) + '</span> <button class="ed" data-act="c-chg" data-k="' + tk + '">Change</button>' : ckChooser(tk, c, true))
       + (c.hand || c.hask || l.nm ? '' : ckDone(c) && l.ps.length ? (c.ruleOpen || c.rule ? ckRuleRow(l, c, tk) : sameBtn(tk, true)) : (l.ps.length && l.dir === 'out' ? sameBtn(tk, false) : ''));
   const cardOf = l => { const tk = 'L' + l.ix, c = ckChoice(l); return '<div class="ln nc ' + (l.dir === 'in' ? 'in' : 'out') + '"><button class="h" data-act="c-open" data-k="' + tk + '" aria-expanded="' + !!CK.open[tk] + '"><span>' + esc(titleOf(l.t)) + '</span>' + amt(l) + '</button>'
     + (CK.open[tk] ? '<p class="full">' + bankText(l.t || '(no details)') + '</p>' : '') + inner(l, c, tk) + '</div>'; };
@@ -834,7 +852,7 @@ function ckDay() {
   const box = rows => { let h = '', run = ''; rows.forEach(l => { const x = rowOf(l); if (x.indexOf('class="r1"') >= 0) run += x; else { if (run) { h += '<div class="box">' + run + '</div>'; run = ''; } h += x; } }); return h + (run ? '<div class="box">' + run + '</div>' : ''); };
   let h = (CK.msg ? '<div class="pf" role="status">' + esc(CK.msg) + '</div>' : '') + '<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + CK.lines.length + '" aria-valuenow="' + placed + '"><i style="width:' + Math.round(placed / CK.lines.length * 100) + '%"></i></div>';
   if (ls.some(l => l.nm)) { const k = ls.filter(l => l.nm).length;   // ND-235 (N1): step 2, in red, with what was typed that day
-    h += (CK.amN >= 0 ? amStrip(2) : '') + '<div class="bar8 r"><span class="n">' + k + '</span><span>NO match \u00b7 you decide each one<small>' + (k === 1 ? 'this ' + bk() + ' line is' : 'these ' + bk() + ' lines are') + ' on a day you typed, and no typed line was matched to ' + (k === 1 ? 'it' : 'them') + '</small></span></div>' + handPanel(d); }
+    h += (CK.amN >= 0 ? amStrip(2) : '') + '<div class="bar8 r"><span class="n">' + k + '</span><span>NO match \u00b7 you decide each one<small>' + (k === 1 ? 'this ' + bk() + ' line is' : 'these ' + bk() + ' lines are') + ' on a day you typed, and no typed line was matched to ' + (k === 1 ? 'it' : 'them') + '</small></span></div>' + (ls.some(l => l.nm && (l.dir !== 'out' || (!ckChoice(l).hand && !ckChoice(l).hask && !handCands(l, 'L' + l.ix).length))) ? handPanel(d) : ''); }   // ND-242: not shown twice
   if (need.length) h += '<div class="sec"><span>' + (left ? 'Needs you \u00b7 ' + left : 'Answered \u00b7 ' + need.length) + '</span></div>' + need.map(cardOf).join('');
   if (filled.length) h += '<div class="sec"><span>Filled in for you \u00b7 ' + filled.length + '</span><span>' + money(sumP(filled)) + '</span></div>' + box(filled);
   if (inn.length) h += '<div class="sec"><span>Money in \u00b7 ' + inn.length + ' \u00b7 left out unless you say</span></div>' + box(inn);
@@ -1208,9 +1226,11 @@ function ckClick(a, b) {
     else if (a === 'c-rule') { c.rule = v || null; c.unt = {}; c.fillOnly = false; c.listAll = false; }
     else if (a === 'c-kind') { c.kind = v; if (v !== 'refund') c.type_id = null; }
     else if (a === 'c-hopen') c.hopen = !c.hopen;
-    else if (a === 'c-hpick') { const l = CK.lines[+k.slice(1)], r = (CK.hand[l.d] || []).find(x => x.id === v); c.hopen = false; c.leave = false; c.type_id = null; c.rule = null; if (r && Math.round(Number(r.amount) * 100) === l.p) { c.hand = r.id; c.amt = false; } else if (r) c.hask = r.id; }
+    else if (a === 'c-hpick') { const l = CK.lines[+k.slice(1)], r = (CK.hand[l.d] || []).find(x => x.id === v); c.hopen = false; c.leave = false; c.type_id = null; c.rule = null; const df = r ? Math.abs(Math.round(Number(r.amount) * 100) - l.p) : 0; if (r && !df) { c.hand = r.id; c.amt = false; } else if (r && df <= NEAR_P) { c.hand = r.id; c.amt = true; } else if (r) c.hask = r.id; }   // ND-242: within one rupee is linked at once; a bigger difference is still asked
+    else if (a === 'c-hnew') c.isnew = true;
+    else if (a === 'c-hback') { c.isnew = false; c.leave = false; c.type_id = null; c.person_id = null; }
     else if (a === 'c-hyes') { c.hand = c.hask; c.amt = true; c.hask = null; }
-    else if (a === 'c-hno') { c.hand = null; c.hask = null; c.amt = false; c.hopen = false; }
+    else if (a === 'c-hno') { c.hand = null; c.hask = null; c.amt = false; c.hopen = false; c.isnew = false; }
     draw(); }
 }
 document.addEventListener('input', ev => { const t = ev.target; if (!CK) return;

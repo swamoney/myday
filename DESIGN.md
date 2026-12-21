@@ -33,6 +33,28 @@ Written August 2026.
 
 
 
+## ND-242 · Amounts typed in round figures: near pairs, and one question on a "No match" card (21 Dec 2026, statement.html; owner's picks A and C)
+
+**Why.** First live use of matching (ND-235). The owner types most amounts as round figures (332 or 333 for a bank line of 332.69), so the same-amount rule paired almost nothing and nearly every line landed on "No match". There the card showed three jobs at once (link to a typed line behind a dashed button, the type chips, leave out), and choosing a type for a payment already typed would count it twice.
+
+**Rule (C), near pairs.** After the same-amount pairs, a bank line still unpaired is offered as a pair when **exactly one** free typed line of its day is **within ₹1** of it (`NEAR_P`, 100 paise), and that typed line is within ₹1 of **no other** bank line. Money out only; the typed line's "Paid by" must be empty or this account, as in ND-235.
+- Shown on "Matched · step 1 of 2" as a second, amber group "Nearly the same amount", ticked, each card showing both amounts. The tick reads "Same payment · change mine to ₹…".
+- Confirm: the typed line gets the hidden mark **and its amount becomes the bank's** (owner's pick: My Day holds the bank's exact figure, so the proof stays exact). Type, note, day and "Paid by" stay. No line is added.
+- Unticked: asked on its day, like any unmatched line. Two typed lines both close, or one typed line close to two bank lines, are never paired by the page.
+
+**Rule (A), the card.** A "No match" card for money out, on a day with a free typed line, asks one thing first: **"Is it already in My Day?"**
+- The free typed lines of that day are listed, closest amount first (tagged "closest" when there is more than one). Then "Not here · it is a new line", and "Leave this line out".
+- Tapping a typed line: same amount, or within ₹1, links at once (within ₹1 the typed amount changes to the bank's; the green line says so and "No new line is added"). **More than ₹1 apart still asks** before changing an amount (the ND-235 box).
+- The type chips appear only after "Not here · it is a new line"; "It is one I typed after all" goes back.
+- A day's separate "You typed on …" panel is shown only where a card does not list the typed lines itself (money in, or no free typed line left).
+- Nothing is saved until "Keep this day", as before.
+
+**Writes.** No new kind. `nd_lines` update of a typed line (`match_mark`, and `amount` on a near pair or a near tap), through the same one function as ND-235.
+
+**Known gaps, accepted.** "Within ₹1" does not catch rounding to the nearest ten or fifty; those are asked on the card. A near pair confirmed by mistake has changed a typed amount by under ₹1 and has no undo button (the line can be corrected in My Day). Matching for money in is still not done.
+
+**Tested** against a stand-in database with an invented statement only (`tnear.py`, 37 checks; `tmatch.py` updated, 44). The older statement tests answer the new question with "Not here · it is a new line" automatically.
+
 ## ND-241 · A month added up across files; quiet days between card bills joined (21 Dec 2026, statement.html, summaries.html; owner's picks C1, J1, D2)
 
 **Why.** Found on the owner's own card: a card bill runs mid-month to mid-month (15 Oct–14 Nov, 15 Nov–14 Dec), so a calendar month is always spread over two files. The page called a month "tallied" only when *one* file covered all of it, and each read replaced the month's record with that file's own share. So a card month could never be tallied, and the month card showed only the bill read last. A second fault came with it: the later read dropped the earlier file's "left out" marks for the shared month, so those lines were asked again.
