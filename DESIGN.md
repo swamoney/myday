@@ -33,6 +33,20 @@ Written August 2026.
 
 
 
+## ND-261 · Trends tab: new heading, People all time removed, All years and Records swapped (23 Dec 2026, summaries.html; owner's picks T2, U1, N2, L1)
+
+**Heading (T2).** The title "The long view / Since <year>" and its rule are gone. One quiet line, "Everything since <year>", with the short gold bar under it (U1, 30 by 3, the same bar the year book and wrapped page use), then the same three figures as before (years, days logged, spent in all) as the heading itself, in the text font, bold (N2, IBM Plex Sans). The line is in the text font too (L1).
+
+**So the figures fit a 320px phone:** the unit word of the spend figure ("lakh", "crore") is drawn smaller than its number, and on phones the three columns are unequal (narrow for years, wide for spend); on a desktop they are equal. Checked with "12 years", "12,345 days" and "₹12.45 crore". The mock showed "Cr"; the page has always written "crore", and that wording is unchanged.
+
+**Cards.** "People, all time" is removed from this tab (owner, 23 Dec). All years and Records swap places: left column Then and now, Records, Where it went; right column What changes how you feel, All years. Both Records and All years still start open, as before.
+
+**What is no longer on any screen:** the person-by-person list, across all years, of what is still owed and what was given. The Year tab's People card still shows the total owed, and the Excel export still has its people sheet (it uses the same sum, `pplSum`, which stays). The card's own drawing code, `pplBody`, is removed (no dead code).
+
+**Writes: none.** No figure is worked out differently.
+
+**Checked on a stand-in database with invented data:** 18 checks (heading words, bar, fonts and fit at 320, 390 and 1280; order on phone and desktop; no People card; the five cards that stay have exactly the same heading, summary and insides as on GitHub; Week, Month, Year and Fin. year exactly as on GitHub), plus Export (14) and Summaries (17) in full. In the other suites the only differences are the checks that compare the Trends screen with GitHub (this change), two Year-tab checks that assumed GitHub did not yet have ND-260, and the four checks with 22 December written into them. **Not checked:** live data, a real phone.
+
 ## ND-260 · Year and Fin. year tabs: Biggest expenses and Hotel/shopping/card bills on the right; four cards start open (23 Dec 2026, summaries.html; owner's picks F1, H1)
 
 **Desktop order.** Left column: In short, Cash flow, Where it went, Paid from, People, Tracked only. Right column: Month by month, **Biggest expenses**, **Hotel, shopping, card bills**, Away from home, No-sleep nights. The same on the Fin. year tab (F1), where the Tax year snapshot stays first across the full width. On a phone the order is unchanged.

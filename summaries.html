@@ -400,9 +400,12 @@
   .sm mark { background:#f6e7a8; color:inherit; border-radius:2px; padding:0 1px; }
   .sr > b { font-family:var(--mono); font-size:.8125rem; font-weight:600; white-space:nowrap; padding-top:1px; }
   /* Trends (ND-207) */
-  .lv { margin:0 0 2px; padding:16px 14px 14px; border-radius:18px; background:linear-gradient(#22315e,#16224a); text-align:center; color:#fff; }
-  .lv > small { display:block; font-size:.8125rem; color:#ecd58f; } .lv > b { display:block; font-family:var(--serif, Georgia, serif); font-size:1.5rem; font-weight:700; margin:2px 0 10px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.22); }
-  .lv > div { display:flex; justify-content:space-around; gap:4px; } .lv span { font-size:.875rem; color:#d6def0; } .lv span b { display:block; font-size:1.3rem; font-weight:800; letter-spacing:-.01em; line-height:1.3; color:#ecd58f; white-space:nowrap; }
+  /* ND-261 (owner's picks T2, U1, N2, L1): the three numbers are the heading; one quiet line above them with the short gold bar under it */
+  .lv { margin:0 0 2px; padding:16px 14px 16px; border-radius:18px; background:linear-gradient(#22315e,#16224a); text-align:center; color:#fff; }
+  .lv > small { display:block; font-size:.875rem; color:#e6ebf6; } .lv > small::after { content:''; display:block; width:30px; height:3px; margin:7px auto 0; border-radius:2px; background:#ecd58f; }
+  .lv > div { display:grid; grid-template-columns:minmax(0,.7fr) minmax(0,1fr) minmax(0,1.3fr); gap:8px; margin-top:12px; } .lv span { padding:4px 2px; border-left:1px solid rgba(255,255,255,.18); font-size:.8125rem; color:#d6def0; } .lv span:first-child { border-left:0; }
+  .lv span b { display:block; font-family:var(--sans); font-weight:700; letter-spacing:-.01em; line-height:1.15; color:#ecd58f; white-space:nowrap; } .lv span b i { font-style:normal; font-size:.55em; font-weight:600; }
+  .lv span b { font-size:1.375rem; } @media (min-width:700px) { .lv span b { font-size:2rem; } .lv > div { grid-template-columns:repeat(3,minmax(0,1fr)); } } @media (max-width:340px) { .lv span b { font-size:1.125rem; } }
   .alseg { display:grid; grid-template-columns:1.12fr 1fr 1.05fr 1.4fr minmax(40px,.8fr); border:1px solid #c9d1e2; border-radius:10px; overflow:hidden; background:#fff; }
   .alseg button { min-width:0; min-height:42px; padding:0; letter-spacing:-.01em; font-size:.75rem; color:#1d2540; text-align:center; white-space:nowrap; border-left:1px solid #c9d1e2; } .alseg button:first-child { border-left:none; } .alseg button[aria-pressed=true] { font-weight:700; }
   .alcap { margin:10px 0 6px; font-size:.8125rem; color:#44506c; } .alcap i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; }
@@ -683,7 +686,7 @@ const OPEN = () => UI.o[UI.tab];
 // column, in order; every other card stays on the left in its usual order. The right column's cards are open by default on a desktop only (owner's picks D1, M1).
 // A card the owner has opened or closed himself keeps that choice (1 or 0 in UI.o); only a card he has never touched takes the desktop default.
 let CHECKS = [], CHKERR = '', LEARNT = null, stOpen = false, NOASK = [], NOASKOK = false, stAsk = null, stBusy = false, stErr = '';      // ND-232: NOASK = accounts you said not to ask about (nd_settings key stmt_noask)      // ND-231: every month record the statement page has written (read only here)
-const RIGHT = { week: ['dw'], month: ['cal', 'paid', 'daywise'], year: ['mbm', 'big', 'watch', 'away', 'nosleep'], fy: ['mbm', 'big', 'watch', 'away', 'nosleep'], trends: ['rec', 'feel', 'ppl'] };
+const RIGHT = { week: ['dw'], month: ['cal', 'paid', 'daywise'], year: ['mbm', 'big', 'watch', 'away', 'nosleep'], fy: ['mbm', 'big', 'watch', 'away', 'nosleep'], trends: ['feel', 'ally'] };
 const OPEN1 = { month: ['paid'], year: ['wiw', 'big', 'watch', 'paid'], fy: ['wiw', 'big', 'watch', 'paid'] };      // ND-258 (P2), ND-260 (H1): cards that start open on a phone too, until the owner folds them
 const TOPC = { fy: ['tax'], month: ['chk'] };      // ND-214 (owner's pick F1): on a desktop the Tax year snapshot comes first, across the full width, with the two columns under it
 const WIDE = window.matchMedia ? window.matchMedia('screen and (min-width:900px)') : { matches: false };
@@ -1425,31 +1428,19 @@ function pplSum(T) {
     const f = l.counts_as === 'given' ? 'given' : l.counts_as === 'lent' ? 'lent' : 'got'; o[f] += P(l.amount); if (f === 'given' && l.day > o.last) o.last = l.day; const y = yr[l.day.slice(0, 4)] || (yr[l.day.slice(0, 4)] = { given: 0, lent: 0, got: 0 }); y[f] += P(l.amount); });
   const L = Object.values(by); return { lent: L.filter(o => o.lent > 0).sort((a, b) => (b.lent - b.got) - (a.lent - a.got)), given: L.filter(o => o.given > 0).sort((a, b) => b.given - a.given), yr, owed: L.reduce((s, o) => s + Math.max(0, o.lent - o.got), 0), giv: L.reduce((s, o) => s + o.given, 0) };
 }
-function pplBody(T) {
-  const S = pplSum(T); if (!S.lent.length && !S.given.length) return '<p class="note" style="margin-top:0">No People lines yet. Money given, lent and got back is recorded from the new My Day onward; the old records did not keep it apart.</p>';
-  const nm = o => '<span class="pn2">' + esc(o.name) + ' \u203a</span>';
-  let h = '';
-  if (S.lent.length) h += '<div class="soft pp"><div class="pph"><b>Lent</b><em style="color:#a8501a">' + (S.owed ? inr0(S.owed) + ' still owed' : 'all returned') + '</em></div>' + S.lent.map(o => { const ow = Math.max(0, o.lent - o.got);
-    return '<button type="button" class="ppr" data-act="pline" data-k="' + o.k + '">' + '<span class="wt">' + nm(o) + '<b' + (ow ? ' style="color:#a8501a"' : '') + '>' + inr0(ow) + '</b></span><i class="bar s" style="display:block;margin-top:6px"><i style="display:block;width:' + Math.min(100, Math.round(o.got / o.lent * 100)) + '%;--k:#5f8a6c"></i></i><small>' + inr0(o.got) + ' of ' + inr0(o.lent) + ' back</small></button>'; }).join('') + '</div>';
-  if (S.given.length) h += '<div class="soft pp"><div class="pph"><b>Given</b><em>' + inr0(S.giv) + ' in all</em></div>' + S.given.map(o => '<button type="button" class="ppr" data-act="pline" data-k="' + o.k + '"><span class="wt"><span>' + nm(o) + '<small>last ' + MO[+o.last.slice(5, 7) - 1] + ' ' + o.last.slice(0, 4) + '</small></span><b>' + inr0(o.given) + '</b></span></button>').join('') + '</div>';
-  const ys = Object.keys(S.yr).sort().reverse(), c = v => v ? inr0(v) : '\u2013';
-  h += '<div class="soft pp"><div class="pph"><b>Year by year</b></div><div class="pyh"><span></span><span>Given</span><span>Lent</span><span>Got back</span></div>' + ys.map(y => '<div class="pyr"><span>' + y + '</span><b>' + c(S.yr[y].given) + '</b><b>' + c(S.yr[y].lent) + '</b><b>' + c(S.yr[y].got) + '</b></div>').join('') + '</div>';
-  return h + '<p class="note">Tap a name to see every line for that person. None of this counts in Expenses. People lines begin with the new My Day.</p>';
-}
 function renderTrends() {
-  const T = modelT(), X = thenNow(T), F = feelSum(T), R = recSum(T), P2 = pplSum(T), done = T.Y.filter(y => !y.run), hi = done.length ? done.reduce((a, y) => y.exp > a.exp ? y : a) : null;
+  const T = modelT(), X = thenNow(T), F = feelSum(T), R = recSum(T), done = T.Y.filter(y => !y.run), hi = done.length ? done.reduce((a, y) => y.exp > a.exp ? y : a) : null;
   const topB = BUCKETS.map(b => [b, T.A.bud[b]]).sort((a, b) => b[1] - a[1])[0];
-  el('v').innerHTML =
+  el('v').innerHTML =      // ND-261: People, all time removed; All years and Records swapped (owner, 23 Dec)
     card('then', TG, 'Then and now', X ? X.line : 'Needs two full years', () => thenBody(T)) +
-    card('ally', TG, 'All years', T.Y.length + (T.Y.length === 1 ? ' year' : ' years') + (hi ? ' \u00b7 highest ' + hi.y + ' ' + inr0(hi.exp) : ''), () => allYearsBody(T)) +
+    card('rec', TG, 'Records', R.run ? 'Longest run with no blank day: ' + R.run.n.toLocaleString('en-IN') + (R.run.n === 1 ? ' day' : ' days') : 'none yet', () => recBody(T)) +
     card('wall', TG, 'Where it went, all time', T.A.exp ? inr0(T.A.exp) + ' in all \u00b7 most on ' + BUDGET[topB[0]] : 'nothing spent yet', () => whereAllBody(T)) +
     card('feel', TG, 'What changes how you feel', F.ins.length ? F.ins[0].t + ': ' + (F.ins[0].d > 0 ? '+' : F.ins[0].d < 0 ? '\u2212' : '') + Math.abs(F.ins[0].d) + ' points' : F.n + (F.n === 1 ? ' rated day so far' : ' rated days so far'), () => feelBody(T)) +
-    card('rec', TG, 'Records', R.run ? 'Longest run with no blank day: ' + R.run.n.toLocaleString('en-IN') + (R.run.n === 1 ? ' day' : ' days') : 'none yet', () => recBody(T)) +
-    card('ppl', TG, 'People, all time', P2.lent.length || P2.given.length ? [P2.owed ? 'owed to you ' + inr0(P2.owed) : '', P2.giv ? 'given ' + inr0(P2.giv) + ' in all' : ''].filter(Boolean).join(' \u00b7 ') || 'all returned' : 'nothing yet', () => pplBody(T)) +
+    card('ally', TG, 'All years', T.Y.length + (T.Y.length === 1 ? ' year' : ' years') + (hi ? ' \u00b7 highest ' + hi.y + ' ' + inr0(hi.exp) : ''), () => allYearsBody(T)) +
     '<div class="tnot"><b>Not in the new summaries,</b> because the new My Day no longer records them: walking and long walks, reading and podcasts, feelings, heart points, meals, introspection, and the insights built on them (\u201cwalking helps\u201d, \u201creading helps\u201d, longest reading streak, most-walked month). They stay visible for the years to October 2026 in the old page.</div>';
 }
 function bandT() {
-  const T = modelT(); return '<div class="lv"><small>The long view</small><b>Since ' + T.y0 + '</b><div><span><b>' + T.Y.length + '</b>' + (T.Y.length === 1 ? 'year' : 'years') + '</span><span><b>' + T.has.size.toLocaleString('en-IN') + '</b>days logged</span><span><b>' + big(T.A.exp) + '</b>spent in all</span></div></div>';
+  const T = modelT(); return '<div class="lv"><small>Everything since ' + T.y0 + '</small><div><span><b>' + T.Y.length + '</b>' + (T.Y.length === 1 ? 'year' : 'years') + '</span><span><b>' + T.has.size.toLocaleString('en-IN') + '</b>days logged</span><span><b>' + big(T.A.exp).replace(/ (lakh|crore)$/, '<i> $1</i>') + '</b>spent in all</span></div></div>';      // the unit word is drawn smaller so the figure fits a 320px phone
 }
 /* ---------- Search (ND-208): every money line, every hour slot and every night stay on record, newest first. Reads only. ---------- */
 let SR = { on: false, q: '', f: 'all', all: false }, srT = 0;
