@@ -33,6 +33,34 @@ Written August 2026.
 
 
 
+## ND-256 · The year, wrapped (22 Dec 2026, summaries.html; owner's picks W2, D1, R1, S1)
+
+**What it is.** One calendar year as **one page to scroll**: a few plain facts, each with one big number, each animating as it arrives (numbers count up, bars grow, the part fades in). Studied first: the year-end recaps of the music, language, sport and bank apps. Taken from them: one fact at a time, the reader as the subject, movement for the reveal, a closing part to keep. **Left out on purpose:** playful labels and comparisons with other people. The app never guesses (ND-147): facts only.
+
+**Where (D1).** A gold card, "Your 2026, wrapped", is the first thing on the **Year tab** (calendar year only; not on Fin. year, Month, Week or Trends), on phone and on the two-column desktop. It is shown only when the year has something on record, and it is left off the Year tab's paper copy.
+
+**When (R1).** Any day. A year still running is marked "so far" on the card, on the title part and on the closing part.
+
+**The facts, in order.** A fact with nothing on record is left out, and the title counts the ones shown ("Your year in seven facts.").
+1. **You showed up**: days written, out of the days counted (from your first day on record to today or 31 December); "Not one missed." only when no day is blank.
+2. **What the year cost**: Expenses, with twelve bars and the heaviest month named and in gold.
+3. **Where it went**: the three largest budgets.
+4. **What you put away**: Invested, and in how many of the months on record.
+5. **Nights elsewhere**: nights away, trips, and the places slept (up to eight shown).
+6. **How the days felt**: the average day score with its word, the number of scored days, and the best month.
+7. **Quiet days, and one big one**: days ticked "No money moved" that have no line, and the single day with the most in expenses.
+8. Closing part: the year in up to five figures.
+
+**Keeping it (S1).** "Save as PDF" on the closing part puts every part in its final state, then opens the browser's print box: A4, no margins, colours kept. "Play again" replays from the top.
+
+**Rules kept.** It **only reads**: no table, no stored setting, nothing written. Every money figure comes from `modelS()` and `figures()`, the Year tab's own, in whole rupees (as ND-254). Motion respects the device's "reduce motion" setting (numbers appear at once). Text 12px or more, buttons 40px or more. While the page is open the tab's own print rules stand aside (`canPrint`), so paper is the wrapped page.
+
+**Lesson recorded.** The first build named its page `.wr`, a style name already used by the Week tab's rows, and the page broke sideways until renamed `.wpg`. The rule "check a name is unused before using it" applies to style names as much as to DESIGN codes.
+
+**Known limit.** For 2026 the first ten months come from old My Day, which has fewer night details and day scores, so facts 5 and 6 will be thin for 2026 and fuller from 2027.
+
+**Checked on a stand-in database with invented data:** 30 checks of the wrapped page (every figure against the Year tab's own; the order of the facts; parts play only when scrolled to; Save as PDF as a real two-page A4 PDF; Play again; Close restores everything; nothing written; 320, 390 and 1280 screens; a year with nothing on record shows no card; the Year tab under the card is exactly as before on phone and desktop), plus the year book (50), Export (14) and Summaries (17) suites and the print suite (81). In the year book and print suites the three checks that compare the Year tab's screen with the previous build now differ, by the gold card only, as intended. **Not checked:** live data, a real phone, a real printer, the fonts as drawn (the test machine has no internet), and how smooth the motion feels on an old phone.
+
 ## ND-255 · Export screen: a heading band on each section (22 Dec 2026, summaries.html; owner's pick H1)
 
 **Why.** Export to Excel and Year book were two look-alike cards with plain bold headings, so the second one was hard to spot as a separate section.
