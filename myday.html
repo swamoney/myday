@@ -370,6 +370,15 @@
   .nsaved { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; padding:12px; border-radius:12px; background:#e6eaf4; font-size:.875rem; color:#33405c; }
   .sheet .pl span { min-width:0; overflow-wrap:anywhere; }
   .hm { display:flex; align-items:flex-start; gap:10px; margin-top:10px; padding:12px 6px 12px 14px; border:1px solid #dcd7ee; border-left:4px solid #8f80c9; border-radius:12px; background:#f6f4fc; }   /* lilac, the Night stay colour (owner's pick B1) */
+  .och button.sv { border-style:solid; background:#fff; }      /* ND-248: a saved place */
+  .hm.sp { border-left-color:#d9a05b; background:#fdf9f3; border-color:#eadfce; }
+  .hm .tag.aw { background:#fbe9d7; color:#8a4a12; }
+  .hm .rm { min-height:40px; min-width:40px; padding:0 6px; color:#a3261e; font-size:.8125rem; font-weight:600; flex:none; }
+  .hm .hb { display:flex; margin-left:auto; flex:none; } .hm .hb .ch { margin-left:0; }
+  .hm .yn { display:flex; gap:8px; margin-top:8px; } .hm .yn button { min-height:40px; min-width:64px; padding:0 14px; border-radius:999px; border:1px solid #c9cfdc; background:#fff; font-size:.8125rem; font-weight:600; } .hm .yn .y { border-color:#a3261e; color:#a3261e; }
+  .hmsec { margin-top:16px; font-size:.8125rem; font-weight:600; color:var(--ink2); }
+  .hmk { display:flex; gap:8px; } .hmk button { flex:1; min-height:48px; padding:6px 12px; border-radius:12px; border:1px solid #c9cfdc; background:#fff; text-align:left; font-size:.875rem; font-weight:600; } .hmk button small { display:block; font-size:.75rem; font-weight:400; color:var(--mut); } .hmk button.on { border:2px solid #4c3f91; background:#f6f4fc; }
+  .hmnote { margin-top:10px; font-size:.8125rem; font-weight:600; color:#1f6a40; }
   .hm.ended { border-color:#e3e7ee; border-left-color:#c9cfdc; background:#f8f9fc; }
   .hm > span { min-width:0; overflow-wrap:anywhere; }
   .hm b { display:block; font-size:1rem; font-weight:600; }
@@ -747,10 +756,10 @@ async function loadDay() {
     if (!TYPES.length) await loadLists();
     await computeWaiting();
     if (!histLoaded) {                  // once per visit: home addresses, and recent days for the suggestion chips
-      const hh = await Promise.all([readAll('nd_places', q => q.eq('kind', 'home')),
+      const hh = await Promise.all([readAll('nd_places'),
         ask(supa.from('nd_days').select('day,slot1,slot2,slot3,slot4,slot5,slot6,night_city,night_address,stayed_with').eq('user_id', userId).order('day', { ascending: false }).limit(120))]);
       if (hh[1].error) throw hh[1].error;
-      HOMES = hh[0]; HIST = hh[1].data || []; histLoaded = true;
+      HOMES = hh[0].filter(p => p.kind === 'home'); SAVED = hh[0].filter(p => p.kind === 'saved'); HIST = hh[1].data || []; histLoaded = true;      // ND-248: saved places too
       if (tok !== loadTok) return;
     }
     const r = await Promise.all([
@@ -1304,7 +1313,7 @@ let foldH = true, foldN = true, slotOpen = 0, SLV = ['', '', '', '', '', ''], ho
 // a past day is for reading: Hours shows only the slots that are filled, with one quiet line to add the rest (design audit, 18 Dec 2026).
 // With nothing filled there is nothing to read, so all six show.
 const readH = () => day !== todayStr() && !hoursAll && SLV.some(v => v.trim());
-let HIST = [], HOMES = [], YEST = null, histLoaded = false;
+let HIST = [], HOMES = [], SAVED = [], YEST = null, histLoaded = false;
 const slotLabel = s => '<b>' + s.a + '<em>' + s.ap + '</em>' + s.b + '</b><small>' + s.n + '</small>';
 const filledSlots = () => SLV.filter(v => v.trim()).length;
 const hoursState = () => { const n = filledSlots(); return n === 6 ? 'done' : n ? 'part' : ''; };
@@ -1397,14 +1406,20 @@ function quickStays() {
   const out = [], yest = YEST && (YEST.night_city || YEST.night_address || YEST.stayed_with);
   if (yest) out.push({ k: 'y' });
   homesOn(day).forEach(h => { if (out.length < 3) out.push({ k: 'h', h: h }); });
+  savedOrder().forEach(p => { if (out.length < 3) out.push({ k: 'p', p: p }); });      // ND-248 (Q1): a saved place takes the slot before a recent one
   recentStays().forEach((s, i) => { if (out.length < 3) out.push({ k: 's', i: i, s: s }); });
   return out;
+}
+// ND-248: saved places, the one slept at most recently first; those with no night on record after, by name
+function savedOrder() {
+  const last = p => { const a = normAddr(p.address), r = HIST.find(x => x.day < day && normAddr(x.night_address) === a); return r ? r.day : ''; };
+  return SAVED.map(p => ({ p: p, d: last(p) })).sort((x, y) => x.d === y.d ? (String(x.p.label) < String(y.p.label) ? -1 : 1) : (x.d > y.d ? -1 : 1)).map(x => x.p);
 }
 function recentStays() {             // the last few places that were not home, as "City @ Property"
   const out = [], seen = {};
   for (const r of HIST) {
     const a = (r.night_address || '').trim(), ci = (r.night_city || '').trim(); if (!a) continue;
-    if (HOMES.some(h => normAddr(h.address) === normAddr(a))) continue;
+    if (HOMES.some(h => normAddr(h.address) === normAddr(a)) || SAVED.some(p => normAddr(p.address) === normAddr(a))) continue;
     const k = normAddr(ci) + '@' + normAddr(a); if (seen[k]) continue; seen[k] = 1;
     out.push({ city: ci, address: a }); if (out.length === 3) break;
   }
@@ -1447,11 +1462,12 @@ function renderNight() {
   const qs = quickStays();
   if (qs.length) h += '<div class="of qf"><h4>Quick fill</h4><div class="och">' + qs.map(q => q.k === 'y' ? '<button type="button" class="da" data-act="nyest">' + svg(NI.back) + 'Same as yesterday</button>'
     : q.k === 'h' ? '<button type="button" class="da' + (normAddr(q.h.address) === normAddr(NV.address) ? ' on' : '') + '" data-act="nhome" data-id="' + esc(q.h.id) + '">' + esc(q.h.label || q.h.city || 'Home') + '</button>'
+    : q.k === 'p' ? '<button type="button" class="da sv' + (normAddr(q.p.address) === normAddr(NV.address) ? ' on' : '') + '" data-act="nplace" data-id="' + esc(q.p.id) + '">' + esc(q.p.label || q.p.city || 'Saved place') + '</button>'
     : '<button type="button" class="da' + (normAddr(q.s.address) === normAddr(NV.address) && normAddr(q.s.city) === normAddr(NV.city) ? ' on' : '') + '" data-act="nhist" data-i="' + q.i + '">' + esc((q.s.city ? q.s.city + ' @ ' : '') + q.s.address) + '</button>').join('') + '</div></div>';
   h += '<div class="of"><h4>City</h4><input class="oin" id="nci" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Pune" value="' + esc(NV.city) + '">' +
     '<div class="och">' + chips(topOf('night_city', 6), 'ncity', NV.city) + '</div></div>';
   h += '<div class="of"><h4>Property</h4><input class="oin" id="npi" type="text" maxlength="160" autocomplete="off" placeholder="Address, hotel, room no." value="' + esc(NV.address) + '">' +
-    '<button type="button" class="omg" data-act="homes">' + svg(SUN) + '<b>Manage home addresses</b><span>(' + HOMES.length + ' saved)</span></button></div>';      // ND-247: the quick chips moved to the first box
+    '<button type="button" class="omg" data-act="homes">' + svg(SUN) + '<b>Saved addresses</b><span>(' + (HOMES.length + SAVED.length) + ' saved)</span></button></div>';      // ND-247: the quick chips moved to the first box
   h += '<div class="of"><h4>Stayed with</h4><input class="oin" id="nsw" type="text" maxlength="80" autocomplete="off" placeholder="alone / partner / family / friends" value="' + esc(NV.sw) + '">' +
     '<div class="och">' + chips(['alone'].concat(topOf('stayed_with', 5, v => v.toLowerCase() === 'alone')), 'nwith', NV.sw) + '</div></div>';
   h += '<div class="of"><h4>How was the day?</h4><div class="rwd' + (NV.sat == null ? ' no' : '') + '" id="nwd">' + (NV.sat == null ? '<b>Slide to set</b>' : '<b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span>') + '</div>' +
@@ -1470,48 +1486,120 @@ async function nightCommit(redraw) {   // a chip, the slider, or leaving a box: 
 }
 /* home addresses (ND-74) */
 let HD = null;                      // null: the list is shown; an object: the form for adding or changing one
+let HR = null, HN = '', BR = null;      // ND-248: the row being removed, a note after a change, the bring-in step
 function drawHomes(err) {
   const today = todayStr(), x = '<button type="button" class="cl" data-act="popclose" aria-label="Close">\u2715</button>';
-  if (!HD) {                        // the saved addresses first; the form waits behind "+ Add a home address"
+  if (BR) {                         // ND-248 (B2): what old My Day holds, shown before anything is added
+    if (BR.busy) return sheet(x + '<h3>Bring from old My Day</h3><p>Reading the old list\u2026</p>');
+    if (BR.err) return sheet(x + '<h3>Bring from old My Day</h3><div class="hint bad" role="status">' + esc(BR.err) + '</div><div class="act"><button type="button" class="sec" data-act="hmlist">Back</button></div>');
+    return sheet(x + '<h3>Bring from old My Day</h3><p>Old My Day is only read here, never changed.</p>' +
+      (BR.list.length ? '<div class="hmsec">Found: ' + BR.list.length + '</div>' + BR.list.map(p => '<div class="hm sp"><span><b>' + esc(p.label) + ' <span class="tag aw">Away night</span></b><span class="ad">' + esc(p.address) + (p.city ? ' \u00b7 ' + esc(p.city) : '') + '</span><small>' + (p.n ? p.n + ' night' + (p.n === 1 ? '' : 's') + ' on record' : 'no night on record; the city is left empty') + '</small></span></div>').join('') +
+          '<p style="margin-top:12px">They are added under Other places. No night is changed.</p>'
+        : '<p style="margin-top:12px">Nothing to bring: old My Day has no family or sister address that is not already here.</p>') +
+      (BR.already ? '<p>' + BR.already + ' already here, left alone.</p>' : '') +
+      '<div class="hint bad" id="hmErr" role="status">' + esc(err || '') + '</div>' +
+      '<div class="act"><button type="button" class="sec" data-act="hmlist">' + (BR.list.length ? 'Cancel' : 'Back') + '</button>' + (BR.list.length ? '<button type="button" class="pri" data-act="hmbringyes">Bring in ' + (BR.list.length === 1 ? 'this one' : 'these ' + BR.list.length) + '</button>' : '') + '</div>');
+  }
+  if (!HD) {                        // the saved addresses first; the form waits behind "+ Add an address"
     const span = h => h.from_date && h.to_date ? shortDay(h.from_date) + ' ' + h.from_date.slice(0, 4) + ' to ' + shortDay(h.to_date) + ' ' + h.to_date.slice(0, 4)
       : h.from_date ? 'from ' + shortDay(h.from_date) + ' ' + h.from_date.slice(0, 4) : h.to_date ? 'until ' + shortDay(h.to_date) + ' ' + h.to_date.slice(0, 4) : 'always';
     const list = HOMES.slice().sort((p, q) => { const pe = p.to_date && p.to_date < today ? 1 : 0, qe = q.to_date && q.to_date < today ? 1 : 0; return pe - qe || ((p.from_date || '') < (q.from_date || '') ? -1 : 1); });
-    sheet(x + '<h3>Home addresses</h3><p>A night at one of these is a night at home; anywhere else is an away night.</p>' +
+    const sv = SAVED.slice().sort((p, q) => String(p.label) < String(q.label) ? -1 : 1);
+    sheet(x + '<h3>Saved addresses</h3><p>A night at a Home address is a night at home; anywhere else is an away night.</p>' +
+      '<div class="hmsec">Home</div>' +
       (list.length ? list.map(h => { const ended = !!(h.to_date && h.to_date < today), cur = !ended && (!h.from_date || h.from_date <= today);
         return '<div class="hm' + (ended ? ' ended' : '') + '"><span><b>' + esc(h.label || 'Home') + (cur ? ' <span class="tag cur">Current</span>' : ended ? ' <span class="tag old">Moved out</span>' : '') + '</b>' +
           '<span class="ad">' + esc(h.address) + (h.city ? ' \u00b7 ' + esc(h.city) : '') + '</span><small>' + esc(span(h)) + '</small></span>' +
           '<button type="button" class="ch" data-act="hmedit" data-id="' + esc(h.id) + '">Change</button></div>'; }).join('')
         : '<p style="margin-top:12px">None saved yet. Until one is saved, no night is marked home or away.</p>') +
-      '<button type="button" class="hmadd" data-act="hmnew">+ Add a home address</button>' +
+      '<div class="hmsec">Other places</div>' +
+      (sv.length ? sv.map(p => '<div class="hm sp"><span><b>' + esc(p.label || p.city || 'Saved place') + ' <span class="tag aw">Away night</span></b>' +
+          '<span class="ad">' + esc(p.address) + (p.city ? ' \u00b7 ' + esc(p.city) : '') + '</span>' +
+          (HR === p.id ? '<small>Remove this place? Nights already saved are not changed.</small><span class="yn"><button type="button" class="y" data-act="hmrmyes" data-id="' + esc(p.id) + '">Yes</button><button type="button" data-act="hmrmno">No</button></span>' : '') + '</span>' +
+          (HR === p.id ? '' : '<span class="hb"><button type="button" class="ch" data-act="hmedit" data-id="' + esc(p.id) + '">Change</button><button type="button" class="rm" data-act="hmrm" data-id="' + esc(p.id) + '">Remove</button></span>') + '</div>').join('')
+        : '<p style="margin-top:12px">None saved yet. A family or relative\u2019s home goes here.</p>') +
+      (HN ? '<div class="hmnote" role="status">' + esc(HN) + '</div>' : '') +
+      '<div class="hint bad" id="hmErr" role="status">' + esc(err || '') + '</div>' +
+      '<button type="button" class="hmadd" data-act="hmnew">+ Add an address</button> <button type="button" class="hmadd" data-act="hmbring">Bring from old My Day</button>' +
       '<div class="act"><button type="button" class="sec" data-act="popclose">Close</button></div>');
     return;
   }
-  const d = HD;
-  sheet(x + '<h3>' + (d.id ? 'Change this home address' : 'Add a home address') + '</h3>' +
-    '<p>Each address has the date it began, so a move keeps old nights right.</p>' +
+  const d = HD, home = d.kind === 'home';
+  sheet(x + '<h3>' + (d.id ? (home ? 'Change this home address' : 'Change this saved place') : 'Add an address') + '</h3>' +
+    (home ? '<p>Each address has the date it began, so a move keeps old nights right.</p>' : '') +
     '<label for="hmLabel">Name</label><input id="hmLabel" class="fi" type="text" maxlength="30" autocomplete="off" placeholder="e.g. Home, Family home" value="' + esc(d.label) + '">' +
     '<label for="hmCity">City</label><input id="hmCity" class="fi" type="text" maxlength="60" autocomplete="off" value="' + esc(d.city) + '">' +
     '<label for="hmAddr">Address, exactly as you will write it in Property</label><input id="hmAddr" class="fi" type="text" maxlength="160" autocomplete="off" value="' + esc(d.address) + '">' +
-    '<label for="hmFrom">Lived here from (leave empty for \u201calways\u201d)</label><input id="hmFrom" class="fi" type="date" value="' + esc(d.from_date || '') + '">' +
-    (d.id ? '<label for="hmTo">Moved out on (leave empty while you live here)</label><input id="hmTo" class="fi" type="date" value="' + esc(d.to_date || '') + '">' : '') +
+    (d.id ? '<label>A night here counts as</label><p style="margin:0">' + (home ? 'At home' : 'Away night') + '</p>'
+          : '<label>A night here counts as</label><div class="hmk"><button type="button" class="' + (d.kind === 'home' ? 'on' : '') + '" data-act="hmkind" data-k="home" aria-pressed="' + (d.kind === 'home') + '">At home<small>your own home</small></button><button type="button" class="' + (d.kind === 'saved' ? 'on' : '') + '" data-act="hmkind" data-k="saved" aria-pressed="' + (d.kind === 'saved') + '">Away night<small>family, relative, a regular hotel</small></button></div>') +
+    (home ? '<label for="hmFrom">Lived here from (leave empty for \u201calways\u201d)</label><input id="hmFrom" class="fi" type="date" value="' + esc(d.from_date || '') + '">' : '') +
+    (home && d.id ? '<label for="hmTo">Moved out on (leave empty while you live here)</label><input id="hmTo" class="fi" type="date" value="' + esc(d.to_date || '') + '">' : '') +
     '<div class="hint bad" id="hmErr" role="status">' + esc(err || '') + '</div>' +
     '<div class="act"><button type="button" class="sec" data-act="hmlist">Cancel</button><button type="button" class="pri" data-act="hmsave">' + (d.id ? 'Save' : 'Add') + '</button></div>');
 }
+function hmRead() {                 // what is typed in the form, kept while the form is drawn again
+  if (!HD || !el('hmLabel')) return;
+  HD = { id: HD.id || '', kind: HD.kind || '', label: el('hmLabel').value.trim(), city: el('hmCity').value.trim(), address: el('hmAddr').value.trim(), from_date: el('hmFrom') ? (el('hmFrom').value || null) : (HD.from_date || null), to_date: el('hmTo') ? (el('hmTo').value || null) : (HD.to_date || null) };
+}
 async function saveHome() {
   if (!HD) return;
-  const d = { id: HD.id || '', label: el('hmLabel').value.trim(), city: el('hmCity').value.trim(), address: el('hmAddr').value.trim(), from_date: el('hmFrom').value || null, to_date: el('hmTo') ? (el('hmTo').value || null) : null };
-  HD = d;
-  if (!d.address) return drawHomes('The address is needed: it is what tells home from away.');
+  hmRead(); const d = HD, home = d.kind === 'home', same = p => p.id !== d.id && normAddr(p.address) === normAddr(d.address);
+  if (!d.address) return drawHomes(home ? 'The address is needed: it is what tells home from away.' : 'Type the address.');
   if (!d.city) return drawHomes('Type the city.');
-  if (d.from_date && d.to_date && d.to_date < d.from_date) return drawHomes('\u201cMoved out\u201d is before \u201cfrom\u201d.');
-  const row = { label: d.label || 'Home', city: d.city, address: d.address, from_date: d.from_date, to_date: d.to_date, updated_at: now() };
-  const r = d.id ? await supa.from('nd_places').update(row).eq('id', d.id).eq('user_id', userId).select()
-                 : await supa.from('nd_places').insert([Object.assign({ user_id: userId, kind: 'home' }, row)]).select();
+  if (!home && d.kind !== 'saved') return drawHomes('Choose what a night here counts as.');
+  if (!home && HOMES.some(same)) return drawHomes('This address is already saved as a Home address.');
+  if (SAVED.some(same)) return drawHomes(home ? 'This address is saved under Other places. Remove it there first.' : 'This address is already saved.');
+  if (home && d.from_date && d.to_date && d.to_date < d.from_date) return drawHomes('\u201cMoved out\u201d is before \u201cfrom\u201d.');
+  const row = home ? { label: d.label || 'Home', city: d.city, address: d.address, from_date: d.from_date, to_date: d.to_date, updated_at: now() }
+                   : { label: d.label || d.city, city: d.city, address: d.address, updated_at: now() };
+  const r = d.id ? await supa.from('nd_places').update(row).eq('id', d.id).eq('user_id', userId).eq('kind', d.kind).select()
+                 : await supa.from('nd_places').insert([Object.assign({ user_id: userId, kind: d.kind }, row)]).select();
   if (r.error || !r.data || !r.data.length) return drawHomes('NOT saved: ' + (r.error ? errText(r.error) : 'the database did not confirm it.'));
-  if (d.id) Object.assign(HOMES.find(x => x.id === d.id), r.data[0]); else HOMES.push(r.data[0]);
+  const arr = home ? HOMES : SAVED;
+  if (d.id) Object.assign(arr.find(x => x.id === d.id), r.data[0]); else arr.push(r.data[0]);
   HD = null; closePop();            // saved: the box closes by itself, back to Night stay
-  if (NV.address.trim()) { queueDay({ away: awayFor(day, NV.address) }, 0); await flushDay(); }   // the open night is judged again; older nights keep what was saved with them
+  if (home && NV.address.trim()) { queueDay({ away: awayFor(day, NV.address) }, 0); await flushDay(); }   // the open night is judged again; older nights keep what was saved with them
   renderNight();
+}
+// ND-248: a saved place can be removed (no night depends on it: away is judged from the Home addresses only)
+async function removePlace(id) {
+  const r = await supa.from('nd_places').delete().eq('id', id).eq('user_id', userId).eq('kind', 'saved').select('id');
+  HR = null;
+  if (r.error || !r.data || r.data.length !== 1) return drawHomes('NOT removed: ' + (r.error ? errText(r.error) : 'the database did not confirm it.'));
+  SAVED = SAVED.filter(p => p.id !== id); HN = 'Removed.'; drawHomes(''); renderNight();
+}
+// ND-248 (B2): the family and sister addresses saved in old My Day. Old My Day is read only.
+async function bringLook() {
+  BR = { busy: true }; HD = null; HR = null; HN = ''; drawHomes('');
+  try {
+    const q = await ask(supa.from('user_prefs').select('prefs').eq('user_id', userId).maybeSingle());
+    if (q.error) throw q.error;
+    const prefs = q.data && q.data.prefs, today = todayStr(), NAME = { family: 'Family home', sister: 'Sister\u2019s place' };
+    const tags = (prefs && Array.isArray(prefs.homeAddresses) ? prefs.homeAddresses : prefs && Array.isArray(prefs.addresses) ? prefs.addresses : [])
+      .filter(a => a && typeof a.value === 'string' && a.value.trim() && NAME[a.kind] && today >= (a.from || '0000-01-01') && today < (a.to || '9999-12-31'));
+    let nights = [], from = 0;
+    if (tags.length) for (;;) {
+      const n = await ask(supa.from('nd_days').select('day,night_city,night_address').eq('user_id', userId).order('day', { ascending: false }).range(from, from + 999));
+      if (n.error) throw n.error;
+      nights = nights.concat(n.data || []); if (!n.data || n.data.length < 1000) break; from += 1000;
+    }
+    const list = [], seen = {}; let already = 0;
+    tags.forEach(a => { const k = normAddr(a.value); if (seen[k]) return; seen[k] = 1;
+      if (HOMES.some(p => normAddr(p.address) === k) || SAVED.some(p => normAddr(p.address) === k)) { already++; return; }
+      const at = nights.filter(r => normAddr(r.night_address) === k), withCity = at.find(r => String(r.night_city || '').trim());
+      list.push({ label: NAME[a.kind], address: a.value.trim(), city: withCity ? String(withCity.night_city).trim() : '', n: at.length }); });
+    BR = { list: list, already: already };
+  } catch (e) { BR = { err: 'Could not read old My Day: ' + errText(e) + ' Nothing was changed.' }; }
+  drawHomes('');
+}
+async function bringDo() {
+  if (!BR || !BR.list || !BR.list.length) return;
+  const rows = BR.list.filter(p => !HOMES.some(h => normAddr(h.address) === normAddr(p.address)) && !SAVED.some(h => normAddr(h.address) === normAddr(p.address)))
+    .map(p => ({ user_id: userId, kind: 'saved', label: p.label, city: p.city, address: p.address }));
+  if (!rows.length) { BR = null; return drawHomes(''); }
+  const r = await supa.from('nd_places').insert(rows).select();
+  if (r.error || !r.data || r.data.length !== rows.length) return drawHomes('NOT added: ' + (r.error ? errText(r.error) : 'the database did not confirm it.'));
+  SAVED = SAVED.concat(r.data); BR = null; HN = 'Brought in ' + r.data.length + '.'; drawHomes(''); renderNight();
 }
 
 /* ---------- drawing ---------- */
@@ -2075,14 +2163,21 @@ document.addEventListener('click', async ev => {
     case 'ncity': NV.city = b.dataset.v; renderNight(); nightCommit(false); break;
     case 'nwith': NV.sw = b.dataset.v; renderNight(); nightCommit(false); break;
     case 'nhome': { const x = HOMES.find(y => y.id === b.dataset.id); if (x) { NV.city = x.city || NV.city; NV.address = x.address; NV.sw = lastWith(x.address) || NV.sw; renderNight(); nightCommit(false); } break; }      // ND-247: also Stayed with
+    case 'nplace': { const x = SAVED.find(y => y.id === b.dataset.id); if (x) { NV.city = x.city || NV.city; NV.address = x.address; NV.sw = lastWith(x.address) || NV.sw; renderNight(); nightCommit(false); } break; }      // ND-248
     case 'nhist': { const x = recentStays()[+b.dataset.i]; if (x) { NV.city = x.city || NV.city; NV.address = x.address; NV.sw = lastWith(x.address) || NV.sw; renderNight(); nightCommit(false); } break; }      // ND-247: also Stayed with; the keyboard no longer opens by itself
     case 'nyest': if (YEST) { NV.city = YEST.night_city || ''; NV.address = YEST.night_address || ''; NV.sw = YEST.stayed_with || ''; renderNight(); nightCommit(false); } break;   // ND-72
     case 'nedit': nightEdit = true; nightJust = false; renderNight(); break;
     case 'ndone': nightEdit = false; nightJust = false; await flushDay(); renderNight(); break;
-    case 'homes': HD = null; drawHomes(''); break;
-    case 'hmlist': HD = null; drawHomes(''); break;
-    case 'hmedit': { const x = HOMES.find(y => y.id === b.dataset.id); HD = x ? { id: x.id, label: x.label, city: x.city, address: x.address, from_date: x.from_date || '', to_date: x.to_date || '' } : null; drawHomes(''); break; }
-    case 'hmnew': HD = { id: '', label: '', city: '', address: '', from_date: '', to_date: '' }; drawHomes(''); focusLater('hmLabel'); break;
+    case 'homes': HD = null; HR = null; HN = ''; BR = null; drawHomes(''); break;
+    case 'hmlist': HD = null; HR = null; BR = null; drawHomes(''); break;
+    case 'hmkind': hmRead(); HD.kind = b.dataset.k; drawHomes(''); break;
+    case 'hmrm': HR = b.dataset.id; HN = ''; drawHomes(''); break;
+    case 'hmrmno': HR = null; drawHomes(''); break;
+    case 'hmrmyes': await removePlace(b.dataset.id); break;
+    case 'hmbring': await bringLook(); break;
+    case 'hmbringyes': await bringDo(); break;
+    case 'hmedit': { const x = HOMES.find(y => y.id === b.dataset.id) || SAVED.find(y => y.id === b.dataset.id); HD = x ? { id: x.id, kind: x.kind, label: x.label, city: x.city, address: x.address, from_date: x.from_date || '', to_date: x.to_date || '' } : null; HR = null; HN = ''; drawHomes(''); break; }
+    case 'hmnew': HD = { id: '', kind: '', label: '', city: '', address: '', from_date: '', to_date: '' }; HR = null; HN = ''; drawHomes(''); focusLater('hmLabel'); break;
     case 'hmsave': saveHome(); break;
     case 'grp': {                                   // ND-41: one thing open at a time
       const g = b.dataset.g; openG = openG === g ? null : g; chipsAll = '';

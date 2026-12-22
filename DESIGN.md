@@ -33,6 +33,28 @@ Written August 2026.
 
 
 
+## ND-248 · Night stay: "Saved addresses" holds homes and other places; old My Day's family and sister addresses can be brought in (22 Dec 2026, myday.html; owner's picks Q1, F1, B2, T1)
+
+**Why.** Old My Day had three kinds of saved address (NT-A: My home, Family home, Sister's place) and counted family and sister nights as away. New My Day had kept only home addresses, so those saved places had nowhere to live.
+
+**What.** "Manage home addresses" under Property is now **"Saved addresses"**. The sheet has two parts:
+- **Home** - as before. A night there is a night at home. Change only; a home address is never removed here.
+- **Other places** - a family or relative's home, a regular hotel. A night there is an **away night**. Change and **Remove** (asked first, Yes / No).
+
+**The form** ("+ Add an address") asks one new thing: "A night here counts as: At home / Away night". There is **no default**: with no answer the add is refused (ND-147, the app never guesses). "Lived here from" is asked only for At home. The kind is fixed once added. The same address cannot be both: adding a Home address as an away place, or a saved place's address as Home, is refused.
+
+**Away is still judged from the Home addresses only** (ND-16). An other place is away because it is not a home, so no night depends on that row, and removing one changes no night. Old nights are never judged again.
+
+**Quick fill (Q1).** Still three chips at most: Same as yesterday, each home in force, then **one saved place** (the one slept at most recently; with no night on record, by name), then recent places if a slot is left. A saved place is not repeated as a recent place. One tap fills City, Property and Stayed with (F1: from the last earlier night at that address, as ND-247). The stay card is unchanged (T1).
+
+**Bring from old My Day (B2).** A button on the sheet reads old My Day's saved list (`user_prefs`, **read only**) and shows what it found before anything is added: family and sister addresses in force today that are not already here. The city is taken from the newest night at that address; with no such night it is left empty. Retired addresses, home addresses and repeats are left out. One confirm adds them under Other places as "Family home" / "Sister's place"; he can rename them.
+
+**Writes.** `nd_places` only: insert (add, bring in), update (change), and now **delete** (one "saved" row, on his Yes). Nothing is written to `user_prefs`, `entries` or `day_budgets`. No SQL: the table already allowed the kind "saved"; the Summaries export already names it "saved place".
+
+**Known gaps, accepted.** With Q1 a second saved place and recent hotels are not on the row when yesterday and Home take two slots; they are typed. The old tag "Family home - 3rd night" is not shown on the day.
+
+**Tested** against a stand-in database only (`tplaces.py`, 30 checks; sheet at 320, 390 and 1280 px).
+
 ## ND-247 · Night stay: "Quick fill" first, three chips at most, a chip fills everything (22 Dec 2026, myday.html; owner's picks B, K2)
 
 **What.** The Night stay form opens with a first box, **"Quick fill"**, before City. It holds **at most three chips**, in this order: "Same as yesterday" (when yesterday has a night), each home address in force that day, then the newest other places until there are three. The chips that used to sit under Property are gone from there; "Manage home addresses" stays under Property. City and Stayed with keep their own chips.
