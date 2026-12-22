@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## ND-252 · Year book: the figures strip (22 Dec 2026, summaries.html; owner's picks B1, N1)
+
+**Box headings (B1).** In the strip of figures, on the summary page and on every day page, each box heading carries the **small gold bar** (the book's one mark, ND-251), and each box has about twice the room inside.
+
+**The Night box (N1).** On a day page the Night box is **twice the width** of the others and **always one line**. A text too long for it is cut with an ellipsis **in the strip only**; the Night stay part lower on the page always prints the full text. (The box shows what was written under City; when City also holds the hotel and room, it runs long.) On a narrow phone screen the Night box takes a row of its own.
+
+Nothing else changes: same figures, same pages, no read or write added.
+
+**Tested** against a stand-in database only (`tybook.py`, 43 checks, with a real PDF).
+
 ## ND-251 · Year book: plain font, gold bar, new summary pages, paise as two digits (22 Dec 2026, summaries.html; owner's picks F1, U1, X1, D1)
 
 After the first live look the owner found the book's heading font odd and the two summary pages odd overall. Four changes, all inside the book; nothing else on the page changes.
