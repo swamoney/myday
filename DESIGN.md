@@ -33,6 +33,35 @@ Written August 2026.
 
 
 
+## ND-250 · The year book: one year as a book, one page per day (22 Dec 2026, summaries.html; owner's picks A, A1, M1, Y2, E1, N2, W1, P1, F1)
+
+**What.** The Export screen has a second card, **"Year book"**: Calendar year or Financial year (Y2), a Year list from this year back to the first on record, the count of day pages, and "Make the year book". The book opens **on the screen**, with a bar on top: "Print / Save as PDF" and "Close". The device's own print makes the file (M1). **No outside library**; the old page's PDF library is not used.
+
+**Order of pages.** Cover (no foot line) - "The year in figures" - "Expenses by budget" - then for each month a chapter page and **one page per day** (A).
+- Every figure comes from `figures()`, the one function every tab uses, cut to the same days. **The book and the Year / Fin. year tab can never disagree.**
+- The year is cut to the days on record: never before the first day, never after today (a running year's cover says "so far").
+
+**The day page (A1, stacked).** Date band (with "Away night" from the saved answer, and "day N" of that year) - a strip of figures - Money - The hours - Night stay.
+- **Money is the ledger of a past day in My Day:** Investments, Expenses, "Not counted in either", lines in the order they were entered, then the two totals. Money back reads "₹1,200 back"; a total below zero "refunded" (ND-249).
+- **Only what was filled prints (E1):** only the filled hours, only the night answers there are, a strip box only for what exists.
+- **Ticked "No money moved":** Money stays and says so. **No line and no tick: no Money part at all (P1)** - the app cannot know, so it claims nothing (ND-147).
+- **A day with nothing at all still has its page (N2):** the date band and "Nothing was entered for this day." (W1).
+- **Foot (F1):** "My Day · <year>" and the page number, on every page but the cover.
+
+**It only reads.** No write of any kind. One read gained a column (`created_at` on the month's lines) so a day's lines keep their order.
+
+**Differs from the mock, on purpose.**
+- Taxes is one of the ten budgets inside Expenses (as everywhere in Summaries), not "shown apart".
+- The button opens the book to read first; Print is the second tap. A print box that closes the page under itself can leave a blank PDF on some phones, so nothing is tidied away by itself.
+- Titles are upright, not slanted: the page loads no slanted cut of its heading font.
+
+**Known gaps, accepted.**
+- Page numbers and the foot line are drawn by the browser; one that cannot draw them (as with Summaries print, ND-244) prints the book without them.
+- Walk, reading, meals and feelings of the years to October 2026 are not in the new records. They are only in the **old page's annual PDF**: make that for every old year before the old page is ever retired (stage 7).
+- A very long day runs onto a second page; the day after still starts on a new one.
+
+**Tested** against a stand-in database only (`tybook.py`, 37 checks, including a real 371-page A4 PDF with one page per sheet; the older Summaries suites, 162 checks, pass).
+
 ## ND-249 · Audit of the new My Day page: six fixes (22 Dec 2026, myday.html; owner's pick S1)
 
 A full audit of `myday.html` (every write, failed saves, two devices, midnight, odd text, sizes) found six faults. All six are fixed here. No new table and no new kind of write.
