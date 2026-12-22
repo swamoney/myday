@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## ND-260 · Year and Fin. year tabs: Biggest expenses and Hotel/shopping/card bills on the right; four cards start open (23 Dec 2026, summaries.html; owner's picks F1, H1)
+
+**Desktop order.** Left column: In short, Cash flow, Where it went, Paid from, People, Tracked only. Right column: Month by month, **Biggest expenses**, **Hotel, shopping, card bills**, Away from home, No-sleep nights. The same on the Fin. year tab (F1), where the Tax year snapshot stays first across the full width. On a phone the order is unchanged.
+
+**Start open, on a phone and on a desktop (H1):** Where it went, Biggest expenses, Hotel/shopping/card bills, Paid from. A card the owner has folded or opened himself keeps his choice; "starts open" applies only where he has not chosen. One list, `OPEN1`, now holds every card that starts open on a phone too (it also carries Paid from on the Month tab, ND-258).
+
+**Writes: none.** Order and starting state only; no figure changes.
+
+**Checked on a stand-in database with invented data:** 17 checks (order and position on desktop for both tabs; open on phone; a folded card stays folded; the four cards' insides and every card's heading exactly as on GitHub; 320, 390, 1280; Week, Month and Trends exactly as on GitHub), plus the budget (52), wrapped (35), Export (14), Summaries (17), year book (50) and print (81) suites. Differences, all expected: the checks that compare the Year or Fin. year screen with GitHub (this change), and three checks that had 22 December written into them and failed when the date turned to the 23rd; those three fail the same way on the untouched GitHub build. **To do:** take the fixed date out of those tests. **Not checked:** live data, a real phone.
+
 ## ND-259 · Fix: an over-budget line covered the whole page (22 Dec 2026, summaries.html; found by the owner on live)
 
 **What happened.** In ND-258 a budget line that is over its budget was given the class `ov`. That name already belongs to the pop-up's dark full-screen layer (`.ov { position:fixed; inset:0; background:… }`). So as soon as any line went over (on live: after budgets were set), that line left the list, stretched over the whole screen as a dark layer, and its text sat on top of the other lines. A tap anywhere landed on it.
