@@ -33,6 +33,20 @@ Written August 2026.
 
 
 
+## ND-263 · Trends tab: "Money spent, all time" as the last full-width row, with ranked bars (23 Dec 2026, summaries.html; owner's picks H1, G1, X2)
+
+**Name (H1).** "Where it went, all time" is now **"Money spent, all time"**. The card holds Expenses only, and the name says so. (The Year tab's "Where it went" card keeps its name.)
+
+**Place.** It is the last card on the tab. On a desktop it runs across the full width under the two columns (a new list, `BOTC`, for cards that come last across both columns). It **starts open on a phone and on a desktop (G1)**.
+
+**Layout (X2).** Every budget line gains a **long bar, measured against the largest budget** (the largest is full; the rest in proportion). On a desktop the bar sits on the line between the name and the small year graph; on a phone it runs the full width under the name. Everything else on the line is as before: name, share of all spending, the small one-bar-a-year graph, the amount, and a tap to see it year by year.
+
+**Order of the tab now.** Left: Then and now, Records. Right: All years, What changes how you feel. Then Money spent, all time across the full width. On a phone: Then and now, Records, All years, What changes how you feel, Money spent, all time.
+
+**Writes: none.** No figure is worked out differently; the bar is each amount divided by the largest amount.
+
+**Checked on a stand-in database with invented data:** 24 Trends checks (order and full width on desktop; open on a phone; heading; the same budgets, shares, year graphs and amounts as on GitHub; bar lengths against the model; year-by-year on a tap exactly as on GitHub; bar position and fit at 320, 390 and 1280; the other four cards and the other four tabs exactly as on GitHub), plus Export (14) and Summaries (17) in full. **Not checked:** live data, a real phone, a real printer.
+
 ## ND-262 · Trends tab: All years first in the right column (23 Dec 2026, summaries.html; owner)
 
 Right column is now **All years**, then What changes how you feel. Left column unchanged: Then and now, Records, Where it went. On a phone the order is Then and now, Records, Where it went, All years, What changes how you feel. Order only: no figure, no card's insides and no starting state changes; nothing is written.

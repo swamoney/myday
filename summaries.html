@@ -418,8 +418,10 @@
   .alr em { font-style:normal; font-family:var(--mono); font-size:.8125rem; font-weight:600; text-align:right; white-space:nowrap; } .alr em small { display:block; font-family:var(--sans); font-size:.75rem; font-weight:400; color:#626c84; }
   .tnh, .tnr { display:grid; grid-template-columns:1fr 84px 84px; gap:6px; align-items:center; } .tnh { margin-top:10px; font-size:.8125rem; text-align:right; color:#22315e; }
   .tnr { padding:8px 0; border-top:1px dashed #c9d1e2; font-size:.875rem; } .tnr small { display:block; font-size:.75rem; color:#55607a; } .tnr b { text-align:right; font-family:var(--mono); font-size:.8125rem; font-weight:600; white-space:nowrap; }
-  .twr { display:grid; grid-template-columns:1fr 64px auto; align-items:center; gap:10px; width:100%; min-height:52px; padding:8px 0; border-bottom:1px dashed #c9d1e2; text-align:left; font-size:.9375rem; }
+  .twr { display:grid; grid-template-columns:1fr 64px auto; align-items:center; gap:6px 10px; width:100%; min-height:52px; padding:8px 0; border-bottom:1px dashed #c9d1e2; text-align:left; font-size:.9375rem; }
   .twr small { display:block; font-size:.75rem; color:#55607a; } .twr > b { font-family:var(--mono); font-size:.875rem; font-weight:600; white-space:nowrap; min-width:84px; text-align:right; }
+  .twb { grid-column:1 / -1; order:5; height:10px; border-radius:5px; background:#e9edf4; overflow:hidden; } .twb i { display:block; height:100%; min-width:4px; border-radius:5px; background:linear-gradient(90deg,#22315e,#3f6aa0); -webkit-print-color-adjust:exact; print-color-adjust:exact; }      /* ND-263 (X2) */
+  @media screen and (min-width:900px) { .twr { grid-template-columns:minmax(150px,210px) minmax(0,1fr) 84px auto; gap:14px; } .twb { grid-column:auto; order:0; height:22px; border-radius:6px; } .twb i { border-radius:6px; } }
   .twg { display:flex; align-items:flex-end; gap:2px; height:26px; border-bottom:1px solid #c9d1e2; } .twg i { flex:1; background:#7593bd; } .twg i.now { background:#c9d6e6; }
   .flc { margin:0 0 8px; text-align:right; font-size:.75rem; color:#55607a; }
   .fl { display:flex; border-radius:12px; overflow:hidden; margin-bottom:8px; }
@@ -687,7 +689,8 @@ const OPEN = () => UI.o[UI.tab];
 // A card the owner has opened or closed himself keeps that choice (1 or 0 in UI.o); only a card he has never touched takes the desktop default.
 let CHECKS = [], CHKERR = '', LEARNT = null, stOpen = false, NOASK = [], NOASKOK = false, stAsk = null, stBusy = false, stErr = '';      // ND-232: NOASK = accounts you said not to ask about (nd_settings key stmt_noask)      // ND-231: every month record the statement page has written (read only here)
 const RIGHT = { week: ['dw'], month: ['cal', 'paid', 'daywise'], year: ['mbm', 'big', 'watch', 'away', 'nosleep'], fy: ['mbm', 'big', 'watch', 'away', 'nosleep'], trends: ['ally', 'feel'] };
-const OPEN1 = { month: ['paid'], year: ['wiw', 'big', 'watch', 'paid'], fy: ['wiw', 'big', 'watch', 'paid'] };      // ND-258 (P2), ND-260 (H1): cards that start open on a phone too, until the owner folds them
+const OPEN1 = { month: ['paid'], year: ['wiw', 'big', 'watch', 'paid'], fy: ['wiw', 'big', 'watch', 'paid'], trends: ['wall'] };      // ND-258 (P2), ND-260 (H1): cards that start open on a phone too, until the owner folds them
+const BOTC = { trends: ['wall'] };      // ND-263: on a desktop this card comes last, across the full width, under the two columns
 const TOPC = { fy: ['tax'], month: ['chk'] };      // ND-214 (owner's pick F1): on a desktop the Tax year snapshot comes first, across the full width, with the two columns under it
 const WIDE = window.matchMedia ? window.matchMedia('screen and (min-width:900px)') : { matches: false };
 let printing = false;      // ND-244: true only while the paper copy is on the page
@@ -695,11 +698,12 @@ const isOpen = key => { if (printing) return true; const v = OPEN()[key]; return
 function arrange() {
   const v = el('v'); if (!WIDE.matches || !v.classList.contains('cols') || loading || loadErr) return;
   const cards = [...v.children].filter(x => x.classList.contains('c')); if (!cards.length) return;
-  const R = RIGHT[UI.tab] || [], T = TOPC[UI.tab] || [], L = document.createElement('div'), Rt = document.createElement('div'); L.className = 'colL'; Rt.className = 'colR';
+  const R = RIGHT[UI.tab] || [], T = (TOPC[UI.tab] || []).concat(BOTC[UI.tab] || []), L = document.createElement('div'), Rt = document.createElement('div'); L.className = 'colL'; Rt.className = 'colR';
   cards.forEach(c => { const k = c.id.slice(2); if (R.indexOf(k) < 0 && T.indexOf(k) < 0) L.appendChild(c); });
   R.forEach(k => { const c = cards.find(x => x.id === 'c-' + k); if (c) Rt.appendChild(c); });
   v.insertBefore(Rt, v.firstChild); v.insertBefore(L, Rt);
-  T.slice().reverse().forEach(k => { const c = cards.find(x => x.id === 'c-' + k); if (c) v.insertBefore(c, v.firstChild); });
+  (BOTC[UI.tab] || []).slice().reverse().forEach(k => { const c = cards.find(x => x.id === 'c-' + k); if (c) v.insertBefore(c, Rt.nextSibling); });
+  (TOPC[UI.tab] || []).slice().reverse().forEach(k => { const c = cards.find(x => x.id === 'c-' + k); if (c) v.insertBefore(c, v.firstChild); });
   const w = v.querySelector(':scope > .wrc, :scope > .bband'); if (w) v.insertBefore(w, v.firstChild);      // ND-258: the Month budget band, likewise      // ND-256: the wrapped card stays first on a wide screen too
 }
 if (WIDE.addEventListener) WIDE.addEventListener('change', () => { if (userId) render(); });
@@ -1378,10 +1382,10 @@ function thenBody(T) {
 function whereAllBody(T) {
   const A = T.A, Y = T.Y, rows = BUCKETS.map(b => ({ b, amt: A.bud[b] })).filter(r => r.amt).sort((x, y) => y.amt - x.amt); if (!rows.length) return '<p class="note" style="margin-top:0">Nothing has been spent yet.</p>';
   let h = '<div class="wtot"><b>' + inr0(A.exp) + '</b> over ' + Y.length + (Y.length === 1 ? ' year' : ' years') + '<small>' + (T.avgOk ? 'about ' + inr0(Math.round(A.exp / T.meq)) + ' a month' : 'too early for a monthly average') + '</small></div>';
-  rows.forEach(r => { const open = twOpen === r.b, top = Math.max(1, ...Y.map(y => y.F.bud[r.b])), p = r.amt / A.exp * 100;
-    h += '<button type="button" class="twr" data-act="tw" data-b="' + r.b + '" aria-expanded="' + open + '"><span>' + BUDGET[r.b] + '<small>' + (p > 0 && p < 1 ? '&lt;1' : Math.round(p)) + '% of all spending</small></span><span class="twg" aria-hidden="true">' + Y.map(y => '<i' + (y.run ? ' class="now"' : '') + ' style="height:' + Math.max(y.F.bud[r.b] ? 6 : 0, Math.round(y.F.bud[r.b] / top * 100)) + '%"></i>').join('') + '</span><b>' + inr0(r.amt) + '</b></button>';
+  rows.forEach(r => { const open = twOpen === r.b, top = Math.max(1, ...Y.map(y => y.F.bud[r.b])), p = r.amt / A.exp * 100, bw = Math.max(1, Math.round(r.amt / rows[0].amt * 1000) / 10);      // ND-263 (X2): bar length is this budget against the largest
+    h += '<button type="button" class="twr" data-act="tw" data-b="' + r.b + '" aria-expanded="' + open + '"><span>' + BUDGET[r.b] + '<small>' + (p > 0 && p < 1 ? '&lt;1' : Math.round(p)) + '% of all spending</small></span><span class="twb" aria-hidden="true"><i style="width:' + bw + '%"></i></span><span class="twg" aria-hidden="true">' + Y.map(y => '<i' + (y.run ? ' class="now"' : '') + ' style="height:' + Math.max(y.F.bud[r.b] ? 6 : 0, Math.round(y.F.bud[r.b] / top * 100)) + '%"></i>').join('') + '</span><b>' + inr0(r.amt) + '</b></button>';
     if (open) h += '<div class="bt">' + Y.slice().reverse().map(y => '<div><span>' + y.y + (y.run ? ' so far' : '') + '</span><b>' + inr0(y.F.bud[r.b]) + '</b></div>').join('') + '</div>'; });
-  return h + '<p class="note">Largest first. Under each name is its share of all your spending. The small graph is that line, one bar a year. Tap a line to see it year by year.</p>';
+  return h + '<p class="note">Largest first. The long bar is each budget against your largest. Under each name is its share of all your spending. The small graph is that line, one bar a year. Tap a line to see it year by year.</p>';
 }
 function feelSum(T) {
   const D = T.days.filter(d => d.satisfaction !== null && d.satisfaction !== undefined), sp = {}; T.lines.forEach(l => { if (l.counts_as === 'expense') sp[l.day] = (sp[l.day] || 0) + P(l.amount); });
@@ -1434,9 +1438,9 @@ function renderTrends() {
   el('v').innerHTML =      // ND-261: People, all time removed; All years and Records swapped (owner, 23 Dec)
     card('then', TG, 'Then and now', X ? X.line : 'Needs two full years', () => thenBody(T)) +
     card('rec', TG, 'Records', R.run ? 'Longest run with no blank day: ' + R.run.n.toLocaleString('en-IN') + (R.run.n === 1 ? ' day' : ' days') : 'none yet', () => recBody(T)) +
-    card('wall', TG, 'Where it went, all time', T.A.exp ? inr0(T.A.exp) + ' in all \u00b7 most on ' + BUDGET[topB[0]] : 'nothing spent yet', () => whereAllBody(T)) +
     card('ally', TG, 'All years', T.Y.length + (T.Y.length === 1 ? ' year' : ' years') + (hi ? ' \u00b7 highest ' + hi.y + ' ' + inr0(hi.exp) : ''), () => allYearsBody(T)) +
     card('feel', TG, 'What changes how you feel', F.ins.length ? F.ins[0].t + ': ' + (F.ins[0].d > 0 ? '+' : F.ins[0].d < 0 ? '\u2212' : '') + Math.abs(F.ins[0].d) + ' points' : F.n + (F.n === 1 ? ' rated day so far' : ' rated days so far'), () => feelBody(T)) +
+    card('wall', TG, 'Money spent, all time', T.A.exp ? inr0(T.A.exp) + ' in all \u00b7 most on ' + BUDGET[topB[0]] : 'nothing spent yet', () => whereAllBody(T)) +
     '<div class="tnot"><b>Not in the new summaries,</b> because the new My Day no longer records them: walking and long walks, reading and podcasts, feelings, heart points, meals, introspection, and the insights built on them (\u201cwalking helps\u201d, \u201creading helps\u201d, longest reading streak, most-walked month). They stay visible for the years to October 2026 in the old page.</div>';
 }
 function bandT() {
