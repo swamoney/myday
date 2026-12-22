@@ -33,6 +33,27 @@ Written August 2026.
 
 
 
+## ND-258 · Month tab: the budget band, the opened budget, Paid from on the right, and the Set budgets pop-up (22 Dec 2026, summaries.html; owner's picks B1, O1, P2, K1, V3-A, Z1, S1, N1)
+
+**Order of the Month tab.** Under the date: the **Month budget band** across the full width, then the Statement check card (K1), then the cards. On a desktop the right column is Expenses & satisfaction, **Paid from**, Day-wise summary. **Paid from starts open, on a phone too (P2).** The old Month budget card is gone from the left column; the band replaces it.
+
+**The band (B1).** Navy, with the amount left (or over) in gold, "left of ₹total", a gold bar, what is spent, the daily pace for the running month, and a gold button, "See the budgets" / "Close". Over budget: the number and bar turn red and the pace line shows only the days to go. No budget set: the amount spent and "no budget set", no bar. A finished month shows no pace. On paper the band prints white with dark text.
+
+**After the tap (O1, V3-A).** The budget opens in place under the band; a second tap folds it. Two panels on a desktop, stacked on a phone:
+- **Left: the budget lines.** Each line: name, what is left (red "over" when over), a thick bar, "₹spent of ₹budget". **No "repeating" note** (owner, 22 Dec). A tap on a line still shows its types, right under that line.
+- **Lines with nothing spent and no budget fold into one row (Z1)**, "N lines with nothing this month", naming them; a tap shows them. On paper all ten are shown.
+- **Right:** "Money needed this month" in its own box ending in "To keep in the bank this month", then the 6-month average, "How this budget is made", and Set budgets (running month only).
+
+**Set budgets pop-up (S1, N1).** A navy header with the month's total in gold, moving as you type; one row per line with one box; under the box, only on lines that have repeating items, "+ ₹X repeating (N items) = ₹budget" (**kept here on purpose**: it explains why a line's budget differs from the amount typed); the People planning amount in its own block; gold Save, plain Cancel. The same narrow pop-up on a desktop (N1).
+
+**Writes.** The pop-up is still the one place this page writes, and **what it writes is unchanged**: the same fields, the same checks, the same save. Tested by saving the same entries on this build and on the page on GitHub and comparing every write: identical. Everything else here is looks and order; no figure is worked out differently.
+
+**Removed with it (no dead code):** the old card's header code and the styles only it used (`.bh`, `.bsp`, `.bq`, the old `.bl .r1/.r2/.r3` line, the old `.sbr`/`.sbh` table).
+
+**Lesson recorded.** The first working mock moved the old card's insides under the band unchanged and looked bad; the owner rejected it. A new container needs its insides redrawn, not moved.
+
+**Checked on a stand-in database with invented data:** 47 budget checks (order on phone and desktop; the band against the Month model; open, fold; every line's figures; Z1; types under a line; over budget, no budget, a finished month; the pop-up's rows, live total, a wrong entry refused; **Save identical to GitHub's**; 320, 390 and 1280 screens; Week, Year, Fin. year and Trends exactly as on GitHub; every other Month card exactly as on GitHub), plus the wrapped (35), Export (14) and Summaries (17) suites in full. The year book (50) and print (81) suites pass except the three checks that compare the Month tab's screen with GitHub, which differ by this change as intended. **Not checked:** live data, a real phone, a real printer.
+
 ## ND-257 · Year wrapped: the invested part shows NET invested (22 Dec 2026, summaries.html; owner's pick I2)
 
 **Why.** The owner spotted that fact 4 of ND-256 showed what was put in (gross) and called it "invested", while the Year tab's "In short" box shows **Net invested** (put in, minus taken out). Two different numbers for one year, under near-identical names.
