@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## ND-259 · Fix: an over-budget line covered the whole page (22 Dec 2026, summaries.html; found by the owner on live)
+
+**What happened.** In ND-258 a budget line that is over its budget was given the class `ov`. That name already belongs to the pop-up's dark full-screen layer (`.ov { position:fixed; inset:0; background:… }`). So as soon as any line went over (on live: after budgets were set), that line left the list, stretched over the whole screen as a dark layer, and its text sat on top of the other lines. A tap anywhere landed on it.
+
+**The fix.** The class is now `ovr`. Two lines changed, nothing else. No figure, no order, no write is affected; nothing was written wrongly while the fault was live (it was a looks fault).
+
+**Why the tests missed it.** The ND-258 tests had an over-budget month, but only read that line's words and colour, never where it sat on the screen. This is the second name clash in one day (see `.wr` in ND-256).
+
+**Rule from now on.** Before a build adds any class name, the name is searched for in the whole page, not just names of the same family. And the tests carry a standing guard: no class used on a new part may be, by itself, the target of an existing rule that positions things fixed or absolute; plus every budget line must sit in the list, one under the other.
+
+**Checked on a stand-in database with invented data:** 52 budget checks, including the three new ones (which fail on the faulty build and pass on this one), on phone and desktop; the opened budget is exactly as on GitHub when no line is over; the wrapped (35), Export (14), Summaries (17), year book (50) and print (81) suites in full. **Not checked:** live data, a real phone.
+
 ## ND-258 · Month tab: the budget band, the opened budget, Paid from on the right, and the Set budgets pop-up (22 Dec 2026, summaries.html; owner's picks B1, O1, P2, K1, V3-A, Z1, S1, N1)
 
 **Order of the Month tab.** Under the date: the **Month budget band** across the full width, then the Statement check card (K1), then the cards. On a desktop the right column is Expenses & satisfaction, **Paid from**, Day-wise summary. **Paid from starts open, on a phone too (P2).** The old Month budget card is gone from the left column; the band replaces it.
