@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## ND-257 · Year wrapped: the invested part shows NET invested (22 Dec 2026, summaries.html; owner's pick I2)
+
+**Why.** The owner spotted that fact 4 of ND-256 showed what was put in (gross) and called it "invested", while the Year tab's "In short" box shows **Net invested** (put in, minus taken out). Two different numbers for one year, under near-identical names.
+
+**Now.** The big number is **net invested**, the Year tab's own figure by the same name. The line under it names both halves: "net invested. You put in ₹X, in N of M months, and took out ₹Y." The closing part says "₹… net invested". This replaces fact 4 of ND-256.
+
+**Special years.** Nothing taken out: "net invested, in N of M months. Nothing taken out." More taken out than put in: the heading becomes "Into and out of investments" and the number is how much **more was taken out than put in**, with no minus sign. Only taken out: "Out of investments", the amount taken out, "Nothing put in." Neither: the part is left out.
+
+**Writes: none.** Wording and one subtraction only; `figures()` is unchanged.
+
+**Checked on a stand-in database with invented data:** 35 wrapped checks (the figure against the Year tab's "Net invested"; the four special years; the Year tab, card included, exactly as on GitHub on phone and desktop), plus Export (14), Summaries (17), the year book (50) and print (81) suites, all passing in full (the three Year-tab comparisons that differed in ND-256 pass again, now that the gold card is on GitHub). **Not checked:** live data, a real phone.
+
 ## ND-256 · The year, wrapped (22 Dec 2026, summaries.html; owner's picks W2, D1, R1, S1)
 
 **What it is.** One calendar year as **one page to scroll**: a few plain facts, each with one big number, each animating as it arrives (numbers count up, bars grow, the part fades in). Studied first: the year-end recaps of the music, language, sport and bank apps. Taken from them: one fact at a time, the reader as the subject, movement for the reveal, a closing part to keep. **Left out on purpose:** playful labels and comparisons with other people. The app never guesses (ND-147): facts only.

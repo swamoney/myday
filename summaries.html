@@ -1702,9 +1702,13 @@ function wrBuild(y) {
   // 3 · the three largest budgets
   const bs = BUCKETS.filter(b => F.bud[b] > 0).sort((a, b) => F.bud[b] - F.bud[a]).slice(0, 3);
   if (bs.length) S.push('<h3>Where it went</h3><p>' + (bs.length === 1 ? 'Your largest budget' : 'Your ' + WRW[bs.length] + ' largest budgets') + '</p><div class="wrh">' + bs.map(b => '<div><span>' + esc(BUDGET[b]) + '</span><span>' + ybR(F.bud[b]) + '</span></div><u><b style="--w:' + Math.max(2, Math.round(F.bud[b] / F.bud[bs[0]] * 100)) + '%"></b></u>').join('') + '</div>');
-  // 4 · invested, and in how many of the months on record
-  if (F.invest > 0) { const ms = M.months.filter(m => m >= from.slice(0, 7) && m <= M.z.slice(0, 7)), k = ms.filter(m => { const x = MON[m]; return x && figures(x.lines, x.days).invest > 0; }).length;
-    S.push('<h3>What you put away</h3>' + num(rs(F.invest), 'm', '\u20b9') + '<p>invested, in ' + k + ' of ' + ms.length + (ms.length === 1 ? ' month.' : ' months.') + '</p>'); end.push(ybR(F.invest) + ' invested'); }
+  // 4 · NET invested (put in, minus taken out): the Year tab's own "Net invested", by the same name. ND-257 (owner's pick I2); it was the gross amount in ND-256.
+  if (F.invest > 0 || F.taken > 0) { const ms = M.months.filter(m => m >= from.slice(0, 7) && m <= M.z.slice(0, 7)), k = ms.filter(m => { const x = MON[m]; return x && figures(x.lines, x.days).invest > 0; }).length;
+    const net = F.invest - F.taken, inM = 'in ' + k + ' of ' + ms.length + (ms.length === 1 ? ' month' : ' months');
+    if (F.taken <= 0) { S.push('<h3>What you put away</h3>' + num(rs(net), 'm', '\u20b9') + '<p><b>net invested</b>, ' + inM + '. Nothing taken out.</p>'); end.push(ybR(net) + ' net invested'); }
+    else if (F.invest <= 0) { S.push('<h3>Out of investments</h3>' + num(rs(F.taken), 'm', '\u20b9') + '<p><b>taken out of investments.</b> Nothing put in.</p>'); end.push(ybR(F.taken) + ' taken out of investments'); }
+    else if (net >= 0) { S.push('<h3>What you put away</h3>' + num(rs(net), 'm', '\u20b9') + '<p><b>net invested.</b> You put in ' + ybR(F.invest) + ', ' + inM + ', and took out ' + ybR(F.taken) + '.</p>'); end.push(ybR(net) + ' net invested'); }
+    else { S.push('<h3>Into and out of investments</h3>' + num(rs(net), 'm', '\u20b9') + '<p><b>more taken out than put in.</b> You put in ' + ybR(F.invest) + ', ' + inM + ', and took out ' + ybR(F.taken) + '.</p>'); end.push(ybR(-net) + ' more taken out than put in'); } }
   // 5 · nights away, trips and the places slept
   const T = trips(M), nights = T.reduce((t, x) => t + x.n, 0);
   if (nights > 0) { const city = {}; M.days.forEach(d => { const c = String(d.night_city || '').trim(); if (d.away === true && c) city[c] = (city[c] || 0) + 1; }); const cs = Object.keys(city).sort((a, b) => city[b] - city[a] || (a < b ? -1 : 1));
