@@ -292,6 +292,10 @@
   .ybl { display:block; margin:12px 0 4px; font-size:.8125rem; font-weight:600; color:#44506c; }
   .ybs { display:block; width:100%; min-height:46px; padding:0 12px; border:1.5px solid #aab5cc; border-radius:12px; background:#fff; font:inherit; font-size:1rem; color:#0f1728; }
   .c.ybc { margin-top:12px; }
+  /* ND-255 (H1): each Export section opens with a navy band (symbol + name), the two stand further apart, and the one main button of each is gold so it does not melt into the band */
+  .sh2.exhd { display:flex; align-items:center; gap:12px; margin:-14px -16px 14px; padding:13px 16px; background:linear-gradient(#22315e,#16224a); color:#fff; } .sh2.exhd > span { min-width:0; } .sh2.exhd b { font-size:1.0625rem; } .sh2.exhd small { margin-bottom:0; color:#d6def0; } .sh2.exhd svg { flex:none; width:26px; height:26px; color:var(--gold); }
+  .c.exm.ybc { margin-top:30px; }
+  .c.exm .exbig { background:var(--gold); color:#16224a; } .c.exm .exbig small { color:#2c3654; } .c.exm .exbig .exi { background:#22315e; color:var(--gold); }
   #ybk { display:none; } body.ybp #ybk { display:block; padding-bottom:40px; } body.ybp #app { display:none !important; }
   .ybbar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; padding:10px 12px; background:#22315e; color:#fff; }
   .ybbar span { flex:1; min-width:0; } .ybbar b { display:block; font-size:.9375rem; font-weight:700; } .ybbar small { display:block; font-size:.75rem; color:#d6def0; }
@@ -1533,9 +1537,10 @@ async function exDownload(kind) {
 }
 const EXI = [['lines', 'one row for every payment'], ['days', 'one row for every day: hours, night stay, satisfaction'], ['budgets', 'one row for every month: what was set and what was spent'], ['types', 'every type, its group and its budget'], ['reps', 'every repeating item and when it falls due'], ['places', 'your home addresses and their dates'], ['blines', 'which types count in each budget'], ['accts', 'your bank accounts, cards and cash'], ['people', 'given, lent, got back and still owed'], ['names', 'the wordings the statement page has learnt, and what each is filled in as'], ['checks', 'one row for every account and month gone through against a statement']];
 const EXP = [['lines', 'Money lines', 'One row for every payment', 'With your Types and Repeating items'], ['days', 'Days', 'One row for every day', 'With your Places and home dates'], ['budgets', 'Budgets', 'One row for every month', 'With the types in each budget'], ['checks', 'Accounts and checks', 'Accounts, people, and statement checks', 'Four sheets']];
+const EXHI = '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/>';      // ND-255: the sheet symbol in the Export to Excel heading band
 function renderExport() {
   const R = exRange(), t = todayStr(), nf = n => n.toLocaleString('en-IN'), dl = '<i class="exi">' + svg(IC.dl) + '</i>';
-  let h = '<div class="c open exm"><div class="sh2"><b>Export to Excel</b><small>Your records as a workbook you can open and keep</small></div><p class="exk">Which days</p><div class="exseg" role="group" aria-label="Which days">' +
+  let h = '<div class="c open exm"><div class="sh2 exhd">' + svg(EXHI) + '<span><b>Export to Excel</b><small>Your records as a workbook you can open and keep</small></span></div><p class="exk">Which days</p><div class="exseg" role="group" aria-label="Which days">' +
     [['all', 'All days'], ['mo', 'This month'], ['fy', 'This fin. year'], ['cu', 'Choose dates']].map(o => '<button type="button" data-act="exr" data-k="' + o[0] + '" class="' + (EX.r === o[0] ? 'on' : '') + '" aria-pressed="' + (EX.r === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' +
     (EX.r === 'cu' ? '<div class="exd"><label>From<input type="date" id="exf" max="' + t + '" value="' + esc(EX.from) + '"></label><label>To<input type="date" id="ext" max="' + t + '" value="' + esc(EX.to) + '"></label></div>' : '');
   if (R.bad) h += '<p class="exn bad" role="alert">' + R.bad + '</p>';
@@ -1580,7 +1585,7 @@ function ybSpan(kind, y) {          // the twelve months, cut to the days on rec
 function ybCard() {
   if (ybYears(YB.kind).indexOf(YB.y) < 0) YB.y = ybYears(YB.kind)[0];
   const S = ybSpan(YB.kind, YB.y), nf = n => n.toLocaleString('en-IN');
-  return '<div class="c open exm ybc"><div class="sh2"><b>Year book</b><small>Every day of one year, as a book to print or keep as a PDF</small></div>' +
+  return '<div class="c open exm ybc"><div class="sh2 exhd">' + svg(YBI) + '<span><b>Year book</b><small>Every day of one year, as a book to print or keep as a PDF</small></span></div>' +
     '<div class="exseg yb2" role="group" aria-label="Which kind of year">' + [['cal', 'Calendar year'], ['fy', 'Financial year']].map(o => '<button type="button" data-act="ybkind" data-k="' + o[0] + '" class="' + (YB.kind === o[0] ? 'on' : '') + '" aria-pressed="' + (YB.kind === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' +
     '<label class="ybl" for="yby">Year</label><select id="yby" class="ybs">' + ybYears(YB.kind).map(y => '<option value="' + y + '"' + (y === YB.y ? ' selected' : '') + '>' + (YB.kind === 'fy' ? fyName(y) + ' \u00b7 April ' + y + ' to March ' + (y + 1) : y) + '</option>').join('') + '</select>' +
     (S.none ? '<p class="exn bad" role="alert">No day on record in ' + esc(S.title) + '.</p>'

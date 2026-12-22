@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## ND-255 · Export screen: a heading band on each section (22 Dec 2026, summaries.html; owner's pick H1)
+
+**Why.** Export to Excel and Year book were two look-alike cards with plain bold headings, so the second one was hard to spot as a separate section.
+
+**What changed.** Each of the two cards now opens with a **navy band** across its top carrying a symbol and the section's name (a sheet for Export to Excel, a book for Year book), with the one-line description under the name. The Year book card stands **further apart** (30px above it). The **one main button of each section is gold** ("Download the full workbook", "Make the year book") so it does not melt into the navy band; "Download one part only" is unchanged. The notes stay where they were, each under its own card. Nothing inside either section changed: the same choices, counts, buttons and files.
+
+**Writes: none.** Looks only. No table, no stored setting, no file format and no other tab is touched.
+
+**Checked on a stand-in database with invented data:** 14 checks of the bands at 320, 390 and 1280 (both bands present and full width, text contrast 9.3 on navy and 8.2 on gold, buttons at least 40px, nothing off the side, the year book still opens), plus the year book suite (50), the print suite (81) and the Summaries suite (17), all run on this build. **Correction to ND-254:** the print and Summaries suites named there had been pointed at older builds by mistake, so they proved nothing about that build; they have now been run on this one, which contains all of ND-254, and pass. **Not checked:** live data, a real phone.
+
 ## ND-254 · Year book: whole rupees on the big figures, and the Night row in the quiet My Day style (22 Dec 2026, summaries.html; owner's picks Z1, L2)
 
 **Whole rupees (Z1).** The day strip (Spent, Invested), the chapter page of each month and both summary pages (strip, month table, budget table, Not in Expenses) print **whole rupees**, rounded to the nearest rupee (half a rupee and above rounds up). **The ledger keeps its paise**: every line, and the Expenses and Investments totals under it, stay exact (the D1 rule of ND-251), so each day still adds up and can be checked against Summaries or a statement. Trap, accepted by the owner: on a day with paise the strip can read one rupee apart from the ledger total (strip ₹861, ledger ₹860.75). Two new formatters, `ybR` and `ybRT`, used only by the book; `ybInr` is unchanged. No figure is worked out differently: only how it is printed.
