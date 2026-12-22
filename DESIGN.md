@@ -33,6 +33,27 @@ Written August 2026.
 
 
 
+## ND-251 · Year book: plain font, gold bar, new summary pages, paise as two digits (22 Dec 2026, summaries.html; owner's picks F1, U1, X1, D1)
+
+After the first live look the owner found the book's heading font odd and the two summary pages odd overall. Four changes, all inside the book; nothing else on the page changes.
+
+**Font (F1).** Cover, titles, dates and big figures use the app's plain text font. The heading font of the app is not used anywhere in the book. Ledger amounts and small labels stay in the mono font.
+
+**Section headings (U1).** Money, The hours, Night stay, and every heading on the summary pages carry the **small gold bar** of My Day's Night stay boxes (ND-70), in place of the full grey line.
+
+**The two summary pages (X1).** One title per page: "<year> in figures" and "Where <year> went". The small line that repeated the title is gone.
+- Page one: a strip of the key figures (Expenses, Investments, Nights away with trips, Average day; only those that exist) - **twelve months as bars**, the three highest in gold - **the same months as a table** (Expenses, Investments, Nights away, Day) with the year's totals - a one-line key.
+- Page two: **one table**, a row per budget with its amount, its share of Expenses and a bar; then "Not in Expenses" as a second small table.
+- A month outside the days on record shows no bar and dashes. A share under half a percent reads "<1%".
+- Every figure still comes from `figures()`; the test checks each month's Expenses and each budget against the Year tab.
+- The chapter page's small line now gives the year only (it used to repeat the month's name).
+
+**Paise (D1).** In the book an amount with paise always shows two digits ("₹60,968.20"); a whole amount shows none. **Book only:** Summaries and My Day are unchanged, so the same amount can read "₹60,968.2" on the screen. Accepted.
+
+**Dropped from the page:** "days with all six hours" and the twelve small month boxes; the table says more.
+
+**Tested** against a stand-in database only (`tybook.py`, 40 checks, with a real 371-page PDF). The fonts themselves could not be seen on the test machine (no internet there): the test checks which font is asked for, not how it is drawn.
+
 ## ND-250 · The year book: one year as a book, one page per day (22 Dec 2026, summaries.html; owner's picks A, A1, M1, Y2, E1, N2, W1, P1, F1)
 
 **What.** The Export screen has a second card, **"Year book"**: Calendar year or Financial year (Y2), a Year list from this year back to the first on record, the count of day pages, and "Make the year book". The book opens **on the screen**, with a bar on top: "Print / Save as PDF" and "Close". The device's own print makes the file (M1). **No outside library**; the old page's PDF library is not used.
