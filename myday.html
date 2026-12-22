@@ -207,7 +207,7 @@
   .ln .l2 { margin:2px 0 0 14px; font-size:.75rem; color:var(--mut); overflow-wrap:anywhere; }
   .ln .am { min-height:40px; padding:0 2px; font-family:var(--mono); font-size:.95rem; font-weight:600; color:var(--ink);
             white-space:nowrap; text-decoration:underline dotted #aab2c5; text-underline-offset:4px; }
-  .ln .am.rf, .dayl .r span.rf { color:#1f6b45; }
+  .ln .am.rf, .dayl .r span.rf, .sr b.rf { color:#1f6b45; }
   .ln .x { width:40px; height:40px; display:grid; place-items:center; color:#626c84; font-size:.875rem; flex:none; margin-right:-10px; }
 
   .nomoney { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin-top:12px; padding:10px 16px;
@@ -630,6 +630,9 @@ const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb'
 const fmtDay = s => { const d = parseDay(s); return WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()] + ' ' + d.getFullYear(); };
 const relDay = s => { const n = daysAgo(s); return n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n + ' days ago'; };
 const inr = n => '\u20b9' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+// ND-249: money that came back never reads with a minus sign. One line or a group: "\u20b91,200 back"; the Expenses total: "\u20b9900 refunded" (as the heading, ND-237).
+const inrB = n => Number(n) < 0 ? inr(-Number(n)) + ' back' : inr(n);
+const inrT = n => Number(n) < 0 ? inr(-Number(n)) + ' refunded' : inr(n);
 const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
   : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
 
@@ -750,7 +753,7 @@ async function loadDay() {
   openG = null; selType = null; chipsOpen = true; selPerson = null; newPerson = false; paidOpen = false;
   amtVal = ''; noteVal = ''; hint = ''; hintBad = false; editG = null; NT = null; link = null; dueAmt = {}; dueErr = {};
   folded = arriveOpen ? false : day !== todayStr(); foldH = true; foldN = true; ledgerOpen = false;      // ND-30 for today; a past day opens with all three folded (owner, phone trial): each day opens with Money open, Hours and Night stay folded
-  SLV = ['', '', '', '', '', '']; NV = { city: '', address: '', sw: '', sat: null }; nightEdit = false; nightJust = false; slotOpen = 0; hoursAll = false; YEST = null;
+  SLV = ['', '', '', '', '', '']; NV = { city: '', address: '', sw: '', sat: null }; nightBase(); nightEdit = false; nightJust = false; slotOpen = 0; hoursAll = false; YEST = null;
   render();
   try {
     if (!TYPES.length) await loadLists();
@@ -784,6 +787,7 @@ async function loadDay() {
       if (kept.stayed_with != null) NV.sw = kept.stayed_with; if (kept.satisfaction !== undefined) NV.sat = kept.satisfaction;
       dayPending = Object.assign({}, kept); pendingDay = d; clearTimeout(dayTimer); dayTimer = setTimeout(flushDay, 50);
     }
+    nightBase();                      // ND-249: from here on only what changes is sent
     const firstEmpty = SLV.findIndex(v => !v.trim()); slotOpen = firstEmpty;      // -1 when all six are filled: nothing stands open
     if (d !== todayStr()) {             // a past day is for reading: each part that has something opens by itself, an empty part stays folded (owner's pick B)
       folded = !(LINES.length || noMoney()); foldH = !filledSlots(); foldN = !nightShown();
@@ -1392,7 +1396,25 @@ function awayFor(d, addr) {
   if (!HOMES.length || !normAddr(addr)) return null;
   return !homesOn(d).some(h => normAddr(h.address) === normAddr(addr));
 }
-function nightFields() { return { night_city: NV.city.trim(), night_address: NV.address.trim(), stayed_with: NV.sw.trim(), satisfaction: NV.sat, away: awayFor(day, NV.address) }; }
+// ND-249: only the answers that CHANGED are sent (as Hours always did), so a page left open on another device can never blank what was saved elsewhere.
+// NB is what the database has, or has been sent, for the open day. Home or away is judged again only when the address itself changes (owner's pick S1):
+// a night keeps the answer it was saved with, whatever else is edited on it.
+let NB = { night_city: '', night_address: '', stayed_with: '', satisfaction: null };
+const nightNow = () => ({ night_city: NV.city.trim(), night_address: NV.address.trim(), stayed_with: NV.sw.trim(), satisfaction: NV.sat });
+function nightBase() { NB = nightNow(); }
+function nightFields() {
+  const cur = nightNow(), f = {};
+  Object.keys(cur).forEach(k => { if (cur[k] !== NB[k]) f[k] = cur[k]; });
+  if ('night_address' in f) f.away = awayFor(day, NV.address);
+  NB = cur;
+  return f;
+}
+function queueNight(delay) { const f = nightFields(); if (Object.keys(f).length) queueDay(f, delay); }
+// what the stay card says: the saved answer while the address is the saved one; a changed address is judged as it stands
+function awayShown() {
+  if (DAYROW && DAYROW.away !== undefined && normAddr(DAYROW.night_address) === normAddr(NV.address)) return DAYROW.away;
+  return awayFor(day, NV.address);
+}
 function topOf(key, n, skip) {
   const c = {}, shown = {};
   HIST.forEach(r => { const v = (r[key] || '').trim(), k = v.toLowerCase(); if (v && !(skip && skip(v))) { c[k] = (c[k] || 0) + 1; if (!shown[k]) shown[k] = v; } });
@@ -1402,6 +1424,21 @@ function topOf(key, n, skip) {
    A chip fills City, Property and Stayed with. Stayed with is what was typed on the last earlier night at that address; if that night had none, the box is left as it is.
    Satisfaction is never filled. */
 const lastWith = addr => { const a = normAddr(addr); if (!a) return ''; const r = HIST.find(x => x.day < day && normAddr(x.night_address) === a && String(x.stayed_with || '').trim()); return r ? String(r.stayed_with).trim() : ''; };
+// ND-249: the suggestion lists hold the newest 120 days only. When they have no night at this address, the database is asked for the last one.
+// The answer goes in only if nothing was typed meanwhile: same day, same address, Stayed with as it was at the tap.
+async function withLater(addr, was) {
+  const a = normAddr(addr), d = day; if (!a) return;
+  const r = await ask(supa.from('nd_days').select('day,night_address,stayed_with').eq('user_id', userId).lt('day', d).ilike('night_address', String(addr).trim().replace(/[\\%_]/g, '\\$&').replace(/\s+/g, '%')).order('day', { ascending: false }).limit(40));
+  if (r.error || !r.data) return;
+  const hit = r.data.find(x => normAddr(x.night_address) === a && String(x.stayed_with || '').trim());
+  if (!hit || d !== day || normAddr(NV.address) !== a || NV.sw !== was || document.activeElement === el('nsw')) return;
+  NV.sw = String(hit.stayed_with).trim(); renderNight(); nightCommit(false);
+}
+function quickPick(x) {             // a Quick fill chip: City, Property, and Stayed with from the last earlier night there
+  const sw = lastWith(x.address), was = NV.sw;
+  NV.city = x.city || NV.city; NV.address = x.address; NV.sw = sw || NV.sw; renderNight(); nightCommit(false);
+  if (!sw) withLater(x.address, was);
+}
 function quickStays() {
   const out = [], yest = YEST && (YEST.night_city || YEST.night_address || YEST.stayed_with);
   if (yest) out.push({ k: 'y' });
@@ -1448,7 +1485,7 @@ function renderNight() {
     return;
   }
   if (nightShown() && (!nightEdit || printing)) {   // ND-73: once everything is filled, the section becomes a stay card; an old night shows only the rows it has
-    const away = awayFor(day, NV.address);
+    const away = awayShown();
     h += '<div class="stay"><button type="button" class="sed" data-act="nedit" aria-label="Change this night">' + svg(PEN) + '</button>' +
       '<small>' + (today && !printing ? 'Tonight' : 'Night of') + ' \u00b7 ' + esc(fmtDay(day).slice(0, -5)) + '</small>' +
       (NV.city.trim() || away === true ? '<h4>' + esc(NV.city.trim()) + (away === true ? '<span class="aw">Away night</span>' : '') + '</h4>' : '') +
@@ -1478,7 +1515,7 @@ function renderNight() {
   c.innerHTML = h;
 }
 async function nightCommit(redraw) {   // a chip, the slider, or leaving a box: save now; when all four are filled, show the card
-  queueDay(nightFields(), 0);
+  queueNight(0);
   const ok = await flushDay();
   if (ok && nightDone() && !nightEdit) { nightJust = true; renderNight(); }
   else if (redraw) renderNight();
@@ -1764,8 +1801,8 @@ function renderMoneyInner() {
     const ls = linesOf(g.k), on = openG === g.k, editing = on && editG === g.k;
     h += '<div class="mvw"><button type="button" class="mvr' + (on ? ' on' : '') + (ls.length ? ' has' : '') + '" style="--c:' + g.c + ';--t:' + g.t + '" data-act="grp" data-g="' + g.k + '" aria-expanded="' + on + '">' +
       '<span class="mvi">' + svg(IC[g.k]) + '</span><span class="mvn"><b>' + g.n + '</b><small>' +
-      (editing ? 'editing types' : ls.length ? ls.length + (ls.length === 1 ? ' line' : ' lines') + (on ? ' \u00b7 ' + inr(sum(ls, () => true)) : '') : 'tap to add') + '</small></span>' +
-      (ls.length && !on ? '<span class="mva">' + inr(sum(ls, () => true)) + '</span>' : '') +      // a closed group shows its amount small at the right; open, "Edit types" sits there, so it stays under the name (owner's pick B2)
+      (editing ? 'editing types' : ls.length ? ls.length + (ls.length === 1 ? ' line' : ' lines') + (on ? ' \u00b7 ' + inrB(sum(ls, () => true)) : '') : 'tap to add') + '</small></span>' +
+      (ls.length && !on ? '<span class="mva">' + inrB(sum(ls, () => true)) + '</span>' : '') +      // a closed group shows its amount small at the right; open, "Edit types" sits there, so it stays under the name (owner's pick B2)
       '<span class="mvc">' + svg(on ? IC.down : IC.right) + '</span></button>' +
       (on && !editing ? '<button type="button" class="mve" data-act="etopen">' + svg(PEN) + 'Edit types</button>' : '') + '</div>';   // ND-48
     if (on) h += editing ? editPanel(g) : groupPanel(g);
@@ -1780,7 +1817,7 @@ function renderMoneyInner() {
     h += '<div class="dayl"><h6>' + (day === todayStr() ? 'Today so far' : 'This day') + '</h6>' +
       LINES.map(l => { const t = typeOf(l.type_id) || { name: '(type removed)', grp: 'track' }, who = personOf(l.person_id);
         return '<div class="r" style="--c:' + G[t.grp].c + '"><i></i>' + esc(t.name) + (who ? ' \u00b7 ' + esc(who.name) : '') + ' <em>' + G[t.grp].n + '</em><span' + (Number(l.amount) < 0 ? ' class="rf">' + inr(-Number(l.amount)) + ' back' : '>' + inr(l.amount)) + '</span></div>'; }).join('') +
-      '<div class="tot"><div>Expenses<b class="e">' + inr(sum(LINES, l => l.counts_as === 'expense')) + '</b></div>' +
+      '<div class="tot"><div>Expenses<b class="e">' + inrT(sum(LINES, l => l.counts_as === 'expense')) + '</b></div>' +
       '<div>Investments<b class="v">' + inr(sum(LINES, l => l.counts_as === 'investment')) + '</b></div>' +
       (LINES.some(l => l.counts_as === 'taken_out') ? '<div>Taken out<b>' + inr(sum(LINES, l => l.counts_as === 'taken_out')) + '</b></div>' : '') +
       '</div></div>';
@@ -1791,14 +1828,14 @@ function renderMoneyInner() {
 // A past day, read like a ledger: Investments, Expenses, and (only when there are any) the lines that count in neither.
 function ledgerHtml() {             // slim, like the old My Day ledger: one thin line per entry, totals in one line at the foot (owner's pick G3)
   const row = l => { const t = typeOf(l.type_id) || { name: '(type removed)', grp: 'track' }, who = personOf(l.person_id);
-    return '<div class="sr"><span class="n">' + esc(t.name) + (who ? ' \u00b7 ' + esc(who.name) : '') + (l.note ? ' <i>\u00b7 ' + esc(l.note) + '</i>' : '') + '</span><em>' + G[t.grp].n + '</em><b>' + inr(l.amount) + '</b></div>'; };
+    return '<div class="sr"><span class="n">' + esc(t.name) + (who ? ' \u00b7 ' + esc(who.name) : '') + (l.note ? ' <i>\u00b7 ' + esc(l.note) + '</i>' : '') + '</span><em>' + G[t.grp].n + '</em><b' + (Number(l.amount) < 0 ? ' class="rf"' : '') + '>' + inrB(l.amount) + '</b></div>'; };
   const inv = LINES.filter(l => l.counts_as === 'investment'), exp = LINES.filter(l => l.counts_as === 'expense'), rest = LINES.filter(l => l.counts_as !== 'investment' && l.counts_as !== 'expense');
   let h = '<div class="lg sl">';
   if (inv.length) h += '<div class="sb in"><h6>Investments</h6>' + inv.map(row).join('') + '</div>';
   if (exp.length) h += '<div class="sb ex"><h6>Expenses</h6>' + exp.map(row).join('') + '</div>';
   if (rest.length) h += '<div class="sb ot"><h6>Not counted in either</h6>' + rest.map(row).join('') + '</div>';
   if (!LINES.length) h += '<p class="lge">' + (noMoney() ? 'No money moved on this day.' : 'Nothing entered for this day.') + '</p>';
-  h += '<div class="stot"><span>Expenses <b class="e">' + inr(sum(LINES, l => l.counts_as === 'expense')) + '</b></span>' +
+  h += '<div class="stot"><span>Expenses <b class="e">' + inrT(sum(LINES, l => l.counts_as === 'expense')) + '</b></span>' +
        '<span>Investments <b class="v">' + inr(sum(LINES, l => l.counts_as === 'investment')) + '</b></span></div>' +
        '<button type="button" class="lgq" data-act="ledger">' + svg(PEN) + 'Add or fix a line</button></div>';
   return h;
@@ -1833,7 +1870,7 @@ async function rememberPaid() {
   if (r.error) console.warn('last_paid_by not remembered:', errText(r.error));   // a convenience only; the line itself is not affected
 }
 async function setNoMoney(v) {
-  const r = await supa.from('nd_days').upsert({ user_id: userId, day: day, no_money: v, updated_at: now() }, { onConflict: 'user_id,day' }).select();
+  const r = await ask(supa.from('nd_days').upsert({ user_id: userId, day: day, no_money: v, updated_at: now() }, { onConflict: 'user_id,day' }).select());      // ND-249: with the time limit
   if (r.error) throw r.error;
   DAYROW = (r.data && r.data[0]) || Object.assign({}, DAYROW, { day: day, no_money: v });
 }
@@ -1902,10 +1939,13 @@ async function findLanded() {
     hint = 'Saved ' + lt.name + ' after all: the database had received it.'; hintBad = false; render();
   }
 }
+let rmBusy = {};
 async function removeLine(id) {
   const l = LINES.find(x => x.id === id); if (!l) return;
-  const r = await supa.from('nd_lines').update({ deleted_at: now(), updated_at: now() }).eq('id', id).eq('user_id', userId);
-  if (r.error) { toast('Not removed: ' + errText(r.error)); return; }
+  if (rmBusy[id]) return; rmBusy[id] = 1;
+  const r = await ask(supa.from('nd_lines').update({ deleted_at: now(), updated_at: now() }).eq('id', id).eq('user_id', userId));      // ND-249: with the time limit
+  delete rmBusy[id];
+  if (r.error) { toast('NOT removed: ' + errText(r.error) + (r.noAnswer ? ' Tap \u2715 again when the signal is back.' : '')); return; }
   LINES = LINES.filter(x => x.id !== id);
   const rp = l.repeat_id && REPEATS.find(x => x.id === l.repeat_id);
   if (rp) {                                        // removing a repeating payment makes that period wait again
@@ -1915,8 +1955,8 @@ async function removeLine(id) {
     try { await computeWaiting(); } catch (e) { console.warn(errText(e)); }
   }
   render();
-  toast('Removed ' + (typeOf(l.type_id) || {}).name + ' ' + inr(l.amount), 'Undo', async () => {
-    const u = await supa.from('nd_lines').update({ deleted_at: null, updated_at: now() }).eq('id', id).eq('user_id', userId);
+  toast('Removed ' + (typeOf(l.type_id) || {}).name + ' ' + inrB(l.amount), 'Undo', async () => {
+    const u = await ask(supa.from('nd_lines').update({ deleted_at: null, updated_at: now() }).eq('id', id).eq('user_id', userId));
     if (u.error) { toast('Could not bring it back: ' + errText(u.error)); return; }
     if (l.day === day && !LINES.some(x => x.id === id)) { LINES.push(l); LINES.sort((a, b) => (a.created_at < b.created_at ? -1 : 1)); }
     if (noMoney() && l.day === day) { try { await setNoMoney(false); } catch (e) {} }
@@ -1939,16 +1979,17 @@ function sheet(inner, grp) {                       // grp: the group whose tint 
   el('pop').innerHTML = '<div class="ov" data-act="popbg"><div class="sheet' + (g ? ' tint" style="--gc:' + g.c + ';--gt:' + g.t : '') + '"><div class="in">' + inner + '</div></div></div>';
 }
 
-let edId = null, edPaid = null;
+let edId = null, edPaid = null, edBusy = false;
 function openEdit(id) {
   const l = LINES.find(x => x.id === id); if (!l) return;
   const t = typeOf(l.type_id) || { name: '' }; edId = id; edPaid = l.paid_by_id || null;
-  drawEdit(String(Number(l.amount)), l.note || '', '');
+  drawEdit(String(Math.abs(Number(l.amount))), l.note || '', '');      // ND-249: a refund shows its amount without the minus; the line stays a refund
 }
 function drawEdit(amount, note, err) {
   const l = LINES.find(x => x.id === edId), t = typeOf(l.type_id) || { name: '' };
   sheet('<button type="button" class="cl" data-act="popclose" aria-label="Close">\u2715</button><h3>' + esc(t.name) + '</h3><p>' + esc(fmtDay(l.day)) + '</p>' +
-    '<label for="edAmt">Amount</label><input id="edAmt" class="fi" type="text" inputmode="decimal" autocomplete="off" value="' + esc(amount) + '">' +
+    '<label for="edAmt">' + (Number(l.amount) < 0 ? 'Amount that came back' : 'Amount') + '</label><input id="edAmt" class="fi" type="text" inputmode="decimal" autocomplete="off" value="' + esc(amount) + '">' +
+    (Number(l.amount) < 0 ? '<p id="edRf" style="margin:6px 0 0">Money back (a refund). It stays money back: type the amount without a minus.</p>' : '') +
     '<label for="edNote">Note</label><input id="edNote" class="fi" type="text" maxlength="200" autocomplete="off" value="' + esc(note) + '">' +
     '<label>Paid by</label><div class="row" style="--gc:#2f5a94">' + openPaid().concat(PAID.filter(p => p.closed_from && p.id === edPaid)).map(p =>
       '<button type="button" class="chip' + (p.id === edPaid ? ' on' : '') + '" data-act="edpaid" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>').join('') + '</div>' +
@@ -1961,12 +2002,15 @@ async function saveEdit() {
   if (a.err) { el('edErr').textContent = a.err; return; }
   if (a.list.length !== 1) { el('edErr').textContent = 'One amount only here. To split, remove this line and add the parts.'; return; }
   if (needsNote(t) && !note) { el('edErr').textContent = t.name + ' needs a note.'; return; }
-  const r = await supa.from('nd_lines').update({ amount: a.list[0], note: note, paid_by_id: edPaid, updated_at: now() }).eq('id', l.id).eq('user_id', userId).select();
-  if (r.error || !r.data || !r.data.length) { el('edErr').textContent = 'NOT saved: ' + (r.error ? errText(r.error) : 'the database did not confirm it.'); return; }
+  const amt = Number(l.amount) < 0 ? -a.list[0] : a.list[0];      // ND-249: the sign is the line's own, never typed
+  if (edBusy) return; edBusy = true;
+  const r = await ask(supa.from('nd_lines').update({ amount: amt, note: note, paid_by_id: edPaid, updated_at: now() }).eq('id', l.id).eq('user_id', userId).select());      // ND-249: with the time limit
+  edBusy = false;
+  if (r.error || !r.data || !r.data.length) { const x = el('edErr'); if (x) x.textContent = 'NOT saved: ' + (r.error ? errText(r.error) : 'the database did not confirm it.') + (r.noAnswer ? ' Press Save again when the signal is back.' : ''); return; }
   Object.assign(l, r.data[0]);
   const rp = l.repeat_id && REPEATS.find(x => x.id === l.repeat_id);
   if (rp) await markPaid(rp, l.repeat_period, a.list[0], l.id);
-  closePop(); render();
+  popKind = ''; closePop(); render();
 }
 
 const KIND = { bank: 'Bank account', card: 'Card', cash: 'Cash' };
@@ -2162,9 +2206,9 @@ document.addEventListener('click', async ev => {
       slotOpen = Math.max(2, SLV.findIndex(v => !v.trim())); if (slotOpen < 0 || slotOpen > 5) slotOpen = 2; renderHours(); break;
     case 'ncity': NV.city = b.dataset.v; renderNight(); nightCommit(false); break;
     case 'nwith': NV.sw = b.dataset.v; renderNight(); nightCommit(false); break;
-    case 'nhome': { const x = HOMES.find(y => y.id === b.dataset.id); if (x) { NV.city = x.city || NV.city; NV.address = x.address; NV.sw = lastWith(x.address) || NV.sw; renderNight(); nightCommit(false); } break; }      // ND-247: also Stayed with
-    case 'nplace': { const x = SAVED.find(y => y.id === b.dataset.id); if (x) { NV.city = x.city || NV.city; NV.address = x.address; NV.sw = lastWith(x.address) || NV.sw; renderNight(); nightCommit(false); } break; }      // ND-248
-    case 'nhist': { const x = recentStays()[+b.dataset.i]; if (x) { NV.city = x.city || NV.city; NV.address = x.address; NV.sw = lastWith(x.address) || NV.sw; renderNight(); nightCommit(false); } break; }      // ND-247: also Stayed with; the keyboard no longer opens by itself
+    case 'nhome': { const x = HOMES.find(y => y.id === b.dataset.id); if (x) quickPick(x); break; }      // ND-247: also Stayed with
+    case 'nplace': { const x = SAVED.find(y => y.id === b.dataset.id); if (x) quickPick(x); break; }      // ND-248
+    case 'nhist': { const x = recentStays()[+b.dataset.i]; if (x) quickPick(x); break; }      // ND-247: also Stayed with; the keyboard no longer opens by itself
     case 'nyest': if (YEST) { NV.city = YEST.night_city || ''; NV.address = YEST.night_address || ''; NV.sw = YEST.stayed_with || ''; renderNight(); nightCommit(false); } break;   // ND-72
     case 'nedit': nightEdit = true; nightJust = false; renderNight(); break;
     case 'ndone': nightEdit = false; nightJust = false; await flushDay(); renderNight(); break;
@@ -2200,7 +2244,7 @@ document.addEventListener('click', async ev => {
     case 'npopen': newPerson = true; renderMoney(); focusLater('np'); break;
     case 'npadd': addPerson(); break;
     case 'nomoney':
-      try { await setNoMoney(!noMoney()); render(); } catch (e) { toast('Not saved: ' + errText(e)); }
+      try { await setNoMoney(!noMoney()); render(); } catch (e) { toast('NOT saved: ' + errText(e) + ' Tap it again.'); }
       break;
     case 'edit': openEdit(b.dataset.id); break;
     case 'edpaid': { const a = el('edAmt').value, n = el('edNote').value; edPaid = edPaid === b.dataset.id ? null : b.dataset.id; drawEdit(a, n, ''); break; }
@@ -2239,9 +2283,9 @@ document.addEventListener('input', ev => {
   if (ev.target.id === 'ntName' && NT) { NT.name = ev.target.value; ntSync(); }
   if (ev.target.classList.contains('da')) dueAmt[ev.target.dataset.k] = ev.target.value;
   if (ev.target.id === 'hta') { growTa(ev.target); setSlot(+ev.target.dataset.i, ev.target.value); }
-  if (ev.target.id === 'nci') { NV.city = ev.target.value; queueDay(nightFields()); }
-  if (ev.target.id === 'npi') { NV.address = ev.target.value; queueDay(nightFields()); }
-  if (ev.target.id === 'nsw') { NV.sw = ev.target.value; queueDay(nightFields()); }
+  if (ev.target.id === 'nci') { NV.city = ev.target.value; queueNight(); }
+  if (ev.target.id === 'npi') { NV.address = ev.target.value; queueNight(); }
+  if (ev.target.id === 'nsw') { NV.sw = ev.target.value; queueNight(); }
   if (ev.target.id === 'nrg') { const v = +ev.target.value; ev.target.style.setProperty('--p', v + '%'); ev.target.style.setProperty('--sc', satCol(v)); const w = el('nwd'); if (w) { w.className = 'rwd'; w.innerHTML = '<b>' + satWord(v) + '</b><span>' + v + '%</span>'; } }
   if (ev.target.id === 'note') { noteVal = ev.target.value; if (hintBad) setHint(''); }
 });
@@ -2296,6 +2340,51 @@ if ('IntersectionObserver' in window) {
   new IntersectionObserver(es => { titleAsDate = !es[0].isIntersecting; renderTitle(titleAsDate); },
     { rootMargin: '-160px 0px 0px 0px' }).observe(el('dateCard'));      // the band is three rows tall now (ND-21)
 }
+
+/* ---------- ND-249: coming back to the page after a while, the open day is read again ---------- */
+// Quietly: no "Loading", nothing folds or closes. It is skipped whenever anything here is unsaved, half typed or open, so it can never take words away.
+const STALE_MS = window.__STALE_MS || 60000;
+let awayAt = 0, freshBusy = false;
+function busyHere() {
+  const a = document.activeElement;
+  return !!(loading || loadErr || printing || saving || dueBusy || edBusy || daySaving || Object.keys(dayPending).length || el('pop').innerHTML || amtVal.trim() || noteVal.trim() || NT || editG || newPerson ||
+    Object.keys(dueAmt).length || Object.keys(rmBusy).length || (lastTry && lastTry.waiting) || drafts()[day] || (a && isBox(a)));
+}
+async function refreshDay() {
+  if (freshBusy || !userId || busyHere()) return;
+  freshBusy = true;
+  const tok = loadTok, d = day;
+  try {
+    const L = await Promise.all([readAll('nd_types'), readAll('nd_people'), readAll('nd_paid_by'), readAll('nd_repeats'), readAll('nd_places'),
+      ask(supa.from('nd_days').select('day,slot1,slot2,slot3,slot4,slot5,slot6,night_city,night_address,stayed_with').eq('user_id', userId).order('day', { ascending: false }).limit(120)),
+      readAll('nd_lines', q => q.eq('day', d).is('deleted_at', null)),
+      ask(supa.from('nd_days').select('*').eq('user_id', userId).eq('day', d).limit(1)),
+      ask(supa.from('nd_days').select('night_city,night_address,stayed_with').eq('user_id', userId).eq('day', addDays(d, -1)).limit(1)), readAll('nd_settings')]);
+    if (L[5].error || L[7].error || L[8].error) throw (L[5].error || L[7].error || L[8].error);
+    if (tok !== loadTok || d !== day || busyHere()) return;          // something began here meanwhile: what is on the screen stays
+    if (L[0].length) TYPES = L[0];
+    PEOPLE = L[1]; if (L[2].length) PAID = L[2]; REPEATS = L[3];
+    const SET = Object.fromEntries(L[9].map(x => [x.key, x.value]));
+    if (SET.repeat_settled && typeof SET.repeat_settled === 'object') SETTLED = SET.repeat_settled;
+    if (SET.note_types && Array.isArray(SET.note_types.ids)) NOTE_IDS = SET.note_types.ids;
+    HOMES = L[4].filter(p => p.kind === 'home'); SAVED = L[4].filter(p => p.kind === 'saved'); HIST = L[5].data || []; histLoaded = true;
+    if (paidId && !openPaid().some(p => p.id === paidId)) paidId = (openPaid()[0] || {}).id || null;
+    if (selType && !typeOf(selType)) { selType = null; chipsOpen = true; }
+    LINES = L[6].sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0));
+    DAYROW = (L[7].data && L[7].data[0]) || null; YEST = (L[8].data && L[8].data[0]) || null;
+    SLV = [1, 2, 3, 4, 5, 6].map(i => (DAYROW && DAYROW['slot' + i]) || '');
+    NV = DAYROW ? { city: DAYROW.night_city || '', address: DAYROW.night_address || '', sw: DAYROW.stayed_with || '', sat: DAYROW.satisfaction == null ? null : Number(DAYROW.satisfaction) } : { city: '', address: '', sw: '', sat: null };
+    nightBase();
+    try { await computeWaiting(); } catch (e) { console.warn(errText(e)); }
+    if (tok !== loadTok || d !== day) return;
+    render(); refreshMissed();
+  } catch (e) { console.warn('refresh: ' + errText(e)); }
+  finally { freshBusy = false; }
+}
+function cameBack() { if (awayAt && Date.now() - awayAt >= STALE_MS) refreshDay(); awayAt = 0; }
+document.addEventListener('visibilitychange', () => { if (document.hidden) awayAt = Date.now(); else cameBack(); });
+window.addEventListener('blur', () => { if (!awayAt) awayAt = Date.now(); });
+window.addEventListener('focus', cameBack);
 
 /* ---------- a new day begins: if "today" was open, move to the new today (ND-30) ---------- */
 function checkMidnight() {

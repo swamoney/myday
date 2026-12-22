@@ -33,6 +33,31 @@ Written August 2026.
 
 
 
+## ND-249 · Audit of the new My Day page: six fixes (22 Dec 2026, myday.html; owner's pick S1)
+
+A full audit of `myday.html` (every write, failed saves, two devices, midnight, odd text, sizes) found six faults. All six are fixed here. No new table and no new kind of write.
+
+**1. Night stay sends only what changed (was: all four answers, every time).** A page left open on one device showed an empty night; moving only its slider blanked the city, property and stayed-with saved from another device. Now each save carries only the answers that changed, as Hours always did. **Rule: a day-row save never carries a field the owner did not change on this page.**
+- Also: **coming back to the page after a minute or more, the open day is read again, quietly** (lines, day row, lists, places). No "Loading", nothing folds. It is skipped whenever anything here is unsaved, half typed or open, so it can never take words away.
+
+**2. A refund line can be changed, and stays a refund.** The change box showed "-1200" and refused every save; retyping 1200 turned the refund into a spend. Now the box shows 1200 under "Amount that came back", says it stays money back, and the sign is the line's own, never typed. To turn a refund into a spend: remove it and add the spend.
+
+**3. Home or away is judged again only when the address itself changes (S1).** The stay card used today's home addresses, so an old night saved "at home" could read "Away night"; and any edit, even only Stayed with, re-judged and re-saved the answer, silently changing that year's nights away. Now the card shows the **saved** answer while the address is the saved one, and editing anything else leaves it alone. (ND-16 stands: adding or changing a Home address still re-judges only the night that is open.)
+
+**4. Money back never reads with a minus sign.** "₹1,200 back" (ND-243) now also in the past-day ledger, the group rows, the "Removed" message and print; the Expenses total reads "₹900 refunded" (as the heading, ND-237).
+
+**5. Remove, Undo, Save in the change box and the "No money moved" tick have the time limit.** On a dead signal they waited for ever with no word. Now, after the limit: "NOT removed / NOT saved ... again". All four are safe to repeat.
+
+**6. Quick fill finds the last night at an address however long ago.** The suggestion lists hold the newest 120 days. When they have no night at the chip's address, the database is asked for the last one (case and spacing aside), and Stayed with is filled a moment later, unless something was typed meanwhile.
+
+**Known gaps, accepted.**
+- A page left visible and never left (no switch away, no click elsewhere) is not read again by itself; the saves from it are safe all the same (fix 1).
+- Other pop-up actions (types, accounts, people, saved addresses) still have no time limit: they are rare, and each shows its own "NOT saved" on an error.
+- Which saved place takes the Quick fill slot is still decided from the newest 120 days.
+- Remove (✕) asks nothing and offers Undo for 7 seconds; a line's type, day and person cannot be changed (remove and add again); a weekly repeating item falls on Monday to Friday only. Unchanged, by design.
+
+**Tested** against a stand-in database only (`tfix.py`, 33 checks; the five older My Day suites, 136 checks, pass on this build).
+
 ## ND-248 · Night stay: "Saved addresses" holds homes and other places; old My Day's family and sister addresses can be brought in (22 Dec 2026, myday.html; owner's picks Q1, F1, B2, T1)
 
 **Why.** Old My Day had three kinds of saved address (NT-A: My home, Family home, Sister's place) and counted family and sister nights as away. New My Day had kept only home addresses, so those saved places had nowhere to live.
