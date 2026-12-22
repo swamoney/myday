@@ -33,6 +33,28 @@ Written August 2026.
 
 
 
+## ND-246 · spell.html: correct an old spelling of a home address, once (22 Dec 2026, new page; owner's picks route 3, U2, R1, H2)
+
+**Why.** The owner's home address was typed with one extra character on many old nights. To keep those nights "at home" the wrong spelling had been saved as a second home address ("Home old spelling"), which then showed as a second chip in Night stay. He asked for the mistake itself to be corrected, carefully.
+
+**What the page does.** Opened by its own address (no link from the Hub). Four steps:
+1. **Which spelling.** Lists the saved home addresses; he taps the wrong one. With exactly one other address it is taken as the right one, otherwise he taps it.
+2. **The count, nothing changed.** Nights carrying the wrong spelling, by year, with their saved "away" answers.
+3. **Confirm.** Two tick boxes, then one red button.
+4. **The proof, read back from the records.** Nights corrected; nights still carrying it (must be 0); nights away before and after for every year (must be equal); and that nothing but the address changed on any day row.
+
+**Rules.**
+- A night is matched only when its address equals the wrong spelling as the app itself compares addresses (trimmed, capitals and repeated spaces ignored). No near match is guessed.
+- **Only `night_address` is written** (and `updated_at`). The saved "away" answer, city, stayed with, satisfaction, hours and the money tick are never written. Each write names the exact text it expects to find, so a night changed elsewhere meanwhile is not overwritten; a run that stops part-way can simply be pressed again.
+- **It refuses to go on** if the right address's own dates do not cover every one of those nights, because such a night would be judged away if ever saved again.
+- **No undo (U2).** The way back is the backup; the page says so before the button.
+- **Removing the wrong address (R1).** Offered only after the proof passed, and done only if a fresh read finds no night carrying that spelling. This is the app's only way to remove a home address; My Day itself can add and change one, not remove it.
+- **Straight on live (H2):** step 2 is the rehearsal. The old My Day records (`entries`, `day_budgets`) are never written, so the frozen old page still shows the old spelling.
+
+**Writes.** `nd_days` update (one column), `nd_places` delete (one row, on his press). Nothing kept anywhere else; no setting, no lock key. The page can be left in place: it can only ever do this one kind of change, after two ticks.
+
+**Tested** against a stand-in database only (`tspell.py`, 32 checks: three ways of typing the same wrong spelling, a failed save, another person's rows, a saved place with the same words, the dates rule, the removal guard).
+
 ## ND-245 · Today: two rows of type chips, then "+N more"; groups keep one meaning (22 Dec 2026, myday.html; owner's pick T2)
 
 **What.** An open group on Today shows the **first two rows** of its type chips, in the owner's own order from "Edit types", then a dashed **"+N more"** chip. Tapping it shows every type and "+ new"; the full list stays until the group is closed. A group whose chips fit in two rows is left exactly as it was, so on a phone this is mostly Spend. The rows are measured on the screen: a wider screen shows more, and a resize re-measures.
