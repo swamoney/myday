@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## ND-253 · Year book: the figures strip in two rows (22 Dec 2026, summaries.html; owner's pick R2)
+
+**Day page.** Spent, Invested and Day share the **first row**; **Night has the second row to itself**, the full width of the strip. It is **never cut**: a very long text wraps onto a second line. This replaces the double-width, one-line Night box of ND-252 (N1), and its ellipsis.
+
+**Summary page.** The strip is **two by two**: Expenses and Investments above, Nights away and Average day below.
+
+**When a box has nothing to show (E1).** Day page: whatever exists of Spent, Invested, Day (or "Money: None moved") shares the first row; with no Night there is one row; a Night alone is one row. Summary page: with three boxes the last takes the whole second row; with two, one row.
+
+The gold bar under each box heading and the roomy boxes (ND-252, B1) stay. No figure, read or write changes.
+
+**Tested** against a stand-in database only (`tybook.py`, 45 checks, with a real PDF).
+
 ## ND-252 · Year book: the figures strip (22 Dec 2026, summaries.html; owner's picks B1, N1)
 
 **Box headings (B1).** In the strip of figures, on the summary page and on every day page, each box heading carries the **small gold bar** (the book's one mark, ND-251), and each box has about twice the room inside.
