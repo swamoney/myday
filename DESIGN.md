@@ -33,6 +33,12 @@ Written August 2026.
 
 
 
+## ND-262 · Trends tab: All years first in the right column (23 Dec 2026, summaries.html; owner)
+
+Right column is now **All years**, then What changes how you feel. Left column unchanged: Then and now, Records, Where it went. On a phone the order is Then and now, Records, Where it went, All years, What changes how you feel. Order only: no figure, no card's insides and no starting state changes; nothing is written.
+
+**Checked on a stand-in database with invented data:** the order on phone and desktop, All years above What changes how you feel in the same column, every card's heading, summary and insides exactly as on GitHub, and the other four tabs exactly as on GitHub. **Not checked:** live data, a real phone.
+
 ## ND-261 · Trends tab: new heading, People all time removed, All years and Records swapped (23 Dec 2026, summaries.html; owner's picks T2, U1, N2, L1)
 
 **Heading (T2).** The title "The long view / Since <year>" and its rule are gone. One quiet line, "Everything since <year>", with the short gold bar under it (U1, 30 by 3, the same bar the year book and wrapped page use), then the same three figures as before (years, days logged, spent in all) as the heading itself, in the text font, bold (N2, IBM Plex Sans). The line is in the text font too (L1).
