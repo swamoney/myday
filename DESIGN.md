@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## ND-247 · Night stay: "Quick fill" first, three chips at most, a chip fills everything (22 Dec 2026, myday.html; owner's picks B, K2)
+
+**What.** The Night stay form opens with a first box, **"Quick fill"**, before City. It holds **at most three chips**, in this order: "Same as yesterday" (when yesterday has a night), each home address in force that day, then the newest other places until there are three. The chips that used to sit under Property are gone from there; "Manage home addresses" stays under Property. City and Stayed with keep their own chips.
+
+**One tap fills City, Property and Stayed with.**
+- "Same as yesterday" fills yesterday's three answers, as before.
+- Home and an other-place chip now also fill **Stayed with**, from the last *earlier* night at that address that says who he stayed with. It is his own earlier entry, never a guess; if no such night exists the box is left as it is, not blanked.
+- **Satisfaction is never filled**, so a night is not shown as finished until he sets the slider himself.
+- The keyboard no longer opens by itself after an other-place chip.
+- With no home saved and no night on record there is no Quick fill box.
+
+**Writes.** Unchanged: the same one day row, saved as he goes.
+
+**Known gap, accepted.** If a guest stayed on the last night at that place, the chip fills the guest again; he sees it and can change it.
+
+**Tested** against a stand-in database only (`tnight.py`, 18 checks at 320, 390 and 1280 px).
+
 ## ND-246 · spell.html: correct an old spelling of a home address, once (22 Dec 2026, new page; owner's picks route 3, U2, R1, H2)
 
 **Why.** The owner's home address was typed with one extra character on many old nights. To keep those nights "at home" the wrong spelling had been saved as a second home address ("Home old spelling"), which then showed as a second chip in Night stay. He asked for the mistake itself to be corrected, carefully.

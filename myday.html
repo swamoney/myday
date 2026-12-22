@@ -340,6 +340,7 @@
   .och button { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:6px 14px; font-size:.8125rem; color:#33405c; background:#fff; border:1px solid #d5dbe7; border-radius:999px; text-align:left; }
   .och button.da { border-style:dashed; border-color:#b3a8dc; color:#4c3f91; background:#f6f4fc; }
   .och button.on { background:var(--navy); border-color:var(--navy); border-style:solid; color:#fff; }
+  .of.qf { padding:10px 12px 12px; border-radius:14px; background:#f6f4fc; } .of.qf .och { margin-top:0; } .of.qf + .of { margin-top:14px; }      /* ND-247 */
   .omg { display:flex; align-items:center; gap:6px; min-height:40px; margin-top:4px; font-size:.8125rem; color:#5b4a96; }
   .omg b { font-weight:600; color:#4c3f91; }
   .omg span { color:var(--faint); }
@@ -1388,6 +1389,17 @@ function topOf(key, n, skip) {
   HIST.forEach(r => { const v = (r[key] || '').trim(), k = v.toLowerCase(); if (v && !(skip && skip(v))) { c[k] = (c[k] || 0) + 1; if (!shown[k]) shown[k] = v; } });
   return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, n).map(k => shown[k]);
 }
+/* ND-247 (owner's picks B, K2): the "Quick fill" row. At most three chips: Same as yesterday, each home address in force that day, then the newest other places.
+   A chip fills City, Property and Stayed with. Stayed with is what was typed on the last earlier night at that address; if that night had none, the box is left as it is.
+   Satisfaction is never filled. */
+const lastWith = addr => { const a = normAddr(addr); if (!a) return ''; const r = HIST.find(x => x.day < day && normAddr(x.night_address) === a && String(x.stayed_with || '').trim()); return r ? String(r.stayed_with).trim() : ''; };
+function quickStays() {
+  const out = [], yest = YEST && (YEST.night_city || YEST.night_address || YEST.stayed_with);
+  if (yest) out.push({ k: 'y' });
+  homesOn(day).forEach(h => { if (out.length < 3) out.push({ k: 'h', h: h }); });
+  recentStays().forEach((s, i) => { if (out.length < 3) out.push({ k: 's', i: i, s: s }); });
+  return out;
+}
 function recentStays() {             // the last few places that were not home, as "City @ Property"
   const out = [], seen = {};
   for (const r of HIST) {
@@ -1432,13 +1444,14 @@ function renderNight() {
   }
   const chips = (arr, act, cur) => arr.map(v => '<button type="button" class="' + (normAddr(v) === normAddr(cur) ? 'on' : '') + '" data-act="' + act + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('');
   const yest = YEST && (YEST.night_city || YEST.night_address || YEST.stayed_with);
+  const qs = quickStays();
+  if (qs.length) h += '<div class="of qf"><h4>Quick fill</h4><div class="och">' + qs.map(q => q.k === 'y' ? '<button type="button" class="da" data-act="nyest">' + svg(NI.back) + 'Same as yesterday</button>'
+    : q.k === 'h' ? '<button type="button" class="da' + (normAddr(q.h.address) === normAddr(NV.address) ? ' on' : '') + '" data-act="nhome" data-id="' + esc(q.h.id) + '">' + esc(q.h.label || q.h.city || 'Home') + '</button>'
+    : '<button type="button" class="da' + (normAddr(q.s.address) === normAddr(NV.address) && normAddr(q.s.city) === normAddr(NV.city) ? ' on' : '') + '" data-act="nhist" data-i="' + q.i + '">' + esc((q.s.city ? q.s.city + ' @ ' : '') + q.s.address) + '</button>').join('') + '</div></div>';
   h += '<div class="of"><h4>City</h4><input class="oin" id="nci" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Pune" value="' + esc(NV.city) + '">' +
     '<div class="och">' + chips(topOf('night_city', 6), 'ncity', NV.city) + '</div></div>';
   h += '<div class="of"><h4>Property</h4><input class="oin" id="npi" type="text" maxlength="160" autocomplete="off" placeholder="Address, hotel, room no." value="' + esc(NV.address) + '">' +
-    '<button type="button" class="omg" data-act="homes">' + svg(SUN) + '<b>Manage home addresses</b><span>(' + HOMES.length + ' saved)</span></button><div class="och">' +
-    (yest ? '<button type="button" class="da" data-act="nyest">' + svg(NI.back) + 'Same as yesterday</button>' : '') +        // ND-72: first, and it also fills Stayed with
-    homesOn(day).map(x => '<button type="button" class="da' + (normAddr(x.address) === normAddr(NV.address) ? ' on' : '') + '" data-act="nhome" data-id="' + esc(x.id) + '">' + esc(x.label || x.city || 'Home') + '</button>').join('') +
-    recentStays().map((s, i) => '<button type="button" data-act="nhist" data-i="' + i + '">' + esc((s.city ? s.city + ' @ ' : '') + s.address) + '</button>').join('') + '</div></div>';
+    '<button type="button" class="omg" data-act="homes">' + svg(SUN) + '<b>Manage home addresses</b><span>(' + HOMES.length + ' saved)</span></button></div>';      // ND-247: the quick chips moved to the first box
   h += '<div class="of"><h4>Stayed with</h4><input class="oin" id="nsw" type="text" maxlength="80" autocomplete="off" placeholder="alone / partner / family / friends" value="' + esc(NV.sw) + '">' +
     '<div class="och">' + chips(['alone'].concat(topOf('stayed_with', 5, v => v.toLowerCase() === 'alone')), 'nwith', NV.sw) + '</div></div>';
   h += '<div class="of"><h4>How was the day?</h4><div class="rwd' + (NV.sat == null ? ' no' : '') + '" id="nwd">' + (NV.sat == null ? '<b>Slide to set</b>' : '<b>' + satWord(NV.sat) + '</b><span>' + NV.sat + '%</span>') + '</div>' +
@@ -2061,8 +2074,8 @@ document.addEventListener('click', async ev => {
       slotOpen = Math.max(2, SLV.findIndex(v => !v.trim())); if (slotOpen < 0 || slotOpen > 5) slotOpen = 2; renderHours(); break;
     case 'ncity': NV.city = b.dataset.v; renderNight(); nightCommit(false); break;
     case 'nwith': NV.sw = b.dataset.v; renderNight(); nightCommit(false); break;
-    case 'nhome': { const x = HOMES.find(y => y.id === b.dataset.id); if (x) { NV.city = x.city || NV.city; NV.address = x.address; renderNight(); nightCommit(false); } break; }
-    case 'nhist': { const x = recentStays()[+b.dataset.i]; if (x) { NV.city = x.city || NV.city; NV.address = x.address; renderNight(); nightCommit(false); focusLater('npi'); } break; }
+    case 'nhome': { const x = HOMES.find(y => y.id === b.dataset.id); if (x) { NV.city = x.city || NV.city; NV.address = x.address; NV.sw = lastWith(x.address) || NV.sw; renderNight(); nightCommit(false); } break; }      // ND-247: also Stayed with
+    case 'nhist': { const x = recentStays()[+b.dataset.i]; if (x) { NV.city = x.city || NV.city; NV.address = x.address; NV.sw = lastWith(x.address) || NV.sw; renderNight(); nightCommit(false); } break; }      // ND-247: also Stayed with; the keyboard no longer opens by itself
     case 'nyest': if (YEST) { NV.city = YEST.night_city || ''; NV.address = YEST.night_address || ''; NV.sw = YEST.stayed_with || ''; renderNight(); nightCommit(false); } break;   // ND-72
     case 'nedit': nightEdit = true; nightJust = false; renderNight(); break;
     case 'ndone': nightEdit = false; nightJust = false; await flushDay(); renderNight(); break;
