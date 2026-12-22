@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## ND-254 · Year book: whole rupees on the big figures, and the Night row in the quiet My Day style (22 Dec 2026, summaries.html; owner's picks Z1, L2)
+
+**Whole rupees (Z1).** The day strip (Spent, Invested), the chapter page of each month and both summary pages (strip, month table, budget table, Not in Expenses) print **whole rupees**, rounded to the nearest rupee (half a rupee and above rounds up). **The ledger keeps its paise**: every line, and the Expenses and Investments totals under it, stay exact (the D1 rule of ND-251), so each day still adds up and can be checked against Summaries or a statement. Trap, accepted by the owner: on a day with paise the strip can read one rupee apart from the ledger total (strip ₹861, ledger ₹860.75). Two new formatters, `ybR` and `ybRT`, used only by the book; `ybInr` is unchanged. No figure is worked out differently: only how it is printed.
+
+**Night row (L2).** Night keeps its own full-width row under Spent, Invested and Day (R2 of ND-253). It is now drawn in small, quiet type like a past night in My Day: **the place in bold, then the property with the pin symbol, then who it was with with the people symbol**, on one line that wraps when long and is never cut. No day score in it (the Day box has it). Only what was filled is drawn: a night with only an address shows that address alone; a night with only "stayed with" shows that alone; no night, no row. "Away night" stays in the date band, once. **The separate "Night stay" part at the foot of the day page is removed**, so the stay is said once.
+
+**Also recorded here: the 320px fix of ND-253.** The copy of the ND-253 entry on GitHub lacks this note. In that build the month table on the first summary page ran 8px past a 320px phone screen (present since ND-251; the book had been tested only at 390 and 1280). Fixed there with smaller side padding and wrapping headings under 360px; a test covers 320px since.
+
+**Writes: none.** The year book reads only. No table, no stored setting and no other tab of Summaries is touched.
+
+**Checked on a stand-in database with invented data:** 50 year-book checks (rounding on a day of ₹640.50 + ₹220.25; no paise on any summary or chapter page; the Night row's type, symbols and one line; a night with only an address; a very long place; the real PDF; 320, 390 and 1280 screens), plus the print suite (81) and the Summaries suite (17). Week, Month, Year, Fin. year and Trends are the same as before. **Not checked:** live data, a real phone, a real printer, the fonts as drawn (the test machine has no internet).
+
 ## ND-253 · Year book: the figures strip in two rows (22 Dec 2026, summaries.html; owner's pick R2)
 
 **Day page.** Spent, Invested and Day share the **first row**; **Night has the second row to itself**, the full width of the strip. It is **never cut**: a very long text wraps onto a second line. This replaces the double-width, one-line Night box of ND-252 (N1), and its ellipsis.
