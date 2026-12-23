@@ -183,7 +183,8 @@
                background:#fff; border:1px solid var(--line); border-radius:12px; }
   .amt input:focus { outline:none; border:2px solid #1c2333; padding:12px 11px; }
   .amt button { min-height:50px; padding:0 20px; font-size:.9rem; font-weight:600; color:#fff; background:var(--navy); border-radius:12px; }
-  .amt button:disabled { opacity:.5; }
+  .amt button:disabled { opacity:.5; } .amt button.np8 { opacity:.45; }   /* ND-268: looks off until who paid is chosen; a tap on it says why */
+  .lk .pn8 { flex-basis:100%; font-size:.8125rem; font-weight:600; color:#a3261a; }
   .lk { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; }
   .lk > span { font-size:.8125rem; font-weight:500; color:var(--mut); }
   .chip { min-height:40px; padding:6px 14px; font-size:.8125rem; font-weight:600; color:#33405c; background:#fff;
@@ -407,6 +408,10 @@
   .stot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; margin-top:6px; padding-top:8px; border-top:2px solid #d9dce4; font-size:.8125rem; color:#44506c; }
   .stot b { font-family:var(--mono); font-weight:600; margin-left:4px; }
   .stot .e { color:#8a2f22; } .stot .v { color:#2e6b45; }
+  /* ND-268 (L2): who paid, on a ledger line and under the totals */
+  .sp8 { flex:none; padding:1px 6px; border-radius:5px; font-size:.75rem; font-weight:600; white-space:nowrap; background:#e9edf8; color:#22315e; } .sp8.k { background:#f6ecd6; color:#6b4b00; } .sp8.c { background:#e6f1e8; color:#245a39; }
+  .pf8 { display:flex; flex-wrap:wrap; gap:2px 12px; margin-top:8px; padding:8px 10px; border-radius:8px; background:#f1f3fa; font-size:.8125rem; color:#22315e; break-inside:avoid; } .pf8 i { font-style:normal; color:#44506c; } .pf8 b { font-weight:700; }
+  @media (max-width:599px) { .sr.hp8 em { display:none; } }   /* on a phone the account takes the group word's place; the section heading still says what kind of line it is */
   /* "Done" after adding or fixing a past day's lines: a small navy pill at the right, as on every pop-up (owner's pick G2) */
   .lgs { display:flex; align-items:center; gap:6px; width:max-content; min-height:40px; margin:12px 0 0 auto; padding:0 18px; border-radius:999px;
          background:var(--navy); font-size:.875rem; font-weight:600; color:#fff; }
@@ -663,7 +668,7 @@ let loading = true, loadErr = '', loadTok = 0;
 let folded = false;                 // the Money card
 let ledgerOpen = false;             // on a past day: false shows the ledger, true shows all fields (ND-43)
 let openG = null, selType = null, chipsOpen = true, selPerson = null, newPerson = false;
-let paidId = null, paidOpen = false;
+let paidId = null;                  // ND-268 (B2): who paid is chosen afresh for every entry; nothing is chosen in advance
 let amtVal = '', noteVal = '', hint = '', hintBad = false, saving = false;
 
 const typeOf = id => TYPES.find(t => t.id === id);
@@ -743,14 +748,13 @@ async function loadLists() {
     }
   }
   SETTLED = (SET.repeat_settled && typeof SET.repeat_settled === 'object') ? SET.repeat_settled : {};
-  const last = SET.last_paid_by && SET.last_paid_by.id;
-  paidId = (last && openPaid().some(p => p.id === last)) ? last : (openPaid()[0] || {}).id || null;
+  paidId = null;
 }
 
 async function loadDay() {
   const tok = ++loadTok, d = day;
   loading = true; loadErr = ''; LINES = []; DAYROW = null;
-  openG = null; selType = null; chipsOpen = true; selPerson = null; newPerson = false; paidOpen = false;
+  openG = null; selType = null; chipsOpen = true; selPerson = null; newPerson = false; paidId = null;
   amtVal = ''; noteVal = ''; hint = ''; hintBad = false; editG = null; NT = null; link = null; dueAmt = {}; dueErr = {};
   folded = arriveOpen ? false : day !== todayStr(); foldH = true; foldN = true; ledgerOpen = false;      // ND-30 for today; a past day opens with all three folded (owner, phone trial): each day opens with Money open, Hours and Night stay folded
   SLV = ['', '', '', '', '', '']; NV = { city: '', address: '', sw: '', sat: null }; nightBase(); nightEdit = false; nightJust = false; slotOpen = 0; hoursAll = false; YEST = null;
@@ -1717,17 +1721,13 @@ function groupPanel(g) {
   h += '<div class="rule">' + esc(g.rule) + (tipOf(mine) ? '<div class="tip"><b>' + esc(mine.name) + ':</b> ' + esc(tipOf(mine)) + '</div>' : '') + '</div>' +
        svg(IC[g.k], 'i wm') + '</div>';
   h += '<div class="amt"><input id="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="\u20b9 amount" value="' + esc(amtVal) + '" aria-label="Amount">' +
-       '<button type="button" data-act="add"' + (saving ? ' disabled' : '') + '>' + (saving ? 'Saving\u2026' : 'Add') + '</button></div>';
+       '<button type="button" data-act="add"' + (saving ? ' disabled' : '') + (needPaid() ? ' class="np8"' : '') + '>' + (saving ? 'Saving\u2026' : 'Add') + '</button></div>';
   // Paid by (ND-46)
-  const cur = paidOf(paidId);
   h += '<div class="rlink' + (link && amtVal.trim() ? '' : ' hidden') + '" id="rlink">' + linkHtml() + '</div>';
   h += '<div class="lk"><span>Paid by</span>';
-  if (paidOpen) {
-    h += openPaid().map(p => '<button type="button" class="chip' + (p.id === paidId ? ' on' : '') + '" data-act="paid" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>').join('') +
-         '<button type="button" class="chip dash" data-act="accounts">Edit accounts</button>';
-  } else {
-    h += '<button type="button" class="chip on" data-act="paidopen">' + esc(cur ? cur.name : 'Choose') + ' \u25be</button>';
-  }
+  h += openPaid().map(p => '<button type="button" class="chip' + (p.id === paidId ? ' on' : '') + '" data-act="paid" data-id="' + esc(p.id) + '" aria-pressed="' + (p.id === paidId) + '">' + esc(p.name) + '</button>').join('') +
+       '<button type="button" class="chip dash" data-act="accounts">Edit accounts</button>';
+  if (needPaid()) h += '<span class="pn8">Choose who paid, then Add</span>';
   h += '</div>';
   // People: who (ND-47)
   if (g.k === 'people') {
@@ -1825,10 +1825,20 @@ function renderMoneyInner() {
   if (!isToday) h += '<button type="button" class="lgs" data-act="ledgerdone">' + svg(IC.tick) + 'Done</button>';
   c.innerHTML = h;
 }
+/* ND-268 (L2): under the totals, the same expenses and investments split by who paid, in the order of the accounts. The parts add up to Expenses + Investments;
+   lines saved without an account are shown as "not chosen", so nothing is hidden. Lines that count in neither total are not in it. */
+function paidFrom(ls) {
+  if (!ls.length) return ''; const by = {}; let none = 0, any = false;
+  ls.forEach(l => { if (paidOf(l.paid_by_id)) { by[l.paid_by_id] = (by[l.paid_by_id] || 0) + Number(l.amount); any = true; } else none += Number(l.amount); });
+  if (!any) return '';
+  const parts = PAID.slice().sort((a, b) => a.sort_order - b.sort_order).filter(p => by[p.id] != null).map(p => '<span><b>' + esc(p.name) + '</b> ' + inrB(Math.round(by[p.id] * 100) / 100) + '</span>');
+  if (Math.round(none * 100)) parts.push('<span><b>not chosen</b> ' + inrB(Math.round(none * 100) / 100) + '</span>');
+  return '<div class="pf8"><i>Paid from</i>' + parts.join('') + '</div>';
+}
 // A past day, read like a ledger: Investments, Expenses, and (only when there are any) the lines that count in neither.
 function ledgerHtml() {             // slim, like the old My Day ledger: one thin line per entry, totals in one line at the foot (owner's pick G3)
-  const row = l => { const t = typeOf(l.type_id) || { name: '(type removed)', grp: 'track' }, who = personOf(l.person_id);
-    return '<div class="sr"><span class="n">' + esc(t.name) + (who ? ' \u00b7 ' + esc(who.name) : '') + (l.note ? ' <i>\u00b7 ' + esc(l.note) + '</i>' : '') + '</span><em>' + G[t.grp].n + '</em><b' + (Number(l.amount) < 0 ? ' class="rf"' : '') + '>' + inrB(l.amount) + '</b></div>'; };
+  const row = l => { const t = typeOf(l.type_id) || { name: '(type removed)', grp: 'track' }, who = personOf(l.person_id), pb = paidOf(l.paid_by_id);      // ND-268 (L2): who paid, on each line
+    return '<div class="sr' + (pb ? ' hp8' : '') + '"><span class="n">' + esc(t.name) + (who ? ' \u00b7 ' + esc(who.name) : '') + (l.note ? ' <i>\u00b7 ' + esc(l.note) + '</i>' : '') + '</span><em>' + G[t.grp].n + '</em>' + (pb ? '<span class="sp8 ' + (pb.kind === 'card' ? 'k' : pb.kind === 'cash' ? 'c' : 'a') + '">' + esc(pb.name) + '</span>' : '') + '<b' + (Number(l.amount) < 0 ? ' class="rf"' : '') + '>' + inrB(l.amount) + '</b></div>'; };
   const inv = LINES.filter(l => l.counts_as === 'investment'), exp = LINES.filter(l => l.counts_as === 'expense'), rest = LINES.filter(l => l.counts_as !== 'investment' && l.counts_as !== 'expense');
   let h = '<div class="lg sl">';
   if (inv.length) h += '<div class="sb in"><h6>Investments</h6>' + inv.map(row).join('') + '</div>';
@@ -1836,7 +1846,7 @@ function ledgerHtml() {             // slim, like the old My Day ledger: one thi
   if (rest.length) h += '<div class="sb ot"><h6>Not counted in either</h6>' + rest.map(row).join('') + '</div>';
   if (!LINES.length) h += '<p class="lge">' + (noMoney() ? 'No money moved on this day.' : 'Nothing entered for this day.') + '</p>';
   h += '<div class="stot"><span>Expenses <b class="e">' + inrT(sum(LINES, l => l.counts_as === 'expense')) + '</b></span>' +
-       '<span>Investments <b class="v">' + inr(sum(LINES, l => l.counts_as === 'investment')) + '</b></span></div>' +
+       '<span>Investments <b class="v">' + inr(sum(LINES, l => l.counts_as === 'investment')) + '</b></span></div>' + paidFrom(inv.concat(exp)) +
        '<button type="button" class="lgq" data-act="ledger">' + svg(PEN) + 'Add or fix a line</button></div>';
   return h;
 }
@@ -1865,10 +1875,7 @@ function setHint(text, bad) { hint = text || ''; hintBad = !!bad; const h = el('
 function focusLater(id) { setTimeout(() => { const x = el(id); if (x) x.focus(); }, 0); }
 
 /* ---------- saving ---------- */
-async function rememberPaid() {
-  const r = await supa.from('nd_settings').upsert({ user_id: userId, key: 'last_paid_by', value: { id: paidId }, updated_at: now() }, { onConflict: 'user_id,key' });
-  if (r.error) console.warn('last_paid_by not remembered:', errText(r.error));   // a convenience only; the line itself is not affected
-}
+const needPaid = () => !paidId && openPaid().length > 0;   // ND-268: with no account to choose from, a line is still saved, without one
 async function setNoMoney(v) {
   const r = await ask(supa.from('nd_days').upsert({ user_id: userId, day: day, no_money: v, updated_at: now() }, { onConflict: 'user_id,day' }).select());      // ND-249: with the time limit
   if (r.error) throw r.error;
@@ -1883,6 +1890,7 @@ async function addLine() {
   if (t.grp === 'people' && !selPerson) { setHint('Pick the person first: it is required for People.', true); return; }
   const note = noteVal.trim();
   if (needsNote(t) && !note) { setHint(t.name + ' needs a note, so you know later what it was.', true); focusLater('note'); return; }
+  if (needPaid()) { setHint('Choose who paid, then Add.', true); return; }      // ND-268 (B2)
   // Each line is given its id HERE, before it is sent. If no answer comes back and Add is pressed again for the same entry,
   // the same ids are sent again, and the database overwrites instead of adding: it can never be saved twice.
   const sig = [day, t.id, a.list.join('+'), note, t.grp === 'people' ? selPerson : '', paidId || ''].join('|');
@@ -1911,7 +1919,7 @@ async function addLine() {
     LINES = LINES.filter(x => !r.data.some(y => y.id === x.id)).concat(r.data);
     if (noMoney()) { try { await setNoMoney(false); } catch (e) { console.warn(errText(e)); } }
     if (lk) { await markPaid(lk.r, lk.period, rows[0].amount, r.data[0].id); try { await computeWaiting(); } catch (e) { console.warn(errText(e)); } }
-    amtVal = ''; noteVal = ''; selType = null; chipsOpen = true; link = null;
+    amtVal = ''; noteVal = ''; selType = null; chipsOpen = true; link = null; paidId = null;
     const bud = t.grp === 'spend' && t.budget && BUDGET[t.budget] ? ', counted in the ' + BUDGET[t.budget] + ' budget' : '';
     hint = (rows.length > 1 ? 'Saved as ' + rows.length + ' separate ' + t.name + ' lines' + bud + '.' : 'Saved ' + t.name + ' ' + inr(rows[0].amount) + bud + '.') +
       (lk ? ' Counted as ' + RH_THIS[lk.r.rhythm] + ' ' + lk.r.name + '.' : '') + splitNote;
@@ -1935,7 +1943,7 @@ async function findLanded() {
   if (lt.day === day) {
     LINES = LINES.filter(x => !r.data.some(y => y.id === x.id)).concat(r.data).sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0));
     if (noMoney()) { try { await setNoMoney(false); } catch (e) {} }
-    amtVal = ''; noteVal = ''; selType = null; chipsOpen = true; link = null;
+    amtVal = ''; noteVal = ''; selType = null; chipsOpen = true; link = null; paidId = null;
     hint = 'Saved ' + lt.name + ' after all: the database had received it.'; hintBad = false; render();
   }
 }
@@ -2038,7 +2046,7 @@ async function addAccount() {
   const order = Math.max(0, ...PAID.filter(p => p.kind !== 'cash').map(p => p.sort_order)) + 10;
   const r = await supa.from('nd_paid_by').insert([{ user_id: userId, name: name, kind: acKind, sort_order: acKind === 'cash' ? 990 : order }]).select();
   if (r.error || !r.data || !r.data.length) { drawAccounts('NOT added: ' + (r.error ? errText(r.error) : 'the database did not confirm it.'), name); return; }
-  PAID.push(r.data[0]); paidId = r.data[0].id; rememberPaid(); drawAccounts(''); renderMoney();
+  PAID.push(r.data[0]); paidId = r.data[0].id; drawAccounts(''); renderMoney();
 }
 async function renameAccount(id) {
   const p = paidOf(id); if (!p) return;
@@ -2225,15 +2233,14 @@ document.addEventListener('click', async ev => {
     case 'hmsave': saveHome(); break;
     case 'grp': {                                   // ND-41: one thing open at a time
       const g = b.dataset.g; openG = openG === g ? null : g; chipsAll = '';
-      selType = null; chipsOpen = true; selPerson = null; newPerson = false; paidOpen = false; amtVal = ''; noteVal = ''; hint = ''; hintBad = false;
+      selType = null; chipsOpen = true; selPerson = null; newPerson = false; amtVal = ''; noteVal = ''; hint = ''; hintBad = false;
       editG = null; NT = null; link = null;        // ND-48: leaving a group closes Edit types
       renderMoney(); break; }
     case 'type': selType = b.dataset.id; chipsOpen = false; NT = null; link = null; if (hintBad) { hint = ''; hintBad = false; } renderMoney(); focusLater('amt'); checkLink(); break;   // ND-42
     case 'chips': chipsOpen = true; renderMoney(); break;
     case 'chipsall': chipsAll = openG + '|' + day; renderMoney(); break;      // ND-245: the full list stays open until you leave the group
     case 'add': addLine(); break;
-    case 'paidopen': paidOpen = true; renderMoney(); break;
-    case 'paid': paidId = b.dataset.id; paidOpen = false; renderMoney(); rememberPaid(); break;
+    case 'paid': paidId = b.dataset.id; if (hintBad && hint.indexOf('Choose who paid') === 0) { hint = ''; hintBad = false; } renderMoney(); break;
     case 'accounts': acKind = 'bank'; drawAccounts(''); break;
     case 'ackind': { const keep = el('acName').value; acKind = b.dataset.k; drawAccounts('', keep); break; }
     case 'acadd': addAccount(); break;

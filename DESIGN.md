@@ -33,6 +33,25 @@ Written August 2026.
 
 
 
+## ND-268 · Paid by is chosen every time; the ledger shows who paid (23 Dec 2026, myday.html; owner's picks B2, L2)
+
+**Why.** (1) The account used last stayed chosen, folded into one small chip. An entry added without thinking about it was saved under that account, silently; a wrong "Paid by" also keeps the statement check from pairing the line. (2) A past day's ledger did not say which account paid a line.
+
+**B2, no default.** In the entry box, "Paid by" shows every open account as a chip, always open, with **none chosen**. A red line under them says "Choose who paid, then Add", and Add looks off. A tap on Add without a choice saves nothing and says "Choose who paid, then Add."; the amount, type and note stay. After each saved entry the choice is cleared again. It is also cleared when the day changes; it is kept when only the group or type changes before adding. Same rule on a past day ("Add or fix a line") and in every group.
+- The page always has at least one account (it makes "Cash" itself when there is none, as before), so the rule can always be met.
+- **Not changed:** the edit box of a saved line (its own "Paid by"), and ticking a repeating payment as paid, which still takes the account chosen in the entry box at that moment, or none.
+
+**Write removed.** The page no longer writes or reads `nd_settings` key `last_paid_by` (the function `rememberPaid` is gone). A row with that key already in the database stays there, unused; nothing reads it. No other write changes.
+
+**L2, the ledger.** On a past day's ledger each line that has an account shows it as a small tag before the amount (bank navy, card sand, cash green; the name is always written, colour is not the only sign). On a phone the tag takes the group word's place on that line; on a wide screen both show. A line saved without an account has no tag and keeps its group word.
+- Under the totals, one line **"Paid from"**: the day's expenses and investments split by account, in the accounts' order, a refund netted against its account, and "not chosen" for lines without one. The parts add up to Expenses + Investments. Lines that count in neither total are not in it. On a day where no line has an account, the line is not shown.
+- The ledger is also what a printed day shows, so the tags and the line print too.
+
+**Names.** New classes `np8`, `pn8`, `sp8`, `pf8`, `hp8` were searched for across the whole page first (a first choice, `hb`, was already taken by the Hours rows and was dropped before testing); none is positioned fixed or absolute.
+
+**Tested (stand-in database, invented data):** `tpaid.py` 24 checks: none chosen although one was used last; Add without a choice writes nothing and keeps what was typed; choosing writes nothing; the saved line carries the chosen account; no write to `nd_settings`; cleared after each entry; Invest and a past day follow the rule; sizes at 320, 390 and 1280; the ledger's tags, the "Paid from" line to the rupee against the totals, a day with no accounts, an empty day; the ledger's lines, order and amounts exactly as the previous build. Older My Day suites, run with a helper that taps the first account before each Add: fix 33, note 31, places 31, missed days 22, all pass. The chips and night suites compare with builds older than the previous one and fail the same way on the previous build; they no longer apply.
+- **Not checked:** live data, a real phone, a printed page, fonts as drawn.
+
 ## ND-267 · One line you typed, several bank lines (23 Dec 2026, statement.html; owner's picks P1 + P2, D1)
 
 **Why.** The owner types an investment as one total per type (Regular ₹10,000; Top-up ₹25,000) while the bank shows each debit (5 × ₹2,000; 5 × ₹5,000), all on the same day. Matching (ND-235, ND-242) linked one typed line to one bank line only, so each piece landed on a "No match" card, where "it is a new line" counted the investment twice and "change mine" shrank the typed total to one piece.
