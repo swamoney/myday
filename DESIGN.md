@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## ND-269 · A repeating item's amount box always comes filled with the last amount (24 Dec 2026, myday.html; owner's pick A2)
+
+**Why.** Since the build of 17 Dec 2026 an item paid with two different amounts was marked "amount changes" and its box came empty from then on, with the last amount only as a grey hint. The owner wanted the old My Day way: the last amount filled in, to look at and confirm.
+
+**A2.**
+- Every due or missed item's box comes filled with the **last amount paid** (`usual_amount`), whether or not its amount changes. An item never paid yet still comes empty.
+- For an item marked "amount changes", the filled box is **amber** and its small line reads **"last time · check"** (it still reads "amount changes" when there is no last amount).
+- **One question.** Ticking such an item **without touching the figure** saves nothing and asks: "<name>: same as last time, ₹X?" with **"Yes, save ₹X"** and **"No, let me change it"** (which puts the cursor in the box). For several missed days of one item it asks once: "…₹X, for all N?".
+- A figure the owner typed is never asked about: typing in the box removes the amber and any open question at once. An item whose amount has always been the same is never asked about. Skip never asks.
+
+**Not changed.** What is saved, where, and on which day; how "amount changes" is learnt (two different confirmed amounts); the account a ticked item takes (the one chosen in the entry box at that moment, or none: ND-268). No new write.
+
+**Names.** New classes `lt8`, `dq8` were searched for across the whole page first; neither is positioned fixed or absolute.
+
+**Tested (stand-in database, invented data):** `trep.py` 19 checks: the three kinds of box; the question, its No and its Yes; typing clears it; an always-same item saves in one tap; an empty box is refused as before; Skip; three missed days asked once and saved on their own days; sizes at 320 and 390. `tpaid.py` 24 and the older My Day suites (fix 33, note 31, places 31, missed days 22) pass on this build.
+- **Not checked:** live data, a real phone, fonts as drawn.
+
 ## ND-268 · Paid by is chosen every time; the ledger shows who paid (23 Dec 2026, myday.html; owner's picks B2, L2)
 
 **Why.** (1) The account used last stayed chosen, folded into one small chip. An entry added without thinking about it was saved under that account, silently; a wrong "Paid by" also keeps the statement check from pairing the line. (2) A past day's ledger did not say which account paid a line.

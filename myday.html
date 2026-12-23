@@ -254,6 +254,10 @@
   .dr input:focus { outline:none; border-color:#1c2333; }
   .dr .ok { width:40px; height:40px; border-radius:50%; background:#fff; border:1px solid #2f5a94; color:#2f5a94; display:grid; place-items:center; flex:none; font-size:1rem; }
   .dr .ok:disabled { opacity:.45; }
+  /* ND-269: the last amount of an item whose amount changes, and the one question before it is saved untouched */
+  .dr input.lt8 { border-color:#c79a2b; background:#fff7e0; }
+  .dq8 { margin:0 0 8px; padding:8px 10px; border:1px solid #c79a2b; border-radius:10px; background:#fff7e0; font-size:.8125rem; color:#3d2f05; }
+  .dq8 > div { display:flex; gap:8px; margin-top:8px; } .dq8 button { flex:1; min-height:40px; padding:4px 8px; border-radius:8px; border:1.5px solid var(--navy); background:var(--navy); color:#fff; font-size:.8125rem; font-weight:600; } .dq8 button + button { background:#fff; color:var(--navy); } .dq8 button:disabled { opacity:.5; }
   .dr .all { min-height:40px; padding:0 12px; border-radius:999px; background:#fff; border:1px solid #2f5a94; color:#2f5a94; font-size:.75rem; font-weight:700; white-space:nowrap; }
   .derr { font-size:.75rem; font-weight:600; color:#a3261e; padding:0 0 6px; }
   .wl { margin-top:10px; padding:10px 12px 4px; border-radius:12px; border-left:4px solid #2f5a94; background:#eaf0fa; }
@@ -755,7 +759,7 @@ async function loadDay() {
   const tok = ++loadTok, d = day;
   loading = true; loadErr = ''; LINES = []; DAYROW = null;
   openG = null; selType = null; chipsOpen = true; selPerson = null; newPerson = false; paidId = null;
-  amtVal = ''; noteVal = ''; hint = ''; hintBad = false; editG = null; NT = null; link = null; dueAmt = {}; dueErr = {};
+  amtVal = ''; noteVal = ''; hint = ''; hintBad = false; editG = null; NT = null; link = null; dueAmt = {}; dueErr = {}; dueAsk = null;
   folded = arriveOpen ? false : day !== todayStr(); foldH = true; foldN = true; ledgerOpen = false;      // ND-30 for today; a past day opens with all three folded (owner, phone trial): each day opens with Money open, Hours and Night stay folded
   SLV = ['', '', '', '', '', '']; NV = { city: '', address: '', sw: '', sat: null }; nightBase(); nightEdit = false; nightJust = false; slotOpen = 0; hoursAll = false; YEST = null;
   render();
@@ -942,7 +946,7 @@ function waitRows() {
   return { due: due, miss: miss };
 }
 const rowByKey = k => { const w = waitRows(); return w.due.concat(w.miss).find(x => x.k === k); };
-let dueAmt = {}, dueErr = {}, dueBusy = false, occIds = {};
+let dueAmt = {}, dueErr = {}, dueBusy = false, occIds = {}, dueAsk = null;   // dueAsk (ND-269): the row whose untouched last amount is being asked about
 function occRow(row, where) {
   const o = row.list[0], r = o.r, t = typeOf(r.type_id) || { name: '', grp: 'track' }, g = G[t.grp], n = row.list.length;
   const bits = [g.n]; if (t.name && t.name !== r.name) bits.push(t.name);
@@ -950,16 +954,20 @@ function occRow(row, where) {
   let when = '';
   if (where === 'panel') bits.push(rhythmWords(r));
   else when = today ? 'today' : n > 1 ? n + ' weekdays missed, since ' + shortDay(o.due) : 'since ' + shortDay(o.due);
-  const val = dueAmt[row.k] != null ? dueAmt[row.k] : (r.amount_varies || r.usual_amount == null) ? '' : String(Number(r.usual_amount));
+  /* ND-269 (owner's pick A2): the box always comes filled with the last amount paid, as in the old My Day. For an item whose amount changes it is amber and says
+     "last time · check"; ticking it without touching the figure asks once before it saves. A figure the owner typed is never asked about. */
+  const lastT = r.amount_varies && r.usual_amount != null && dueAmt[row.k] == null;
+  const val = dueAmt[row.k] != null ? dueAmt[row.k] : r.usual_amount == null ? '' : String(Number(r.usual_amount));
   const skip = where === 'list' ? 'Skip' + (n > 1 ? ' all' : '') : (r.rhythm === 'weekday' || r.rhythm === 'week') ? 'Skip today' : '';
   return '<div class="dr"><div class="d"><b>' + esc(r.name) + '</b><small>' + esc(bits.join(' \u00b7 ')) +
-    (when ? ' \u00b7 ' + (today ? esc(when) : '<em>' + esc(when) + '</em>') : '') + (r.amount_varies ? ' \u00b7 <em>amount changes</em>' : '') + '</small>' +
+    (when ? ' \u00b7 ' + (today ? esc(when) : '<em>' + esc(when) + '</em>') : '') + (r.amount_varies ? ' \u00b7 <em>' + (r.usual_amount != null ? 'last time \u00b7 check' : 'amount changes') + '</em>' : '') + '</small>' +
     (skip ? '<button type="button" class="lnk" data-act="occskip" data-k="' + esc(row.k) + '">' + svg('<path d="M6 6l7 6-7 6M17 6v12"/>') + skip + '</button>' : '') + '</div>' +
-    '<input class="da" type="text" inputmode="decimal" autocomplete="off" data-k="' + esc(row.k) + '" value="' + esc(val) + '" placeholder="' +
+    '<input class="da' + (lastT ? ' lt8' : '') + '" type="text" inputmode="decimal" autocomplete="off" data-k="' + esc(row.k) + '" value="' + esc(val) + '" placeholder="' +
       (r.usual_amount != null ? esc(String(Number(r.usual_amount))) + '?' : 'amount') + '" aria-label="Amount for ' + esc(r.name) + '">' +
     (n > 1 ? '<button type="button" class="all" data-act="occok" data-k="' + esc(row.k) + '"' + (dueBusy ? ' disabled' : '') + '>Add all ' + n + '</button>'
            : '<button type="button" class="ok" data-act="occok" data-k="' + esc(row.k) + '"' + (dueBusy ? ' disabled' : '') + ' aria-label="Confirm ' + esc(r.name) + '">' + svg(IC.tick) + '</button>') +
-    '</div>' + (dueErr[row.k] ? '<div class="derr" role="status">' + esc(dueErr[row.k]) + '</div>' : '');
+    '</div>' + (dueErr[row.k] ? '<div class="derr" role="status">' + esc(dueErr[row.k]) + '</div>' : '') +
+    (dueAsk === row.k && lastT ? '<div class="dq8" role="alert" data-k="' + esc(row.k) + '">' + esc(r.name) + ': same as last time, <b>' + inr(r.usual_amount) + '</b>' + (n > 1 ? ', for all ' + n : '') + '?<div><button type="button" data-act="occsure" data-k="' + esc(row.k) + '"' + (dueBusy ? ' disabled' : '') + '>Yes, save ' + (n > 1 ? 'all ' + n + ' at ' : '') + inr(r.usual_amount) + '</button><button type="button" data-act="occno" data-k="' + esc(row.k) + '">No, let me change it</button></div></div>' : '');
 }
 let popKind = '';
 function drawWaitList() {
@@ -971,9 +979,12 @@ function drawWaitList() {
     (w.miss.length ? '<div class="wl miss"><h5>Missed</h5>' + w.miss.map(r => occRow(r, 'list')).join('') + '</div>' : '') +
     (w.due.length ? '<div class="wl"><h5>Due today</h5>' + w.due.map(r => occRow(r, 'list')).join('') + '</div>' : ''));
 }
-async function occAct(k, skip) {
+async function occAct(k, skip, sure) {
   if (dueBusy) return;
   const row = rowByKey(k); if (!row) return;
+  const r0 = row.list[0].r;
+  if (!skip && !sure && r0.amount_varies && r0.usual_amount != null && dueAmt[k] == null) { dueAsk = k; dueErr[k] = ''; redrawWait(); return; }   // ND-269: an untouched last amount on a changing item is asked about first
+  dueAsk = null;
   const box = document.querySelector('input.da[data-k="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]');
   const raw = box ? box.value : (dueAmt[k] || '');
   if (!skip) { const a = parseAmounts(raw); if (a.err || a.list.length !== 1) { dueErr[k] = a.err || 'One amount only here.'; redrawWait(); return; } }
@@ -2260,6 +2271,8 @@ document.addEventListener('click', async ev => {
     case 'popclose': popKind = ''; TD = null; HD = null; closePop(); renderMoney(); break;
     case 'waitlist': dueErr = {}; drawWaitList(); break;
     case 'occok': occAct(b.dataset.k, false); break;
+    case 'occsure': occAct(b.dataset.k, false, true); break;
+    case 'occno': { dueAsk = null; const k = b.dataset.k; redrawWait(); setTimeout(() => { const x = document.querySelector('input.da[data-k="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'); if (x) { x.focus(); x.select(); } }, 0); break; }
     case 'occskip': occAct(b.dataset.k, true); break;
     case 'linktog': linkOn = !linkOn; drawLink(); break;
     case 'etopen': editG = openG; NT = null; selType = null; chipsOpen = true; renderMoney(); break;
@@ -2288,7 +2301,9 @@ document.addEventListener('click', async ev => {
 document.addEventListener('input', ev => {
   if (ev.target.id === 'amt') { amtVal = ev.target.value; if (hintBad) setHint(''); drawLink(); }
   if (ev.target.id === 'ntName' && NT) { NT.name = ev.target.value; ntSync(); }
-  if (ev.target.classList.contains('da')) dueAmt[ev.target.dataset.k] = ev.target.value;
+  if (ev.target.classList.contains('da')) { const k = ev.target.dataset.k; dueAmt[k] = ev.target.value;
+    document.querySelectorAll('input.da.lt8').forEach(x => { if (x.dataset.k === k) x.classList.remove('lt8'); });      // ND-269: once typed in, it is the owner's own figure
+    if (dueAsk === k) { dueAsk = null; document.querySelectorAll('.dq8').forEach(x => { if (x.dataset.k === k) x.remove(); }); } }
   if (ev.target.id === 'hta') { growTa(ev.target); setSlot(+ev.target.dataset.i, ev.target.value); }
   if (ev.target.id === 'nci') { NV.city = ev.target.value; queueNight(); }
   if (ev.target.id === 'npi') { NV.address = ev.target.value; queueNight(); }
