@@ -33,6 +33,33 @@ Written August 2026.
 
 
 
+## ND-267 · One line you typed, several bank lines (23 Dec 2026, statement.html; owner's picks P1 + P2, D1)
+
+**Why.** The owner types an investment as one total per type (Regular ₹10,000; Top-up ₹25,000) while the bank shows each debit (5 × ₹2,000; 5 × ₹5,000), all on the same day. Matching (ND-235, ND-242) linked one typed line to one bank line only, so each piece landed on a "No match" card, where "it is a new line" counted the investment twice and "change mine" shrank the typed total to one piece.
+
+**Where.** On "Matched · step 1 of 2", a third group under the pairs: **"One line you typed, several bank lines"** (navy bar). One block per day. In a block: the free typed money-out lines of that day (numbered 1, 2, …), then that day's unmatched bank money-out lines. A tick puts a bank line with a typed line and shows its number.
+
+**When a day gets a block.** Only where a split is possible: (a) two or more of the day's unmatched bank lines add up **exactly** to a free typed line, or (b) a free typed **Invest** line stands beside two or more bank lines of one wording. Any other day is handled exactly as before. A pair the owner unticks sends its bank line and its typed line down into that day's block.
+
+**P1, the page proposes.** Bank lines of one wording (`wordKey`, two or more) whose sum is **exactly** one typed line's amount, where that typed line fits no other wording group and no other typed line has that amount, arrive ticked, under a green note "Filled in by the page". Nothing is saved until Confirm (ND-147: the app never guesses; in the owner's own example the amounts alone fit two ways, so amounts alone are never used to propose).
+
+**P2, the owner ticks.** Tap a typed line (dark border), then tap bank lines. The typed line reads "ticked ₹6,000 · ₹4,000 to go", "₹500 too much" or "adds up exactly · 5 bank lines". While any started typed line does not add up, Confirm is off and a red line names it. A bank line left unticked is asked in step 2, as before.
+
+**D1, the pieces do not add up.** A started typed line that does not add up offers "That is all of it · the bank says ₹…". It asks: "You typed ₹X. The bank says ₹Y in N lines." **"Same payment · change mine to ₹Y"** or **"Not the same"** (which unticks them). Changing a tick afterwards withdraws the answer.
+
+**Write (same kind as ND-235, one function `ckLinkMany`).** `nd_lines` **update of the typed line**, one per typed line, matched on id + user + source not 'statement' + not deleted: `match_mark` = the marks of its bank lines joined by commas, `updated_at`; and `amount` only under D1. Type, note, day, person, "Paid by" and source are never touched. **No line is added.** `entries` and `day_budgets` are not touched.
+
+**Reads changed.** A typed line may now carry several marks (`marksOf`): each of its bank lines is read as kept ("· typed"); such a typed line is no longer on offer to any other bank line; the proof reads it back once, against the sum of its bank lines. The proof's "Matched to lines you typed" counts bank lines and adds "· N lines you typed" when the two differ.
+
+**Undo.** "Undo this match" on any one of the bank lines says "All N bank lines matched to it go back…", and on Yes takes every mark off the typed line in one update (amount, type, note, day stay as they are then; a D1 amount is not put back, as in ND-243). The owner comes back to "Matched" with that day's block, unticked, then returns to "Look it over". "Undo this whole check" still leaves typed lines alone, matched.
+
+**Known gaps, accepted.** Same day only: pieces the bank takes on another day are still asked one by one. Money out only. A day with more than 16 unmatched bank lines gets a block only under (b). On a "No match" card, "change mine" can still shrink a typed total to one piece if the owner skips the block. After an undo the page does not propose again; the owner ticks.
+
+**Names.** New classes `gb8`, `gn8`, `gk8`, `gl8`, `gh8`, `gq0`–`gq3`, `bar8.b` were searched for across the whole page first; none is positioned fixed or absolute.
+
+**Tested (stand-in database, invented statement `group.csv`):** `tgroup.py` 48 checks: P1 and P2 days, the two-ways example, D1 yes and no, a non-investment exact split, a day with no block, unticking a pair, failure of the save, exactly one update per typed line and no line added, nothing asked twice in step 2, review wording, the proof to the paisa, investments on record not doubled, undo and re-tick, the same file read again, sizes at 320, 390 and 1280. The older suites still pass: check 110, matching 44, near pairs 37, money in 31, review 39, card 18, guard 30, learnt 27, unbilled 15, redemption 15, months 22, audit-3 24, fix 33.
+- **Not checked:** live data, a real statement, a real phone, fonts as drawn.
+
 ## ND-266 · Export step headings: one line, gold bar (23 Dec 2026, summaries.html; owner's picks U1, A1)
 
 **Why.** On the ND-265 screen, step 1's heading sat on the page and steps 2 and 3 sat inside boxes, so heading 1 started further left than the other two (owner's screenshot).
