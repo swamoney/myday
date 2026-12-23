@@ -33,6 +33,22 @@ Written August 2026.
 
 
 
+## ND-264 · "Set / update budget" button; year book shows NET invested (23 Dec 2026, summaries.html; owner's picks K1, B1, N1)
+
+**The button (K1, B1).** Under the opened Month budget, "Set budgets" is now **"Set / update budget"**: a gold pill with a pencil, bold, 46px tall. It sits where it sat, at the foot of the right panel under the planning box. It opens the same pop-up; nothing about saving changes.
+
+**Year book: net invested, in three places (N1).** The box on "<year> in figures", the Month by month table under it (heading, every month row, the Year row), and the line on the page that opens each month now show **Net invested** = put in, minus taken out. The label is always "Net invested". A month with more taken out than put in shows a minus figure; a month with neither shows a dash. This is the same figure as the Year tab's Net invested and the wrapped page (ND-257).
+- **Still gross, on purpose:** the second summary page's "Not in Expenses" table lists Investments and Taken out of investments on separate lines, so both halves behind the net figure are on paper. Day pages are unchanged: a day's ledger lists that day's investments and money taken out as their own lines, and the day strip's "Invested" is that day's own.
+- **Known:** the Net invested column adds up to Investments minus Taken out, not to the Investments line on the next page.
+
+**Writes: none.** `figures()` is unchanged; the book subtracts one of its numbers from another.
+
+**Caught by the tests before delivery.** A note added at the end of a code line cut off the rest of that line, which dropped the Nights away and Average day boxes from the summary strip. The "two by two" strip check failed and the note was moved to its own line. Rule: a note never goes on the end of a line that carries more than one statement.
+
+**Tests: the fixed date is gone.** The year book and wrapped suites had 22 December written into them and failed when the date turned. They now read today's date from the page (the to-do of ND-260).
+
+**Checked on a stand-in database with invented data:** year book 52 (the three places against the Year tab's own net figure; every month row; both halves still listed; the real PDF, one page per sheet), budget 53 (the button's words, colour, size and place; Save still identical), wrapped 35, Trends 24, print 81, Export 14, Summaries 17. All pass except the one budget check that compares the opened budget with GitHub, which differs by the new button as intended. **Not checked:** live data, a real phone, a real printer.
+
 ## ND-263 · Trends tab: "Money spent, all time" as the last full-width row, with ranked bars (23 Dec 2026, summaries.html; owner's picks H1, G1, X2)
 
 **Name (H1).** "Where it went, all time" is now **"Money spent, all time"**. The card holds Expenses only, and the name says so. (The Year tab's "Where it went" card keeps its name.)

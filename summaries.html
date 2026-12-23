@@ -158,7 +158,7 @@
   .bt div b { font-family:var(--mono); font-weight:500; color:#0f1728; }
 
   /* Set budgets and Money needed */
-  .setb { flex:none; min-height:40px; padding:0 14px; border:1px solid #c5cddc; border-radius:999px; background:#fff; font-size:.8125rem; font-weight:600; color:#22315e; }
+  .setb { flex:none; display:inline-flex; align-items:center; gap:8px; min-height:46px; padding:0 20px; border:1px solid var(--gold); border-radius:999px; background:var(--gold); font-size:.9375rem; font-weight:700; color:#16224a; } .setb svg { flex:none; font-size:1.05rem; }
   .sbi { width:100%; min-height:40px; padding:0 10px; border:1px solid #aab5cc; border-radius:10px; font-family:var(--mono); font-size:1rem; font-weight:600; text-align:right; background:#fff; color:#0f1728; }
   .sbi.bad { border-color:#c0392b; background:#fdf1ee; }
   .plan { margin-top:14px; padding:10px 12px 4px; border-radius:12px; background:#f3eef4; }
@@ -974,7 +974,8 @@ function budBody(M) {          // what opens under the band
     h += '<div class="li tot bank"><span>To keep in the bank this month</span><b>' + inr0(M.btot + (N.cards ? bill - N.likely : 0) + pe.use) + '</b></div>'; }
   return '<div class="bxp"><div>' + L + '</div><div>' + (h ? '<div class="bxn">' + h + '</div>' : '') + side + '</div></div>';
 }
-const SETB = '<button type="button" class="setb" data-act="setbud">Set budgets</button>', PASTB = 'Budgets are set from the running month. A finished month keeps the budget it had.';
+const SETB = '<button type="button" class="setb" data-act="setbud"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3zM14 7l3 3"/></svg>Set / update budget</button>',      // ND-264 (K1): gold, with a pencil; it sits where it sat (B1)
+      PASTB = 'Budgets are set from the running month. A finished month keeps the budget it had.';
 /* ---------- Set budgets: the one place this page writes ---------- */
 const sbVal = s => { const v = String(s == null ? '' : s).replace(/[,\s\u20b9]/g, ''); if (v === '') return 0; if (!/^\d{1,9}(\.\d{1,2})?$/.test(v)) return null; return P(v); };
 function drawSB() {
@@ -1653,16 +1654,17 @@ function ybBuild() {
   const tr = trips({ days: days }).length;
   let h = '<section class="ybg ybcv"><div class="ybm"><p class="ybt1">My Day</p><hr><p class="ybt2">' + esc(S.title) + '</p><p class="ybt3">' + ybLong(S.from) + ' to ' + ybLong(S.z) + (S.running ? ' \u00b7 so far' : '') + '</p></div><p class="ybpr">printed ' + MOL[now.getMonth()] + ' ' + now.getFullYear() + '</p></section>';
   // ND-251 (X1): the two summary pages. One title each. Page one: the four key figures, twelve months as bars (the three highest in gold), then the same months as a table with the year's totals.
-  const box = [['Expenses', ybRT(F.exp), 'e'], ['Investments', ybR(F.invest), 'v']]; if (F.away) box.push(['Nights away', F.away + ' \u00b7 ' + tr + (tr === 1 ? ' trip' : ' trips'), '']); if (F.satN) box.push(['Average day', satWord(Math.round(F.satSum / F.satN)) + ' ' + Math.round(F.satSum / F.satN) + '%', '']);
+  // ND-264: net invested (put in, minus taken out), the Year tab's and the wrapped page's figure; the two halves stay listed under Not in Expenses
+  const box = [['Expenses', ybRT(F.exp), 'e'], ['Net invested', ybR(F.invest - F.taken), 'v']]; if (F.away) box.push(['Nights away', F.away + ' \u00b7 ' + tr + (tr === 1 ? ' trip' : ' trips'), '']); if (F.satN) box.push(['Average day', satWord(Math.round(F.satSum / F.satN)) + ' ' + Math.round(F.satSum / F.satN) + '%', '']);
   const top = S.mons.map(m => [m, perM[m].f.exp]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]), mmax = Math.max(0, ...S.mons.map(m => perM[m].f.exp));
   h += '<section class="ybg ybf"><p class="ybh">' + esc(S.title) + ' in figures</p>' +
     '<div class="ybv s4">' + box.map(b => '<div><span>' + b[0] + '</span><b' + (b[2] ? ' class="' + b[2] + '"' : '') + '>' + esc(b[1]) + '</b></div>').join('') + '</div>' +
     '<h3>Expenses, month by month</h3><div class="ybch12">' + S.months.map(m => { const x = perM[m], v = x ? x.f.exp : 0;
       return '<div class="' + (!x ? 'no' : top.indexOf(m) >= 0 ? 'hi' : '') + '"><em>' + (x ? ybK(v) : '') + '</em><i style="height:' + (x && v > 0 && mmax > 0 ? Math.max(1, Math.round(v / mmax * 84)) : 0) + '%"></i><span>' + MO[+m.slice(5) - 1] + '</span></div>'; }).join('') + '</div>' +
-    '<h3>Month by month</h3><table class="ybtb"><tr><th>Month</th><th>Expenses</th><th>Investments</th><th>Nights away</th><th>Day</th></tr>' +
+    '<h3>Month by month</h3><table class="ybtb"><tr><th>Month</th><th>Expenses</th><th>Net invested</th><th>Nights away</th><th>Day</th></tr>' +
     S.months.map(m => { const x = perM[m]; if (!x) return '<tr><td>' + moName(m) + '</td><td>\u2013</td><td>\u2013</td><td>\u2013</td><td>\u2013</td></tr>'; const f = x.f;
-      return '<tr><td>' + moName(m) + '</td><td>' + (f.lines ? ybR(f.exp) : '\u2013') + '</td><td>' + (f.invest ? ybR(f.invest) : '\u2013') + '</td><td>' + (f.away || '\u2013') + '</td><td>' + (f.satN ? Math.round(f.satSum / f.satN) + '%' : '\u2013') + '</td></tr>'; }).join('') +
-    '<tr class="tot"><td>Year</td><td>' + ybR(F.exp) + '</td><td>' + ybR(F.invest) + '</td><td>' + (F.away || '\u2013') + '</td><td>' + (F.satN ? Math.round(F.satSum / F.satN) + '%' : '\u2013') + '</td></tr></table>' +
+      return '<tr><td>' + moName(m) + '</td><td>' + (f.lines ? ybR(f.exp) : '\u2013') + '</td><td>' + (f.invest || f.taken ? ybR(f.invest - f.taken) : '\u2013') + '</td><td>' + (f.away || '\u2013') + '</td><td>' + (f.satN ? Math.round(f.satSum / f.satN) + '%' : '\u2013') + '</td></tr>'; }).join('') +
+    '<tr class="tot"><td>Year</td><td>' + ybR(F.exp) + '</td><td>' + ybR(F.invest - F.taken) + '</td><td>' + (F.away || '\u2013') + '</td><td>' + (F.satN ? Math.round(F.satSum / F.satN) + '%' : '\u2013') + '</td></tr></table>' +
     (top.length ? '<p class="ybkey"><i></i>gold bars: the ' + (top.length === 3 ? 'three highest months' : top.length === 2 ? 'two highest months' : 'highest month') + '</p>' : '') + '</section>';
   // page two: every budget with its amount, its share of Expenses and a bar; then what is not in Expenses
   const bs = BUCKETS.map(b => [b, F.bud[b]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]), bmax = bs.length ? bs[0][1] : 0;
@@ -1674,7 +1676,7 @@ function ybBuild() {
   // each month: its chapter page, then one page per day
   let n = Math.round((parseDay(S.from) - parseDay(S.a)) / 864e5);
   S.mons.forEach(m => { const f = perM[m].f, c1 = [], c2 = [];
-    if (f.lines) { c1.push('Expenses ' + ybRT(f.exp)); if (f.invest) c1.push('Investments ' + ybR(f.invest)); }
+    if (f.lines) { c1.push('Expenses ' + ybRT(f.exp)); if (f.invest || f.taken) c1.push('Net invested ' + ybR(f.invest - f.taken)); }
     if (f.away) c2.push(f.away + (f.away === 1 ? ' night away' : ' nights away')); if (f.satN) c2.push('average day ' + Math.round(f.satSum / f.satN) + '%');
     h += '<section class="ybg ybch" data-m="' + m + '"><div class="ybm"><p class="ybk">' + m.slice(0, 4) + '</p><hr><p class="ybmn">' + moName(m) + '</p><hr>' + (c1.length ? '<p class="ybcl">' + c1.join(' \u00b7 ') + '</p>' : '') + (c2.length ? '<p class="ybcl">' + c2.join(' \u00b7 ') + '</p>' : '') + '</div></section>';
     const a = m + '-01' < S.from ? S.from : m + '-01', z = m + '-' + pad(dim(m)) > S.z ? S.z : m + '-' + pad(dim(m));
