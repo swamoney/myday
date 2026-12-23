@@ -33,6 +33,25 @@ Written August 2026.
 
 
 
+## ND-265 · Export screen in three steps (23 Dec 2026, summaries.html; owner's pick E2)
+
+**Why.** The Export screen was the one screen that asked everything at once: four ranges, a full file, a sheets list, "or", one part only, two notes, then a second card for the year book and a third note. The owner: "lot of things, don't know what to select".
+
+**What it is now (E2).** One question at a time.
+- **Step 1, "What do you want to take out?"** Two picture tiles: **Excel file** and **Year book**. The chosen tile is navy with a gold symbol. Excel file is chosen when the screen opens. Only the chosen one's steps show below.
+- **Excel, step 2 "Which days?"** The same four ranges as four choices, two by two, each with a line saying what it means (All days, This month, This financial year, Choose dates with its two date boxes). The chosen one carries a tick.
+- **Excel, step 3 "Download".** A sentence box "You will get: an Excel file, <range>, N days, N money lines" with the dates under it; one gold button "Download the Excel file"; a fine line that it is not the backup, with the last full download from this device; then two quiet links, "Only need one part?" (the same four parts) and "What is inside the file?" (the same eleven sheets).
+- **Year book, step 2 "Which year?"** Calendar year or Financial year, then the four newest years as buttons; any older year is in an "Older years" list under them.
+- **Year book, step 3 "Make it".** The sentence box (day pages, about how many pages in all, "so far" for a running year), one gold button "Make the year book", and the fine line that it only reads.
+- **"About these files"** at the foot opens the three notes, word for word as before.
+
+**What did not change.** Looks and order only. `exRange`, `exBooks`, `exDownload`, `xlsxBlob`, the sheet and part lists, the last-download key, `ybYears`, `ybSpan`, `ybBuild`, `ybOpen` are letter for letter as before. Same acts (`exr`, `exdl`, `exo`, `ybkind`, `ybmake`, the date boxes, the `#yby` list). Two new acts only choose what is shown: `exw` (Excel or Year book, kept in `EX.w`) and `ybyear` (a year button). No new place is written to; the page still only reads.
+
+**Removed, no dead code.** The old screen's own styles (`exseg`, `exk`, `exg`, `exbig`, `exsee`, `exlast`, `exor`, `exalt`, `exhd`, `ybl`, `ybc`, `yb2`) and the ND-255 heading bands they served. New names (`xst`, `xtl`, `xt`, `xch`, `xyr`, `xol`, `xsum`, `xgo`, `xfine`, `xlk`, `xab`) were searched for across the whole page before use; none was taken, and none is positioned fixed or absolute.
+
+**Tested (stand-in database, invented data):** Export 50 checks at 320, 390 and 1280: for all four ranges, every sheet of the full file and of each part holds exactly what the previous build's holds; five real downloads (full file and each part) match the previous build's byte for byte inside, with the same file names; wrong-way dates give the same warning; the last-download date moves only on an All-days full download; nine years on record show four buttons and five in Older years; nothing under 12px, every tap 40px or more, nothing off the side; nothing written. Year book 52, wrapped 35, budget 53, Trends 24, print 81, Summaries 17, all pass. The old Year/FY order test compares with a build from before ND-260 and no longer applies; the year book suite's check that the Week, Month, Year, Fin. year and Trends tabs read exactly as the previous build passes instead.
+- **Not checked:** live data, a real phone, fonts as drawn, a real Excel opening the file (the file's inside is unchanged, so this rests on the earlier checks).
+
 ## ND-264 · "Set / update budget" button; year book shows NET invested (23 Dec 2026, summaries.html; owner's picks K1, B1, N1)
 
 **The button (K1, B1).** Under the opened Month budget, "Set budgets" is now **"Set / update budget"**: a gold pill with a pencil, bold, 46px tall. It sits where it sat, at the foot of the right panel under the planning box. It opens the same pop-up; nothing about saving changes.
