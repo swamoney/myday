@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## ND-266 · Export step headings: one line, gold bar (23 Dec 2026, summaries.html; owner's picks U1, A1)
+
+**Why.** On the ND-265 screen, step 1's heading sat on the page and steps 2 and 3 sat inside boxes, so heading 1 started further left than the other two (owner's screenshot).
+
+- **A1.** Step 1 and its two tiles now sit in their own box, the same kind as steps 2 and 3. All three numbers and all three headings start at the same place.
+- **U1.** Each step heading carries the short gold bar under its start (30px by 3px), the same mark as the Trends heading and Year wrapped. On the light box it is drawn a shade deeper (#e0c25c) so it shows.
+- The rule that placed a heading directly on the page, and the tiles-to-box gap rule, are removed (no dead code). Nothing else on the screen and nothing in the files changes.
+
+**Tested (stand-in database, invented data):** Export 56 checks (the 50 of ND-265, plus at 320, 390 and 1280, for both tiles: three headings on one line, each in its own box, each with the bar). Year book 52, wrapped 35, budget 53, Trends 24, print 81, Summaries 17, all pass.
+- **Not checked:** live data, a real phone, fonts as drawn.
+
 ## ND-265 · Export screen in three steps (23 Dec 2026, summaries.html; owner's pick E2)
 
 **Why.** The Export screen was the one screen that asked everything at once: four ranges, a full file, a sheets list, "or", one part only, two notes, then a second card for the year book and a third note. The owner: "lot of things, don't know what to select".
