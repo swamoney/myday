@@ -33,6 +33,24 @@ Written August 2026.
 
 
 
+## ND-270 · A new type is typed in its chip; the amount box waits (24 Dec 2026, myday.html; owner's pick N1)
+
+**Why.** "+ new" showed a coloured chip that looked like a real, chosen type, a name box below it, a small "Add" beside Cancel, and the amount box with its big Add still in view. The owner typed the amount and pressed the big Add with the type never saved.
+
+**N1.**
+- "+ new" becomes a **chip the name is typed in**, in the place the type will sit. There is no name box below and no look-alike chip.
+- Under the chips: for Spend the budget question as before, then the line "Add “X” to <group>…?", then **"Add type"** (off until there is a name, and for Spend a budget) and **Cancel**. Enter in the chip adds, as before, and never without a Spend budget.
+- While a new type is being made from the entry box, the **amount box, its Add, Paid by and note are not shown**; a grey line says "Add the type first. The amount box comes back as soon as it is added." An amount typed before "+ new" is kept and comes back.
+- After "Add type" the new chip is chosen and the cursor is in the amount box, as before.
+- **Edit types** "+ new type" uses the same chip and the same two buttons (nothing is hidden there).
+
+**Not changed.** What is saved (`nd_types` insert, once), the refusal of a name already in the group, the budget rules, People's fixed types.
+
+**Names.** New: `ntChip`, classes `nti8`, `nta8`, `ntg8`, searched for across the whole page first; none is positioned fixed or absolute. Removed with their uses: `ntPrev`, `.t button.pre`, `.nw .inl`.
+
+**Tested (stand-in database, invented data):** `tnew.py` 21 checks: Spend (budget needed, Enter without it adds nothing), Home (Enter adds), Edit types, Cancel keeps a typed amount, a duplicate name, one insert each, the entry saving afterwards, sizes at 320, 390 and 1280. `tpaid.py` 24, `trep.py` 19 and the older My Day suites (fix 33, note 31, places 31, missed days 22) pass on this build.
+- **Not checked:** live data, a real phone and its keyboard, fonts as drawn.
+
 ## ND-269 · A repeating item's amount box always comes filled with the last amount (24 Dec 2026, myday.html; owner's pick A2)
 
 **Why.** Since the build of 17 Dec 2026 an item paid with two different amounts was marked "amount changes" and its box came empty from then on, with the last amount only as a grey hint. The owner wanted the old My Day way: the last amount filled in, to look at and confirm.

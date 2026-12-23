@@ -280,9 +280,13 @@
   .et .cs button.hid { text-decoration:line-through; color:#8a94a8; background:rgba(255,255,255,.6); box-shadow:none; }
   .et .cs button.fixed svg.pen { display:none; }
   .t button.new, .et .cs button.new { background:transparent; border:1px dashed var(--gc); color:var(--gc); box-shadow:none; }
-  .t button.pre { background:var(--gc); color:#fff; }
   .nw { position:relative; z-index:1; flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:4px; padding-top:8px; border-top:1px dashed rgba(0,0,0,.14); }
-  .nw .inl { flex:1 1 140px; }
+  /* ND-270: the chip a new type's name is typed in, its two buttons, and the line that stands in for the amount box meanwhile */
+  .t input.nti8, .et .cs input.nti8 { width:150px; max-width:100%; min-height:40px; padding:0 14px; border:2px solid var(--gc); border-radius:999px; background:#fff; color:var(--ink); font-size:.875rem; font-weight:600; }
+  .t input.nti8:focus, .et .cs input.nti8:focus { outline:none; box-shadow:0 0 0 3px rgba(34,49,94,.18); }
+  .nw .nta8 { min-height:44px; padding:0 18px; border:1.5px solid var(--gc); border-radius:10px; background:var(--gc); color:#fff; font-size:.875rem; font-weight:700; } .nw .nta8:disabled { opacity:.45; }
+  .nw .nta8.q { background:#fff; border-style:dashed; border-color:#b9c0d0; color:#44506c; font-weight:600; }
+  .ntg8 { position:relative; z-index:1; margin-top:10px; padding:10px 12px; border-radius:10px; background:#eef1f7; font-size:.8125rem; color:#44506c; }
   .nw span { flex-basis:100%; font-size:.75rem; color:#3b4458; }
   .nw .chip.on { background:var(--gc); border-color:var(--gc); }
   .rc { opacity:.5; font-size:.75rem; margin-left:2px; }
@@ -1030,26 +1034,29 @@ const PEN = '<path d="M4 20h4L18.5 9.5l-4-4L4 16v4zM13 7l4 4"/>', REP = '<path d
 const allTypes = g => TYPES.filter(t => t.grp === g && !t.is_old).sort((a, b) => a.sort_order - b.sort_order || (a.name < b.name ? -1 : 1));
 const fixedGroup = g => g === 'people';         // Given, Lent, Got back are fixed: each counts as itself
 
+/* ND-270 (owner's pick N1): the name of a new type is typed in the chip itself (ntChip), where the type will sit; there is no name box below.
+   Under the chips: the budget question (Spend only), then "Add type" and Cancel. While a new type is being made from the entry box, the amount box,
+   Paid by and note are not shown, so the only thing to press is "Add type": the owner had been typing the amount and pressing the big Add with the type never saved. */
+const ntChip = () => '<input id="ntName" class="nti8" type="text" maxlength="40" autocomplete="off" placeholder="name\u2026" value="' + esc(NT.name) + '" aria-label="Name of the new type">';
 function newTypeForm() {
   const g = NT.g, spend = g === 'spend', ready = NT.name.trim() && (!spend || NT.budget);
-  return '<div class="nw"><input id="ntName" class="inl" type="text" maxlength="40" autocomplete="off" placeholder="name of the new type" value="' + esc(NT.name) + '" aria-label="Name of the new type">' +
+  return '<div class="nw">' +
     (spend ? '<span>Which budget does it count in?</span>' + SPEND_BUDGETS.map(b => '<button type="button" class="chip' + (NT.budget === b ? ' on' : '') + '" data-act="ntbud" data-b="' + b + '">' + BUDGET[b] + '</button>').join('') : '') +
     '<span id="ntConf" class="' + (ready ? '' : 'hidden') + '">' + ntConfText() + '</span>' +
-    '<button type="button" id="ntAdd" class="chip on' + (ready ? '' : ' hidden') + '" data-act="ntadd">Add</button>' +
-    '<button type="button" class="chip dash" data-act="ntcancel">Cancel</button>' +
+    '<button type="button" id="ntAdd" class="nta8" data-act="ntadd"' + (ready ? '' : ' disabled') + '>Add type</button>' +
+    '<button type="button" class="nta8 q" data-act="ntcancel">Cancel</button>' +
     '<div class="hint bad" id="ntErr" role="status" style="flex-basis:100%">' + esc(NT.err || '') + '</div></div>';
 }
 function ntConfText() { return 'Add \u201c' + esc(NT.name.trim()) + '\u201d to ' + G[NT.g].n + (NT.g === 'spend' && NT.budget ? ', in the ' + BUDGET[NT.budget] + ' budget' : '') + '?'; }
-function ntSync() {                                // while typing: the new chip shows the name live, with no redraw
-  const p = el('ntPrev'); if (p) p.textContent = NT.name.trim() || '\u2026';
+function ntSync() {                                // while typing in the chip: the question and the button follow, with no redraw
   const ready = NT.name.trim() && (NT.g !== 'spend' || NT.budget);
   const c = el('ntConf'), a = el('ntAdd');
   if (c) { c.innerHTML = ntConfText(); c.classList.toggle('hidden', !ready); }
-  if (a) a.classList.toggle('hidden', !ready);
+  if (a) a.disabled = !ready;
 }
 async function addType() {
   const g = NT.g, name = NT.name.trim();
-  if (!name) return;
+  if (!name || (g === 'spend' && !NT.budget)) return;
   if (TYPES.some(t => t.grp === g && !t.is_old && t.name.trim().toLowerCase() === name.toLowerCase())) {
     NT.err = 'A type with that name is already in ' + G[g].n + (TYPES.some(t => t.grp === g && t.hidden && t.name.trim().toLowerCase() === name.toLowerCase()) ? ' (hidden: bring it back from Edit types).' : '.');
     renderMoney(); return;
@@ -1072,7 +1079,7 @@ function editPanel(g) {
     '<p>Tap a type to change it.</p><div class="box">';
   if (rep.length) h += '<h6>' + svg(REP) + ' Repeats</h6><div class="cs">' + rep.map(chip).join('') + '</div>';
   h += '<h6>' + (rep.length ? 'Other types' : 'Types') + '</h6><div class="cs">' + other.map(chip).join('') +
-       (fx ? '' : (NT && NT.where === 'edit' ? '<button type="button" class="pre" id="ntPrev" style="background:' + g.c + ';color:#fff">' + esc(NT.name.trim() || '\u2026') + '</button>' : '<button type="button" class="new" data-act="ntopen" data-w="edit">+ new type</button>')) + '</div>';
+       (fx ? '' : (NT && NT.where === 'edit' ? ntChip() : '<button type="button" class="new" data-act="ntopen" data-w="edit">+ new type</button>')) + '</div>';
   if (NT && NT.where === 'edit') h += newTypeForm();
   if (hid.length) h += '<h6>Hidden</h6><div class="cs">' + hid.map(chip).join('') + '</div>';
   if (g.k === 'people') h += '<h6>People</h6><div class="cs">' + shownPeople().map(p => '<button type="button" data-act="ped" data-id="' + esc(p.id) + '">' + esc(p.name) + svg(PEN, 'i') + '</button>').join('') + '</div>';
@@ -1725,12 +1732,14 @@ function groupPanel(g) {
   } else {
     h += types.map(t => '<button type="button"' + (mine && mine.id === t.id ? ' class="on"' : '') + ' data-act="type" data-id="' + esc(t.id) + '">' + esc(t.name) +
       (activeReps(t.id).length ? '<span class="rc" title="repeats">\u21bb</span>' : '') + '</button>').join('');
-    if (!fixedGroup(g.k)) h += (NT && NT.where === 'chips') ? '<button type="button" class="pre" id="ntPrev">' + esc(NT.name.trim() || '\u2026') + '</button>'
+    if (!fixedGroup(g.k)) h += (NT && NT.where === 'chips') ? ntChip()
                                                          : '<button type="button" class="new" data-act="ntopen" data-w="chips">+ new</button>';
   }
   if (NT && NT.where === 'chips') h += newTypeForm();
   h += '<div class="rule">' + esc(g.rule) + (tipOf(mine) ? '<div class="tip"><b>' + esc(mine.name) + ':</b> ' + esc(tipOf(mine)) + '</div>' : '') + '</div>' +
        svg(IC[g.k], 'i wm') + '</div>';
+  if (NT && NT.where === 'chips') h += '<div class="ntg8">Add the type first. The amount box comes back as soon as it is added.</div>';      // ND-270
+  else {
   h += '<div class="amt"><input id="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="\u20b9 amount" value="' + esc(amtVal) + '" aria-label="Amount">' +
        '<button type="button" data-act="add"' + (saving ? ' disabled' : '') + (needPaid() ? ' class="np8"' : '') + '>' + (saving ? 'Saving\u2026' : 'Add') + '</button></div>';
   // Paid by (ND-46)
@@ -1752,6 +1761,7 @@ function groupPanel(g) {
   h += '<input id="note" class="nt" type="text" maxlength="200" autocomplete="off" value="' + esc(noteVal) + '" placeholder="' +
        (needsNote(mine) ? 'note (required for ' + esc(mine.name) + ')' : 'note (optional), e.g. lunch at Vaishali') + '" aria-label="Note">';
   h += '<div class="hint' + (hintBad ? ' bad' : '') + '" id="hint" role="status">' + esc(hint) + '</div>';
+  }
   h += linesOf(g.k).map(lineRow).join('');
   return h + '</div>';
 }
