@@ -33,6 +33,30 @@ Written August 2026.
 
 
 
+## ND-277 · Slim line in two rows; the foot of the page with symbols, closing dots and line (24 Dec 2026, myday.html, summaries.html)
+
+Three things the owner locked from mocks on 24 Dec 2026: T1; A, W1, P1, S1; R1, Z2.
+
+**1. The slim line (T1).** The small word (Today, Month, Export) is now level with Hub and Search, and the date has the line below to itself: the same arrangement as the heading, where Hub and Search hold the top row. The slim line is 58px (was 48px), so the frozen part on a phone is about 176px (was 166px). The date is 17px.
+
+**2. The foot of the page (A, W1, P1, S1).** One line of seven symbols at the end of Today, every Summaries tab, Export and Search, in three groups with a thin line between: My Priority, My Circle, My Writings | Books, Podcasts, Learning Diary | My Wealth.
+- Each symbol is the one its own room already uses, in a pale circle of that room's colour (A). Symbols only, no words on screen; the name is there for a screen reader and on hover (W1). It sits at the end of the page, not frozen (P1).
+- Each opens its room directly: `why.html?sec=priority`, `?sec=circle`, `?sec=writings`; `favourites.html?room=books`, `?room=podcasts`, `?room=learning`; `wealth.html`. These are the same addresses those pages already use for their own links.
+- My Wealth had no symbol of its own (the Hub shows a green dot). It now has the rising line (S1), which My Wealth already uses for "Direct equity".
+- My Why and My Library as a whole have no symbol here; the owner's list was the seven rooms above.
+
+**3. The closing dots and line (R1, Z2).** Under the symbols, exactly as at the foot of My Why, My Library and My Wealth: one dot for each why, in the same rainbow colours and order, and "one life, live it well" beneath.
+- A dot opens that why's roadmap (`why.html?rm=<id>`), as in the other rooms.
+- **New read, no write.** To draw the dots the two pages read the `why_pillars` list (id, label, num, code, sort_order) once at sign-in. Nothing is written. If the list cannot be read, or is empty, there are no dots and the line still shows.
+
+**Agreed exceptions to this app's own rules** (the owner chose an exact copy of My Why over the rules, and was told the trap for each):
+- The dots are 25px wide to a finger (40px tall), under the 40px rule (R1). A slip opens the neighbouring why's roadmap, which is harmless.
+- The closing line is 8px and pale (#b8c2d2), under the 12px rule and the contrast rule (Z2). It is the same line, at the same size, as in the other rooms.
+
+**Not printed:** the symbols, dots and line are left off paper. The year book and Year wrapped fill the screen without them, as before. The statement page is not one of the three tabs and has no foot.
+
+**Tested (stand-in database, invented data):** new `tfoot.py`, 160 checks on both pages at 320, 390 and 1280: the seven links and where they go, one line, 40px targets, inside the box, the dots with seven invented whys and with none, a why's name with quotes in it, the line, nothing printed, no write, and the slim line's word level with Hub and Search. Whole Today set 273 and whole Summaries set 445 (with `thead.py` 110) pass on these builds. **Not checked:** a real phone, the real fonts as drawn, the live list of whys, and that each link lands on the right room in the live app (the addresses were read from those pages' own code, not opened).
+
 ## ND-276 · Plain page outside the box; room above the slim line's first line (24 Dec 2026, myday.html, summaries.html)
 
 Two points from the owner's screenshots of ND-275, with My Why as the reference.
