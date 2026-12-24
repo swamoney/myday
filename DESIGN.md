@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## ND-275 · The frozen band keeps the space above it and the rounded corners (24 Dec 2026, myday.html, summaries.html)
+
+The owner's screenshot of ND-273 after scrolling: the frozen band sat flush against the top of the screen with square corners. He wants the same space above the box and the same curve whether or not the page is scrolled.
+- The band now freezes **below the same space the heading has** (14px on a phone, 26px on a wide screen), and the slim line has the same **22px rounded top corners**.
+- A strip in the page's own colour sits behind the band and fills that space and the corner cut-outs, so the day scrolling underneath does not show through.
+- Jumping to Money, Hours or Night stay, and the tab that lights up as you scroll, now allow for that space (`bandTop()`), so a section still lands just under the band.
+- Screen only; a printed page is as before.
+
+**Tested (stand-in database, invented data):** `thead.py` now 101 checks (the band's place, corners and what shows in the space above, on both pages at 320, 390 and 1280); fix 33, missed days 22, places 31, print 81, budget 53 pass on these builds. **Not checked:** a real phone, the real fonts as drawn.
+
 ## ND-274 · No empty strip under the heading's italic line (24 Dec 2026, myday.html, summaries.html)
 
 The owner's screenshot of ND-273: a blank navy strip between the italic line and the tabs. It was the 40px the heading kept empty to lie over the slim line, plus padding.

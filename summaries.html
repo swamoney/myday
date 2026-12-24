@@ -536,11 +536,15 @@
     .hd8e { font-family:'Caveat',cursive; font-weight:500; font-size:1.4375rem; line-height:1.1; letter-spacing:.01em; color:#f3d585; margin-bottom:10px; }
     .hd8n { font-family:var(--serif); font-size:2.5rem; font-weight:600; letter-spacing:-.02em; line-height:1; }
     .hd8l { font-family:var(--serif); font-style:italic; font-weight:400; font-size:1rem; line-height:1.4; margin-top:12px; color:rgba(255,255,255,.72); max-width:520px; }
-    .top { height:40px; padding:0 16px; background:#0f1f42; }
+    /* ND-275: frozen, the band keeps the same space above it and the same rounded corners as the heading. The strip behind it (the page's own colour) fills that
+       space and the corner cut-outs, so the day scrolling underneath does not show through. */
+    .band { top:14px; }
+    .band::before { content:''; position:absolute; z-index:-1; left:0; right:0; top:-14px; height:36px; background:#d9e0ec; }
+    .top { height:40px; padding:0 16px; background:#0f1f42; border-radius:22px 22px 0 0; }
     .ttl { top:0; height:40px; min-height:40px; } .ttl b, .ttl.dt b { font-family:var(--serif); font-size:1rem; font-weight:600; letter-spacing:0; line-height:1.2; } .ttl.dt small { line-height:1.15; }
     .segw { padding:8px 0; }
   }
-  @media screen and (min-width:900px) { body { padding:26px 18px 0; } .hd8 { padding:18px 38px 22px; } .hd8t { margin-bottom:14px; } .hd8n { font-size:3.125rem; } .top { padding:0 38px; } }
+  @media screen and (min-width:900px) { .band { top:26px; } .band::before { top:-26px; height:48px; } body { padding:26px 18px 0; } .hd8 { padding:18px 38px 22px; } .hd8t { margin-bottom:14px; } .hd8n { font-size:3.125rem; } .top { padding:0 38px; } }
   @media screen and (max-width:359px) { body { padding:14px 0 0; } }      /* a narrow phone keeps its full width for the day itself: space above only */
   @media print { .hd8 { display:none !important; } }
   @media screen { .hd8 .stb { margin:0; } }
@@ -2004,7 +2008,8 @@ document.addEventListener('input', ev => { if (SB && ev.target.classList && ev.t
 el('ttl').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 let slimT = 0; window.addEventListener('scroll', () => { if (!slimT) slimT = requestAnimationFrame(() => { slimT = 0; slim8(); }); }, { passive: true });
 /* ND-273: the slim line lies under the heading until the heading has scrolled away; until then it is taken out of reach of the keyboard too */
-function slim8() { const h = el('hd8'), t = document.querySelector('#band .top'); if (h && t) t.inert = h.getBoundingClientRect().bottom > 20; }
+const bandTop = () => parseFloat(getComputedStyle(el('band')).top) || 0;      // ND-275: how far below the top of the screen the band freezes
+function slim8() { const h = el('hd8'), t = document.querySelector('#band .top'); if (h && t) t.inert = h.getBoundingClientRect().bottom > 20 + bandTop(); }
 
 /* ---------- sign in ---------- */
 async function start(uid) { userId = uid; el('app').classList.remove('hidden'); await load(); }

@@ -514,11 +514,15 @@
     .hd8e { font-family:'Caveat',cursive; font-weight:500; font-size:1.4375rem; line-height:1.1; letter-spacing:.01em; color:#f3d585; margin-bottom:10px; }
     .hd8n { font-family:var(--serif); font-size:2.5rem; font-weight:600; letter-spacing:-.02em; line-height:1; }
     .hd8l { font-family:var(--serif); font-style:italic; font-weight:400; font-size:1rem; line-height:1.4; margin-top:12px; color:rgba(255,255,255,.72); max-width:520px; }
-    .top { height:40px; padding:0 16px; background:#0f1f42; }
+    /* ND-275: frozen, the band keeps the same space above it and the same rounded corners as the heading. The strip behind it (the page's own colour) fills that
+       space and the corner cut-outs, so the day scrolling underneath does not show through. */
+    .band { top:14px; }
+    .band::before { content:''; position:absolute; z-index:-1; left:0; right:0; top:-14px; height:36px; background:#d9e0ec; }
+    .top { height:40px; padding:0 16px; background:#0f1f42; border-radius:22px 22px 0 0; }
     .ttl { top:0; height:40px; min-height:40px; } .ttl b, .ttl.dt b { font-family:var(--serif); font-size:1rem; font-weight:600; letter-spacing:0; line-height:1.2; } .ttl.dt small { line-height:1.15; }
     .segw { padding:8px 0; }
   }
-  @media screen and (min-width:900px) { body { padding:26px 18px 0; } .hd8 { padding:18px 38px 22px; } .hd8t { margin-bottom:14px; } .hd8n { font-size:3.125rem; } .top { padding:0 38px; } }
+  @media screen and (min-width:900px) { .band { top:26px; } .band::before { top:-26px; height:48px; } body { padding:26px 18px 0; } .hd8 { padding:18px 38px 22px; } .hd8t { margin-bottom:14px; } .hd8n { font-size:3.125rem; } .top { padding:0 38px; } }
   @media screen and (max-width:359px) { body { padding:14px 0 0; } }      /* a narrow phone keeps its full width for the day itself: space above only */
   @media print { .hd8 { display:none !important; } }
 </style>
@@ -1736,7 +1740,7 @@ function spy() {
   const open = [['mcard', folded], ['hcard', foldH], ['ncard', foldN]].filter(x => !x[1]).map(x => x[0]);
   let cur = '';
   if (open.length) {
-    const line = el('band').offsetHeight + Math.min(220, window.innerHeight * 0.35);
+    const line = (el('band').offsetHeight + bandTop()) + Math.min(220, window.innerHeight * 0.35);
     cur = open[0];
     open.forEach(id => { if (el(id).getBoundingClientRect().top <= line) cur = id; });
   }
@@ -1745,7 +1749,8 @@ function spy() {
 let spyT = 0;
 window.addEventListener('scroll', () => { if (!spyT) spyT = requestAnimationFrame(() => { spyT = 0; spy(); slim8(); }); }, { passive: true });
 /* ND-273: the slim line lies under the heading until the heading has scrolled away; until then it is taken out of reach of the keyboard too */
-function slim8() { const h = el('hd8'), t = document.querySelector('#band .top'); if (h && t) t.inert = h.getBoundingClientRect().bottom > 20; }
+const bandTop = () => parseFloat(getComputedStyle(el('band')).top) || 0;      // ND-275: how far below the top of the screen the band freezes
+function slim8() { const h = el('hd8'), t = document.querySelector('#band .top'); if (h && t) t.inert = h.getBoundingClientRect().bottom > 20 + bandTop(); }
 function renderTitle() {      // ND-273: on screen the slim line always carries the day's date; on paper the bar still reads "My Day"
   const t = el('ttl');
   if (!printing) { t.className = 'ttl dt'; t.innerHTML = '<small>' + esc(relDay(day)) + '</small><b>' + esc(fmtDay(day)) + '</b>'; }
@@ -2273,12 +2278,12 @@ document.addEventListener('click', async ev => {
       if (to === 'mcard' && folded) { folded = false; renderMoney(); }
       if (to === 'hcard' && foldH) { foldH = false; slotOpen = readH() ? -1 : SLV.findIndex(v => !v.trim()); renderHours(); }
       if (to === 'ncard' && foldN) { foldN = false; renderNight(); }
-      window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - el('band').offsetHeight - 6, behavior: 'smooth' }); break; }
+      window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - (el('band').offsetHeight + bandTop()) - 6, behavior: 'smooth' }); break; }
     case 'daysave': flushDay(); break;
     case 'fold': folded = !folded; renderMoney(); spy(); break;
     case 'ledger': ledgerOpen = true; renderMoney(); break;
     case 'ledgerdone': ledgerOpen = false; openG = null; editG = null; NT = null; selType = null; chipsOpen = true; amtVal = ''; noteVal = ''; hint = ''; hintBad = false; link = null; renderMoney();
-      window.scrollTo({ top: Math.max(0, el('mcard').getBoundingClientRect().top + window.scrollY - el('band').offsetHeight - 6), behavior: 'smooth' }); break;
+      window.scrollTo({ top: Math.max(0, el('mcard').getBoundingClientRect().top + window.scrollY - (el('band').offsetHeight + bandTop()) - 6), behavior: 'smooth' }); break;
     case 'foldh': foldH = !foldH; if (foldH) flushDay(); else slotOpen = readH() ? -1 : SLV.findIndex(v => !v.trim()); renderHours(); spy(); break;
     case 'hmore': hoursAll = true; slotOpen = SLV.findIndex(v => !v.trim()); renderHours(); focusLater('hta'); break;
     case 'hclose': flushDay(); slotOpen = -1; renderHours(); break;
