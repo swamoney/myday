@@ -33,6 +33,50 @@ Written August 2026.
 
 
 
+## ND-272 · A repeating item's own account; "one part of it" on a No-match card (24 Dec 2026, myday.html, statement.html; owner's picks R1, G1)
+
+The two items left open by the audit (ND-271).
+
+**R1 · each repeating item remembers its account (myday.html).** Since ND-268 a ticked repeating item was saved with whatever account stood in the entry box, usually none.
+- Every due or missed row carries a tag: **"from <account> ▾"**, or in red **"choose account ▾"** when the item has none yet or its account has been closed.
+- A tap on the tag opens the open accounts under the row ("<item> is paid from"); choosing one is remembered until changed.
+- Ticking an item with no account saves nothing, says "Choose the account <item> is paid from, then tick.", and opens the accounts. This comes before the ND-269 amount question.
+- The saved line's "Paid by" is the item's own account. The entry box's choice is no longer used for a ticked item.
+- **Write (new key, same table):** `nd_settings` upsert, key `repeat_paid`, value {item id: account id}, written only when an account is chosen on a row. If it fails, the page says so and the tag does not change. No other write changes.
+- A payment typed by hand for a repeating type (ND-60) keeps the account typed with it and does not change the item's remembered one.
+
+**G1 · "It is one part of it" (statement.html).** On a "No match" card, tapping a typed line of a different amount asked only "change mine to ₹X / Not the same", so one tap could cut a typed total down to one piece of a split payment (the gap noted in ND-267).
+- Where the bank's amount is **smaller** than the typed one (by more than ₹1), the line is money out, the typed line is free and paid by this account or none, and the day has at least one other unmatched bank line, the box reads: **"It is one part of it · tick the parts"** (green, first), **"Not the same"**, then as a quiet link "No, it is the whole payment: change mine to ₹X".
+- "One part" writes nothing. It opens "Matched · step 1 of 2" with that day's list (ND-267) even if the day did not qualify by itself (`CK.gForce`), this line ticked and that typed line chosen. After Confirm the check carries on with the days still to ask, or the review, not "Before you start" (`CK.gBack`).
+- Everywhere else (bank says more than typed, or the only unmatched bank line of the day) the question is as before.
+- A bank line linked from the list also drops any answer half-given on its card.
+
+**Names.** New classes `ra8`, `rc8` (myday.html) and `gp8` (statement.html) were searched for across their whole page first; none is positioned fixed or absolute.
+
+**Tested (stand-in database, invented data):** `trep.py` now 33 checks (tags, no account, failure to remember, one write, the saved account, the entry box not used, a closed account, sizes at 320 and 390); `tpart.py` 12 checks on the invented `part.csv` (the three cases, nothing written by "one part", one update on Confirm, the check carrying on, the proof). Whole current set on these builds: My Day 273, statement 474; Summaries is unchanged from ND-271 (335).
+- **Not checked:** live data, a real statement, a real phone.
+
+## ND-271 · Audit of new My Day, 24 Dec 2026: four fixes, leftover styles, tests refreshed (myday.html, statement.html, summaries.html)
+
+Audit of the three pages after ND-265 to ND-270, at the owner's request. Found by reading the code and by probing a stand-in database. The owner chose: build 1, 4, 5, 7; mock 2 and 3; leave 8.
+
+**1 · A repeating item's typed amount was ignored (myday.html; fixed).** With the Due panel open on the page and the waiting list opened over it, each item is on screen twice. The tick read the amount from the *first* box on the page, so a figure typed in the list was ignored and the pre-filled last amount was saved (probe: typed 26,000, saved 20,000). In the code since 17 Dec 2026; made likelier by ND-269, which fills every box. **Now:** the amount is what the owner typed, in whichever box (`dueAmt`); only an untouched box is read from the page; and typing in one copy shows the same figure in the other.
+
+**4 · A closed account was swapped for the first one (myday.html; fixed).** If the chosen account was closed while the page was open, the next refresh chose the first open account. That is the silent default ND-268 removed. **Now:** the choice is cleared.
+
+**5 · The month records were read in one request (statement.html; fixed).** `nd_checks` was read without paging in two places, and one request returns 1,000 rows at most; at about 36 records a year that is reached in 25 to 30 years, after which older months would stop showing as checked. **Now:** both reads go through `pageAll`.
+
+**7 · Leftover styles removed (no dead code).** myday.html: `.soon`. statement.html: `.ln .amts, .ln .bk`, `.cau`, `.bl` (three rules), `.who`, `.hb8` (two rules), `.lim`. summaries.html: `.mono`, and the styles of the "People all time" card removed in ND-261 (`.soft.pp`, `.pph`, `.ppr`, `.pn2`, `.pyh`, `.pyr`). Each name was searched for across its whole page first. Nothing on screen changes.
+
+**8 · Accepted as it is (owner, 24 Dec 2026).** Two texts are 11px, under the 12px rule: the amounts inside the Month calendar's day cells, and a label in the app-lock box. Left alone: seven day columns on a phone leave no room for 12px there, and neither is something to read at length. This is a recorded exception, not a new allowance.
+
+**Open, to be mocked first:** (2) on a "No match" card, "change mine" can still shrink a typed total to one piece of a split payment when the ND-267 block is skipped; (3) a ticked repeating item is saved without an account since ND-268.
+
+**Tests refreshed.** Five suites compared with builds that no longer exist and failed for that reason only: chips, night, words, refund (My Day) and Year order (Summaries). Each now tests today's behaviour directly. `run_all.py` is the one runner for the current set; `autopaid.py` gives the suites that are not about "Paid by" a copy of the page that taps the first account. New checks: the two-box case (in `trep.py`), the closed account (in `tpaid.py`, shown to fail on the build before), and `tpage.py` (1,250 month records: the build before sees 1,000, this one all).
+
+**Tested (stand-in database, invented data):** My Day 261 checks, statement 460 + 2, Summaries 335, all pass on these builds.
+- **Not checked:** live data, a real phone, a real printer, old My Day, the Hub, the one-time pages.
+
 ## ND-270 · A new type is typed in its chip; the amount box waits (24 Dec 2026, myday.html; owner's pick N1)
 
 **Why.** "+ new" showed a coloured chip that looked like a real, chosen type, a name box below it, a small "Add" beside Cancel, and the amount box with its big Add still in view. The owner typed the amount and pressed the big Add with the type never saved.

@@ -254,6 +254,9 @@
   .dr input:focus { outline:none; border-color:#1c2333; }
   .dr .ok { width:40px; height:40px; border-radius:50%; background:#fff; border:1px solid #2f5a94; color:#2f5a94; display:grid; place-items:center; flex:none; font-size:1rem; }
   .dr .ok:disabled { opacity:.45; }
+  /* ND-272: a repeating item's own account: the tag on its row, and the accounts it opens */
+  .dr .ra8 { display:inline-block; min-height:40px; margin:2px 8px 0 0; padding:0 2px; font-size:.75rem; font-weight:600; color:var(--navy); } .dr .ra8.no { color:#a3261a; }
+  .rc8 { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 8px; padding:8px 10px; border-radius:10px; background:#eef1f8; font-size:.8125rem; color:#3b4458; } .rc8 > span, .rc8 > small { flex-basis:100%; } .rc8 > small { font-size:.75rem; color:#55607a; }
   /* ND-269: the last amount of an item whose amount changes, and the one question before it is saved untouched */
   .dr input.lt8 { border-color:#c79a2b; background:#fff7e0; }
   .dq8 { margin:0 0 8px; padding:8px 10px; border:1px solid #c79a2b; border-radius:10px; background:#fff7e0; font-size:.8125rem; color:#3d2f05; }
@@ -423,7 +426,6 @@
   /* "Done" after adding or fixing a past day's lines: a small navy pill at the right, as on every pop-up (owner's pick G2) */
   .lgs { display:flex; align-items:center; gap:6px; width:max-content; min-height:40px; margin:12px 0 0 auto; padding:0 18px; border-radius:999px;
          background:var(--navy); font-size:.875rem; font-weight:600; color:#fff; }
-  .soon { font-size:.75rem; color:#626c84; }
   .msg { margin-top:12px; padding:12px 14px; border-radius:12px; font-size:.875rem; }
   .msg.err { background:#fce9e2; color:#8a1f1a; border:1px solid #f0c7bb; }
   .msg button { display:inline-flex; align-items:center; min-height:40px; margin-top:8px; padding:0 14px; font-weight:600;
@@ -756,6 +758,7 @@ async function loadLists() {
     }
   }
   SETTLED = (SET.repeat_settled && typeof SET.repeat_settled === 'object') ? SET.repeat_settled : {};
+  RPAID = (SET.repeat_paid && typeof SET.repeat_paid === 'object') ? SET.repeat_paid : {};
   paidId = null;
 }
 
@@ -763,7 +766,7 @@ async function loadDay() {
   const tok = ++loadTok, d = day;
   loading = true; loadErr = ''; LINES = []; DAYROW = null;
   openG = null; selType = null; chipsOpen = true; selPerson = null; newPerson = false; paidId = null;
-  amtVal = ''; noteVal = ''; hint = ''; hintBad = false; editG = null; NT = null; link = null; dueAmt = {}; dueErr = {}; dueAsk = null;
+  amtVal = ''; noteVal = ''; hint = ''; hintBad = false; editG = null; NT = null; link = null; dueAmt = {}; dueErr = {}; dueAsk = null; dueAcct = null;
   folded = arriveOpen ? false : day !== todayStr(); foldH = true; foldN = true; ledgerOpen = false;      // ND-30 for today; a past day opens with all three folded (owner, phone trial): each day opens with Money open, Hours and Night stay folded
   SLV = ['', '', '', '', '', '']; NV = { city: '', address: '', sw: '', sat: null }; nightBase(); nightEdit = false; nightJust = false; slotOpen = 0; hoursAll = false; YEST = null;
   render();
@@ -920,7 +923,7 @@ async function confirmOcc(o, raw) {  // returns '' when saved, or the reason it 
   if (!t) return 'Its type no longer exists.';
   const ok = occKey(o); if (!occIds[ok]) occIds[ok] = uuid();        // one id per item-and-period for this visit: a second tick overwrites, never doubles
   const row = { id: occIds[ok], user_id: userId, day: o.due, type_id: t.id, amount: a.list[0], note: o.r.name !== t.name ? o.r.name : '',
-    person_id: o.r.person_id || null, paid_by_id: paidId || null, counts_as: t.counts_as, budget: t.budget || null,
+    person_id: o.r.person_id || null, paid_by_id: (repAcct(o.r) || {}).id || null, counts_as: t.counts_as, budget: t.budget || null,
     source: 'hand', repeat_id: o.r.id, repeat_period: o.period };          // ND-58: saved on its own due date
   const r1 = await ask(supa.from('nd_lines').upsert([row], { onConflict: 'id' }).select());
   if (r1.noAnswer) return 'No answer from the database (weak signal?). Tick again when the signal is back: it will not be saved twice.';
@@ -950,6 +953,11 @@ function waitRows() {
   return { due: due, miss: miss };
 }
 const rowByKey = k => { const w = waitRows(); return w.due.concat(w.miss).find(x => x.k === k); };
+/* ND-272 (owner's pick R1): each repeating item remembers the account it is paid from (RPAID: item id -> account id, kept in nd_settings key repeat_paid).
+   The row shows it as a tag; a tap on the tag opens the accounts to change it. An item with no account yet (or whose account is closed) says "choose account",
+   and its tick waits until one is chosen once. The account in the entry box is no longer used for a ticked item. */
+let RPAID = {}, dueAcct = null;
+const repAcct = r => { const p = paidOf(RPAID[r.id]); return p && openPaid().some(x => x.id === p.id) ? p : null; };
 let dueAmt = {}, dueErr = {}, dueBusy = false, occIds = {}, dueAsk = null;   // dueAsk (ND-269): the row whose untouched last amount is being asked about
 function occRow(row, where) {
   const o = row.list[0], r = o.r, t = typeOf(r.type_id) || { name: '', grp: 'track' }, g = G[t.grp], n = row.list.length;
@@ -963,14 +971,17 @@ function occRow(row, where) {
   const lastT = r.amount_varies && r.usual_amount != null && dueAmt[row.k] == null;
   const val = dueAmt[row.k] != null ? dueAmt[row.k] : r.usual_amount == null ? '' : String(Number(r.usual_amount));
   const skip = where === 'list' ? 'Skip' + (n > 1 ? ' all' : '') : (r.rhythm === 'weekday' || r.rhythm === 'week') ? 'Skip today' : '';
+  const acc = repAcct(r);
   return '<div class="dr"><div class="d"><b>' + esc(r.name) + '</b><small>' + esc(bits.join(' \u00b7 ')) +
     (when ? ' \u00b7 ' + (today ? esc(when) : '<em>' + esc(when) + '</em>') : '') + (r.amount_varies ? ' \u00b7 <em>' + (r.usual_amount != null ? 'last time \u00b7 check' : 'amount changes') + '</em>' : '') + '</small>' +
+    '<button type="button" class="ra8' + (acc ? '' : ' no') + '" data-act="occacct" data-k="' + esc(row.k) + '" aria-expanded="' + (dueAcct === row.k) + '">' + (acc ? 'from ' + esc(acc.name) : 'choose account') + ' \u25be</button>' +
     (skip ? '<button type="button" class="lnk" data-act="occskip" data-k="' + esc(row.k) + '">' + svg('<path d="M6 6l7 6-7 6M17 6v12"/>') + skip + '</button>' : '') + '</div>' +
     '<input class="da' + (lastT ? ' lt8' : '') + '" type="text" inputmode="decimal" autocomplete="off" data-k="' + esc(row.k) + '" value="' + esc(val) + '" placeholder="' +
       (r.usual_amount != null ? esc(String(Number(r.usual_amount))) + '?' : 'amount') + '" aria-label="Amount for ' + esc(r.name) + '">' +
     (n > 1 ? '<button type="button" class="all" data-act="occok" data-k="' + esc(row.k) + '"' + (dueBusy ? ' disabled' : '') + '>Add all ' + n + '</button>'
            : '<button type="button" class="ok" data-act="occok" data-k="' + esc(row.k) + '"' + (dueBusy ? ' disabled' : '') + ' aria-label="Confirm ' + esc(r.name) + '">' + svg(IC.tick) + '</button>') +
     '</div>' + (dueErr[row.k] ? '<div class="derr" role="status">' + esc(dueErr[row.k]) + '</div>' : '') +
+    (dueAcct === row.k ? '<div class="rc8" data-k="' + esc(row.k) + '"><span>' + esc(r.name) + ' is paid from</span>' + openPaid().map(p => '<button type="button" class="chip' + (acc && acc.id === p.id ? ' on' : '') + '" data-act="occpaid" data-k="' + esc(row.k) + '" data-id="' + esc(p.id) + '" aria-pressed="' + !!(acc && acc.id === p.id) + '">' + esc(p.name) + '</button>').join('') + '<small>Remembered for this item until you change it.</small></div>' : '') +
     (dueAsk === row.k && lastT ? '<div class="dq8" role="alert" data-k="' + esc(row.k) + '">' + esc(r.name) + ': same as last time, <b>' + inr(r.usual_amount) + '</b>' + (n > 1 ? ', for all ' + n : '') + '?<div><button type="button" data-act="occsure" data-k="' + esc(row.k) + '"' + (dueBusy ? ' disabled' : '') + '>Yes, save ' + (n > 1 ? 'all ' + n + ' at ' : '') + inr(r.usual_amount) + '</button><button type="button" data-act="occno" data-k="' + esc(row.k) + '">No, let me change it</button></div></div>' : '');
 }
 let popKind = '';
@@ -983,14 +994,25 @@ function drawWaitList() {
     (w.miss.length ? '<div class="wl miss"><h5>Missed</h5>' + w.miss.map(r => occRow(r, 'list')).join('') + '</div>' : '') +
     (w.due.length ? '<div class="wl"><h5>Due today</h5>' + w.due.map(r => occRow(r, 'list')).join('') + '</div>' : ''));
 }
+async function occPaid(k, id) {      // ND-272: the account of a repeating item, remembered
+  const row = rowByKey(k); if (!row || dueBusy) return; const r = row.list[0].r, was = RPAID[r.id];
+  RPAID = Object.assign({}, RPAID); RPAID[r.id] = id;
+  const q = await ask(supa.from('nd_settings').upsert({ user_id: userId, key: 'repeat_paid', value: RPAID, updated_at: now() }, { onConflict: 'user_id,key' }));
+  if (q.noAnswer || q.error) { RPAID = Object.assign({}, RPAID); if (was) RPAID[r.id] = was; else delete RPAID[r.id]; dueErr[k] = 'The account was NOT remembered' + (q.noAnswer ? ': no answer from the database. Try again.' : ': ' + errText(q.error)); }
+  else { dueErr[k] = ''; dueAcct = null; }
+  redrawWait();
+}
 async function occAct(k, skip, sure) {
   if (dueBusy) return;
   const row = rowByKey(k); if (!row) return;
   const r0 = row.list[0].r;
+  if (!skip && !repAcct(r0)) { dueAcct = k; dueErr[k] = 'Choose the account ' + r0.name + ' is paid from, then tick.'; redrawWait(); return; }      // ND-272
   if (!skip && !sure && r0.amount_varies && r0.usual_amount != null && dueAmt[k] == null) { dueAsk = k; dueErr[k] = ''; redrawWait(); return; }   // ND-269: an untouched last amount on a changing item is asked about first
   dueAsk = null;
+  /* ND-271: the same item can be on screen twice (the Due panel, and the waiting list over it). The amount is what the owner typed (dueAmt), in whichever
+     of the two boxes; only an untouched box is read from the page. Before, the first box on the page was read, so a figure typed in the list was ignored. */
   const box = document.querySelector('input.da[data-k="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]');
-  const raw = box ? box.value : (dueAmt[k] || '');
+  const raw = dueAmt[k] != null ? dueAmt[k] : box ? box.value : '';
   if (!skip) { const a = parseAmounts(raw); if (a.err || a.list.length !== 1) { dueErr[k] = a.err || 'One amount only here.'; redrawWait(); return; } }
   dueBusy = true; dueErr[k] = ''; redrawWait();
   let done = 0, err = '';
@@ -2282,6 +2304,8 @@ document.addEventListener('click', async ev => {
     case 'waitlist': dueErr = {}; drawWaitList(); break;
     case 'occok': occAct(b.dataset.k, false); break;
     case 'occsure': occAct(b.dataset.k, false, true); break;
+    case 'occacct': dueAcct = dueAcct === b.dataset.k ? null : b.dataset.k; redrawWait(); break;
+    case 'occpaid': occPaid(b.dataset.k, b.dataset.id); break;
     case 'occno': { dueAsk = null; const k = b.dataset.k; redrawWait(); setTimeout(() => { const x = document.querySelector('input.da[data-k="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'); if (x) { x.focus(); x.select(); } }, 0); break; }
     case 'occskip': occAct(b.dataset.k, true); break;
     case 'linktog': linkOn = !linkOn; drawLink(); break;
@@ -2312,6 +2336,7 @@ document.addEventListener('input', ev => {
   if (ev.target.id === 'amt') { amtVal = ev.target.value; if (hintBad) setHint(''); drawLink(); }
   if (ev.target.id === 'ntName' && NT) { NT.name = ev.target.value; ntSync(); }
   if (ev.target.classList.contains('da')) { const k = ev.target.dataset.k; dueAmt[k] = ev.target.value;
+    document.querySelectorAll('input.da').forEach(x => { if (x !== ev.target && x.dataset.k === k) x.value = ev.target.value; });      // ND-271: the other copy of this box shows the same figure
     document.querySelectorAll('input.da.lt8').forEach(x => { if (x.dataset.k === k) x.classList.remove('lt8'); });      // ND-269: once typed in, it is the owner's own figure
     if (dueAsk === k) { dueAsk = null; document.querySelectorAll('.dq8').forEach(x => { if (x.dataset.k === k) x.remove(); }); } }
   if (ev.target.id === 'hta') { growTa(ev.target); setSlot(+ev.target.dataset.i, ev.target.value); }
@@ -2398,9 +2423,10 @@ async function refreshDay() {
     PEOPLE = L[1]; if (L[2].length) PAID = L[2]; REPEATS = L[3];
     const SET = Object.fromEntries(L[9].map(x => [x.key, x.value]));
     if (SET.repeat_settled && typeof SET.repeat_settled === 'object') SETTLED = SET.repeat_settled;
+    if (SET.repeat_paid && typeof SET.repeat_paid === 'object') RPAID = SET.repeat_paid;
     if (SET.note_types && Array.isArray(SET.note_types.ids)) NOTE_IDS = SET.note_types.ids;
     HOMES = L[4].filter(p => p.kind === 'home'); SAVED = L[4].filter(p => p.kind === 'saved'); HIST = L[5].data || []; histLoaded = true;
-    if (paidId && !openPaid().some(p => p.id === paidId)) paidId = (openPaid()[0] || {}).id || null;
+    if (paidId && !openPaid().some(p => p.id === paidId)) paidId = null;      // ND-271: cleared, never swapped for another account (ND-268)
     if (selType && !typeOf(selType)) { selType = null; chipsOpen = true; }
     LINES = L[6].sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0));
     DAYROW = (L[7].data && L[7].data[0]) || null; YEST = (L[8].data && L[8].data[0]) || null;
