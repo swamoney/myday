@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## ND-274 · No empty strip under the heading's italic line (24 Dec 2026, myday.html, summaries.html)
+
+The owner's screenshot of ND-273: a blank navy strip between the italic line and the tabs. It was the 40px the heading kept empty to lie over the slim line, plus padding.
+- **Now** the heading's last 40px is the italic line itself (with 16px under it on a phone, 22px on a wide screen). The slim line still lies under the heading at the top of the page and is uncovered as the heading leaves; nothing else changes.
+- Spacing only: two padding values on each page.
+
+**Tested (stand-in database, invented data):** `thead.py` 92 checks pass on both pages at 320, 390 and 1280 (the slim line still fully covered at the top, in use after scrolling, the page the same height before and after). **Not checked:** a real phone, the real fonts as drawn.
+
 ## ND-273 · The new My Day heading, in the style of My Why (24 Dec 2026, myday.html, summaries.html; owner's picks H2, W1, S1)
 
 **Why.** Every other section opens with the My Why heading: space above a rounded box, a faint "← HUB", a handwritten line, the title, an italic line. New My Day opened with a navy bar flush against the top of the screen, square, with bright Hub and Search pills and no taglines, and three frozen rows.
