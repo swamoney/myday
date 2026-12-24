@@ -499,13 +499,15 @@
   /* ---- ND-273 (24 Dec 2026, owner's picks H2, W1, S1): the heading in the style of My Why ----
      Space above the box and rounded top corners; a quiet "Hub" link and a quiet Search; a handwritten line, the title, an italic line.
      The heading scrolls away with the page. The frozen band is now a slim line (Hub, the date or period, Search) over the two rows of tabs.
-     No script shows or hides the slim line: at the top of the page it lies under the heading's last 40px (the italic line; ND-274 took out the empty strip
+     No script shows or hides the slim line: at the top of the page it lies under the heading's last 48px (the italic line; ND-274 took out the empty strip
      that used to do this), and is uncovered as the heading leaves,
      so nothing below it moves. On paper the heading is not printed and the band keeps its earlier look, hence "screen" only. */
   @media screen {
-    body { padding:14px 10px 0; }
-    #app { border-radius:22px 22px 0 0; }
-    .hd8 { position:relative; z-index:41; margin-bottom:-40px; padding:10px 22px 16px; border-radius:22px 22px 0 0; background:linear-gradient(155deg,#203a72,#0f1f42); color:#fff; }
+    /* ND-276: outside the box the page is one plain colour, as around My Why: no second tone, no edge lines. The box keeps My Why's soft shadow. */
+    body { padding:14px 10px 0; background:#f5f7fb; }
+    body::before { content:''; position:fixed; z-index:42; left:0; right:0; top:0; height:14px; background:#f5f7fb; }      /* the space above the box stays empty: nothing scrolls through it */
+    #app { border-radius:22px 22px 0 0; box-shadow:0 20px 50px rgba(20,30,60,.14); }
+    .hd8 { position:relative; z-index:41; margin-bottom:-48px; padding:10px 22px 16px; border-radius:22px 22px 0 0; background:linear-gradient(155deg,#203a72,#0f1f42); color:#fff; }
     .hd8t { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:40px; margin-bottom:10px; }
     .hd8r { display:flex; align-items:center; gap:10px; }
     .hq8, .top .hub, .top .srb { display:inline-flex; align-items:center; gap:6px; width:auto; min-width:40px; min-height:40px; height:auto; padding:0; border:0; border-radius:0; background:none;
@@ -514,15 +516,15 @@
     .hd8e { font-family:'Caveat',cursive; font-weight:500; font-size:1.4375rem; line-height:1.1; letter-spacing:.01em; color:#f3d585; margin-bottom:10px; }
     .hd8n { font-family:var(--serif); font-size:2.5rem; font-weight:600; letter-spacing:-.02em; line-height:1; }
     .hd8l { font-family:var(--serif); font-style:italic; font-weight:400; font-size:1rem; line-height:1.4; margin-top:12px; color:rgba(255,255,255,.72); max-width:520px; }
-    /* ND-275: frozen, the band keeps the same space above it and the same rounded corners as the heading. The strip behind it (the page's own colour) fills that
-       space and the corner cut-outs, so the day scrolling underneath does not show through. */
+    /* ND-275: frozen, the band keeps the same space above it and the same rounded corners as the heading. A piece in the page's own colour sits behind its corners,
+       and the fixed strip on the body keeps the space above it empty, so the day scrolling underneath does not show through. */
     .band { top:14px; }
-    .band::before { content:''; position:absolute; z-index:-1; left:0; right:0; top:-14px; height:36px; background:#d9e0ec; }
-    .top { height:40px; padding:0 16px; background:#0f1f42; border-radius:22px 22px 0 0; }
-    .ttl { top:0; height:40px; min-height:40px; } .ttl b, .ttl.dt b { font-family:var(--serif); font-size:1rem; font-weight:600; letter-spacing:0; line-height:1.2; } .ttl.dt small { line-height:1.15; }
+    .band::before { content:''; position:absolute; z-index:-1; left:0; right:0; top:0; height:22px; background:#f5f7fb; }      /* behind the rounded corners */
+    .top { height:48px; padding:0 16px; background:#0f1f42; border-radius:22px 22px 0 0; }      /* ND-276: 48px, so the small first line of the title has room above it */
+    .ttl { top:0; height:48px; min-height:40px; display:flex; flex-direction:column; justify-content:center; } .ttl b, .ttl.dt b { font-family:var(--serif); font-size:1rem; font-weight:600; letter-spacing:0; line-height:1.2; } .ttl.dt small { line-height:1.15; }
     .segw { padding:8px 0; }
   }
-  @media screen and (min-width:900px) { .band { top:26px; } .band::before { top:-26px; height:48px; } body { padding:26px 18px 0; } .hd8 { padding:18px 38px 22px; } .hd8t { margin-bottom:14px; } .hd8n { font-size:3.125rem; } .top { padding:0 38px; } }
+  @media screen and (min-width:900px) { .band { top:26px; } body { padding:26px 18px 0; } body::before { height:26px; } .hd8 { padding:18px 38px 22px; } .hd8t { margin-bottom:14px; } .hd8n { font-size:3.125rem; } .top { padding:0 38px; } }
   @media screen and (max-width:359px) { body { padding:14px 0 0; } }      /* a narrow phone keeps its full width for the day itself: space above only */
   @media print { .hd8 { display:none !important; } }
 </style>
@@ -1750,7 +1752,7 @@ let spyT = 0;
 window.addEventListener('scroll', () => { if (!spyT) spyT = requestAnimationFrame(() => { spyT = 0; spy(); slim8(); }); }, { passive: true });
 /* ND-273: the slim line lies under the heading until the heading has scrolled away; until then it is taken out of reach of the keyboard too */
 const bandTop = () => parseFloat(getComputedStyle(el('band')).top) || 0;      // ND-275: how far below the top of the screen the band freezes
-function slim8() { const h = el('hd8'), t = document.querySelector('#band .top'); if (h && t) t.inert = h.getBoundingClientRect().bottom > 20 + bandTop(); }
+function slim8() { const h = el('hd8'), t = document.querySelector('#band .top'); if (h && t) t.inert = h.getBoundingClientRect().bottom > 24 + bandTop(); }
 function renderTitle() {      // ND-273: on screen the slim line always carries the day's date; on paper the bar still reads "My Day"
   const t = el('ttl');
   if (!printing) { t.className = 'ttl dt'; t.innerHTML = '<small>' + esc(relDay(day)) + '</small><b>' + esc(fmtDay(day)) + '</b>'; }

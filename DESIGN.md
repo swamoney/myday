@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## ND-276 · Plain page outside the box; room above the slim line's first line (24 Dec 2026, myday.html, summaries.html)
+
+Two points from the owner's screenshots of ND-275, with My Why as the reference.
+- **Outside the box.** Scrolled, the page showed two tones and edge lines: the strip behind the frozen band was one colour, the page another, and the box's hard glow (0 0 30px at 25%) drew a line at each side. **Now** the page outside the box is one plain colour (#f5f7fb, in the range of My Why's own background), and the box has My Why's soft shadow (0 20px 50px at 14%). The space above the box is kept empty by one fixed strip across the top of the screen in that same colour; a small piece of it sits behind the band's rounded corners. My Why's background is a faint gradient; here it is flat on purpose, because a strip can only match a flat colour on every phone.
+- **The slim line.** It is 48px tall instead of 40px and its two-line title is centred in it, so the small first line ("Today", "Month", "Export") no longer touches the top edge.
+- The year book and Year wrapped still fill the whole screen on their own background, as before (the body's padding from ND-273 and this strip are switched off there).
+
+**Tested (stand-in database, invented data):** `thead.py` now 110 checks on both pages at 320, 390 and 1280; fix 33, missed days 22, chips 32, year book 52, wrapped 35, print 81, Export 56 pass on these builds. **Not checked:** a real phone, the real fonts as drawn.
+
 ## ND-275 · The frozen band keeps the space above it and the rounded corners (24 Dec 2026, myday.html, summaries.html)
 
 The owner's screenshot of ND-273 after scrolling: the frozen band sat flush against the top of the screen with square corners. He wants the same space above the box and the same curve whether or not the page is scrolled.
