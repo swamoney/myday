@@ -33,6 +33,32 @@ Written August 2026.
 
 
 
+## ND-273 · The new My Day heading, in the style of My Why (24 Dec 2026, myday.html, summaries.html; owner's picks H2, W1, S1)
+
+**Why.** Every other section opens with the My Why heading: space above a rounded box, a faint "← HUB", a handwritten line, the title, an italic line. New My Day opened with a navy bar flush against the top of the screen, square, with bright Hub and Search pills and no taglines, and three frozen rows.
+
+**The heading (Today, Summaries and Export alike).**
+- Space above the box (14px on a phone, 26px on a wide screen) and 22px rounded top corners. From 360px wide the box also stands 10px clear of the sides; a narrower phone keeps its full width for the day itself.
+- **"← HUB"** left and **Search** right, both quiet: small spaced capitals at 62% white, no pill. They stay 40px tall to tap and 12px in size (My Why's own is 11px; the 12px rule holds here). On Summaries the statements-waiting badge sits beside Search.
+- **"One day at a time, written down"** in the handwriting face (Caveat, gold), **"My Day"**, then in italic **"What I spent, how I used my hours, and where I was."**
+- The heading scrolls away with the page.
+
+**What stays frozen (H2).** A slim line, 40px, over the two rows of tabs: "← HUB", then the day's date (Today), the tab and its period (Summaries), or "Export / To Excel", then Search. About 144px in all, against about 150 before.
+- No script shows or hides the slim line. At the top of the page it lies under the heading's last 40px; as the heading leaves, it is uncovered. So nothing below it moves when it comes into view.
+- While covered it is also out of the keyboard's reach (`inert`, set by `slim8()` on scroll and on each draw).
+- The slim line's title is now always the date or period (it used to read "My Day" until the date card had scrolled away); the big "My Day" is in the heading. On Today a tap on it chooses a date (ND-201). The watcher that switched the title (`titleAsDate`) is removed from both pages.
+
+**Paper.** All of this is inside `@media screen`. The heading is not printed, and a printed page is as before.
+
+**Not changed.** The two rows of tabs, what they do, hiding the first row while typing (ND-25), every write. statement.html keeps its own bar: it is a task you walk through, not a tab.
+
+**Fonts.** The font request on both pages now also asks for Caveat and for the italic of Fraunces.
+
+**Names.** New classes `hd8`, `hd8t`, `hd8r`, `hd8e`, `hd8n`, `hd8l`, `hq8`, ids `hd8`, `stb2`, `stn2`, function `slim8`: each searched for across its whole page first. The heading is positioned `relative` (above the band); none is fixed or absolute.
+
+**Tested (stand-in database, invented data):** `thead.py` 92 checks on Today, Summaries and Export at 320, 390 and 1280: the space and corners, the three lines and their faces, the quiet links and their tap height, nothing under 12px, the slim line covered at the top and in use after scrolling, the frozen height, the page exactly as tall before and after (nothing jumps), the date chooser, Search from the heading, the heading absent on paper. Whole set on these builds: My Day 273, Summaries 335 + 92. Two suites were pointed at the heading's Search and badge, which is where they now are at the top of the page; `run_all.py` now also fails a suite that stops half-way.
+- **Not checked:** live data, a real phone, the real fonts as drawn (the test machine has no internet), a printed page.
+
 ## ND-272 · A repeating item's own account; "one part of it" on a No-match card (24 Dec 2026, myday.html, statement.html; owner's picks R1, G1)
 
 The two items left open by the audit (ND-271).
