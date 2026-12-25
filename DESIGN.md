@@ -33,6 +33,36 @@ Written August 2026.
 
 
 
+## FT-1 · One shared foot: the symbol row on every section, kept in foot.js (25 Dec 2026, foot.js NEW, why.html, favourites.html, wealth.html, myday.html, summaries.html)
+
+The owner locked E2, D1, K2 from a mock on 25 Dec 2026, and asked for My Why's doubled closing line to go.
+
+**What it is.** The row of symbols built for My Day in ND-277 now stands at the foot of My Why, My Library and My Wealth too, and gains a symbol for My Day.
+- **Only the other sections (E2).** A page leaves out the section it is. My Why shows Books, Podcasts, Learning Diary | My Wealth | My Day. My Library shows My Priority, My Circle, My Writings | My Wealth | My Day. My Wealth shows all six rooms | My Day. My Day shows the six rooms | My Wealth, exactly as in ND-277. So the row is always one line, down to a 320px phone.
+- **My Day's symbol (D1)** is a day on the calendar, in My Day's navy. It opens `myday.html` (Today). The Today tab's own pencil was not used because it looks like the pen of My Writings.
+- **Where it sits.** In the three older pages: under the page's own pill (Edit, Print, Export, Sign out) and above the dots and the closing line. In My Day: as in ND-277.
+- **The page inside My Why.** The Inner Life page (Writings, Diary and the rest) is a page carried inside `why.html` and shown in a frame. It has its own pill, dots and line, so it has the row too. Every link opens in the whole window (`target="_top"`), never inside the frame.
+
+**One place it is kept (K2).** `foot.js` is a new shared file. A page holds an empty `<nav class="ft8" data-here="why|library|wealth|day">` and loads the file; the file draws every section except the one named. The list of sections, their addresses, symbols and colours, and the row's own look, live only in `foot.js`.
+- **To add, rename or re-colour a section later: change `foot.js` and nothing else.**
+- It only draws links. It reads nothing and writes nothing.
+- If `foot.js` cannot be loaded, a page has no symbol row and everything else works as before.
+- The five pages load it as `foot.js?v=20261225a`, the same way they load `config.js`. A browser may keep an older copy of the file for a short while; to make a change show at once on every device, raise that `v=` in the five pages (six places: `why.html` has two).
+
+**My Why's closing line, once.** "one life, live it well" stood twice in My Why: an older, larger line above the pill and the standard one under the dots. The older line is removed, with its style and its two mentions in the print lists. My Library and My Wealth already had it once.
+
+**Changes to older code, all of them:** `why.html` 10 lines (the nav and the file in both pages it holds; the older line, its style, two print-list mentions). `favourites.html` 4 lines (nav, file, and one rule: the front page hides everything at its foot except the pill, and now also leaves the symbol row showing). `wealth.html` 2 lines. `myday.html` and `summaries.html`: the row's markup and look are taken out, since `foot.js` draws it; the space around it, the dots and the line stay in the page.
+
+**Left as it was:** on My Library's front page the dots and the closing line do not show (they never did there); only the pill and now the symbol row do. Inside a room of My Library they show as before.
+
+**Tested (stand-in database, invented data):** new `tfoot2.py`, 104 checks on My Why (front page and My Priority), My Library (front page and Books), My Wealth at 320, 360, 390 and 1280, and the Inner Life page at 390 and 1280: the right symbols for each page, between the pill and the dots, 40px targets, one line, links opening in the whole window, not printed, the closing line once, no page errors, the page no wider than before. `tfoot.py` 160 (My Day, now drawn by `foot.js`), whole Today set 273, whole Summaries set 605 pass. **Not checked:** a real phone, the live app, how long the host keeps an old copy of `foot.js`, and each link landing on the right room in the live app.
+
+## ND-278 · No shadow on the box (25 Dec 2026, myday.html, summaries.html)
+
+From the owner's screenshot: scrolled, a grey shadow showed beside the frozen band and stopped in a hard straight line at the band's top. **Why:** ND-276 gave the box My Why's soft shadow, and the same entry added a strip that keeps the space above the box empty; where that strip ended, it cut the shadow off. **Now** the box has no shadow, so the page outside it is one plain colour at every scroll position. My Why's heading is a card that scrolls away whole, so its shadow is never cut; this box runs to the foot of the page and has a frozen band, which is why the same shadow cannot work here.
+
+**Tested (stand-in database, invented data):** `thead.py` 110 checks (the check now requires no shadow) and `tfoot.py` 160 pass. Checked once by hand on both pages at 1280 wide, scrolled: every pixel sampled beside the frozen band is the page's plain colour. **Not checked:** a real phone.
+
 ## ND-277 · Slim line in two rows; the foot of the page with symbols, closing dots and line (24 Dec 2026, myday.html, summaries.html)
 
 Three things the owner locked from mocks on 24 Dec 2026: T1; A, W1, P1, S1; R1, Z2.
