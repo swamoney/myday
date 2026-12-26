@@ -33,6 +33,21 @@ Written August 2026.
 
 
 
+## MB-32 · Books: a book I already have, the contents list while reading, the reading shelf in words (26 Dec 2026, favourites.html)
+
+Owner's picks D2, M1, C1, G1, S1, R1, N1 from the mock (mock deleted after the build). No new table, no new column, no new read. The only writes are the ones that were already there (a book's own row when it goes on or off the shelf, or when the place read moves).
+
+1. **D2 + M1 · "You have this book".** Until now only a book with notes and no file was noticed (`mbMatch_`: the file joins the notes). A book whose file is already in the library was not, so it could be uploaded twice. `mbDup_` now looks for one: same title and author's surname, **or** the same kind of file of exactly the same size. If found, a pop-up (`#mbDup`, over the Add sheet) shows the book I have and why it matched, **before anything is uploaded**: Open the book I have · Cancel · Add it anyway as a second copy. The app does not decide (ND-147): a match by title can be a second edition, so the last choice stays. It is asked once when the file has been read, and again at "Add to shelf" if the title or author was retyped to a book already here. Picking several files at once: a book already here is left out and marked ALREADY HAVE, with no pop-up for each; a second copy inside the same pick is caught the same way. Attaching a file to a chosen book from its page is not interrupted.
+2. **C1 + G1 · Contents while reading.** A new top-bar button (☰) opens the side panel on a new first tab, CONTENTS, beside Bookmarks and Highlights (`mbSideGo_`, `mbTocGet_`, `mbTocList_`). The list is the book's own: an EPUB's navigation, a PDF's outline, read once per opening. Sub-entries are indented, the entry being read is marked, a tap goes there and closes the panel. Each EPUB entry shows how far into the book it starts once the book has been measured; each PDF entry shows its page. An entry whose place cannot be read from the file is left out, never guessed. A PDF with no outline says so and offers "Go to page N of M"; a page outside the book is refused. The panel's footer ("See all on the book page") is hidden on this tab, as it is about kept lines.
+3. **S1 · The shelf on the book page.** The 26px round icon before the cover is replaced by a button in words across the heading card (`.mb-shf`, at most 340px wide): dashed "＋ Keep on my reading shelf", or solid green "✓ On my reading shelf" with "tap to take it off the shelf". Hidden in print. The small open-book drawing (`MB_PIN_`) and the `.mb-pin2` rules are removed, not left behind.
+4. **R1 · The shelf in the reader.** The top-bar button keeps its words on every screen: dashed "＋ Shelf", solid green "✓ On shelf" (white on #3f7a5e, contrast 5:1).
+5. **N1 · "Shelf" means the reading shelf only.** The reader's back button reads "← Books" (was "← Shelf"); from a book page it still reads "← Book page".
+6. **Room in the bar on a phone.** Six buttons: under 640px the gaps and side padding tighten; under 380px the book's title gives way (it is on the page); under 350px the back button is the arrow alone (its name stays for screen readers).
+
+**Known, left as it is.** (a) The open side panel lies over the bar's right-hand buttons, as it always has, so it is closed by its own ✕. (b) When two contents entries point into the same EPUB file, the first is the one marked. (c) Reading an EPUB's details on Add logs one error inside the EPUB library ("reading 'navigation'"); it is on the GitHub copy from before this build, harms nothing, and was not touched. (d) The reader's bar buttons are 29px high, as before.
+
+Tested on a stand-in database with invented book files (two EPUBs, a PDF with an index, a PDF without): new `tbooks` (51 checks), footer test (104). Not checked: a real phone, the live app, a real cover image in the pop-up, a large real book, a scanned PDF.
+
 ## ND-284 · Money spent opens day by day; its amount stands out; the statement page is full width on desktop (26 Dec 2026)
 
 Owner's picks W1, D3, H2 from the mock (mock deleted after the build). Files: `summaries.html`, `statement.html`. No page writes anything new; no new read.
