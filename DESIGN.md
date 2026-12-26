@@ -33,6 +33,32 @@ Written August 2026.
 
 
 
+## ND-281 · The statement check opens only on files from 1 Nov 2026 (26 Dec 2026, statement.html)
+
+After the compare-only trial was taken out (ND-280), the full check would again have opened on an old file. The owner asked for a lock instead.
+
+**The rule.** New My Day began on 1 Nov 2026 (`CHECK_FROM`). A file with **any** day before that date is not opened by the check.
+- Every day before the date: "What I read" shows "Old period, not checked here".
+- The file begins before the date and runs past it: it shows "This file begins before 1 Nov 2026", gives the first day, and asks for a file that begins on or after that date.
+- In both, the "Go on to the check" button is off. A second lock inside the check's own start refuses too, should the button's ever be passed.
+- A file whose first day is 1 Nov 2026 or later is exactly as before.
+
+**Why.** Days before that date were copied from old My Day: no account on them, and often one figure where the bank shows several payments. On the check most of their lines would read "No match", and choosing a type there puts a payment into My Day a second time.
+
+**Reads and writes.** No new read, no new write. The lock only stops a path.
+
+**Tested (stand-in database, invented data):** new `tlock.py`, 10 checks (a wholly old file and a file across the date at 320 and 390 wide: the words, the button off, a tap doing nothing, the forced start refused, nothing written; a file from exactly 1 Nov 2026 opening as before). The whole statement set passes on this build (483 checks). **Not checked:** a real phone, a real old statement.
+
+## ND-280 · Compare only for old months taken out (26 Dec 2026, statement.html)
+
+The owner tried the ND-279 trial on a real old statement the same morning and asked for it to be removed: "very complicated". The first old file the bank gave was in the old Excel format (.xls) or locked with a password, which the page cannot read, and saving an unlocked copy by hand was more trouble than the comparison was worth to him.
+
+**What was done.** statement.html is put back exactly as it was before ND-279 (the same file, byte for byte). Nothing in the database needed undoing, because the trial never wrote anything. Its test (`tcmp.py`) and its invented files are retired.
+
+**What this brings back, and the owner was told:** the page no longer treats days before 1 Nov 2026 differently. An old file opens the full check, as it did before the trial. The reasons not to run the full check on old months stand as written in ND-279: most lines land on "No match", and choosing a type there adds a second line to copied history. The ND-279 entry stays below as the record of what was tried and why.
+
+**Lesson.** Banks hand out older periods in formats the page does not read. Any future work on old months should start from the files he can actually get, before anything is designed.
+
 ## ND-279 · Old months are compared only: a trial (26 Dec 2026, statement.html)
 
 **Status: a trial.** The owner asked whether statements from before 1 Nov 2026 can be checked, saw the risks, and chose a compare that writes nothing, with an Excel export, to try on one or two old months. He may ask for it to be taken out. Locked from mocks on 26 Dec 2026: five piles, V3 (every day listed), F1 (report only), R1 (nothing saved), Stage 1 (export of the result; no changes on the page).
