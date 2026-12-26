@@ -33,6 +33,25 @@ Written August 2026.
 
 
 
+## ND-282 · An old file is refused in a pop-up (26 Dec 2026, statement.html)
+
+The owner saw the ND-281 card on "What I read" and asked for a pop-up, so it cannot be missed. Picked P2 from a mock.
+
+**Now.** A file that has been read and has any day before 1 Nov 2026 never opens "What I read". The first screen comes back with a pop-up over it:
+- the heading ("Old period, not checked here", or "This file begins before 1 Nov 2026" when it runs past that date);
+- the file's own days, so he knows which file was refused;
+- that the page checks statements from 1 Nov 2026 only, and why;
+- one button, "OK, read another file", and "Nothing was saved". Esc closes it as well.
+- The file is forgotten at once. The layout he taught for that bank stays remembered, so the next file opens straight away.
+
+**The card from ND-281 is gone** from "What I read", since that screen no longer opens on such a file. The two locks behind the pop-up stay: the check button's tap, and the check's own start.
+
+The statement page had no pop-up of its own; this is its first (`.op8`, `.ob8`). The app-lock screens still sit above it.
+
+**Reads and writes.** None new.
+
+**Tested (stand-in database, invented data):** `tlock.py`, now 28 checks: a wholly old file and a file across the date at 320, 390 and 1280 wide (no "What I read", the words, the file's days, one button with the focus, the pop-up centred and wholly on screen, nothing under it reachable, Esc, the same file chosen again, OK, the forced start refused, nothing written), and a file from exactly 1 Nov 2026 opening as before. The whole statement set passes on this build (501 checks). **Not checked:** a real phone.
+
 ## ND-281 · The statement check opens only on files from 1 Nov 2026 (26 Dec 2026, statement.html)
 
 After the compare-only trial was taken out (ND-280), the full check would again have opened on an old file. The owner asked for a lock instead.
