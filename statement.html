@@ -181,6 +181,22 @@
   .per { display:flex; gap:10px; margin-top:8px; } .per label { flex:1; min-width:0; font-size:.75rem; font-weight:600; color:var(--mut); }
   a.btn { text-decoration:none; }
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, label:focus-within { outline:3px solid #2f7fb8; outline-offset:2px; }
+  /* ND-279: old months are compared only (a trial). The banner, the six figures, the list of days, a day's bank lines with their pile. */
+  .card.cmb8 { border-left-color:#c9a227; background:#f7f9fd; }
+  .cms8 { display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:8px; margin-top:12px; }
+  .cms8 > div { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .cms8 small { display:block; font-size:.75rem; line-height:1.25; color:var(--mut); } .cms8 b { display:block; font-family:var(--serif); font-size:1.375rem; } .cms8 i { display:block; font-style:normal; font-family:var(--mono); font-size:.75rem; color:var(--mut); }
+  .cms8 [data-p="e"] { background:#f1f8f2; border-color:#cfe5d4; } .cms8 [data-p="i"] { background:#eef4fb; border-color:#cddcf0; } .cms8 [data-p="m"] { background:#fdf7e6; border-color:#eddca8; } .cms8 [data-p="x"] { background:#fdf0f0; border-color:#efc9c9; }
+  .cmf8 { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0 12px; margin-top:10px; font-size:.8125rem; color:var(--mut); }
+  .cmd8 { background:#fff; border:1px solid var(--line); border-radius:12px; margin-top:8px; overflow:hidden; } .cmd8.flag { border-color:#dba2a2; }
+  .cmh8 { display:grid; grid-template-columns:1fr auto; gap:2px 10px; width:100%; min-height:46px; padding:10px 12px; }
+  .cmh8 .dn { font-weight:600; } .cmh8 .df { font-family:var(--mono); font-size:.75rem; color:var(--mut); text-align:right; align-self:center; }
+  .cmh8 .ds { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:0 12px; font-size:.8125rem; font-weight:600; } .cmh8 .ds .bad { color:#9b2c2c; } .cmh8 .ds .ok { color:#1f6b45; }
+  .cml8 { display:grid; grid-template-columns:1fr auto; gap:3px 10px; align-items:center; padding:9px 12px; border-top:1px solid #edf0f6; font-size:.875rem; }
+  .cml8 .w { grid-column:1 / -1; overflow-wrap:anywhere; } .cml8 .w em { font-style:normal; color:#626c84; } .cml8 .a { font-family:var(--mono); font-size:.8125rem; font-weight:600; }
+  .cml8 > i { grid-column:1 / -1; font-style:normal; font-size:.8125rem; color:var(--mut); overflow-wrap:anywhere; }
+  .cmt8 { justify-self:start; font-size:.75rem; font-weight:600; border-radius:999px; padding:2px 9px; color:#4a556e; background:#e8ecf3; }
+  .cmt8[data-p="e"] { color:#1f6b45; background:#e3f1e6; } .cmt8[data-p="i"] { color:#2c5a8f; background:#e3edf8; } .cmt8[data-p="m"] { color:#7a5a10; background:#fbf0d2; } .cmt8[data-p="x"] { color:#9b2c2c; background:#fbe3e3; }
 </style>
 </head>
 <body>
@@ -421,6 +437,7 @@ function draw() {
   const v = el('v');
   if (!ST.uid) { band('STATEMENT CHECK', 'Read a statement'); v.innerHTML = '<div class="card"><h6>Not signed in</h6><p>Open MyDay, sign in, then come back to this page.</p><a class="lnk" href="index.html">Open the Hub</a></div>'; return; }
   if (ST.step === 'lrn') { band('STATEMENT CHECK', 'What this page has learnt'); el('steps').innerHTML = ''; v.innerHTML = lrnView(); return; }   // ND-238
+  if (ST.step === 'cmp' && CM) { band(acctName().toUpperCase() + ' \u00b7 ' + (fmtD(CM.from, CM.from.slice(0, 4) !== CM.to.slice(0, 4)) + ' TO ' + fmtD(CM.to, true)).toUpperCase(), 'Compare only'); el('steps').innerHTML = ''; v.innerHTML = cmpView(); return; }   // ND-279
   if (CK && typeof ST.step === 'string') { ckDraw(); return; }
   if (ST.step === 1) { band('STATEMENT CHECK', 'Read a statement'); if (ST.acct && acctKind() === 'card' && !ST.unb) loadUnbilled(); v.innerHTML = s1(); }
   else if (ST.step === 2) { band(acctName().toUpperCase() + ' \u00b7 NEW LAYOUT', 'Find the headings'); v.innerHTML = s2(); }
@@ -489,11 +506,13 @@ function s4() {
     h += '<div class="card"><h6>' + (ST.all || E.length <= 5 ? 'All ' + plural(E.length, 'line', 'lines') : 'First five lines') + ', as I understood them</h6>'
       + list.map(e => '<div class="li"><span>' + fmtD(e.d, R.from.slice(0, 4) !== R.to.slice(0, 4)) + '<small>' + esc(e.t || '(no details)') + '</small></span><b class="' + (e.o ? 'out' : 'in') + '">' + (e.o ? money(e.o) : '+ ' + money(e.i)) + '</b></div>').join('')
       + (E.length > 5 ? '<button class="lnk" data-act="all">' + (ST.all ? 'Show the first five only' : 'Show all ' + E.length) + '</button>' : '') + '</div>'; }
-  const blocked = !E.length || (R.pf && R.pf.bad);
+  const blocked = !E.length || (R.pf && R.pf.bad), old = !!R.to && R.to < CMP_BEFORE, cross = !!R.from && R.from < CMP_BEFORE && !old;   /* ND-279 */
+  if (old) h += '<div class="card cmb8"><h6>Old period \u00b7 compare only</h6><p>Every day in this file is before ' + fmtD(CMP_BEFORE, true) + ', when new My Day began. The page will only compare the file with what My Day holds. It will not add, change or remove anything.</p></div>';
+  if (cross) h += '<div class="card bad"><h6>This file runs across ' + fmtD(CMP_BEFORE, true) + '</h6><p>Days before that date can only be compared; days from that date get the full check. Read them as two separate files: one that ends on ' + fmtD(dAdd(CMP_BEFORE, -1), true) + ', and one that begins on ' + fmtD(CMP_BEFORE, true) + '.</p></div>';
   h += '<div class="card"><p><b>Nothing has been saved yet.</b> Reading the file keeps nothing. Close this page and the file and all its lines are gone.</p>'
     + '<p class="note">' + (ST.mem ? 'This file was read with the layout you taught for ' + nm + ' on this device.' : (E.length ? 'The layout for ' + nm + ' is now remembered on this device (the column headings only), so next time this screen opens straight away.' : 'This layout read nothing, so it is not remembered.')) + '</p></div>'
-    + '<button class="btn' + (blocked || ST.busy ? ' off' : '') + '" data-act="check">' + (ST.busy ? 'Opening the check\u2026' : 'Go on to the check') + '</button>'
-    + (blocked ? '<p class="note" role="alert">The check stays closed until the file reads cleanly: ' + (E.length ? 'the running balance must agree first.' : 'no entry was read.') + '</p>' : '') + errBox()
+    + '<button class="btn' + (blocked || cross || ST.busy ? ' off' : '') + '" data-act="' + (old ? 'cmp' : 'check') + '">' + (ST.busy ? (old ? 'Opening the comparison\u2026' : 'Opening the check\u2026') : old ? 'Go on to the comparison' : 'Go on to the check') + '</button>'
+    + (blocked ? '<p class="note" role="alert">The ' + (old ? 'comparison' : 'check') + ' stays closed until the file reads cleanly: ' + (E.length ? 'the running balance must agree first.' : 'no entry was read.') + '</p>' : '') + errBox()
     + '<button class="btn q" data-act="reteach">Something is wrong \u00b7 teach the columns again</button><button class="btn q" data-act="again">Read another file</button>';
   return h;
 }
@@ -523,7 +542,9 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-ac
   if (a === 'lrn-open') { if (!ST.busy) lrnOpen(); return; }
   if (CK && a === 'back') { if (CK.busy) return; if (ST.step === 'pre' || ST.step === 'tw' || ST.step === 'am') { CK = null; toStep(4); }   /* ND-234: Back from the pairs leaves the check; they can never be skipped */ else if (ST.step === 'day' || ST.step === 'rev') toStep('pre'); else toStep(CK.ret || 'day'); return; }
   if (CK && (a.indexOf('ck-') === 0 || a.indexOf('c-') === 0 || a.indexOf('rv-') === 0)) { ckClick(a, b); return; }
-  if (a === 'check') { const R = ST.res; if (ST.busy || !R || !R.E.length || (R.pf && R.pf.bad)) return; ckStart(); return; }
+  if (ST.step === 'cmp' && CM) { if (a === 'back') { CM = null; toStep(4); return; } if (a.indexOf('cmp-') === 0) { cmpClick(a, b); return; } if (a === 'again') CM = null; }   /* ND-279 */
+  if (a === 'cmp') { const R = ST.res; if (ST.busy || !R || !R.E.length || (R.pf && R.pf.bad) || !(R.to < CMP_BEFORE)) return; cmpStart(); return; }
+  if (a === 'check') { const R = ST.res; if (ST.busy || !R || !R.E.length || (R.pf && R.pf.bad) || R.from < CMP_BEFORE) return; ckStart(); return; }   /* ND-279: the check never opens on a day before new My Day began */
   if (a === 'undo-m') { ST.undoYm = b.dataset.v; draw(); return; }
   if (a === 'undo-no') { ST.undoYm = null; draw(); return; }
   if (a === 'undo-yes') { const c = ST.checks.find(x => String(x.id) === b.dataset.v); if (c && !ST.busy) undoMonth(c); return; }
@@ -628,6 +649,7 @@ async function ckStart() {
   ST.busy = true; ST.err = ''; draw();
   try {
     const R = ST.res, uid = ST.uid, acct = ST.acct, occ = {}, lines = [];
+    if (R.from < CMP_BEFORE) throw new Error('days before ' + fmtD(CMP_BEFORE, true) + ' are compared only');   /* ND-279: a second lock, should the button's own ever be passed */
     for (let ix = 0; ix < R.E.length; ix++) { const e = R.E[ix], dir = e.o ? 'out' : 'in', p = e.o || e.i, base = [e.d, dir, p, e.t.toUpperCase().replace(/\s+/g, ' ').trim()].join('|'); occ[base] = (occ[base] || 0) + 1;
       const mark = 'b1' + (await sha(['b1', acct, base, occ[base]].join('|'))).slice(0, 22);
       lines.push({ ix, d: e.d, t: e.t, p, dir, mark, id: uuidOf(await sha(uid + '|' + mark)), begin: beginOf(e.t), wk: wordKey(e.t), ps: piecesOf(e.t), st: 'todo', kind: '' }); }
@@ -1258,6 +1280,120 @@ function checksCard() {
   return '<div class="card"><h6>Checks kept for ' + esc(acctName()) + '</h6>' + cs.map(c => { const k = (c.totals && c.totals.kept) || { n: 0 };
     return '<div class="li"><span>' + ymName(c.ym) + '<small>' + nLines(k.n) + ' kept from the ' + bk() + '</small></span><span><i class="tag' + (c.status === 'tallied' ? '' : ' w') + '">' + (c.status === 'tallied' ? 'Tallied' : 'Part') + '</i> <button class="ed" data-act="undo-m" data-v="' + esc(c.id) + '">Undo</button></span></div>'
       + (ST.undoYm === c.id ? '<div class="ask"><b>Undo the check of ' + ymName(c.ym) + '?</b>Every line the ' + bk() + ' check added for ' + esc(acctName()) + ' in ' + ymName(c.ym) + ' is removed from My Day. Lines you typed by hand are not touched.<div class="chips"><button class="chip" data-act="undo-yes" data-v="' + esc(c.id) + '">Yes, remove them</button><button class="chip on" data-act="undo-no">No</button></div></div>' : ''); }).join('') + '</div>';
+}
+/* ================= ND-279: old months are compared only (a trial, 26 Dec 2026; it may be taken out again) =================
+   New My Day began on 1 Nov 2026. A file whose days are ALL before that date never opens the check: it can only be compared with what My Day holds.
+   READS   nd_types (names), nd_settings (the two remembered-rule keys, to know what is not a spend), nd_lines (the file's days).
+   WRITES  nothing. No line, no month record, no rule. Closing the page loses the comparison; "Export to Excel" makes a file on this device.
+   Each bank line (money out) lands in one of five piles, a day at a time, in this order:
+     1 Found, exact        a typed line of that day with the same amount, one to one
+     2 Not a spend         a remembered rule leaves such a line out, or gives it a type that is only tracked
+     3 Near                a typed line of that day within Rs 10 or 5% of the amount (closest first, one to one)
+     4 Found, inside       it fits inside a bigger typed figure of that day that still has room (several payments typed as one total)
+     5 Not found           nothing typed that day could be this payment
+   "Inside a total" only proves the money fits, not that the shop belongs to the type: the owner reads that pile himself.
+   Money in is listed but left out of the comparison. A typed line paid from another account is not looked at. */
+const CMP_BEFORE = '2026-11-01';
+const CMP_NAME = { e: 'Found \u00b7 exact', i: 'Found \u00b7 inside a total', m: 'Near', x: 'Not found', n: 'Not a spend', 'in': 'Money in' };
+const cmpTol = p => Math.max(1000, Math.round(p * 0.05));
+let CM = null;
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t})(),crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+async function zipStore(files){const te=new TextEncoder(),parts=[],cen=[],can=typeof CompressionStream==='function';let off=0;for(const f of files){const nm=te.encode(f[0]),da=te.encode(f[1]),cr=crc32(da);let cd=da,me=0;if(can){try{cd=new Uint8Array(await new Response(new Blob([da]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());me=8;}catch(e){cd=da;me=0;}}
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,me,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,cr,true);h.setUint32(18,cd.length,true);h.setUint32(22,da.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);parts.push(new Uint8Array(h.buffer),nm,cd);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,me,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);c.setUint32(16,cr,true);c.setUint32(20,cd.length,true);c.setUint32(24,da.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+cd.length;}
+ const cl=cen.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);return new Blob(parts.concat(cen,[new Uint8Array(e.buffer)]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+function xlsxBlob(sheets){const xe=v=>String(v==null?'':v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),cn=i=>{let r='';i++;while(i){r=String.fromCharCode(65+(i-1)%26)+r;i=Math.floor((i-1)/26);}return r},X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const sh=rows=>{const w=rows[0].map((h,i)=>Math.min(48,Math.max(8,...rows.slice(0,200).map(r=>String(r[i]==null?'':r[i]).split('\n')[0].length+2))));return X+'<worksheet xmlns="'+NS+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+w.map((x,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+x+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rows.map((r,ri)=>'<row r="'+(ri+1)+'">'+r.map((v,ci)=>{const ref=cn(ci)+(ri+1);return ri>0&&typeof v==='number'&&isFinite(v)?'<c r="'+ref+'"><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"'+(ri===0?' s="1"':'')+'><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'}).join('')+'</row>').join('')+'</sheetData></worksheet>'};
+ const f=[['[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((q,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'],
+  ['_rels/.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+RN+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+  ['xl/workbook.xml',X+'<workbook xmlns="'+NS+'" xmlns:r="'+RN+'"><sheets>'+sheets.map((q,i)=>'<sheet name="'+xe(q[0])+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'],
+  ['xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((q,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+RN+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="'+RN+'/styles" Target="styles.xml"/></Relationships>'],
+  ['xl/styles.xml',X+'<styleSheet xmlns="'+NS+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']];
+ sheets.forEach((q,i)=>f.push(['xl/worksheets/sheet'+(i+1)+'.xml',sh(q[1])]));return zipStore(f);}
+async function cmpStart() {
+  ST.busy = true; ST.err = ''; draw();
+  try {
+    const R = ST.res, uid = ST.uid, acct = ST.acct;
+    if (!R || !R.to || !(R.to < CMP_BEFORE)) throw new Error('this file is not an old period');
+    const tq = await supa.from('nd_types').select('id,grp,name,counts_as').eq('user_id', uid); if (tq.error) throw new Error(tq.error.message);
+    const sq = await supa.from('nd_settings').select('key,value').eq('user_id', uid).in('key', [LEAVEKEY, SAMEKEY]); if (sq.error) throw new Error(sq.error.message);
+    const db = await stmtLines(R.from, R.to), tById = {}, sv = {};
+    (tq.data || []).forEach(t => { tById[t.id] = t; }); (sq.data || []).forEach(r => { sv[r.key] = r.value; });
+    const begins = ((((sv[LEAVEKEY] || {}).accts || {})[acct] || {}).begins) || [], same = (sv[SAMEKEY] && sv[SAMEKEY].map) || {}, has = (sv[SAMEKEY] && sv[SAMEKEY].has) || {};
+    const ruleOf = t => { if (begins.indexOf(beginOf(t)) >= 0) return { leave: true, why: 'your rule: lines that begin like this are left out' };
+      let m = same[wordKey(t)]; if (!m || !(m.leave || tById[m.t])) { m = null; for (const w of piecesOf(t)) { const r = has[w]; if (r && (r.leave || tById[r.t])) { m = r; break; } } }
+      if (!m) return null; if (m.leave) return { leave: true, why: 'your rule: left out' };
+      const tt = tById[m.t]; return tt.counts_as === 'tracked' ? { leave: true, why: 'your rule: ' + tt.name + ' (tracked only)' } : { leave: false, name: tt.name }; };
+    const nameOf = r => (tById[r.type_id] ? tById[r.type_id].name : 'a type');
+    const lines = R.E.map((e, ix) => ({ ix, d: e.d, t: e.t, p: e.o || e.i, dir: e.o ? 'out' : 'in', pile: '', why: '', r: null, rn: '', sug: '' }));
+    const typedOf = {}, byDay = {};
+    db.forEach(r => { if (r.deleted_at || !(Number(r.amount) > 0) || handIsIn(r, tById) || (r.paid_by_id && r.paid_by_id !== acct)) return; (typedOf[r.day] || (typedOf[r.day] = [])).push(r); });
+    lines.forEach(l => { (byDay[l.d] || (byDay[l.d] = [])).push(l); });
+    Object.keys(byDay).forEach(d => {
+      const out = byDay[d].filter(l => l.dir === 'out'), H = typedOf[d] || [], used = {}, fill = {}, near = [];
+      const pair = (l, r, pile) => { used[r.id] = 1; l.pile = pile; l.r = r; l.rn = nameOf(r); };
+      out.forEach(l => { const r = H.find(x => !used[x.id] && absP(x) === l.p); if (r) { pair(l, r, 'e'); l.why = l.rn + ' ' + rupee(absP(r)); } });
+      out.forEach(l => { if (l.pile) return; const q = ruleOf(l.t); if (!q) return; if (q.leave) { l.pile = 'n'; l.why = q.why; } else l.sug = q.name; });
+      out.forEach(l => { if (l.pile) return; H.forEach(x => { if (used[x.id]) return; const df = Math.abs(absP(x) - l.p); if (df <= cmpTol(l.p)) near.push([df, l, x]); }); });
+      near.sort((a, b) => a[0] - b[0] || a[1].ix - b[1].ix).forEach(q => { const l = q[1], x = q[2]; if (l.pile || used[x.id]) return; pair(l, x, 'm'); l.why = l.rn + ' ' + rupee(absP(x)) + ' that day'; });
+      out.filter(l => !l.pile).sort((a, b) => b.p - a.p || a.ix - b.ix).forEach(l => { let best = null, room = 0;
+        H.forEach(x => { if (used[x.id]) return; const T = absP(x), left = T + cmpTol(T) - (fill[x.id] || 0) - l.p; if (T > l.p && left >= 0 && (!best || left < room)) { best = x; room = left; } });
+        if (best) { fill[best.id] = (fill[best.id] || 0) + l.p; l.pile = 'i'; l.r = best; l.rn = nameOf(best); } });
+      out.forEach(l => { if (l.pile !== 'i') return; const T = absP(l.r), k = out.filter(x => x.pile === 'i' && x.r === l.r).length, rest = T - fill[l.r.id];
+        l.why = 'fits inside ' + l.rn + ' ' + rupee(T) + (k > 1 ? ' \u00b7 with ' + (k - 1) + ' other bank ' + (k === 2 ? 'line' : 'lines') : '') + (rest > cmpTol(T) ? ' \u00b7 ' + rupee(rest) + ' of it not seen in this file' : ' \u00b7 fully used'); });
+      out.forEach(l => { if (!l.pile) { l.pile = 'x'; l.why = 'nothing typed that day could be this payment' + (l.sug ? ' \u00b7 your rules suggest ' + l.sug : ''); } });
+      byDay[d].forEach(l => { if (l.dir === 'in') { l.pile = 'in'; l.why = 'money in is left out of the comparison'; } });
+    });
+    const days = Object.keys(byDay).sort().filter(d => byDay[d].some(l => l.dir === 'out')).map(d => { const ls = byDay[d], out = ls.filter(l => l.dir === 'out'), c = {};
+      const bank = sumP(out.filter(l => l.pile !== 'n')), rec = (typedOf[d] || []).reduce((a, r) => a + absP(r), 0), more = bank - rec > 1000 ? bank - rec : 0;
+      out.forEach(l => { c[l.pile] = (c[l.pile] || 0) + 1; }); return { d, ls, bank, rec, more, c, look: !!more || !!c.x }; });
+    CM = { from: R.from, to: R.to, lines, days, open: {}, only: false, done: '', err: '', busy: false };
+    ST.busy = false; toStep('cmp');
+  } catch (e) { ST.busy = false; ST.err = 'The comparison could not start: ' + String(e && e.message || e) + '. Nothing was changed.'; draw(); }
+}
+function cmpView() {
+  const C = {}, P = {}; CM.lines.forEach(l => { C[l.pile] = (C[l.pile] || 0) + 1; P[l.pile] = (P[l.pile] || 0) + l.p; });
+  const box = (k, lab) => '<div data-p="' + k + '"><small>' + lab + '</small><b>' + (C[k] || 0) + '</b><i>' + rupee(P[k] || 0) + '</i></div>', nLook = CM.days.filter(D => D.look).length;
+  let h = '<div class="card cmb8"><h6>Old period \u00b7 compare only</h6><p>Every day in this file is before ' + fmtD(CMP_BEFORE, true) + '. The page has only compared it with what My Day holds. Nothing was added, changed or removed.</p></div>'
+    + '<div class="cms8"><div><small>Bank lines, money out</small><b>' + CM.lines.filter(l => l.dir === 'out').length + '</b></div>' + box('e', 'Found \u00b7 exact') + box('i', 'Found \u00b7 inside a total') + box('m', 'Near') + box('x', 'Not found') + box('n', 'Not a spend, by your rules') + '</div>'
+    + (C['in'] ? '<p class="note">Money in: ' + nLines(C['in']) + ', ' + rupee(P['in']) + '. Left out of the comparison.</p>' : '')
+    + '<div class="cmf8"><span>' + plural(nLook, 'day', 'days') + ' to look at, of ' + CM.days.length + '</span><button class="lnk" data-act="cmp-only">' + (CM.only ? 'Show every day' : 'Show only the days to look at') + '</button></div>';
+  h += CM.days.filter(D => !CM.only || D.look).map(D => { const on = !!CM.open[D.d];
+    const st = ((D.more ? '<span class="bad">bank paid ' + rupee(D.more) + ' more than you recorded</span>' : '') + (D.c.x ? '<span class="bad">' + D.c.x + ' not found</span>' : '')) || '<span class="ok">' + (D.c.n && !D.c.e && !D.c.i && !D.c.m ? 'not a spend' : 'all found') + '</span>';
+    return '<div class="cmd8' + (D.look ? ' flag' : '') + '"><button class="cmh8" data-act="cmp-day" data-v="' + D.d + '" aria-expanded="' + on + '"><span class="dn">' + dayTitle(D.d) + '</span><span class="df">bank ' + rupee(D.bank) + ' \u00b7 My Day ' + rupee(D.rec) + '</span><span class="ds">' + st + '</span></button>'
+      + (on ? D.ls.map(l => '<div class="cml8"><span class="w">' + bankText(l.t || '(no details)') + '</span><span class="cmt8" data-p="' + l.pile + '">' + CMP_NAME[l.pile] + '</span><b class="a">' + (l.dir === 'in' ? '+ ' : '') + rupee(l.p) + '</b><i>' + esc(l.why) + '</i></div>').join('') : '') + '</div>'; }).join('');
+  if (CM.only && !nLook) h += '<div class="card ok"><p>No day needs a look: on every day My Day holds at least what this account paid out, and every line found a place.</p></div>';
+  h += '<div class="card"><p><b>Nothing was saved.</b> Close this page and the comparison is gone. To keep it, export it: the file is made on this device and goes nowhere else.</p>'
+    + (CM.done ? '<div class="pf">Saved as ' + esc(CM.done) + '. It lists every bank line with its pile, and has two empty columns, Type and Remark, for your own notes.</div>' : '')
+    + (CM.err ? '<div class="err" role="alert">' + esc(CM.err) + '</div>' : '') + '</div>'
+    + '<button class="btn' + (CM.busy ? ' off' : '') + '" data-act="cmp-xl">' + (CM.busy ? 'Making the file\u2026' : 'Export to Excel') + '</button><button class="btn q" data-act="again">Read another file</button>';
+  return h;
+}
+function cmpClick(a, b) {
+  if (CM.busy) return;
+  if (a === 'cmp-xl') { cmpExport(); return; }
+  if (a === 'cmp-day') { const d = b.dataset.v; if (CM.open[d]) delete CM.open[d]; else CM.open[d] = 1; }
+  else if (a === 'cmp-only') CM.only = !CM.only;
+  const y = window.scrollY; draw(); window.scrollTo(0, y);
+}
+/* the comparison as an Excel workbook, made on this device. Three sheets: every bank line, the days, and what the words mean. Nothing is sent or saved anywhere else. */
+async function cmpExport() {
+  CM.busy = true; CM.err = ''; draw();
+  try {
+    const rows = [['Date', 'Bank wording', 'Money out', 'Money in', 'Pile', 'Paired with', 'My Day amount', 'My Day note', 'Why', 'Your rules suggest', 'Type', 'Remark']];
+    CM.lines.forEach(l => rows.push([dmy(l.d), l.t, l.dir === 'out' ? l.p / 100 : '', l.dir === 'in' ? l.p / 100 : '', CMP_NAME[l.pile], l.rn, l.r ? absP(l.r) / 100 : '', l.r ? (l.r.note || '') : '', l.why, l.sug, '', '']));
+    const dz = [['Date', 'Bank paid out (spends)', 'My Day recorded', 'Bank more than recorded', 'Not found', 'Found inside a total', 'Near', 'Found exact', 'Not a spend', 'Needs a look']];
+    CM.days.forEach(D => dz.push([dmy(D.d), D.bank / 100, D.rec / 100, D.more / 100, D.c.x || 0, D.c.i || 0, D.c.m || 0, D.c.e || 0, D.c.n || 0, D.look ? 'yes' : '']));
+    const C = {}; CM.lines.forEach(l => { C[l.pile] = (C[l.pile] || 0) + 1; });
+    const ab = [['Compare only', ''], ['Account', acctName()], ['Days in the file', dmy(CM.from) + ' to ' + dmy(CM.to)], ['Made on', dmy(new Date().toISOString().slice(0, 10))], ['Saved in My Day', 'Nothing. This file is the only record of the comparison.'], ['', ''],
+      ['Found \u00b7 exact', (C.e || 0) + ' \u00b7 a typed line of that day with the same amount'], ['Found \u00b7 inside a total', (C.i || 0) + ' \u00b7 it fits inside a bigger typed figure of that day. Only the money is checked, not the shop: read this pile yourself.'],
+      ['Near', (C.m || 0) + ' \u00b7 a typed line of that day within Rs 10 or 5% of the amount'], ['Not found', (C.x || 0) + ' \u00b7 nothing typed that day could be this payment'], ['Not a spend', (C.n || 0) + ' \u00b7 your remembered rules leave such a line out'],
+      ['Money in', (C['in'] || 0) + ' \u00b7 listed, but left out of the comparison'], ['', ''], ['Type, Remark', 'Two empty columns on the Lines sheet, for your own notes.']];
+    const blob = await xlsxBlob([['Lines', rows], ['Days', dz], ['About', ab]]), name = 'MyDay compare ' + (acctName().replace(/[^A-Za-z0-9 _-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'account') + ' ' + CM.from + ' to ' + CM.to + '.xlsx';
+    const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    CM.done = name;
+  } catch (e) { CM.err = 'The file could not be made: ' + String(e && e.message || e) + '.'; }
+  CM.busy = false; const y = window.scrollY; draw(); window.scrollTo(0, y);
 }
 function ckDraw() {
   if (ST.step === 'day' && !ckDays().day && !CK.reviewed) { ST.step = 'rev'; CK.fixing = false; }   // ND-226

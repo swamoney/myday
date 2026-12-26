@@ -33,6 +33,39 @@ Written August 2026.
 
 
 
+## ND-279 · Old months are compared only: a trial (26 Dec 2026, statement.html)
+
+**Status: a trial.** The owner asked whether statements from before 1 Nov 2026 can be checked, saw the risks, and chose a compare that writes nothing, with an Excel export, to try on one or two old months. He may ask for it to be taken out. Locked from mocks on 26 Dec 2026: five piles, V3 (every day listed), F1 (report only), R1 (nothing saved), Stage 1 (export of the result; no changes on the page).
+
+**Why not the full check on old months.** Old days came across in the history copy with no account ("Paid by" was never recorded), and often as one figure per type where the bank shows several payments. On the full check most lines would land on "No match", and choosing a type there adds a second line: years of history doubled. Any added line also shifts Trends, Year and the year book, and old My Day (frozen) would no longer agree with new My Day.
+
+**The rule.** New My Day began on 1 Nov 2026 (`CMP_BEFORE`).
+- A file whose days are **all before** that date: "What I read" says "Old period, compare only" and the button reads "Go on to the comparison". The check cannot be opened on it.
+- A file that **runs across** that date: the page stops and asks for two files, one ending 31 Oct 2026 and one from 1 Nov 2026.
+- A file from 1 Nov 2026 onward: exactly as before.
+- Two locks keep the check off old days: the button, and a refusal inside the check's own start. **This is a change:** before this build the full check would have opened on an old file.
+
+**What compare does.** For each day it sets the bank's money-out lines against what My Day holds for that day, in this order:
+1. **Found, exact:** a typed line of that day with the same amount, one to one.
+2. **Not a spend:** a remembered rule leaves such a line out, or gives it a type that is only tracked. A rule that names a spending type does not hide the line; the type is offered as a suggestion.
+3. **Near:** a typed line of that day within Rs 10 or 5% of the amount, closest first, one to one.
+4. **Found, inside a total:** it fits inside a bigger typed figure of that day that still has room (several payments typed as one total). The reason says how much of that figure was not seen in the file.
+5. **Not found:** nothing typed that day could be this payment.
+- A day is "to look at" when a line is Not found, or the bank paid out over Rs 10 more than My Day recorded that day.
+- Money in is listed and left out of the comparison. A typed line paid from another account, and a removed line, are not used.
+
+**The known weakness, told to the owner with examples.** "Inside a total" proves only that the money fits, not that the shop belongs to the type. A small spend never typed, on a day with a large cash figure, reads as found. That is why it is its own pile, apart from exact: the owner reads it himself.
+
+**Reads and writes.** READS `nd_types`, the two remembered-rule keys in `nd_settings`, and `nd_lines` for the file's days. **WRITES nothing:** no line, no month record, no rule, nothing on the device. Closing the page loses the comparison.
+
+**Export to Excel.** Made on the device, sent nowhere. Sheets: Lines (every bank line, its pile, what it was paired with, the reason, the rule's suggestion, and two empty columns, Type and Remark, for his own notes), Days, About. The workbook writer is a copy of the one in summaries.html (ND-209), so there is no outside library; it now lives in two pages.
+
+**Not built (Stage 2, only if the trial earns it):** giving a type or accepting an amount on the page before export. Also not built: a Print button (the Excel file is the record), any mark on Summaries that a month was compared.
+
+**How to take it out.** Upload the statement.html that was on GitHub before this build; nothing in the database needs undoing. Then add a line here saying it was removed.
+
+**Tested (stand-in database, invented data):** new `tcmp.py`, 31 checks: the five everyday examples shown to the owner, Near, the rules, another account's line, money in, the six figures, the day list and its filter, a day opened, the Excel file's sheets and cells, zero writes from start to export, the second lock, a file across the date, a November file unchanged, and 320 and 1280 wide. The whole statement set passes on this build (473 checks; `tpage.py` lost its stale "before the fix" half and is 1 check). **Not checked:** a real old statement, a real phone, the Excel file opened in Excel itself (its sheets were read back by a test), and how real old months sort into the piles, which is the point of the trial.
+
 ## FT-1 · One shared foot: the symbol row on every section, kept in foot.js (25 Dec 2026, foot.js NEW, why.html, favourites.html, wealth.html, myday.html, summaries.html)
 
 The owner locked E2, D1, K2 from a mock on 25 Dec 2026, and asked for My Why's doubled closing line to go.
