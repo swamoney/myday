@@ -33,6 +33,34 @@ Written August 2026.
 
 
 
+## ND-283 · Five small answers: a button removed, the statement page dressed like the rest, My Library's front page, two wordings, "Money spent" (26 Dec 2026, myday.html, statement.html, favourites.html, summaries.html)
+
+With the build of new My Day done, the owner answered the five small questions that were still open.
+
+**1. "Bring from old My Day" is removed (myday.html).** It was built in ND-248 to copy family and relatives' addresses across. On his records it found nothing to bring, because old My Day only ever held "My home" rows. The button, its two screens and both functions are gone, and with them the page's only read of old My Day's own list (`user_prefs`). Saved addresses are added by hand with "+ Add an address", as before.
+
+**2. The statement page wears the same heading and foot (statement.html).** His answer: "match the rest".
+- The page outside the box is one plain colour, the box begins 14px down (26px on a desktop) with rounded corners and no shadow, as on Today.
+- The heading is Today's own: "← Hub", the gold line, "My Day", the italic line. It scrolls away.
+- The page's own bar (the step's name, with "Summaries" or "Back") stays as it was and sits straight under the heading. Scrolled, it freezes under the same space with the same rounded corners. It takes those corners only once the heading has gone (`stuck8`), so they never show as notches under the heading.
+- The foot is the row of symbols from `foot.js` (the page counts as My Day, so it shows the six rooms and My Wealth), the closing dots and the closing line, as on Today.
+- **New read, no write:** the page reads `why_pillars` once, only to draw the dots. The page now loads `foot.js`.
+- The 8px closing line is the agreed exception of ND-277 here too.
+
+**3. My Library's front page shows the closing dots and line (favourites.html).** The front page hid everything at its foot but the pill; FT-1 let the symbol row through, and now the dots and "one life, live it well" show there as inside every room. One rule changed.
+
+**4. Two wordings: his answer was "your pick" (summaries.html).**
+- The People line of the month's planning box read "₹5,000 repeating". It now reads "₹5,000 repeating items", the words the same box already uses two lines down ("Repeating items paid").
+- "L" and "Cr" in the Trends heading and the short figures are **kept**: lakh and crore are how amounts are said here, and the alternative ("1,23,45,678") would not fit.
+
+**5. "Where it went" is now "Money spent" (summaries.html).** The same name as the card on Trends ("Money spent, all time").
+- Year and Fin. year: the card is renamed; nothing else about it changes.
+- **Month: the same card is added,** straight after Cash flow, open from the start on a phone and a desktop, in the left column. It lists each budget with its share and a tap opens the types inside. A single month has no "about ₹… a month" line.
+- Year wrapped keeps its own heading "Where it went"; that page was not part of the question.
+- The Month tab is one card longer, so a printed Month may run to one more page.
+
+**Tested (stand-in database, invented data):** whole Today set 269 (`tplaces.py` now checks the button is gone and that old My Day's list is never read); whole statement set 525, with the new `tshead.py` (24 checks: the heading, the frozen bar's corners at the top and scrolled, the foot, the dots as a read only, nothing printed, at 320, 390 and 1280); new `tsmall.py` 18 (the Month card, the rename on Year and Fin. year, My Library's front page and Books). Summaries set: 611 pass; the 12 that do not are all "reads exactly as on GitHub" comparisons, which differ only because this build changes those tabs on purpose. A separate run proved it: with the new card set aside and the old name put back, every tab's content equals GitHub's, on a phone and a desktop. They pass again once GitHub holds this build. **Not checked:** a real phone, the live app, a printed Month.
+
 ## ND-282 · An old file is refused in a pop-up (26 Dec 2026, statement.html)
 
 The owner saw the ND-281 card on "What I read" and asked for a pop-up, so it cannot be missed. Picked P2 from a mock.

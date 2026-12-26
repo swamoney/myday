@@ -743,7 +743,7 @@ const OPEN = () => UI.o[UI.tab];
 // A card the owner has opened or closed himself keeps that choice (1 or 0 in UI.o); only a card he has never touched takes the desktop default.
 let CHECKS = [], CHKERR = '', LEARNT = null, stOpen = false, NOASK = [], NOASKOK = false, stAsk = null, stBusy = false, stErr = '';      // ND-232: NOASK = accounts you said not to ask about (nd_settings key stmt_noask)      // ND-231: every month record the statement page has written (read only here)
 const RIGHT = { week: ['dw'], month: ['cal', 'paid', 'daywise'], year: ['mbm', 'big', 'watch', 'away', 'nosleep'], fy: ['mbm', 'big', 'watch', 'away', 'nosleep'], trends: ['ally', 'feel'] };
-const OPEN1 = { month: ['paid'], year: ['wiw', 'big', 'watch', 'paid'], fy: ['wiw', 'big', 'watch', 'paid'], trends: ['wall'] };      // ND-258 (P2), ND-260 (H1): cards that start open on a phone too, until the owner folds them
+const OPEN1 = { month: ['wiw', 'paid'], year: ['wiw', 'big', 'watch', 'paid'], fy: ['wiw', 'big', 'watch', 'paid'], trends: ['wall'] };      // ND-258 (P2), ND-260 (H1): cards that start open on a phone too, until the owner folds them
 const BOTC = { trends: ['wall'] };      // ND-263: on a desktop this card comes last, across the full width, under the two columns
 const TOPC = { fy: ['tax'], month: ['chk'] };      // ND-214 (owner's pick F1): on a desktop the Tax year snapshot comes first, across the full width, with the two columns under it
 const WIDE = window.matchMedia ? window.matchMedia('screen and (min-width:900px)') : { matches: false };
@@ -1023,7 +1023,7 @@ function budBody(M) {          // what opens under the band
     h += '<div class="needh"><b>Money needed this month \u00b7 approx.</b><small>for planning \u00b7 not Expenses</small></div><div class="li"><span>Month budget</span><b>' + inr0(M.btot) + '</b></div>';
     if (N.cards) h += '<div class="li' + (bill ? '' : ' z') + '"><span>+ Card bill to pay this month<small>' + (N.bill ? 'the card bill you recorded this month' : est ? 'estimate, until you record this month\u2019s bill' : 'no card bill recorded yet this month') + '</small></span><b>' + inr0(bill) + '</b></div>' +
       '<div class="li' + (N.likely ? '' : ' z') + '"><span>\u2212 Likely to go on the card this month<small>' + (N.n ? 'average of your last ' + (N.n === 1 ? 'card bill' : N.n + ' card bills') : 'no card bill in the last three months') + '</small></span><b>' + inr0(-N.likely) + '</b></div>';
-    const pe = N.pe; if (pe.any) { const rp = pe.rep + pe.due, parts = [rp ? inr0(rp) + ' repeating' + (pe.due && !pe.rep ? ', still due' : pe.due ? ' (' + inr0(pe.due) + ' still due)' : '') : '', pe.given ? inr0(pe.given) + ' given' : '', pe.lent ? inr0(pe.lent) + ' lent' : '', pe.got ? inr0(pe.got) + ' got back' : ''].filter(Boolean);
+    const pe = N.pe; if (pe.any) { const rp = pe.rep + pe.due, parts = [rp ? inr0(rp) + ' repeating items' + (pe.due && !pe.rep ? ', still due' : pe.due ? ' (' + inr0(pe.due) + ' still due)' : '') : '', pe.given ? inr0(pe.given) + ' given' : '', pe.lent ? inr0(pe.lent) + ' lent' : '', pe.got ? inr0(pe.got) + ' got back' : ''].filter(Boolean);
       const sub = !pe.plan ? parts.join(' \u00b7 ') : pe.net > pe.plan ? inr0(pe.net) + ' so far \u00b7 over your ' + inr0(pe.plan) + ' plan' : inr0(pe.plan) + ' planned' + (pe.net > 0 ? ' \u00b7 ' + inr0(pe.net) + ' so far' : '');
       h += '<div class="li"><span>' + (pe.use < 0 ? '\u2212' : '+') + ' People this month<small>' + sub + '</small></span><b>' + inr0(pe.use) + '</b></div>'; }
     h += '<div class="li tot bank"><span>To keep in the bank this month</span><b>' + inr0(M.btot + (N.cards ? bill - N.likely : 0) + pe.use) + '</b></div>'; }
@@ -1242,7 +1242,7 @@ const budOf = l => BUDGET[l.budget] ? l.budget : 'MISC';
 function wiwBody(M) {
   const F = M.F, rows = BUCKETS.map(b => ({ b, amt: F.bud[b], was: M.PF.bud[b] })).filter(r => r.amt || r.was).sort((x, y) => y.amt - x.amt), top = Math.max(1, ...rows.map(r => r.amt));
   if (!F.exp && !rows.length) return '<p class="note" style="margin-top:0">Nothing was spent in ' + esc(M.label) + '.</p>';
-  let h = '<div class="wtot"><b>' + inr0(F.exp) + '</b> in ' + esc(M.label) + (M.isCur ? ' so far' : '') + '<small>' + (M.avgOk ? 'about ' + inr0(Math.round(F.exp / M.meq)) + ' a month' : 'too early for a monthly average') + '</small></div>';
+  let h = '<div class="wtot"><b>' + inr0(F.exp) + '</b> in ' + esc(M.label) + (M.isCur ? ' so far' : '') + (M.per ? '<small>' + (M.avgOk ? 'about ' + inr0(Math.round(F.exp / M.meq)) + ' a month' : 'too early for a monthly average') + '</small>' : '') + '</div>';      // ND-283: a single month has no monthly average to show
   rows.forEach(r => { const open = wiwOpen === r.b;
     h += '<button type="button" class="wl" data-act="wiw" data-b="' + r.b + '" aria-expanded="' + open + '"><span class="wt"><span>' + BUDGET[r.b] + '</span><b>' + inr0(r.amt) + '<small>' + (F.exp ? (r.amt > 0 && r.amt / F.exp < .01 ? '&lt;1' : Math.round(r.amt / F.exp * 100)) : 0) + '%</small></b></span>' + chg(r.amt, r.was, M) + '<i class="bar s"><i style="width:' + Math.round(r.amt / top * 100) + '%"></i></i></button>';
     if (open) { const per = {}; M.lines.forEach(l => { if (l.counts_as === 'expense' && budOf(l) === r.b) { const k = canon(l.type_id); per[k] = (per[k] || 0) + P(l.amount); } });
@@ -1364,7 +1364,7 @@ function renderSpan() {
   el('v').innerHTML = wrCard() + renderShort(M) +      // ND-256 (D1)
     (M.kind === 'fy' ? card('tax', '#6b778e', 'Tax year snapshot', 'From your entries', () => taxBody(M)) : '') +
     card('cash', '#5646a8', 'Cash flow', (F.taken ? 'net invested ' : 'invested ') + inr0(F.invest - F.taken) + ' \u00b7 spent ' + inr0(F.exp), () => cashBody(M)) +
-    card('wiw', '#8a2f25', 'Where it went', inr0(F.exp) + ' in all', () => wiwBody(M)) +
+    card('wiw', '#8a2f25', 'Money spent', inr0(F.exp) + ' in all', () => wiwBody(M)) +      // ND-283: was "Where it went"; the same name as the card on Trends
     card('mbm', '#3f6aa0', 'Month by month', hi ? 'Highest ' + mn(hi.m) + ' ' + inr0(hi.exp) + (lo && lo.m !== hi.m ? ' \u00b7 lowest ' + mn(lo.m) + ' ' + inr0(lo.exp) : '') : M.per.length + (M.per.length === 1 ? ' month' : ' months') + ' so far', () => mbmBody(M)) +
     card('big', '#44506c', 'Biggest expenses', B.rep.length && B.oth.length ? 'Beyond rent and bills: ' + esc(tname(B.oth[0].id)) + ' ' + inr0(B.oth[0].amt) : (B.oth[0] || B.rep[0]) ? 'Largest: ' + esc(tname((B.oth[0] || B.rep[0]).id)) + ' ' + inr0((B.oth[0] || B.rep[0]).amt) : 'nothing spent', () => bigBody(M)) +
     (W.length ? card('watch', '#44506c', 'Hotel, shopping, card bills', W.map(x => x.w.name + ' ' + inr0(x.amt)).join(' \u00b7 '), () => watchBody(M)) : '') +
@@ -1894,6 +1894,7 @@ function renderInner() {
   const M = model(ym), F = M.F;
   el('v').innerHTML = budBand(M) + chkCard(M) + renderShort(M) +      // ND-258 (B1, K1): the budget band is the first row, the statement check under it
     card('cash', '#5646a8', 'Cash flow', (F.taken ? 'net invested ' : 'invested ') + inr0(F.invest - F.taken) + ' \u00b7 spent ' + inr0(F.exp), () => cashBody(M)) +
+    card('wiw', '#8a2f25', 'Money spent', inr0(F.exp) + ' in all', () => wiwBody(M)) +      // ND-283: the Year tab's card, for the month
     card('cal', '#2e6b48', 'Expenses &amp; satisfaction, day by day', inr0(Math.round(F.exp / M.upto)) + ' a day \u00b7 ' + (F.satN ? Math.round(F.satSum / F.satN) + '% satisfaction' : 'no day rated'), () => calBody(M)) +
     (() => { const S = paidSum(M), T = trips(M), nights = T.reduce((s, t) => s + t.n, 0), dn = dwDays(M).length, pp = [F.given ? 'given ' + inr0(F.given) : '', F.lent ? 'lent ' + inr0(F.lent) : '', F.got ? 'got back ' + inr0(F.got) : ''].filter(Boolean), ow = owed().reduce((s, o) => s + o.amt, 0);
       return card('paid', '#3f6aa0', 'Paid from', S.k.bank + S.k.card + S.k.cash ? 'bank ' + inr0(S.k.bank) + ' \u00b7 cards ' + inr0(S.k.card) + ' \u00b7 cash ' + inr0(S.k.cash) : F.exp ? 'account not recorded' : 'nothing spent', () => paidBody(M)) +
