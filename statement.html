@@ -181,6 +181,12 @@
   .per { display:flex; gap:10px; margin-top:8px; } .per label { flex:1; min-width:0; font-size:.75rem; font-weight:600; color:var(--mut); }
   a.btn { text-decoration:none; }
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, label:focus-within { outline:3px solid #2f7fb8; outline-offset:2px; }
+  /* ND-282: the pop-up that refuses a file from before new My Day began */
+  .op8 { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(15,25,45,.5); }
+  .ob8 { width:100%; max-width:380px; background:#fff; border-radius:18px; border-top:5px solid var(--red); padding:20px 18px 14px; text-align:center; box-shadow:0 18px 40px rgba(10,20,40,.35); }
+  .ob8 > i { display:flex; align-items:center; justify-content:center; width:38px; height:38px; margin:0 auto 8px; border-radius:50%; background:#fbe3e3; color:var(--red); font-family:var(--serif); font-style:normal; font-weight:600; font-size:1.2rem; }
+  .ob8 h6 { font-family:var(--serif); font-size:1.15rem; line-height:1.25; margin:0; } .ob8 p { margin-top:6px; font-size:.9375rem; }
+  .ob8 .od { font-family:var(--mono); font-size:.8125rem; font-weight:600; color:var(--mut); } .ob8 .os { font-size:.8125rem; color:var(--mut); } .ob8 .btn { margin-top:12px; }
 </style>
 </head>
 <body>
@@ -215,7 +221,8 @@ const MOL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Au
 const LSK = 'myday.stmt.layouts', SEEN = 'myday.stmt.seen';
 const MAXB = 20 * 1024 * 1024, MAXROWS = 50000, MAXCOLS = 40, SHOW = 15, NOMARK = '(none)';
 /* ND-281: this page checks statements from the day new My Day began. Earlier days came across from old My Day as copied history (no account on them, often one figure for several payments);
-   on the check they would mostly read "No match", and choosing a type there would put a payment into My Day a second time. So a file with any earlier day is not opened. */
+   on the check they would mostly read "No match", and choosing a type there would put a payment into My Day a second time. So a file with any earlier day is not opened.
+   ND-282 (P2): it is refused in a pop-up on the first screen, and "What I read" never opens on it. Two more locks stand behind that: the check button's tap, and the check's own start. */
 const CHECK_FROM = '2026-11-01';
 const ROLES = [['', 'Not needed'], ['date', 'Date'], ['text', 'Details'], ['out', 'Money out'], ['in', 'Money in'], ['amt', 'Amount, one column'], ['mark', 'Out or in mark'], ['bal', 'Balance']];
 const plural = (n, a, b) => n.toLocaleString('en-IN') + ' ' + (n === 1 ? a : b);
@@ -425,15 +432,20 @@ function draw() {
   if (!ST.uid) { band('STATEMENT CHECK', 'Read a statement'); v.innerHTML = '<div class="card"><h6>Not signed in</h6><p>Open MyDay, sign in, then come back to this page.</p><a class="lnk" href="index.html">Open the Hub</a></div>'; return; }
   if (ST.step === 'lrn') { band('STATEMENT CHECK', 'What this page has learnt'); el('steps').innerHTML = ''; v.innerHTML = lrnView(); return; }   // ND-238
   if (CK && typeof ST.step === 'string') { ckDraw(); return; }
-  if (ST.step === 1) { band('STATEMENT CHECK', 'Read a statement'); if (ST.acct && acctKind() === 'card' && !ST.unb) loadUnbilled(); v.innerHTML = s1(); }
+  if (ST.step === 1) { band('STATEMENT CHECK', 'Read a statement'); if (ST.acct && acctKind() === 'card' && !ST.unb) loadUnbilled(); v.innerHTML = s1(); if (ST.old && el('op8b')) el('op8b').focus(); }
   else if (ST.step === 2) { band(acctName().toUpperCase() + ' \u00b7 NEW LAYOUT', 'Find the headings'); v.innerHTML = s2(); }
   else if (ST.step === 3) { band(acctName().toUpperCase() + ' \u00b7 NEW LAYOUT', 'Teach the columns'); v.innerHTML = s3(); }
   else { const R = ST.res, span = R.from ? (fmtD(R.from, R.from.slice(0, 4) !== R.to.slice(0, 4)) + ' TO ' + fmtD(R.to, true)).toUpperCase() : 'NO ENTRIES';
     band(acctName().toUpperCase() + ' \u00b7 ' + span, 'What I read'); v.innerHTML = s4(); }
 }
+function oldPop() { const o = ST.old; if (!o) return ''; const all = o.to < CHECK_FROM, D = fmtD(CHECK_FROM, true);
+  return '<div class="op8" role="alertdialog" aria-modal="true" aria-labelledby="op8h"><div class="ob8"><i aria-hidden="true">!</i><h6 id="op8h">' + (all ? 'Old period \u00b7 not checked here' : 'This file begins before ' + D) + '</h6>'
+    + '<p class="od">This file: ' + fmtD(o.from, o.from.slice(0, 4) !== o.to.slice(0, 4)) + ' to ' + fmtD(o.to, true) + '</p><p>This page checks statements from <b>' + D + '</b> only, the day new My Day began.</p>'
+    + '<p class="os">Earlier days were copied from old My Day. Checking them here could put a payment into My Day twice.' + (all ? '' : ' Read a file that begins on or after ' + D + '.') + '</p>'
+    + '<button class="btn" id="op8b" data-act="old-ok">OK \u00b7 read another file</button><p class="os">Nothing was saved.</p></div></div>'; }
 function s1() {
   const L = layouts(), has = ST.acct && L[ST.acct];
-  return (ST.note ? '<div class="pf" role="status">' + esc(ST.note) + '</div>' : '') + '<div class="card"><details class="how"' + (seen() ? '' : ' open') + '><summary>How this works</summary><ul class="tick">'
+  return oldPop() + (ST.note ? '<div class="pf" role="status">' + esc(ST.note) + '</div>' : '') + '<div class="card"><details class="how"' + (seen() ? '' : ' open') + '><summary>How this works</summary><ul class="tick">'
     + '<li>The file is read on this device only. It is never sent anywhere and never kept.</li>'
     + '<li>No account number, card number or name from the file is saved.</li>'
     + '<li>Reading the file saves nothing. Lines are kept only in the bank check that follows, and only the ones you approve.</li>'
@@ -492,19 +504,19 @@ function s4() {
     h += '<div class="card"><h6>' + (ST.all || E.length <= 5 ? 'All ' + plural(E.length, 'line', 'lines') : 'First five lines') + ', as I understood them</h6>'
       + list.map(e => '<div class="li"><span>' + fmtD(e.d, R.from.slice(0, 4) !== R.to.slice(0, 4)) + '<small>' + esc(e.t || '(no details)') + '</small></span><b class="' + (e.o ? 'out' : 'in') + '">' + (e.o ? money(e.o) : '+ ' + money(e.i)) + '</b></div>').join('')
       + (E.length > 5 ? '<button class="lnk" data-act="all">' + (ST.all ? 'Show the first five only' : 'Show all ' + E.length) + '</button>' : '') + '</div>'; }
-  const blocked = !E.length || (R.pf && R.pf.bad), old = !!R.from && R.from < CHECK_FROM;   /* ND-281 */
-  if (old) h += '<div class="card bad"><h6>' + (R.to < CHECK_FROM ? 'Old period \u00b7 not checked here' : 'This file begins before ' + fmtD(CHECK_FROM, true)) + '</h6><p>' + (R.to < CHECK_FROM ? 'Every day in this file is before ' + fmtD(CHECK_FROM, true) + '.' : 'Its first day is ' + fmtD(R.from, true) + '.') + ' This page checks statements from ' + fmtD(CHECK_FROM, true) + ' only, the day new My Day began.</p>'
-    + '<p class="note">Earlier days were copied from old My Day. Checking them here could put a payment into My Day twice.' + (R.to < CHECK_FROM ? '' : ' Read a file that begins on or after ' + fmtD(CHECK_FROM, true) + '.') + '</p></div>';
+  const blocked = !E.length || (R.pf && R.pf.bad);
   h += '<div class="card"><p><b>Nothing has been saved yet.</b> Reading the file keeps nothing. Close this page and the file and all its lines are gone.</p>'
     + '<p class="note">' + (ST.mem ? 'This file was read with the layout you taught for ' + nm + ' on this device.' : (E.length ? 'The layout for ' + nm + ' is now remembered on this device (the column headings only), so next time this screen opens straight away.' : 'This layout read nothing, so it is not remembered.')) + '</p></div>'
-    + '<button class="btn' + (blocked || old || ST.busy ? ' off' : '') + '" data-act="check">' + (ST.busy ? 'Opening the check\u2026' : 'Go on to the check') + '</button>'
+    + '<button class="btn' + (blocked || ST.busy ? ' off' : '') + '" data-act="check">' + (ST.busy ? 'Opening the check\u2026' : 'Go on to the check') + '</button>'
     + (blocked ? '<p class="note" role="alert">The check stays closed until the file reads cleanly: ' + (E.length ? 'the running balance must agree first.' : 'no entry was read.') + '</p>' : '') + errBox()
     + '<button class="btn q" data-act="reteach">Something is wrong \u00b7 teach the columns again</button><button class="btn q" data-act="again">Read another file</button>';
   return h;
 }
 
 /* ================= what the taps do ================= */
-function toStep(n) { if (n === 1) ST.unb = null;   /* ND-236: read the card list afresh each time the first screen comes back */ ST.step = n; ST.err = ''; ST.tried = false; ST.note = ''; if (CK) CK.err = ''; draw(); window.scrollTo(0, 0); }
+/* ND-282: a file that has been read and has a day before CHECK_FROM never reaches step 4. Its days are kept for the pop-up, the file is forgotten, and the first screen comes back. */
+function toStep(n) { if (n === 4 && ST.res && ST.res.from && ST.res.from < CHECK_FROM) { ST.old = { from: ST.res.from, to: ST.res.to }; forgetFile(); n = 1; }
+  if (n === 1) ST.unb = null;   /* ND-236: read the card list afresh each time the first screen comes back */ ST.step = n; ST.err = ''; ST.tried = false; ST.note = ''; if (CK) CK.err = ''; draw(); window.scrollTo(0, 0); }
 function forgetFile() { ST.sheets = null; ST.res = null; ST.head = -1; ST.roles = []; ST.order = ST.outMark = ST.minus = null; ST.all = ST.skip = ST.mem = false; ST.shown = SHOW; }
 function pickSheet() { let b = 0; ST.sheets.forEach((s, i) => { if (s.rows.length > ST.sheets[b].rows.length) b = i; }); ST.six = b; }
 const headKey = r => { const a = r.map(txt); while (a.length && a[a.length - 1] === '') a.pop(); return a; };
@@ -523,11 +535,13 @@ async function onFile(f) {
     ST.busy = false; if (!tryRemembered()) toStep(2);
   } catch (e) { forgetFile(); ST.busy = false; ST.err = String(e && e.message || e); ST.step = 1; draw(); }
 }
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ST.old) { ST.old = null; draw(); } });   /* ND-282: Esc closes the pop-up, as OK does */
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
   if (ST.step === 'lrn') { if (a === 'back') { if (!ST.lrn || !ST.lrn.busy) toStep(1); } else if (a.indexOf('lrn-') === 0) lrnClick(a, b); return; }   // ND-238
   if (a === 'lrn-open') { if (!ST.busy) lrnOpen(); return; }
   if (CK && a === 'back') { if (CK.busy) return; if (ST.step === 'pre' || ST.step === 'tw' || ST.step === 'am') { CK = null; toStep(4); }   /* ND-234: Back from the pairs leaves the check; they can never be skipped */ else if (ST.step === 'day' || ST.step === 'rev') toStep('pre'); else toStep(CK.ret || 'day'); return; }
   if (CK && (a.indexOf('ck-') === 0 || a.indexOf('c-') === 0 || a.indexOf('rv-') === 0)) { ckClick(a, b); return; }
+  if (a === 'old-ok') { ST.old = null; draw(); return; }
   if (a === 'check') { const R = ST.res; if (ST.busy || !R || !R.E.length || (R.pf && R.pf.bad) || R.from < CHECK_FROM) return; ckStart(); return; }   /* ND-281 */
   if (a === 'undo-m') { ST.undoYm = b.dataset.v; draw(); return; }
   if (a === 'undo-no') { ST.undoYm = null; draw(); return; }
