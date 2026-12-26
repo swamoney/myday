@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## ND-284 · Money spent opens day by day; its amount stands out; the statement page is full width on desktop (26 Dec 2026)
+
+Owner's picks W1, D3, H2 from the mock (mock deleted after the build). Files: `summaries.html`, `statement.html`. No page writes anything new; no new read.
+
+1. **D3 · Money spent, day by day (Month, Year, Fin. year).** In an opened budget every type is now a row to tap (`button.tp8`, 40px), and a first row reads "All N entries in <budget>". Either opens the existing day-by-day pop-up (`openList`, the one Biggest expenses uses): entries newest first, the type named on each in the "All" list, and a tap on an entry opens that day in My Day. Nothing is worked out afresh: the rows are the same lines the card already totals. The card's note says so.
+2. **H2 · The amount stands out.** The plain first line of the card is replaced by a tinted panel in the card's own colour (`.wt8`): a small label "Spent in <period> so far" (or without "so far" for a finished period), the figure large (2rem), and on Year and Fin. year the monthly average in small type below. The plain line (`.wtot`) stays in use on Trends only (Money spent over all years), which was not part of this pick.
+3. **W1 · Statement page on desktop.** From 900px the box, heading and bar are 920px wide like Today and Summaries; the steps and the check itself stay in a centred column of 560px so lines do not stretch. Phone is unchanged.
+4. **Fault found and fixed on the way.** The Month card added in ND-283 compared each line with the word "undefined" ("nothing undefined", "92% less than undefined"): the month's figures carried no name for the month before. They now carry "last month". **Rule:** when a card built for one tab is shown on another, read every word it prints on the new tab, opened and closed, before delivery.
+
+Tested on a stand-in database with invented data: Summaries set and statement set whole (new checks in `tsmall`, `tshead`); every tab proved unchanged outside the Money spent card, phone and desktop. Not checked: a real phone, the live app, a printed Month.
+
 ## ND-283 · Five small answers: a button removed, the statement page dressed like the rest, My Library's front page, two wordings, "Money spent" (26 Dec 2026, myday.html, statement.html, favourites.html, summaries.html)
 
 With the build of new My Day done, the owner answered the five small questions that were still open.

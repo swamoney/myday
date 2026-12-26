@@ -232,6 +232,12 @@
   /* ND-215 (owner's pick L2): an entry that opens its own day */
   a.li.go { align-items:center; min-height:44px; text-decoration:none; color:inherit; } a.li.go > span { flex:1; min-width:0; } a.li.go > svg { flex:none; font-size:.8rem; color:#7a859c; } a.li.go:hover { background:#eef2f9; }
   .li.in2 { padding-left:30px; } .li.in.win { font-weight:600; color:#2a3550; } .li.in.win.z { font-weight:400; color:#55607a; }
+  /* ND-284: Money spent. The amount in a panel of the card's colour (H2); the rows of an opened budget that lead to its entries (D3) */
+  .wt8 { padding:12px 14px; border-radius:12px; background:#fbefec; border:1px solid #f0d3cc; margin-bottom:4px; }
+  .wt8 small { display:block; font-family:var(--mono); font-size:.75rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#8a2f25; }
+  .wt8 b { display:block; font-family:var(--serif); font-size:2rem; font-weight:600; line-height:1.15; color:#5f1f18; } .wt8 i { display:block; font-style:normal; font-size:.8125rem; color:#6b3a33; }
+  .bt .tp8 { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; min-height:40px; padding:4px 0; font-size:.8125rem; color:#44506c; } .bt .tp8 span { flex:1; min-width:0; text-decoration:underline; text-decoration-color:#b9c6de; text-underline-offset:3px; }
+  .bt .tp8 b { font-family:var(--mono); font-weight:500; color:#0f1728; } .bt .tp8 svg { flex:none; font-size:.75rem; color:#7a859c; } .bt .tp8:hover { background:#eef2f9; } .bt .tp8.all span { font-weight:600; color:#1f3f77; }
   .bt a { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:40px; padding:4px 0; font-size:.8125rem; color:#44506c; text-decoration:none; } .bt a span { flex:1; min-width:0; } .bt a b { font-family:var(--mono); font-weight:500; color:#0f1728; } .bt a svg { flex:none; font-size:.75rem; color:#7a859c; } .bt a:hover { background:#eef2f9; }
   .li.lb.tx { align-items:center; } .li.tx > i { flex:none; width:9px; height:9px; border-radius:3px; } .li.tx > span { flex:1; min-width:0; } .li.tx > svg { flex:none; font-size:.85rem; color:#7a859c; }
   .dpc.w3 { grid-template-columns:repeat(3,1fr); }
@@ -939,7 +945,7 @@ function model(m) {
   pe.use = pe.plan ? Math.max(pe.plan, pe.net) : pe.net;          // with a plan: the larger of the plan and what has really gone out, so the two never add twice
   const cards = past3.length > 0 || billOf(m) > 0;
   const need = isCur && btot && (cards || pe.any) ? { cards, pe, bill: billOf(m), likely: past3.length ? Math.round(past3.reduce((x, y) => x + y, 0) / past3.length) : 0, n: past3.length } : null;
-  return { m, label: ymName(m), isCur, n, upto, need, lines: cur.lines, days: cur.days, F, PF, prevHas, cmpName, byDay, blank, every, repAmt: F.exp - every, repDays, bud, btot, bflex, bpaid, bdue, avg6: six.length >= 3 ? Math.round(six.reduce((a, b) => a + b, 0) / six.length) : null,
+  return { m, label: ymName(m), lastName: 'last month', isCur, n, upto, need, lines: cur.lines, days: cur.days, F, PF, prevHas, cmpName, byDay, blank, every, repAmt: F.exp - every, repDays, bud, btot, bflex, bpaid, bdue, avg6: six.length >= 3 ? Math.round(six.reduce((a, b) => a + b, 0) / six.length) : null,
     nosleep: cur.days.filter(noSleep).length };
 }
 
@@ -1242,12 +1248,15 @@ const budOf = l => BUDGET[l.budget] ? l.budget : 'MISC';
 function wiwBody(M) {
   const F = M.F, rows = BUCKETS.map(b => ({ b, amt: F.bud[b], was: M.PF.bud[b] })).filter(r => r.amt || r.was).sort((x, y) => y.amt - x.amt), top = Math.max(1, ...rows.map(r => r.amt));
   if (!F.exp && !rows.length) return '<p class="note" style="margin-top:0">Nothing was spent in ' + esc(M.label) + '.</p>';
-  let h = '<div class="wtot"><b>' + inr0(F.exp) + '</b> in ' + esc(M.label) + (M.isCur ? ' so far' : '') + (M.per ? '<small>' + (M.avgOk ? 'about ' + inr0(Math.round(F.exp / M.meq)) + ' a month' : 'too early for a monthly average') + '</small>' : '') + '</div>';      // ND-283: a single month has no monthly average to show
+  /* ND-284 (H2): the amount first, large, in a panel of the card's own colour. A single month has no monthly average to show (ND-283). */
+  let h = '<div class="wt8"><small>Spent in ' + esc(M.label) + (M.isCur ? ' so far' : '') + '</small><b>' + inr0(F.exp) + '</b>' + (M.per ? '<i>' + (M.avgOk ? 'about ' + inr0(Math.round(F.exp / M.meq)) + ' a month' : 'too early for a monthly average') + '</i>' : '') + '</div>';
   rows.forEach(r => { const open = wiwOpen === r.b;
     h += '<button type="button" class="wl" data-act="wiw" data-b="' + r.b + '" aria-expanded="' + open + '"><span class="wt"><span>' + BUDGET[r.b] + '</span><b>' + inr0(r.amt) + '<small>' + (F.exp ? (r.amt > 0 && r.amt / F.exp < .01 ? '&lt;1' : Math.round(r.amt / F.exp * 100)) : 0) + '%</small></b></span>' + chg(r.amt, r.was, M) + '<i class="bar s"><i style="width:' + Math.round(r.amt / top * 100) + '%"></i></i></button>';
     if (open) { const per = {}; M.lines.forEach(l => { if (l.counts_as === 'expense' && budOf(l) === r.b) { const k = canon(l.type_id); per[k] = (per[k] || 0) + P(l.amount); } });
-      const ids = Object.keys(per).sort((x, y) => per[y] - per[x]); h += '<div class="bt">' + (ids.length ? ids.map(id => '<div><span>' + esc(tname(id)) + '</span><b>' + inr0(per[id]) + '</b></div>').join('') : '<div><span>Nothing in ' + esc(M.label) + '</span><b></b></div>') + '</div>'; } });
-  return h + '<p class="note">Largest first. Tap a line to see the types inside it.' + (M.prevHas ? ' Each line is compared with ' + esc(M.cmpName) + '.' : '') + '</p>';
+      /* ND-284 (D3): every type is a way in to its entries day by day, and a first row opens the whole budget day by day. Both use the pop-up of "Biggest expenses" (openList), where a tap on an entry opens that day. */
+      const ids = Object.keys(per).sort((x, y) => per[y] - per[x]), nb = M.lines.filter(l => l.counts_as === 'expense' && budOf(l) === r.b).length, go = (id, a, v) => '<button type="button" class="tp8' + (id ? '' : ' all') + '" data-act="wlines" data-b="' + r.b + '"' + (id ? ' data-id="' + id + '"' : '') + '><span>' + a + '</span><b>' + v + '</b>' + svg(IC.right) + '</button>';
+      h += '<div class="bt">' + (ids.length ? go('', 'All ' + nb + (nb === 1 ? ' entry' : ' entries') + ' in ' + BUDGET[r.b], '') + ids.map(id => go(id, esc(tname(id)), inr0(per[id]))).join('') : '<div><span>Nothing in ' + esc(M.label) + '</span><b></b></div>') + '</div>'; } });
+  return h + '<p class="note">Largest first. Tap a line to see the types inside it; tap a type, or \u201cAll entries\u201d, to see it day by day.' + (M.prevHas ? ' Each line is compared with ' + esc(M.cmpName) + '.' : '') + '</p>';
 }
 function mbmBody(M) {
   const L = M.per, top = Math.max(1, ...L.map(x => Math.max(x.exp, x.net))), done = L.filter(x => !x.part && x.exp > 0), hi = done.length ? done.reduce((b, x) => x.exp > b.exp ? x : b) : null, W = 336, H = 96, sw = W / 12;
@@ -2005,6 +2014,8 @@ document.addEventListener('click', ev => {
     case 'watch': watchOpen = watchOpen === b.dataset.k ? null : b.dataset.k; render(); break;
     case 'long': LONG[b.dataset.k] = 1; render(); break;
     case 'omon': { const m = b.dataset.m; UI.tab = 'month'; keep(); ym = m; window.scrollTo(0, 0); load(); break; }      // a month tapped in Month by month opens on the Month tab
+    case 'wlines': { const M = UI.tab === 'month' ? model(ym) : modelS(UI.tab, UI.tab === 'fy' ? fy : yr), bk = b.dataset.b, id = b.dataset.id || '';      // ND-284 (D3)
+      openList((id ? tname(id) : BUDGET[bk]) + ' \u00b7 ' + M.label, M.lines.filter(l => l.counts_as === 'expense' && budOf(l) === bk && (!id || String(canon(l.type_id)) === id)), !!id); break; }
     case 'tlines': { const M = modelS(UI.tab, UI.tab === 'fy' ? fy : yr), k = b.dataset.k, id = k.slice(1); openList(tname(id) + ' \u00b7 ' + M.label, M.lines.filter(l => l.counts_as === 'expense' && String(canon(l.type_id)) === id && (k[0] === 'r') === !!l.repeat_id), true); break; }
     case 'tam': UI.ta = b.dataset.k; keep(); render(); break;
     case 'taall': taAll = true; render(); break;
