@@ -33,6 +33,31 @@ Written August 2026.
 
 
 
+## AR-4 · The annual review, Build C: last year's promises, the page of the year, print, the card's state (27 Dec 2026, review.html, summaries.html)
+
+Picks: O1 the loop is its own first chapter · A1 kept / partly / not kept, and one line why · G1 a sealed year opens on its page of the year; an open year has a preview · R3 print asks: the page, or the whole review · E1 whatever was left blank is left off the page · S3 the card's round symbol shows the review's state.
+
+**Last year's promises (the loop).** The first chapter of every year after the first (2025 has none). It shows what last year's *sealed* review wrote: each rule that was written (with the mistake it came from), the break rule, each goal that was written (with "how I will know"). Each gets Kept / Partly / Not kept and one line why.
+- Reads: last year's `yr_reviews` row (status, sealed date) and five of its answers (`mlr`, `breakrule`, `g_personal`, `g_family`, `g_work`), with the seven scores already read.
+- Writes: one `yr_answers` row per promise for this year, under `l_r1`, `l_r2`, `l_r3`, `l_break`, `l_gp`, `l_gf`, `l_gw`. The value keeps the verdict, the line, and **the promise's own words** (`said`), so a sealed year shows what was answered even if last year is later reopened and changed.
+- The five states, each said in words: reading; could not be read (never shown as "no review"); no review for last year; last year exists but is not sealed (its promises are **not** shown: they can still change); sealed with no rules or goals.
+- Outside the 48. The heading's count and the card's count leave `l_` rows out. Rule numbers are kept (rule 1 and rule 3 stay 1 and 3 when rule 2 was left empty).
+
+**The page of the year.** One page from what is already answered: the one word, the seven scores as bars in their colours, the six sentences, the rules for next year, the three goals. Nothing new is read or saved. A sealed year opens on it; an open year shows it under "Preview the page of the year". A blank part is left off; with nothing written the preview says so and a sealed year shows no page.
+
+**Print (R3).** "Print" asks: the page of the year, or the whole review. What prints is built for the purpose in `#pr`; the screen page is left off paper. The whole review is the page of the year on the first sheet, then the chapters running on, with only the questions answered. Answers marked "never print" and the "On record" lines are left out. Printed from the browser's own menu, the whole review prints. The print copy is cleared afterwards.
+
+**The card on Summaries → Year (S3).** `summaries.html` now reads the review for the year on show: its `yr_reviews` row and the codes and values in `yr_answers` (two small reads, Year tab only; it writes nothing). Not started: a dashed empty ring. Under way: a ring filled to answered / 48 with the number inside. Sealed: a gold seal, a gold edge, the date. If the reads fail the tab opens as usual and the card keeps its plain wording.
+
+**Rules.**
+- `AR_CORE` (48) in `summaries.html` must equal the number of core questions in `review.html`; `tbuildc.py` compares the two. An answer counts when its value is not empty and its code does not begin `_`, `d_` or `l_`, the same on both pages.
+- The loop never shows the promises of a year that is not sealed.
+- The set version stays 2026.1: no question's wording changed. The stored question list of a year sealed from now on also holds the loop's chapter.
+
+**Not in this build:** across the years (Build D).
+
+**Tests** (stand-in database, invented answers): `tbuildc.py` 36 checks; `treview.py` 37; `trec.py` 37; `ttables.py` 7; in the Summaries set every tab equals the previous copy once the card is taken out.
+
 ## AR-3 · The annual review, Build B: "On record" beside the questions (27 Dec 2026, review.html)
 
 Picks: P1 a closed line under the question, opened by a tap · M1 all four chapters · Z1 frozen when the year is sealed · D1 a count and up to five names, then "Show all" · L1 no links out of the review.

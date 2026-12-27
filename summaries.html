@@ -304,6 +304,10 @@
   .arc8 > i { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#22315e; color:var(--gold); font-style:normal; font-size:1.125rem; }
   .arc8 span { flex:1; min-width:0; } .arc8 b { display:block; font-size:1.0625rem; font-weight:700; } .arc8 small { display:block; font-size:.8125rem; color:#2c3654; } .arc8 svg { flex:none; font-size:1.2rem; }
   @media print { .arc8 { display:none !important; } }
+  /* AR-4 (S3): the round symbol shows the review's state: an empty ring, a ring that fills as questions are answered, a gold seal */
+  .arc8 > i.ar8n { background:#fff; border:2px dashed #6f7a92; color:#6f7a92; }
+  .arc8 > i.ar8w { background:conic-gradient(var(--gold) 0 var(--p,0%), #e3e8f3 0); position:relative; color:#22315e; } .arc8 > i.ar8w::before { content:''; position:absolute; inset:5px; border-radius:50%; background:#fff; } .arc8 > i.ar8w > em { position:relative; font-style:normal; font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:.75rem; font-weight:600; }
+  .arc8 > i.ar8s { background:var(--gold); color:#2b2305; box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--gold); } .arc8.ar8z { border-color:#b08d1a; background:#fffdf4; }
   .wrc > i { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#22315e; color:var(--gold); font-style:normal; font-family:var(--serif); font-size:1.125rem; font-weight:700; }
   .wrc span { flex:1; min-width:0; } .wrc b { display:block; font-size:1.0625rem; font-weight:700; } .wrc small { display:block; font-size:.8125rem; color:#2c3654; } .wrc svg { flex:none; font-size:1.2rem; }
   .wpg { max-width:560px; margin:0 auto; background:#101a3a; color:#fff; font-family:var(--sans); }
@@ -728,6 +732,8 @@ const dayHas = d => !!(d.no_money || nightAny(d) || slotsOf(d).some(Boolean));
 /* ---------- state ---------- */
 let userId = null, TYPES = [], REPEATS = [], PAID = [], PEOPLE = [], OWED = [], listsOk = false, firstYear = null;
 const MON = {}, DUE = {};                    // month -> its lines and days; its repeating items still due (with how many)
+let ARS = {};                                // AR-4: the annual review's state per year, for its card on the Year tab: { status, sealed_at, n }. A year missing here could not be read: the card keeps its plain wording.
+const AR_CORE = 48;                          // the review's core questions (review.html, set 2026.1). The test treview keeps the two in step.
 let BROWS = [];                              // every budget row (a few per month at most)
 let PLAN = {};                               // the People plan: month it was set -> amount in rupees (0 = no plan). Kept in nd_settings, key people_plan.
 // What you expect to give or lend in month m: the latest amount set in or before m (it carries forward). For planning only; never part of the budget.
@@ -849,6 +855,7 @@ async function load() {
     if (!firstYear) { const x = await ask(supa.from('nd_days').select('day').eq('user_id', userId).order('day', { ascending: true }).limit(1)); const y = await ask(supa.from('nd_lines').select('day').eq('user_id', userId).is('deleted_at', null).order('day', { ascending: true }).limit(1));
       if (!x.error && !y.error) { const c = [x.data && x.data[0] && x.data[0].day, y.data && y.data[0] && y.data[0].day].filter(Boolean).sort(); firstDay = c[0] || todayStr(); firstYear = +firstDay.slice(0, 4); } }
     try { CHECKS = await readPaged('nd_checks', 'id,paid_by_id,ym,kind,status,totals,checked_at'); CHKERR = ''; } catch (e) { CHECKS = []; CHKERR = errText(e); }
+    if (UI.tab === 'year') await arRead(yr);      // AR-4: two small reads; if they fail the page opens all the same
     try { const q = await ask(supa.from('nd_settings').select('value').eq('user_id', userId).eq('key', 'stmt_noask').maybeSingle()); if (q.error) throw q.error;      // ND-232
       NOASK = q.data && q.data.value && Array.isArray(q.data.value.ids) ? q.data.value.ids.slice() : []; NOASKOK = true; } catch (e) { NOASK = []; NOASKOK = false; }      // if it cannot be read, nothing is offered that could overwrite it      // ND-231: read afresh each time; if it cannot be read the rest of the page still opens
     if (EX.on && !PLACES) PLACES = await readPaged('nd_places', '*');
@@ -1817,9 +1824,20 @@ function wrCard() {          // D1: the gold card at the top of the Year tab; on
   if (UI.tab !== 'year' || !wrBuild(yr)) return '';
   return '<button type="button" class="wrc" data-act="wropen"><i aria-hidden="true">' + String(yr).slice(2) + '</i><span><b>Your ' + yr + ', wrapped</b><small>The year in a few facts, on one page' + (yr === +todayStr().slice(0, 4) ? ' \u00b7 so far' : '') + '</small></span>' + svg(IC.right) + '</button>';
 }
-function arCard() {          // AR-2: the door to the annual review (review.html). From 2025, the first year that can be reviewed, to this year. This page reads and writes nothing of the review.
+// AR-4: reads the year's review row and which questions are answered. Counted as review.html counts them: an answer that is not empty, leaving out the page's own rows (_), "Go deeper" (d_) and last year's promises (l_).
+async function arRead(y) {
+  delete ARS[y]; if (y < 2025 || y > +todayStr().slice(0, 4)) return;
+  try { const a = await ask(supa.from('yr_reviews').select('status,sealed_at').eq('user_id', userId).eq('year', y).maybeSingle()); if (a.error) throw a.error;
+    const b = await ask(supa.from('yr_answers').select('qkey,value').eq('user_id', userId).eq('year', y)); if (b.error) throw b.error;
+    ARS[y] = { status: a.data ? a.data.status : '', sealed_at: a.data ? a.data.sealed_at : null, n: Math.min(AR_CORE, (b.data || []).filter(r => r.value !== null && r.value !== undefined && !/^(_|d_|l_)/.test(String(r.qkey))).length) };
+  } catch (e) {}
+}
+function arCard() {          // AR-2: the door to the annual review (review.html). From 2025, the first year that can be reviewed, to this year. AR-4: it reads the review's state (arRead) and writes nothing.
   if (UI.tab !== 'year' || yr < 2025 || yr > +todayStr().slice(0, 4)) return '';
-  return '<a class="arc8" href="review.html?y=' + yr + '"><i aria-hidden="true">\u2726</i><span><b>Annual review \u00b7 ' + yr + '</b><small>Look back on the year, in your own words</small></span>' + svg(IC.right) + '</a>';
+  const s = ARS[yr], st = !s ? '' : s.status === 'sealed' ? 'z' : s.n > 0 ? 'w' : 'n', when = s && s.sealed_at ? (() => { const d = new Date(s.sealed_at); return isNaN(d) ? '' : d.getDate() + ' ' + MO[d.getMonth()] + ' ' + d.getFullYear(); })() : '';
+  const ic = st === 'z' ? '<i class="ar8s" aria-hidden="true">\u2713</i>' : st === 'w' ? '<i class="ar8w" aria-hidden="true" style="--p:' + Math.round(s.n / AR_CORE * 100) + '%"><em>' + s.n + '</em></i>' : '<i' + (st === 'n' ? ' class="ar8n"' : '') + ' aria-hidden="true">\u2726</i>';
+  const line = st === 'z' ? 'Sealed' + (when ? ' on ' + when : '') : st === 'w' ? 'Under way \u00b7 ' + s.n + ' of ' + AR_CORE + ' answered' : st === 'n' ? 'Not started \u00b7 look back on the year' : 'Look back on the year, in your own words';
+  return '<a class="arc8' + (st === 'z' ? ' ar8z' : '') + '" href="review.html?y=' + yr + '">' + ic + '<span><b>Annual review \u00b7 ' + yr + '</b><small>' + line + '</small></span>' + svg(IC.right) + '</a>';
 }
 function wrShow(s) {          // one part arrives: fade in, bars grow (CSS), numbers count up
   if (s.classList.contains('on')) return; s.classList.add('on');
