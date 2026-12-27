@@ -23,6 +23,8 @@
              so that a table that later goes missing is reported loudly, not skipped.
              17 Dec 2026 (ND-197, stage 2A): the eleven nd_ tables now exist on the live
              database, so the word was removed from them. No table is optional today.
+             27 Dec 2026 (AR-1): the two yr_ tables of the annual review are optional until
+             sql/yr_setup.sql has been run on the live database.
    ===================================================================== */
 (function () {
   var T = [
@@ -62,7 +64,12 @@
     { name: 'nd_settings',   label: 'New My Day \u2014 remembered choices',      key: 'user_id,key',                sort: 'id' },
     { name: 'nd_days',       label: 'New My Day \u2014 days',                    key: 'user_id,day',                sort: 'id' },
     { name: 'nd_lines',      label: 'New My Day \u2014 money lines',             key: 'id',                         sort: 'id' },
-    { name: 'nd_checks',     label: 'New My Day \u2014 check records',           key: 'id',                         sort: 'id' }
+    { name: 'nd_checks',     label: 'New My Day \u2014 check records',           key: 'id',                         sort: 'id' },
+
+    /* ----- the annual review (yr), AR-1, 27 Dec 2026. The year first, then its answers. -----
+       optional: true UNTIL sql/yr_setup.sql has been run on the live database. Then the word comes off (see the note above). */
+    { name: 'yr_reviews',    label: 'Annual review \u2014 years',                key: 'user_id,year',               sort: 'id', optional: true },
+    { name: 'yr_answers',    label: 'Annual review \u2014 answers',              key: 'user_id,year,qkey',          sort: 'id', optional: true }
   ];
   T.forEach(function (t) { if (!Object.prototype.hasOwnProperty.call(t, 'sort')) t.sort = 'created_at'; });
   window.MYDAY_TABLES = T;
