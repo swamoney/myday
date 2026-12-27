@@ -33,6 +33,22 @@ Written August 2026.
 
 
 
+## FT-2 · The symbol row: seven more rooms, two lines on a phone; an hourglass for My Life Timeline (27 Dec 2026, foot.js + why.html)
+
+Owner's picks A, O1 and T4 from two mocks (both deleted after the build). Continues FT-1. `foot.js` is still the one place the row is kept. Nothing is read or written.
+
+1. **Seven more rooms.** My Why gains My Mantras, My Bucket List, My Explore List, My Decisions, My Life Timeline (eight in all); My Library gains My Marathi and My English (five in all). Each symbol and colour is the room's own. Marathi and English are a letter each, as in My Library, drawn filled and without an outline.
+2. **O1 · Order.** The symbols that were already there keep their places; the new ones follow in the order the owner listed.
+3. **A · Two lines on a phone.** A page still never links to its own section, so the row holds 14 symbols on My Day and My Wealth, 10 on My Library, 7 on My Why. A desktop keeps one line. Under 640px a section of eight (`.fw8`) takes the first line to itself and the rest sit on a second, with the thin divider after the eight hidden. Where the row is narrower than eight 40px boxes (a 320px phone, a page with wide margins) the eight share the line: each tap box narrows, never below its 30px circle, and stays 40px high. Recorded exception to the 40px rule: down to 32px wide on My Library at 320px.
+4. **T4 · My Life Timeline's symbol is an hourglass** (was a sprout): on the My Why card (drawn once per page in `why.html`), on the tab of the timeline page, and in the row. The same drawing everywhere. Three places changed in `why.html`, nothing else in that file.
+5. **Not added** (not asked for): My Why Pillars, My Mind, My Trips, My Diary, Think it through; Movies, Music, Lenses, Wisdom. Each one would lengthen the phone lines; a ninth in My Why would need this layout looked at again.
+
+**Rule learnt in the build:** "nothing off the side of the screen" is not enough for a centred row; check that every symbol is inside the row's own box, or a page with wide margins hides the spill.
+
+The pages load `foot.js?v=20261225a`; the name was left as it is so that only two files change. A browser may show the old row for a few minutes after upload.
+
+Tested on a stand-in database: `tfoot` (My Day pages, 214 checks), `tfoot2` (My Why, My Library, My Wealth, 104). Not checked: a real phone, the live app, each new symbol landing on the right room live, the Marathi letter on a device without a Devanagari font.
+
 ## MB-34 · Books: the kind (Non-fiction / Fiction) chosen when a book is added (27 Dec 2026, favourites.html)
 
 Owner's picks K1, R3, D1, M1 from the mock (mock deleted after the build). Until now a new book arrived with no kind and sat in "Other" until it was set from Edit. No new table, column or read; the only write is the usual Add, whose new row now carries the kind.
