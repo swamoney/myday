@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MyDay &middot; Annual review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* review.html (AR-2, Build A, 27 Dec 2026): the annual review. Write a year chapter by chapter, each answer saved on its own, then seal the year.
+     READS   yr_reviews (this year), yr_answers (this year; and last year's seven scores, to show "last year you gave this"), why_pillars (the closing dots, as on every My Day page).
+     WRITES  yr_reviews (one row per year: made on the first answer; sealed; reopened), yr_answers (one row per answer). Nothing else, anywhere. */
+  :root { --serif:'Fraunces',Georgia,serif; --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+          --ink:#1b2540; --navy:#22315e; --mut:#55617b; --line:#dde3ee; --gold:#c9a227; --goldt:#fbf3d6; --ok:#1f6b45; --red:#8a2a1c;
+          --c1:#d4675c; --c2:#d08a3c; --c3:#b8961f; --c4:#6fa44a; --c5:#3f9a91; --c6:#4f80c9; --c7:#9a6bbd; }      /* C1: one colour per score */
+  * { box-sizing:border-box; margin:0; padding:0; } html { font-size:16px; -webkit-text-size-adjust:100%; }
+  body { font-family:var(--sans); color:var(--ink); background:#f5f7fb; font-size:1rem; line-height:1.5; }
+  button { font-family:inherit; color:inherit; background:none; border:none; cursor:pointer; text-align:inherit; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline:2px solid #3b5a8a; outline-offset:2px; }
+  .hidden { display:none !important; }
+  #app { max-width:460px; margin:0 auto; min-height:100vh; background:#fff; }
+  @media screen and (min-width:900px) { body { padding:26px 18px 0; } #app { max-width:920px; min-height:calc(100vh - 26px); border-radius:22px 22px 0 0; overflow:hidden; } }
+  .hd { position:relative; padding:14px 20px 20px; background:linear-gradient(155deg,#203a72,#0f1f42); color:#fff; }
+  @media screen and (min-width:900px) { .hd { padding:20px 38px 24px; } }
+  .hdt { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:40px; }
+  .hdq { display:inline-flex; align-items:center; min-height:40px; font-family:var(--mono); font-size:.75rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; text-decoration:none; color:rgba(255,255,255,.72); }
+  .st { font-family:var(--mono); font-size:.75rem; font-weight:600; letter-spacing:.08em; padding:6px 11px; border-radius:999px; background:rgba(255,255,255,.14); white-space:nowrap; }
+  .st.sealed { background:var(--gold); color:#2b2305; }
+  .yrw { display:flex; align-items:center; gap:6px; margin-top:8px; } .yr { font-family:var(--serif); font-size:3rem; font-weight:600; line-height:1; letter-spacing:-.01em; }
+  .yn { display:inline-grid; place-items:center; width:40px; height:40px; border-radius:50%; color:rgba(255,255,255,.75); text-decoration:none; font-size:1.25rem; } .yn:hover { background:rgba(255,255,255,.12); }
+  .hk { font-family:var(--mono); font-size:.75rem; font-weight:600; letter-spacing:.2em; color:#c8d2ea; margin-top:4px; }
+  .tg { font-family:var(--serif); font-style:italic; font-size:1rem; color:#dfe6f6; margin-top:6px; }
+  .bow { display:flex; gap:5px; margin-top:16px; } .bow i { flex:1; height:5px; border-radius:3px; background:rgba(255,255,255,.16); position:relative; overflow:hidden; } .bow i::after { content:''; position:absolute; inset:0; width:var(--w,0%); background:var(--c); border-radius:3px; }
+  .bd { padding:18px 16px 26px; } @media screen and (min-width:900px) { .bd { padding:24px 38px 34px; } }
+  .lead { font-family:var(--serif); font-size:1rem; line-height:1.55; color:#39445e; margin-bottom:16px; max-width:62ch; }
+  h2 { font-family:var(--serif); font-size:1.375rem; font-weight:600; line-height:1.25; margin-bottom:4px; } h2 u { text-decoration:none; background:linear-gradient(transparent 62%,var(--goldt) 62%); }
+  .sub { font-size:.875rem; color:var(--mut); margin-bottom:14px; }
+  .chs { display:grid; gap:10px; } @media screen and (min-width:900px) { .chs { grid-template-columns:1fr 1fr; } }
+  .ch { display:flex; gap:14px; align-items:center; width:100%; min-height:72px; padding:14px; border:1px solid var(--line); border-radius:16px; background:#fff; text-decoration:none; color:inherit; }
+  .ch:hover { border-color:#b9c4da; } .ch .n { flex:none; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-family:var(--serif); font-size:1.0625rem; font-weight:600; background:var(--t,#eef1f7); color:var(--k,var(--navy)); }
+  .ch .tx { flex:1; min-width:0; } .ch b { display:block; font-family:var(--serif); font-size:1.0625rem; font-weight:600; } .ch small { display:block; font-size:.8125rem; color:var(--mut); }
+  .ch .pg { flex:none; font-family:var(--mono); font-size:.75rem; font-weight:600; color:var(--mut); text-align:right; } .ch .pg.done { color:var(--ok); }
+  .ch.wide { grid-column:1/-1; } .ch.gold { border-color:#e3cf86; background:#fffdf4; } .ch.deep { border-style:dashed; background:#fbfcfe; }
+  .bar { display:block; height:4px; background:#edf0f6; border-radius:2px; margin-top:6px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--k,var(--navy)); border-radius:2px; }
+  .seal { margin-top:18px; padding:16px; border:1px dashed #c9bd8a; border-radius:16px; background:#fffdf4; display:flex; gap:14px; align-items:center; flex-wrap:wrap; } .seal p { flex:1; min-width:200px; font-size:.875rem; color:#5a5330; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 20px; border-radius:999px; font-size:.9375rem; font-weight:600; background:var(--navy); color:#fff; text-decoration:none; }
+  .btn.g { background:var(--gold); color:#2b2305; } .btn.o { background:#fff; border:1px solid #c9d1e2; color:var(--ink); } .btn:disabled { opacity:.45; cursor:default; }
+  .lnk { display:inline-flex; align-items:center; min-height:40px; color:#2f4d86; font-size:.875rem; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  .crumb { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .sv { font-family:var(--mono); font-size:.75rem; font-weight:600; letter-spacing:.08em; color:var(--ok); min-height:40px; display:inline-flex; align-items:center; } .sv.w { color:var(--mut); } .sv.bad { color:var(--red); text-decoration:underline; }
+  .q { padding:18px 0; border-top:1px solid #edf0f6; max-width:680px; } .q:first-of-type { border-top:0; }
+  .ql { font-family:var(--serif); font-size:1.0625rem; font-weight:600; line-height:1.35; margin-bottom:3px; } .qh { font-size:.875rem; color:var(--mut); margin-bottom:10px; } .ql + .fld { margin-top:8px; }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; } .tags span { font-family:var(--mono); font-size:.75rem; font-weight:600; letter-spacing:.06em; padding:2px 8px; border-radius:999px; background:var(--goldt); color:#6b5606; } .tags .pv { background:#f3e6ea; color:#7a3048; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; } .chip { min-height:42px; padding:0 16px; border:1.5px solid #d5dbe8; border-radius:999px; background:#fff; font-size:.9375rem; font-weight:600; } .chip.on { border-color:var(--navy); background:var(--navy); color:#fff; }
+  .sc { display:grid; grid-template-columns:repeat(11,1fr); gap:4px; max-width:520px; } .sc button { min-height:42px; border:1.5px solid #d5dbe8; border-radius:10px; background:#fff; font-family:var(--mono); font-size:.9375rem; font-weight:600; text-align:center; }
+  .sc button.on { background:var(--c); border-color:var(--c); color:#fff; } .sc button.lo { background:color-mix(in srgb,var(--c) 20%,#fff); border-color:color-mix(in srgb,var(--c) 38%,#fff); }
+  .scl { display:flex; justify-content:space-between; max-width:520px; font-size:.75rem; color:#5a6580; margin-top:4px; } .was { font-size:.8125rem; color:var(--mut); margin-top:6px; }
+  textarea, input[type=text] { width:100%; border:1px solid #cfd6e4; border-radius:12px; padding:10px 12px; font-family:var(--sans); font-size:1rem; line-height:1.45; color:var(--ink); background:#fff; resize:vertical; min-height:44px; } textarea { min-height:84px; } textarea.s { min-height:64px; }
+  .it { display:grid; grid-template-columns:26px 1fr; gap:8px; margin-bottom:8px; align-items:start; } .it > span { font-family:var(--mono); font-size:.9375rem; font-weight:600; color:#5a6580; padding-top:11px; text-align:center; } .it .two { display:grid; gap:6px; } .it input.why { font-size:.9375rem; background:#fafbfd; }
+  .tri { border:1px solid #e3e8f0; border-radius:14px; padding:12px; margin-bottom:8px; display:grid; gap:6px; background:#fbfcfe; } .tri label { font-family:var(--mono); font-size:.75rem; font-weight:600; letter-spacing:.08em; color:var(--mut); margin-top:2px; }
+  .pv2 { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:.875rem; color:#7a3048; } .sw { flex:none; width:48px; height:40px; position:relative; } .sw::before { content:''; position:absolute; left:4px; top:8px; width:40px; height:24px; border-radius:99px; background:#c9cfdb; } .sw::after { content:''; position:absolute; top:11px; left:7px; width:18px; height:18px; border-radius:50%; background:#fff; } .sw.on::before { background:#98455a; } .sw.on::after { left:23px; }
+  .nav { display:flex; justify-content:space-between; gap:10px; margin-top:18px; padding-top:14px; border-top:1px solid #edf0f6; flex-wrap:wrap; }
+  /* a sealed year is read, not typed */
+  .ro { font-family:var(--serif); font-size:1.0625rem; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; } .ro.blank { font-family:var(--sans); font-size:.875rem; color:#5a6580; font-style:italic; }
+  .rol { margin:0 0 6px 0; padding-left:0; list-style:none; } .rol li { padding:4px 0 4px 28px; position:relative; font-family:var(--serif); font-size:1.0625rem; } .rol li::before { content:attr(data-n); position:absolute; left:0; top:6px; font-family:var(--mono); font-size:.8125rem; font-weight:600; color:#5a6580; } .rol small { display:block; font-family:var(--sans); font-size:.875rem; color:var(--mut); }
+  .rot { border-left:3px solid var(--gold); padding:2px 0 2px 12px; margin-bottom:10px; } .rot small { display:block; font-family:var(--mono); font-size:.75rem; font-weight:600; letter-spacing:.08em; color:var(--mut); margin-top:4px; } .rot span { display:block; font-family:var(--serif); font-size:1.0625rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .rsc { display:inline-grid; place-items:center; min-width:52px; height:44px; padding:0 10px; border-radius:12px; background:var(--c); color:#fff; font-family:var(--mono); font-size:1.125rem; font-weight:600; }
+  .msg { border:1px solid #e3cf86; background:#fffdf4; border-radius:16px; padding:16px; } .msg.bad { border-color:#e6c1b9; background:#fdf1ee; } .msg h3 { font-family:var(--serif); font-size:1.125rem; margin-bottom:6px; } .msg p { font-size:.9375rem; color:#3d4a63; margin-bottom:10px; }
+  .ov { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:16px; background:rgba(20,25,40,.5); } .dlg { width:100%; max-width:400px; background:#fff; border-radius:18px; padding:20px; } .dlg h3 { font-family:var(--serif); font-size:1.25rem; margin-bottom:8px; } .dlg p { font-size:.9375rem; color:#3d4a63; margin-bottom:14px; } .dlg .a { display:grid; gap:8px; }
+  /* the foot, as on every My Day page (FT-1, ND-277) */
+  #app > .ft8 { margin:22px 12px 0; padding:8px 0 0; border-top:1px solid #dde3ee; }
+  .sd8 { display:flex; justify-content:center; } .sd8 a { display:inline-flex; align-items:center; justify-content:center; width:25px; height:40px; }
+  .sd8 i { width:16px; height:16px; border-radius:50%; box-shadow:0 1px 4px rgba(20,30,60,.16), inset 0 -2px 3px rgba(0,0,0,.12), inset 0 2px 3px rgba(255,255,255,.5); transition:transform .12s; } .sd8 a:hover i { transform:scale(1.15); }
+  .ol8 { text-align:center; font-family:var(--mono); font-size:.5rem; letter-spacing:.16em; text-transform:uppercase; color:#b8c2d2; padding:5px 0 24px; }
+  @media print { body { background:#fff; padding:0; } #app { max-width:none; } .hdq, .yn, .nav, .crumb .lnk, .sv, .seal, .ft8, .sd8, .ol8, .pv2, .al-fab, .lnk { display:none !important; } .hd { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .q { break-inside:avoid; page-break-inside:avoid; } .q.np { display:none !important; } }      /* an answer marked "never print" stays off paper */
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hd" id="hd"></div>
+  <div class="bd" id="v"><p class="lead">Opening your review&hellip;</p></div>
+  <nav class="ft8" id="ft8" data-here="day" aria-label="Other sections"></nav>      <!-- FT-1: drawn by foot.js -->
+  <div class="sd8" id="sd8"></div>
+  <div class="ol8">one life, live it well</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase || document.write('<script src="lib/supabase.min.js"><\/script>');</script>
+<script src="config.js"></script>
+<script src="foot.js?v=20261225a"></script>
+<script>
+if (typeof window.MYDAY_CONFIG === 'undefined') {
+  document.body.innerHTML = '<div style="padding:30px;font-family:system-ui;color:#8A1F1A;text-align:center;"><h2>Configuration error</h2><p>config.js is missing or did not load.</p></div>';
+  throw new Error('config.js missing');
+}
+const supa = window.supabase.createClient(window.MYDAY_CONFIG.SUPABASE_URL, window.MYDAY_CONFIG.SUPABASE_ANON_KEY,
+  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+const el = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ================= the question set, version 2026.1 (AR-1) =================
+   k is the question's fixed code: it is what an answer is saved under, so it is NEVER changed or reused.
+   sp:1 = the spine: wording and choices locked for good (seven scores, four choices, six sentences, one word).
+   To change a question that is not spine in a later year: give the set a new version below and edit the wording; every answered row keeps the wording it was answered under (qtext). */
+const SET_VERSION = '2026.1';
+const SCORES = [['hap', 'Happiness'], ['peace', 'Inner peace'], ['self', 'Self-respect'], ['exec', 'Execution'], ['learn', 'Learning'], ['rel', 'Relationships'], ['fun', 'Rest and joy']];
+const CH = [
+ { id: 'c1', n: '1', t: 'Who I was, who I am', s: 'Identity, well-being, inner life', k: '#a23c33', tint: '#fbe4e1', q: [
+  { k: 'same', ty: 'choice', l: 'Am I the same person as at the start of the year?', o: ['Same', 'Somewhat different', 'Very different'], sp: 1 },
+  { k: 'alone', ty: 'choice', l: 'Did I spend time alone to reflect?', o: ['Daily', '3 to 5 times a week', 'Weekly', 'Rarely'] },
+  { k: 'satisfied', ty: 'choice', l: 'Am I satisfied with my life\u2019s progress so far?', o: ['Yes', 'Partly', 'No'], sp: 1 },
+  { k: 'hap', ty: 'score', l: 'Overall happiness', sp: 1 }, { k: 'peace', ty: 'score', l: 'Inner peace', sp: 1 }, { k: 'self', ty: 'score', l: 'Self-respect', sp: 1 },
+  { k: 'jan', ty: 'text', l: 'In three lines, who was I in January?', h: 'A hard one. Skip it if the words do not come.' },
+  { k: 'dec', ty: 'text', l: 'In three lines, who am I in December?', h: 'A hard one. Skip it if the words do not come.' },
+  { k: 'chg', ty: 'text', l: 'What changed me the most this year?', h: 'An event, a decision, a habit, a person.' },
+  { k: 'relive', ty: 'text', l: 'If I could relive this year once, what would I do differently, and why?' }] },
+ { id: 'c2', n: '2', t: 'Wins and misses', s: 'What I aimed for, what happened, and why', k: '#93561a', tint: '#fbead6', q: [
+  { k: 'exec', ty: 'score', l: 'How well did I carry things out?', sp: 1 },
+  { k: 'wins', ty: 'list', n: 3, l: 'My top three wins', w: 'Why it worked' },
+  { k: 'moments', ty: 'list', n: 3, l: 'My three most meaningful moments', h: 'Memories, not achievements.' },
+  { k: 'misses', ty: 'list', n: 3, l: 'My worst misses (three at most)', w: 'Why it missed' },
+  { k: 'habits', ty: 'sets', n: 1, l: 'One habit I built, one habit I broke', h: 'Either may be left blank.', f: ['A habit I built', 'A habit I broke'] },
+  { k: 'mind', ty: 'sets', n: 3, l: 'What did I change my mind on?', h: 'Up to three.', f: ['From', 'To', 'Why'] },
+  { k: 'fear', ty: 'sets', n: 1, l: 'What did I avoid out of fear?', f: ['What I avoided', 'The realistic downside', 'The realistic upside'] }] },
+ { id: 'c3', n: '3', t: 'What I learned', s: 'Skills, books, voices', k: '#44702a', tint: '#e6f1dc', q: [
+  { k: 'learn', ty: 'score', l: 'Learning and growth', sp: 1 },
+  { k: 'skills', ty: 'list', n: 3, l: 'Skills I gained or sharpened', w: 'The proof, or before and after' },
+  { k: 'books', ty: 'list', n: 3, l: 'My three favourite books of the year', w: 'Why' },
+  { k: 'pods', ty: 'list', n: 3, l: 'Podcasts or ideas that stayed with me', w: 'What I took from it' }] },
+ { id: 'c4', n: '4', t: 'Energy, people, money', s: 'What fed me, what drained me', k: '#236c65', tint: '#dcf0ee', q: [
+  { k: 'rel', ty: 'score', l: 'Relationships and life balance', sp: 1 },
+  { k: 'family', ty: 'choice', l: 'Did I give enough time to my family?', o: ['Yes', 'Partly', 'No'], sp: 1 },
+  { k: 'health', ty: 'choice', l: 'Did I look after sleep, movement and food reasonably?', o: ['Yes', 'Partly', 'No'], sp: 1 },
+  { k: 'moneygoals', ty: 'choice', l: 'Did I meet my money goals for the year?', o: ['Yes', 'Partly', 'No'] },
+  { k: 'income', ty: 'choice', l: 'Did my income rise compared with last year?', o: ['Yes', 'No', 'Not sure'] },
+  { k: 'up', ty: 'list', n: 5, l: 'What gave me energy, again and again' },
+  { k: 'down', ty: 'list', n: 5, l: 'What drained me, again and again' },
+  { k: 'held', ty: 'text', l: 'Who or what held me back, and what boundary will I set?', pv: 1 },
+  { k: 'money', ty: 'sets', n: 1, l: 'Money this year', f: ['One decision I am proud of', 'My worst purchase', 'Its lesson'] }] },
+ { id: 'c5', n: '5', t: 'Rest and joy', s: 'Breaks, places, things I enjoyed', k: '#345a9d', tint: '#e1eaf8', q: [
+  { k: 'fun', ty: 'score', l: 'Rest and joy', sp: 1 },
+  { k: 'breaks', ty: 'choice', l: 'Did I take breaks in time, without guilt?', o: ['Yes', 'Sometimes', 'No'] },
+  { k: 'bestbreak', ty: 'text', l: 'My best break of the year' },
+  { k: 'places', ty: 'list', n: 3, l: 'Places that stayed with me', w: 'Why it stands out' },
+  { k: 'watch', ty: 'list', n: 3, l: 'Films and shows I loved' },
+  { k: 'wish', ty: 'text', l: 'One trip or outing I wish I had made' },
+  { k: 'breakrule', ty: 'line', l: 'One rule to protect my breaks next year', h: 'It returns next December with the other rules.' }] },
+ { id: 'c6', n: '\u2726', t: 'The page of the year', s: 'Six sentences, one word, three rules', k: '#6b5606', tint: '#fbf3d6', gold: 1, q: [
+  { k: 's1', ty: 'line', l: 'The biggest thing I accomplished was \u2026', sp: 1 }, { k: 's2', ty: 'line', l: 'The biggest thing I learned was \u2026', sp: 1 },
+  { k: 's3', ty: 'line', l: 'The biggest thing I changed my mind about was \u2026', sp: 1 }, { k: 's4', ty: 'line', l: 'The biggest mistake I made was \u2026', sp: 1 },
+  { k: 's5', ty: 'line', l: 'My biggest source of energy was \u2026', sp: 1 }, { k: 's6', ty: 'line', l: 'My biggest drain was \u2026', sp: 1 },
+  { k: 'word', ty: 'line', l: 'One word for this year', sp: 1, max: 40 },
+  { k: 'mlr', ty: 'sets', n: 3, l: 'Mistakes, lessons, rules', h: 'These three rules come back to you next December.', f: ['Mistake', 'Lesson', 'Rule for next year'] }] },
+ { id: 'c7', n: '\u2192', t: 'Into next year', s: 'One goal each: personal, family, work. They return next December', k: '#6d4391', tint: '#efe4f6', next: 1, q: [
+  { k: 'g_personal', ty: 'sets', n: 1, l: 'Personal goal', h: 'Health, mind, lifestyle.', f: ['The goal, in one line', 'How I will know by December', 'Up to three weekly actions', 'My first step, within a day'], ml: [2] },
+  { k: 'g_family', ty: 'sets', n: 1, l: 'Family goal', h: 'Time, presence, memories.', f: ['The goal, in one line', 'The ritual: what, with whom, how long', 'One thing to stop, and why', 'One memory I will create'] },
+  { k: 'g_work', ty: 'sets', n: 1, l: 'Work goal', h: 'Career, business, skills, income.', f: ['The goal, in one line', 'How I will know by December', 'The one skill that moves it fastest, and its proof', 'Up to three weekly actions', 'One thing to stop, and why'], ml: [3] }] },
+ { id: 'deep', n: '+', t: 'Go deeper', s: 'Twelve more questions, all optional', k: '#44506c', tint: '#eef1f7', deep: 1, q: [
+  { k: 'd_track', ty: 'choice', l: 'Did I track my goals?', o: ['Weekly', 'Monthly', 'Sometimes', 'Never'] },
+  { k: 'd_L', ty: 'sets', n: 1, l: 'My biggest personal \u201CL\u201D of the year', f: ['What happened', 'What it taught me', 'What I will do differently'] },
+  { k: 'd_people', ty: 'list', n: 3, l: 'People I started following who added value', w: 'What I applied' },
+  { k: 'd_tools', ty: 'list', n: 3, l: 'Tools or apps I started using that were worth it', w: 'What it solved' },
+  { k: 'd_plan', ty: 'choice', l: 'Did I plan breaks in advance?', o: ['Yes', 'Sometimes', 'No'] },
+  { k: 'd_recharge', ty: 'choice', l: 'Did entertainment recharge me or only distract me?', o: ['Mostly recharge', 'Mixed', 'Mostly distract'] },
+  { k: 'd_travel', ty: 'choice', l: 'Was my travel restful or exhausting?', o: ['Restful', 'Balanced', 'Exhausting', 'Did not travel'] },
+  { k: 'd_city', ty: 'text', l: 'New places I explored in my own city' },
+  { k: 'd_live', ty: 'text', l: 'Live events I went to, and my highlight' },
+  { k: 'd_theatre', ty: 'text', l: 'A theatre, cinema or play experience I loved, and why' },
+  { k: 'd_food', ty: 'text', l: 'The best food, culture or experience I discovered' },
+  { k: 'd_notes', ty: 'text', l: 'Anything else about this year' }] }];
+const QI = {}; CH.forEach(c => c.q.forEach(q => { if (QI[q.k]) throw new Error('question code used twice: ' + q.k); QI[q.k] = q; q.ch = c.id; }));
+const SCI = {}; SCORES.forEach((s, i) => { SCI[s[0]] = i + 1; });
+const HUE8 = [['#f9a79f', '#e8847a', '#c9645a'], ['#f8c79a', '#e9a35f', '#c98440'], ['#f3dc8f', '#d9b740', '#b8961f'], ['#b9dba0', '#8fbf6a', '#6fa44a'], ['#9fd3d0', '#5fb5ad', '#3f9a91'], ['#a9c3ee', '#6f9bdc', '#4f80c9'], ['#d6b0e2', '#b488cf', '#9a6bbd']];
+
+/* ================= state ================= */
+const todayIN = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());      // India's day, as everywhere in My Day
+const NOW_Y = +todayIN().slice(0, 4), NOW_M = +todayIN().slice(5, 7), FIRST_Y = 2025;      // 2025 can be typed in from the paper workbook (pick B1)
+const askedY = +(new URLSearchParams(location.search).get('y') || 0);
+const Y = askedY >= FIRST_Y && askedY <= NOW_Y ? askedY : (NOW_M <= 3 && NOW_Y - 1 >= FIRST_Y ? NOW_Y - 1 : NOW_Y);      // January to March: last year is the one still being reviewed
+const ST = { uid: null, rv: null, A: {}, NP: {}, QT: {}, last: {}, ready: false, err: '' };
+const T = {}, DIRTY = new Set(), FAILED = new Set(); let BUSY = 0;
+const sealed = () => !!(ST.rv && ST.rv.status === 'sealed');
+const blank = v => v == null || (typeof v === 'string' ? v.trim() === '' : Array.isArray(v) ? v.every(blank) : false);
+const filled = q => !blank(ST.A[q.k]);
+const prog = c => [c.q.filter(filled).length, c.q.length];
+const total = () => CH.filter(c => !c.deep).reduce((t, c) => { const p = prog(c); return [t[0] + p[0], t[1] + p[1]]; }, [0, 0]);
+const chTitle = c => c.next ? 'Into ' + (Y + 1) : c.t;
+const fmtDay = iso => { try { return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }); } catch (e) { return ''; } };
+// a sealed year is read with the questions as they were shown that year (question_set), not as they are worded today
+function chapters() { const s = sealed() && ST.rv.question_set; if (!Array.isArray(s) || !s.length) return CH; return s.map(c => Object.assign({}, CH.find(x => x.id === c.id) || {}, c)); }
+
+/* ================= saving: one answer, one row ================= */
+function setStatus() { const e = el('sv'); if (!e) return; if (sealed()) { e.className = 'sv w'; e.textContent = 'SEALED \u00b7 READ ONLY'; return; }
+  if (FAILED.size) { e.className = 'sv bad'; e.textContent = 'NOT SAVED \u00b7 TAP TO TRY AGAIN'; } else if (DIRTY.size || BUSY) { e.className = 'sv w'; e.textContent = 'SAVING\u2026'; } else { e.className = 'sv'; e.textContent = 'SAVED'; } }
+function touch(k, now) { if (sealed()) return; DIRTY.add(k); FAILED.delete(k); clearTimeout(T[k]); T[k] = setTimeout(() => save(k), now ? 0 : 700); setStatus(); paintHead(); }
+async function ensureReview() {      // the year's own row is made with its first answer
+  if (ST.rv) return;
+  let r = await supa.from('yr_reviews').select('*').eq('user_id', ST.uid).eq('year', Y).maybeSingle(); if (r.error) throw r.error;
+  if (!r.data) { const i = await supa.from('yr_reviews').insert({ user_id: ST.uid, year: Y, status: 'open', set_version: SET_VERSION });
+    if (i.error && String(i.error.code) !== '23505') throw i.error;      // 23505: the other device made the row a moment ago
+    r = await supa.from('yr_reviews').select('*').eq('user_id', ST.uid).eq('year', Y).maybeSingle(); if (r.error) throw r.error; }
+  ST.rv = r.data;
+}
+async function save(k) {
+  clearTimeout(T[k]); if (!DIRTY.has(k) || sealed()) return; DIRTY.delete(k); BUSY++; setStatus();
+  const q = QI[k], v = blank(ST.A[k]) ? null : ST.A[k];
+  try { await ensureReview(); if (sealed()) throw new Error('This year was sealed on another device.');
+    const r = await supa.from('yr_answers').upsert({ user_id: ST.uid, year: Y, qkey: k, qtext: q.l, value: v, no_print: !!ST.NP[k], updated_at: new Date().toISOString() }, { onConflict: 'user_id,year,qkey' });
+    if (r.error) throw r.error; ST.QT[k] = q.l;
+  } catch (e) { FAILED.add(k); ST.err = String(e && e.message || e); }
+  BUSY--; setStatus();
+}
+async function flushAll() { await Promise.all([...DIRTY].map(k => save(k))); let n = 0; while (BUSY && n++ < 100) await new Promise(r => setTimeout(r, 50)); }
+function retry() { [...FAILED].forEach(k => { FAILED.delete(k); DIRTY.add(k); save(k); }); }
+window.addEventListener('beforeunload', e => { if (DIRTY.size || FAILED.size || BUSY) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') [...DIRTY].forEach(k => save(k)); else if (ST.ready) refresh(); });
+
+/* ================= drawing ================= */
+function paintHead() {
+  const t = total(), prev = Y - 1 >= FIRST_Y, next = Y + 1 <= NOW_Y;
+  el('hd').innerHTML = '<div class="hdt"><a class="hdq" href="summaries.html">\u2190 Summaries</a><span class="st' + (sealed() ? ' sealed' : '') + '" id="st">' + (sealed() ? 'SEALED \u00b7 ' + esc(fmtDay(ST.rv.sealed_at).toUpperCase()) : ST.ready ? t[0] + ' OF ' + t[1] : '') + '</span></div>'
+    + '<div class="yrw">' + (prev ? '<a class="yn" href="review.html?y=' + (Y - 1) + '" aria-label="The ' + (Y - 1) + ' review">\u2039</a>' : '') + '<span class="yr">' + Y + '</span>' + (next ? '<a class="yn" href="review.html?y=' + (Y + 1) + '" aria-label="The ' + (Y + 1) + ' review">\u203A</a>' : '') + '</div>'
+    + '<div class="hk">ANNUAL REVIEW</div><div class="tg">' + (sealed() ? 'A year, understood.' : 'One page of truth is better than ten pages of perfection.') + '</div>'
+    + '<div class="bow">' + SCORES.map((s, i) => '<i style="--c:var(--c' + (i + 1) + ');--w:' + (typeof ST.A[s[0]] === 'number' ? ST.A[s[0]] * 10 : 0) + '%" title="' + s[1] + '"></i>').join('') + '</div>';
+}
+function home() {
+  const t = total(), C = chapters();
+  return '<p class="lead">' + (sealed() ? 'This year is sealed. You can read every answer; nothing can be changed unless you reopen it.' : 'Take it in sittings. Each answer saves as you write, so you can stop anywhere and come back.') + '</p>'
+    + '<div class="chs">' + C.map(c => { const p = prog(c), d = p[0] === p[1];
+        return '<a class="ch' + (c.gold ? ' gold wide' : '') + (c.deep ? ' deep wide' : '') + '" style="--k:' + c.k + ';--t:' + c.tint + '" href="#' + c.id + '"><span class="n">' + esc(c.n) + '</span><span class="tx"><b>' + esc(chTitle(c)) + '</b><small>' + esc(c.s) + '</small><span class="bar"><i style="width:' + Math.round(p[0] / p[1] * 100) + '%"></i></span></span><span class="pg' + (d ? ' done' : '') + '">' + (d ? '\u2713 DONE' : p[0] + ' / ' + p[1]) + '</span></a>'; }).join('') + '</div>'
+    + (sealed() ? '<div class="seal"><p>Sealed on ' + esc(fmtDay(ST.rv.sealed_at)) + '. Its rules and goals will open next year\u2019s review.</p><button type="button" class="lnk" data-act="reopen">Reopen this year</button></div>'
+      : '<div class="seal"><p><b>Seal ' + Y + '</b> when you are done. It becomes read-only, and its rules and goals return next December.' + (t[0] < t[1] ? ' You can seal with questions left blank.' : '') + '</p><button type="button" class="btn g" data-act="seal">Seal the year</button></div>');
+}
+function field(q) {
+  const a = ST.A[q.k], k = esc(q.k);
+  if (q.ty === 'choice') return '<div class="chips" role="group" aria-label="' + esc(q.l) + '">' + q.o.map(o => '<button type="button" class="chip' + (a === o ? ' on' : '') + '" aria-pressed="' + (a === o) + '" data-act="pick" data-k="' + k + '" data-v="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>';
+  if (q.ty === 'score') return '<div class="sc" style="--c:var(--c' + SCI[q.k] + ')" role="group" aria-label="' + esc(q.l) + ', 0 to 10">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => '<button type="button" class="' + (a === n ? 'on' : (typeof a === 'number' && n < a ? 'lo' : '')) + '" aria-pressed="' + (a === n) + '" data-act="score" data-k="' + k + '" data-v="' + n + '" aria-label="' + n + ' out of 10">' + n + '</button>').join('') + '</div><div class="scl"><span>low</span><span>high</span></div>'
+    + (typeof ST.last[q.k] === 'number' ? '<div class="was">Last year you gave this <b>' + ST.last[q.k] + '</b>.</div>' : '');
+  if (q.ty === 'text') return '<textarea data-k="' + k + '" aria-label="' + esc(q.l) + '" placeholder="Write the first thing that comes to mind, then refine.">' + esc(a || '') + '</textarea>';
+  if (q.ty === 'line') return '<input type="text" data-k="' + k + '" aria-label="' + esc(q.l) + '" maxlength="' + (q.max || 300) + '" value="' + esc(a || '') + '">';
+  if (q.ty === 'list') { const L = rows(q); return L.map((r, i) => '<div class="it"><span>' + (i + 1) + '</span><div class="two"><input type="text" data-k="' + k + '" data-i="' + i + '" data-j="0" maxlength="300" aria-label="' + esc(q.l) + ', ' + (i + 1) + '" value="' + esc(r[0]) + '">'
+    + (q.w ? '<input class="why" type="text" data-k="' + k + '" data-i="' + i + '" data-j="1" maxlength="400" placeholder="' + esc(q.w) + '" aria-label="' + esc(q.w) + ', ' + (i + 1) + '" value="' + esc(r[1]) + '">' : '') + '</div></div>').join(''); }
+  if (q.ty === 'sets') { const L = rows(q); return L.map((r, i) => '<div class="tri">' + q.f.map((f, j) => { const id = 'f_' + q.k + '_' + i + '_' + j;
+    return '<label for="' + id + '">' + esc(f.toUpperCase()) + '</label>' + ((q.ml || []).indexOf(j) >= 0 ? '<textarea class="s" id="' + id + '" data-k="' + k + '" data-i="' + i + '" data-j="' + j + '">' + esc(r[j]) + '</textarea>' : '<input type="text" id="' + id + '" data-k="' + k + '" data-i="' + i + '" data-j="' + j + '" maxlength="400" value="' + esc(r[j]) + '">'); }).join('') + '</div>').join(''); }
+  return '';
+}
+// a list or a set always has its full shape in memory, so a line typed into the third place stays the third
+function rows(q) { const w = q.ty === 'sets' ? q.f.length : 2, a = Array.isArray(ST.A[q.k]) ? ST.A[q.k] : [];
+  const L = Array.from({ length: Math.max(q.n, a.length) }, (_, i) => Array.from({ length: w }, (_, j) => String((Array.isArray(a[i]) ? a[i][j] : (j === 0 ? a[i] : '')) || ''))); ST.A[q.k] = L; return L; }
+function readOnly(q) {
+  const a = ST.A[q.k]; if (blank(a)) return '<div class="ro blank">Left blank</div>';
+  if (q.ty === 'score') return '<span class="rsc" style="--c:var(--c' + (SCI[q.k] || 6) + ')">' + esc(a) + '</span>';
+  if (q.ty === 'list') return '<ol class="rol">' + a.map((r, i) => blank(r) ? '' : '<li data-n="' + (i + 1) + '">' + esc(r[0]) + (r[1] ? '<small>' + esc(r[1]) + '</small>' : '') + '</li>').join('') + '</ol>';
+  if (q.ty === 'sets') return a.map(r => blank(r) ? '' : '<div class="rot">' + (q.f || []).map((f, j) => blank(r[j]) ? '' : '<small>' + esc(String(f).toUpperCase()) + '</small><span>' + esc(r[j]) + '</span>').join('') + '</div>').join('');
+  return '<div class="ro">' + esc(a) + '</div>';
+}
+function qhtml(q) {
+  const ro = sealed(), np = !!ST.NP[q.k];
+  return '<div class="q' + (np ? ' np' : '') + '" data-q="' + esc(q.k) + '">' + (q.sp || q.pv ? '<div class="tags">' + (q.sp ? '<span>ASKED EVERY YEAR</span>' : '') + (q.pv ? '<span class="pv">PRIVATE</span>' : '') + '</div>' : '')
+    + '<p class="ql">' + esc(ro && ST.QT[q.k] ? ST.QT[q.k] : q.l) + '</p>' + (q.h && !ro ? '<p class="qh">' + esc(q.h) + '</p>' : '') + '<div class="fld">' + (ro ? readOnly(q) : field(q)) + '</div>'
+    + (q.pv ? '<div class="pv2">' + (ro ? (np ? 'Marked \u201Cnever print\u201D.' : '') : '<button type="button" class="sw' + (np ? ' on' : '') + '" role="switch" aria-checked="' + np + '" data-act="np" data-k="' + esc(q.k) + '" aria-label="Never print this answer"></button><span>Never print this answer</span>') + '</div>' : '') + '</div>';
+}
+function chapter(id) {
+  const C = chapters(), i = C.findIndex(c => c.id === id), c = C[i]; if (!c) return home();
+  const prev = C[i - 1], next = C[i + 1];
+  return '<div class="crumb"><a class="lnk" href="#">\u2190 All chapters</a><button type="button" class="sv" id="sv" data-act="retry"></button></div><h2><u>' + esc(chTitle(c)) + '</u></h2><p class="sub">' + esc(c.s) + '</p>'
+    + c.q.map(qhtml).join('')
+    + '<div class="nav">' + (prev ? '<a class="btn o" href="#' + prev.id + '">\u2190 ' + esc(chTitle(prev)) + '</a>' : '<span></span>') + (next ? '<a class="btn" href="#' + next.id + '">' + esc(chTitle(next)) + ' \u2192</a>' : '<a class="btn" href="#">Back to the review</a>') + '</div>';
+}
+function render() {
+  paintHead(); const v = el('v'); if (!ST.ready) return;
+  const id = location.hash.replace(/^#/, ''); v.innerHTML = id ? chapter(id) : home(); setStatus();
+}
+function note(cls, h, p, extra) { paintHead(); el('v').innerHTML = '<div class="msg ' + cls + '"><h3>' + h + '</h3><p>' + p + '</p>' + (extra || '') + '</div>'; }
+
+/* ================= what a tap or a keystroke does ================= */
+document.addEventListener('input', ev => { const t = ev.target, k = t.dataset && t.dataset.k; if (!k || !QI[k] || sealed()) return; const q = QI[k];
+  if (q.ty === 'list' || q.ty === 'sets') { rows(q)[+t.dataset.i][+t.dataset.j] = t.value; } else ST.A[k] = t.value;
+  touch(k); });
+document.addEventListener('change', ev => { const k = ev.target.dataset && ev.target.dataset.k; if (k && DIRTY.has(k)) save(k); });      // leaving a box saves it at once
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (!b) return; const k = b.dataset.k, act = b.dataset.act;
+  if (act === 'pick' || act === 'score') { if (sealed()) return; const v = act === 'score' ? +b.dataset.v : b.dataset.v; ST.A[k] = ST.A[k] === v ? null : v;      // a second tap on the same one clears it
+    touch(k, true); const box = b.closest('.q'); box.querySelector('.fld').innerHTML = field(QI[k]); const f = box.querySelector('[data-v="' + (window.CSS && CSS.escape ? CSS.escape(String(v)) : v) + '"]'); if (f) f.focus(); }
+  else if (act === 'np') { if (sealed()) return; ST.NP[k] = !ST.NP[k]; b.classList.toggle('on', ST.NP[k]); b.setAttribute('aria-checked', ST.NP[k]); b.closest('.q').classList.toggle('np', ST.NP[k]); touch(k, true); }
+  else if (act === 'retry') { if (FAILED.size) retry(); }
+  else if (act === 'seal') askSeal(); else if (act === 'reopen') askReopen(); });
+window.addEventListener('hashchange', async () => { await flushAll(); render(); window.scrollTo(0, 0); });
+
+/* ================= sealing and reopening ================= */
+function dialog(h, p, yes, cls) { return new Promise(res => { const d = document.createElement('div'); d.className = 'ov';
+  d.innerHTML = '<div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgH"><h3 id="dlgH">' + h + '</h3><p>' + p + '</p><div class="a"><button type="button" class="btn ' + cls + '" data-d="y">' + yes + '</button><button type="button" class="btn o" data-d="n">Not yet</button></div></div>';
+  const fin = v => { document.removeEventListener('keydown', key, true); d.remove(); res(v); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); fin(false); } };
+  d.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) fin(b.dataset.d === 'y'); }); document.addEventListener('keydown', key, true); document.body.appendChild(d); d.querySelector('[data-d="n"]').focus(); }); }
+async function askSeal() {
+  await flushAll(); if (FAILED.size) { await dialog('Not everything is saved yet', 'Some answers could not be saved. Check the connection, tap \u201CNOT SAVED\u201D in the chapter to try again, then seal.', 'Close', 'o'); return; }
+  const t = total(); if (!(await dialog('Seal ' + Y + '?', 'You have answered ' + t[0] + ' of ' + t[1] + '. Sealing makes the year read-only. Its rules and goals will open your ' + (Y + 1) + ' review. You can reopen it later, on purpose.', 'Seal the year', 'g'))) return;
+  try { await ensureReview();
+    const set = CH.map(c => ({ id: c.id, n: c.n, t: c.t, s: c.s, q: c.q.map(q => { const o = { k: q.k, ty: q.ty, l: q.l }; ['h', 'o', 'sp', 'n', 'w', 'f', 'ml', 'pv', 'max'].forEach(x => { if (q[x] != null) o[x] = q[x]; }); return o; }) }));
+    const now = new Date().toISOString(), r = await supa.from('yr_reviews').update({ status: 'sealed', sealed_at: now, set_version: SET_VERSION, question_set: set, updated_at: now }).eq('user_id', ST.uid).eq('year', Y); if (r.error) throw r.error;
+    Object.assign(ST.rv, { status: 'sealed', sealed_at: now, set_version: SET_VERSION, question_set: set });
+    if (location.hash) location.hash = ''; else { render(); window.scrollTo(0, 0); }
+  } catch (e) { await dialog('The year could not be sealed', 'Nothing was changed. Check the connection and try again. (' + esc(String(e && e.message || e)) + ')', 'Close', 'o'); }
+}
+async function askReopen() {
+  if (!(await dialog('Reopen ' + Y + '?', 'The year becomes writable again, and every answer can be changed. It will count as reopened, and you seal it again when you are done.', 'Reopen the year', ''))) return;
+  try { const now = new Date().toISOString(), n = (ST.rv.reopened || 0) + 1, r = await supa.from('yr_reviews').update({ status: 'open', sealed_at: null, reopened: n, updated_at: now }).eq('user_id', ST.uid).eq('year', Y); if (r.error) throw r.error;
+    Object.assign(ST.rv, { status: 'open', sealed_at: null, reopened: n }); render();
+  } catch (e) { await dialog('The year could not be reopened', 'Nothing was changed. Check the connection and try again. (' + esc(String(e && e.message || e)) + ')', 'Close', 'o'); }
+}
+
+/* ================= reading ================= */
+const tableMissing = e => { const c = String(e && e.code || ''), m = String(e && e.message || e || ''); return c === 'PGRST205' || c === '42P01' || /could not find the table/i.test(m) || /relation .* does not exist/i.test(m); };
+async function load() {
+  const rv = await supa.from('yr_reviews').select('*').eq('user_id', ST.uid).eq('year', Y).maybeSingle(); if (rv.error) throw rv.error;
+  const an = await supa.from('yr_answers').select('qkey,qtext,value,no_print').eq('user_id', ST.uid).eq('year', Y); if (an.error) throw an.error;
+  ST.rv = rv.data || null; const A = {}, NP = {}, QT = {};
+  (an.data || []).forEach(r => { A[r.qkey] = r.value; NP[r.qkey] = !!r.no_print; QT[r.qkey] = r.qtext || ''; });
+  // an answer being typed, or not yet saved, on this device is never replaced by what was read
+  Object.keys(A).concat(Object.keys(ST.A)).forEach(k => { if (DIRTY.has(k) || FAILED.has(k)) { A[k] = ST.A[k]; NP[k] = ST.NP[k]; } });
+  ST.A = A; ST.NP = NP; ST.QT = QT;
+}
+async function loadLast() { try { const r = await supa.from('yr_answers').select('qkey,value').eq('user_id', ST.uid).eq('year', Y - 1).in('qkey', SCORES.map(s => s[0])); if (!r.error) (r.data || []).forEach(x => { if (typeof x.value === 'number') ST.last[x.qkey] = x.value; }); } catch (e) {} }
+async function refresh() {      // coming back to the page: pick up what the other device wrote, but never over a box that has the cursor
+  if (BUSY || DIRTY.size || FAILED.size) return; const a = document.activeElement; if (a && a.dataset && a.dataset.k) return;
+  try { const was = sealed(); await load(); if (sealed() !== was || !(a && a.closest && a.closest('.ov'))) render(); } catch (e) {}
+}
+async function dots8() {
+  let ps = [];
+  try { const { data, error } = await supa.from('why_pillars').select('id,label,num,code,sort_order').eq('user_id', ST.uid).order('sort_order', { ascending: true }); if (!error && data) ps = data; } catch (e) { ps = []; }
+  el('sd8').innerHTML = ps.map((p, i) => { const c = HUE8[ps.length <= 1 ? 2 : Math.round(i * 6 / (ps.length - 1))], nm = esc(String(p.label || p.num || p.code || 'This why'));
+    return '<a href="why.html?rm=' + encodeURIComponent(p.id) + '" title="' + nm + '" aria-label="' + nm + ', roadmap"><i style="background:radial-gradient(circle at 35% 32%,' + c[0] + ',' + c[1] + ' 62%,' + c[2] + ')"></i></a>'; }).join('');
+}
+(async function boot() {
+  paintHead();
+  try { const s = await supa.auth.getSession(), uid = s && s.data && s.data.session && s.data.session.user && s.data.session.user.id;
+    if (!uid) { note('', 'Sign in first', 'Open the Hub and sign in on this device. Then come back to your review.', '<a class="btn" href="index.html">Open the Hub</a>'); return; }
+    ST.uid = uid; dots8(); await load(); await loadLast(); ST.ready = true; document.title = 'MyDay \u00b7 Annual review ' + Y; render();
+  } catch (e) {
+    if (tableMissing(e)) note('bad', 'The review\u2019s tables are not in the database', 'Nothing was changed. The two tables of the annual review (yr_reviews, yr_answers) could not be found. Tell Claude this message.');
+    else note('bad', 'Your review could not be read', 'Nothing was changed. Check the connection and open the page again.<br><small>' + esc(String(e && e.message || e)) + '</small>');
+  }
+})();
+</script>
+<!-- App lock (PIN) — unlock once per app session, covers all pages; + sign-out-all -->
+<script>
+(function(){
+  'use strict';
+  if (window.__applockLoaded) return; window.__applockLoaded = true;
+  var LS_PIN='applock.pin.v1', LS_SALT='applock.salt.v1', LS_IDLE='applock.idlemin.v1';
+  var SS_UNLOCKED='applock.unlocked', GRACE_MS=60000;
+  function idleMin(){ var v=parseInt(localStorage.getItem(LS_IDLE)||'5',10); return isNaN(v)?5:v; }
+  function pinSet(){ return !!localStorage.getItem(LS_PIN); }
+  function hasSession(){
+    try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)){ var v=localStorage.getItem(k)||''; if(v.indexOf('access_token')>=0) return true; } } }catch(e){}
+    return false;
+  }
+  function clearSession(){ try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)) localStorage.removeItem(k); } }catch(e){} }
+  function markUnlocked(){ try{ sessionStorage.setItem(SS_UNLOCKED,'1'); }catch(e){} }
+  function markLocked(){ try{ sessionStorage.removeItem(SS_UNLOCKED); }catch(e){} }
+  function unlockedThisSession(){ try{ return sessionStorage.getItem(SS_UNLOCKED)==='1'; }catch(e){ return false; } }
+  function getSalt(){ var s=localStorage.getItem(LS_SALT); if(!s){ var a=crypto.getRandomValues(new Uint8Array(16)); s=Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join(''); localStorage.setItem(LS_SALT,s);} return s; }
+  async function hashPin(pin){ var enc=new TextEncoder().encode(getSalt()+':'+pin); var buf=await crypto.subtle.digest('SHA-256',enc); return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join(''); }
+
+  var css=""
+    +".al-fab{position:fixed;left:14px;bottom:14px;z-index:2147483000;width:42px;height:42px;border-radius:50%;background:#1c2f5e;color:#fff;border:none;display:none;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(20,30,60,.3);cursor:pointer;}"
+    +".al-fab svg{width:19px;height:19px;}"
+    +".al-ov{position:fixed;inset:0;z-index:2147483600;background:linear-gradient(160deg,#f6f0e4,#e8dcc9);display:none;align-items:center;justify-content:center;flex-direction:column;font-family:'IBM Plex Sans',system-ui,sans-serif;padding:20px;}"
+    +".al-ov.show{display:flex;}"
+    +".al-ring{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffdd6e,#f4c430 62%,#d9a922);display:flex;align-items:center;justify-content:center;margin-bottom:18px;box-shadow:0 6px 16px rgba(180,140,40,.35);}"
+    +".al-ring svg{width:30px;height:30px;color:#4a3410;}"
+    +".al-t{font-family:'Fraunces',Georgia,serif;font-size:1.25rem;font-weight:600;color:#182233;margin-bottom:4px;}"
+    +".al-s{font-size:0.7812rem;color:#6a7690;margin-bottom:16px;}"
+    +".al-in{font-size:1.375rem;letter-spacing:8px;text-align:center;width:190px;max-width:70vw;padding:12px;border:1px solid #d8c7b0;border-radius:12px;background:#fff;color:#182233;outline:none;}"
+    +".al-in:focus{border-color:#c9a94a;}"
+    +".al-err{color:#a8443e;font-size:0.75rem;height:16px;margin-top:8px;}"
+    +".al-go{margin-top:12px;background:#1c2f5e;color:#fff;border:none;border-radius:10px;padding:11px 26px;font-size:0.875rem;font-weight:600;cursor:pointer;}"
+    +".al-forgot{margin-top:16px;background:none;border:none;color:#8a7f6a;font-size:0.7188rem;text-decoration:underline;cursor:pointer;}"
+    +".al-panel{position:fixed;inset:0;z-index:2147483500;background:rgba(15,25,45,.45);display:none;align-items:center;justify-content:center;font-family:'IBM Plex Sans',system-ui,sans-serif;padding:20px;}"
+    +".al-panel.show{display:flex;}"
+    +".al-box{background:#fff;border-radius:16px;padding:20px;width:300px;max-width:92vw;box-shadow:0 20px 50px rgba(0,0,0,.3);}"
+    +".al-box h3{font-family:'Fraunces',Georgia,serif;font-size:1.0625rem;margin:0 0 6px;color:#182233;}"
+    +".al-box label{display:block;font-size:0.6875rem;color:#6a7690;margin:12px 0 4px;font-weight:600;}"
+    +".al-box input,.al-box select{width:100%;padding:9px 10px;border:1px solid #dce3ee;border-radius:9px;font-size:0.875rem;box-sizing:border-box;}"
+    +".al-row{display:flex;gap:8px;margin-top:16px;}"
+    +".al-row button{flex:1;border:none;border-radius:9px;padding:10px;font-size:0.8125rem;font-weight:600;cursor:pointer;}"
+    +".al-save{background:#1c2f5e;color:#fff;}.al-cancel{background:#eef1f6;color:#3a4560;}"
+    +".al-danger{width:100%;margin-top:10px;background:#fff;border:1px solid #e3bfc8;color:#a8443e;border-radius:9px;padding:10px;font-size:0.8125rem;font-weight:600;cursor:pointer;}"
+    +".al-note{font-size:0.6562rem;color:#8a94a8;margin-top:10px;line-height:1.45;}";
+  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+
+  var LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+
+  var fab=document.createElement('button'); fab.className='al-fab'; fab.innerHTML=LOCK; fab.title='App lock'; document.body.appendChild(fab);
+
+  var ov=document.createElement('div'); ov.className='al-ov';
+  ov.innerHTML='<div class="al-ring">'+LOCK+'</div><div class="al-t">Locked</div><div class="al-s">Enter your PIN to continue</div>'
+    +'<input class="al-in" id="alIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off">'
+    +'<div class="al-err" id="alErr"></div>'
+    +'<button class="al-go" id="alGo">Unlock</button>'
+    +'<button class="al-forgot" id="alForgot">Forgot PIN? Sign out</button>';
+  document.body.appendChild(ov);
+  var input=ov.querySelector('#alIn'), errEl=ov.querySelector('#alErr');
+
+  var panel=document.createElement('div'); panel.className='al-panel'; document.body.appendChild(panel);
+
+  function showErr(m){ errEl.textContent=m||''; }
+  function lock(){ if(!pinSet())return; markLocked(); ov.classList.add('show'); document.body.style.overflow='hidden'; input.value=''; showErr(''); setTimeout(function(){try{input.focus();}catch(e){}},60); }
+  function unlock(){ markUnlocked(); ov.classList.remove('show'); document.body.style.overflow=''; }
+  async function tryUnlock(){ if(!input.value)return; var h=await hashPin(input.value); if(h===localStorage.getItem(LS_PIN)){ unlock(); resetIdle(); } else { showErr('Wrong PIN'); input.value=''; try{input.focus();}catch(e){} } }
+  ov.querySelector('#alGo').addEventListener('click', tryUnlock);
+  input.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tryUnlock(); } });
+  input.addEventListener('input',function(){ showErr(''); });
+  ov.querySelector('#alForgot').addEventListener('click', async function(){
+    if(!confirm('This signs you out on this device so you can log back in with your account password. Continue?'))return;
+    localStorage.removeItem(LS_PIN); markLocked();
+    try{ if(window.__supa) await window.__supa.auth.signOut({scope:'local'}); }catch(e){}
+    clearSession(); location.reload();
+  });
+
+  var idleT;
+  function resetIdle(){ clearTimeout(idleT); var m=idleMin(); if(m>0 && pinSet() && hasSession()){ idleT=setTimeout(function(){ if(!ov.classList.contains('show')) lock(); }, m*60000); } }
+  ['mousemove','keydown','touchstart','click','scroll'].forEach(function(ev){ document.addEventListener(ev,function(){ if(!ov.classList.contains('show')) resetIdle(); },{passive:true}); });
+  var hiddenAt=0;
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden'){ hiddenAt=Date.now(); }
+    else if(document.visibilityState==='visible'){ if(pinSet() && hasSession() && (Date.now()-hiddenAt)>GRACE_MS && !ov.classList.contains('show')) lock(); }
+  });
+
+  function openPanel(){
+    var set=pinSet();
+    panel.innerHTML='<div class="al-box"><h3>App lock</h3>'
+      +'<div class="al-note" style="margin-top:0">A PIN keeps casual snoopers out. You unlock once per app open; moving between sections won&rsquo;t re-prompt. Use &ldquo;Sign out all devices&rdquo; if a device is lost.</div>'
+      +'<label>'+(set?'Change PIN (blank = keep current)':'Set a PIN (4+ digits)')+'</label>'
+      +'<input id="alNew" type="password" inputmode="numeric" maxlength="12" placeholder="New PIN">'
+      +'<input id="alNew2" type="password" inputmode="numeric" maxlength="12" placeholder="Confirm PIN" style="margin-top:8px;">'
+      +'<label>Auto-lock after</label><select id="alIdle"><option value="0">Off</option><option value="1">1 min</option><option value="3">3 min</option><option value="5">5 min</option><option value="15">15 min</option></select>'
+      +'<div class="al-err" id="alPErr" style="height:auto;margin-top:6px;"></div>'
+      +'<div class="al-row"><button class="al-cancel" id="alCancel">Close</button><button class="al-save" id="alSave">Save</button></div>'
+      +(set?'<button class="al-danger" id="alRemove">Remove PIN</button>':'')
+      +'<button class="al-danger" id="alSignoutAll">Sign out all devices</button>'
+      +'</div>';
+    panel.classList.add('show');
+    panel.querySelector('#alIdle').value=String(idleMin());
+    panel.querySelector('#alCancel').onclick=function(){ panel.classList.remove('show'); };
+    panel.querySelector('#alSave').onclick=async function(){
+      var n=panel.querySelector('#alNew').value, n2=panel.querySelector('#alNew2').value, pe=panel.querySelector('#alPErr');
+      localStorage.setItem(LS_IDLE, panel.querySelector('#alIdle').value);
+      if(!n && set){ panel.classList.remove('show'); resetIdle(); return; }
+      if(!/^[0-9]{4,}$/.test(n)){ pe.textContent='PIN must be at least 4 digits.'; return; }
+      if(n!==n2){ pe.textContent='PINs do not match.'; return; }
+      localStorage.setItem(LS_PIN, await hashPin(n)); markUnlocked();
+      panel.classList.remove('show'); resetIdle(); fab.style.display='flex';
+    };
+    var rm=panel.querySelector('#alRemove'); if(rm) rm.onclick=function(){ if(confirm('Remove the PIN lock?')){ localStorage.removeItem(LS_PIN); markLocked(); panel.classList.remove('show'); } };
+    panel.querySelector('#alSignoutAll').onclick=async function(){
+      if(!confirm('Sign out MyDay on ALL your devices? Other devices will need to log in again.'))return;
+      try{ if(window.__supa) await window.__supa.auth.signOut({scope:'global'}); }catch(e){}
+      clearSession(); location.reload();
+    };
+  }
+  fab.addEventListener('click', openPanel);
+
+  if(hasSession()) fab.style.display='flex';
+  if(pinSet() && hasSession() && !unlockedThisSession()) lock();
+  resetIdle();
+})();
+</script>
+</body>
+</html>

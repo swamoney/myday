@@ -33,6 +33,33 @@ Written August 2026.
 
 
 
+## AR-2 · The annual review, Build A: write, save and seal one year (27 Dec 2026, review.html new; summaries.html, tables.js, index.html)
+
+A new page, `review.html`, opened from Summaries → Year by a new card under the wrapped card ("Annual review · 2026"). Picks in force: F1 (chapters), C1 (one colour per score), and the AR-1 picks.
+
+**What it does.** Shows the year's seven chapters and "Go deeper" with a count each (48 core questions, 12 optional). A chapter lists its questions: a choice, a 0 to 10 score, a line, a paragraph, a numbered list (some with a "why"), or a small set of named parts. The seven scores fill the seven strips in the heading. "Seal the year" asks first, then makes the year read-only; "Reopen this year" asks first, then opens it again and counts the reopening. A sealed year can be sealed with blanks.
+
+**Every place it writes** (and nowhere else):
+- `yr_answers`: one row per answer, written by itself about 0.7 s after the last key, at once on a tap, and on leaving a box or a chapter. Saved under (year, the question's fixed code) with the question's wording as shown, the answer, and "never print". Clearing an answer keeps its row with an empty answer; the page never deletes.
+- `yr_reviews`: one row per year, made with the first answer (open, set version 2026.1); changed only by Seal (sealed, date, the whole question list as shown) and Reopen (open, date cleared, reopened + 1).
+
+**Every place it reads:** `yr_reviews` and `yr_answers` for the year; `yr_answers` of the year before, the seven scores only ("Last year you gave this 7"); `why_pillars` for the closing dots. `summaries.html` reads and writes nothing of the review: its card is a link.
+
+**Rules.**
+- A question's code (`k` in the page) is never changed or reused: it is what an answer is saved under. Wording may change in a later year under a new set version; the spine's wording may not.
+- A sealed year is shown from what was stored with it: the question list in `question_set` and each answer's own `qtext`. Today's wording is never laid over an old year.
+- "Sealed" is kept by the page, not the database (AR-1). The page stops every save once the year is sealed, including a save waiting on another device.
+- An answer still being typed, or one that failed to save, is never replaced by what is read from the database when the page is opened again or comes back into view.
+- A failed save says NOT SAVED · TAP TO TRY AGAIN and keeps the words on screen; leaving the page with anything unsaved asks first.
+- Years: 2025 (to type in the paper workbook, pick B1) up to the current year. January to March open on the year before.
+- An answer marked "never print" is left off paper (`.q.np`).
+
+**Alongside.** `tables.js`: the word `optional` came off the two `yr_` lines (the SQL has run on live and the audit said MATCH), so a missing review table would now be reported loudly; `index.html` loads `tables.js?v=20261227b` (rule AR-1b). The page carries the app lock, copied unchanged from `statement.html` (WL-1), the row of symbols, the dots and the closing line.
+
+**Not in this build:** the app's own records beside the questions (Build B); last year's rules and goals coming back, the page of the year as a page, print layout, the card's status on Summaries (Build C); across the years (Build D).
+
+**Tests** (stand-in database, invented answers): `treview.py` 37 checks; `ttables.py` 7; the Summaries set, where the Year tab equals the previous copy on phone and desktop once the new card is taken out, and the other four tabs are unchanged.
+
 ## AR-1b · The Hub kept using the old list of tables (27 Dec 2026, index.html)
 
 After `yr_setup.sql` was run on live, the audit read FAIL: `yr_reviews` and `yr_answers` "MISSING FROM BACKUP", every other table MATCH. Nothing was wrong with the data or the tables. The Hub loads the list as `tables.js?v=20261217b`; that address had not changed since 17 Dec, so the browser kept its saved copy with 34 tables and the backup left the two new ones out. The audit page loads `tables.js` without a version, got the new list of 36, and rightly said so.
