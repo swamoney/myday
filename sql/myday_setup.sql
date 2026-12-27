@@ -6,6 +6,7 @@
 -- 7 Dec 2026: why_bin added (BN-1) - 23 tables now.
 -- 17 Dec 2026: the grants at the end added (ND-185), so the file no longer depends on a tick-box at project creation.
 -- 17 Dec 2026: the new My Day's eleven tables added at the very end (ND-197) - 34 tables now.
+-- 27 Dec 2026: the annual review's two tables added at the very end (AR-1) - 36 tables now.
 -- It replaces the older file of the same name, which had drifted to 10 tables.
 --
 -- WHEN TO USE: only on a NEW, EMPTY Supabase project (disaster recovery).
@@ -1115,4 +1116,65 @@ grant all on table public.nd_checks to service_role;
 -- =====================================================================
 -- End. Eleven tables: nd_types, nd_people, nd_places, nd_paid_by, nd_repeats,
 -- nd_repeat_log, nd_budgets, nd_settings, nd_days, nd_lines, nd_checks.
+-- =====================================================================
+
+-- =====================================================================
+-- THE ANNUAL REVIEW (yr): two tables, added 27 Dec 2026 (AR-1). The same text as sql/yr_setup.sql.
+-- One row per year (open or sealed) and one row per answer. "Sealed" is kept by the app, not by
+-- a database rule, so that a backup of sealed years can always be put back by restore.html.
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- yr_reviews  (one row per year: open or sealed)
+-- ---------------------------------------------------------------------
+create table if not exists public.yr_reviews (
+  id            uuid default gen_random_uuid() not null primary key,
+  user_id       uuid default auth.uid() not null,
+  year          integer not null check (year between 1900 and 2200),
+  status        text default 'open'::text not null check (status in ('open','sealed')),
+  sealed_at     timestamp with time zone,
+  reopened      integer default 0 not null,
+  set_version   text,
+  question_set  jsonb,
+  created_at    timestamp with time zone default now() not null,
+  updated_at    timestamp with time zone default now() not null,
+  constraint yr_reviews_one_per_year unique (user_id, year)
+);
+alter table public.yr_reviews enable row level security;
+drop policy if exists "yr_reviews own rows" on public.yr_reviews;
+create policy "yr_reviews own rows" on public.yr_reviews for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- ---------------------------------------------------------------------
+-- yr_answers  (one row per answered question of a year)
+-- ---------------------------------------------------------------------
+create table if not exists public.yr_answers (
+  id          uuid default gen_random_uuid() not null primary key,
+  user_id     uuid default auth.uid() not null,
+  year        integer not null check (year between 1900 and 2200),
+  qkey        text not null,
+  qtext       text default ''::text not null,
+  value       jsonb,
+  no_print    boolean default false not null,
+  created_at  timestamp with time zone default now() not null,
+  updated_at  timestamp with time zone default now() not null,
+  constraint yr_answers_one_per_question unique (user_id, year, qkey)
+);
+alter table public.yr_answers enable row level security;
+drop policy if exists "yr_answers own rows" on public.yr_answers;
+create policy "yr_answers own rows" on public.yr_answers for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- =====================================================================
+-- WHO MAY REACH THESE TABLES (grants)
+-- The same as every other table of the app: the two app roles may read and write, and the
+-- row rules above still decide WHICH rows - only the signed-in owner's own.
+-- Safe to run again at any time.
+-- =====================================================================
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on table public.yr_reviews to anon, authenticated;
+grant all on table public.yr_reviews to service_role;
+grant select, insert, update, delete on table public.yr_answers to anon, authenticated;
+grant all on table public.yr_answers to service_role;
+
+-- =====================================================================
+-- End. Two tables: yr_reviews, yr_answers.
 -- =====================================================================
