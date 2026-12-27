@@ -1765,6 +1765,13 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .mb-dup .o { margin-top:16px; border:0; background:#35624d; color:#fff; } .mb-dup .c { border:1px solid #d5dbe5; background:#fff; color:var(--ink,#14203a); }
   .mb-dup .a { border:0; background:none; color:#9a3a2a; text-decoration:underline; text-underline-offset:3px; }
   .mb-ls em.sk { color:#8a4f0c; }
+  /* MB-34: the kind on the Add sheet - the same two pills as on Edit (.bkseg.sm), a little taller here for the finger */
+  .mb-kd { margin:4px 0 12px; } .mb-kd button { min-height:36px; padding:6px 14px; }
+  .mb-ka { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 10px; padding:8px 12px; background:#f6f7fa; border:1px solid #dfe4ec; border-radius:10px; font:600 .85rem 'IBM Plex Sans',system-ui,sans-serif; color:#3d4a63; }
+  .mb-ka .bkseg, .mb-ls li .bkseg { margin-top:0; } .mb-ka .bkseg button { min-height:34px; padding:5px 12px; }
+  .mb-ls li .mb-kr { flex:none; gap:4px; } .mb-ls li .mb-kr button { min-width:34px; min-height:32px; padding:4px 8px; font-family:var(--mono); }
+  .mb-kd button:focus-visible, .mb-ka button:focus-visible, .mb-kr button:focus-visible { outline:2px solid #35624d; outline-offset:2px; }
+  .mb-kd button:disabled, .mb-ka button:disabled, .mb-kr button:disabled { opacity:.55; cursor:default; }
   /* MB-33: "Shrink it to fit" - the steps drawn inside the Add sheet */
   .mb-sk .bk { display:flex; gap:12px; align-items:center; background:#f6f7fa; border:1px solid #dfe4ec; border-radius:12px; padding:10px 12px; }
   .mb-sk .bk > .mb-cv { width:38px; padding:0; flex:none; border-radius:2px 4px 4px 2px; } .mb-sk .bk > .mb-cv s, .mb-sk .bk > .mb-cv b, .mb-sk .bk > .mb-cv .mb-fmt { display:none; }
@@ -9055,7 +9062,7 @@ async function mbUpload_(f, fmt, info, st, join) {
       join.lens = lens; delete mbDirty_[join.id]; mbPendDel_(join); data = join;
     } else {
       const rec = { user_id: userId, section: 'books', title: String(info.title || 'Untitled').slice(0, 200), type: info.author || '', essence: '', category: '',
-        note: '', url: '', source_url: '', tags: [], updated_at: new Date().toISOString(), lens };
+        note: '', url: '', source_url: '', tags: bkWithKind_([], info.kind || ''), updated_at: new Date().toISOString(), lens };   // MB-34: the kind picked on the Add sheet, if any
       const res = await supa.from('bookmarks').insert(rec).select('*').single();
       if (res.error || !res.data) { await supa.storage.from('myday-album').remove([path, cover].filter(Boolean)); throw (res.error || new Error('not saved')); }
       data = res.data; rows.unshift({ ...data, tags: parseTags(data.tags) });
@@ -9076,10 +9083,11 @@ async function mbOne_(f, into, asked) {   // asked (MB-33): the book the owner a
     : '<div class="mb-pv">' + mbCv_(info.title, info.author, fmt, '', cu) + '<div class="mb-pf">'
     + '<span class="mb-lbl">TITLE</span><input class="mb-in" id="mbTi" maxlength="200" value="' + escHtml(info.title) + '">'
     + '<span class="mb-lbl">AUTHOR</span><input class="mb-in" id="mbAu" maxlength="120" placeholder="who wrote it?" value="' + escHtml(info.author) + '">'
+    + '<div id="mbKdW"><span class="mb-lbl">KIND</span><div class="bkseg sm mb-kd" id="mbKd">' + mbKindBtns_(false) + '</div></div>'   // MB-34 (K1)
     + '<div class="mb-meta">' + meta + '</div></div></div><div id="mbJoin"></div>')
     + '<div class="mb-bar"><i id="mbPb"></i></div><div class="mb-meta" id="mbPt">READY</div>'
     + '<div class="mb-acts"><button type="button" class="mb-x" data-mbx>Cancel</button><button type="button" class="mb-ok" id="mbGo">' + (into ? 'Attach to this book' : 'Add to shelf') + '</button></div>';
-  let join = into || null, dupOk = asked || null;   // dupOk: the book the owner chose to add a second copy of
+  let join = into || null, dupOk = asked || null, kind = '';   // dupOk: the book the owner chose to add a second copy of; kind (MB-34): '' until the owner taps one
   const dupGate = async (ti, au) => {   // MB-32 (D2): true = go on
     const d = into ? null : mbDup_(ti, au, f.size, fmt); if (!d || dupOk === String(d.r.id)) return true;
     const a = await mbDupAsk_(d); if (a === 'add') { dupOk = String(d.r.id); return true; }
@@ -9089,41 +9097,59 @@ async function mbOne_(f, into, asked) {   // asked (MB-33): the book the owner a
     if (into) return;
     join = mbMatch_(el('mbTi').value, el('mbAu').value);
     el('mbJoin').innerHTML = join ? '<div class="mb-join">You already have notes on <b>' + escHtml(join.title) + '</b>. The file joins that book: same card, same page, your notes stay as they are.</div>' : '';
-    el('mbGo').textContent = join ? 'Join to my notes' : 'Add to shelf';
+    el('mbGo').textContent = join ? 'Join to my notes' : kind ? 'Add to shelf' : 'Add without a kind';   // MB-34 (R3): no kind is allowed, but never by oversight
+    el('mbKdW').hidden = !!join;   // a file that joins notes keeps that book's kind
   };
   if (!into) {
     const cv = sh.querySelector('.mb-pv > .mb-cv');
     ['mbTi', 'mbAu'].forEach(id => el(id).addEventListener('input', () => { cv.querySelector('b').textContent = el('mbTi').value || 'Untitled'; cv.querySelector('s').textContent = el('mbAu').value.toUpperCase(); chk(); }));
     el('mbTi').addEventListener('keydown', e => { if (e.key === 'Enter') el('mbGo').click(); });
+    const pal = mbPal_(info.title);
+    el('mbKd').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (!b || mbBusy_) return; kind = kind === b.dataset.kind ? '' : b.dataset.kind; mbKindPaint_(el('mbKd'), kind);
+      const c = kind === 'f' ? '#7a2e2e' : kind === 'n' ? '#1f4e5f' : '';   // the made cover takes the kind's colour, as the book's page will (BP-C2)
+      cv.style.setProperty('--c1', c || pal[0]); cv.style.setProperty('--c2', c || pal[1]); chk(); });
     chk();
   }
   sh.querySelector('[data-mbx]').addEventListener('click', () => { if (!mbBusy_) mbSheetClose_(); });
   if (!(await dupGate(info.title, info.author))) return;
   el('mbGo').addEventListener('click', async () => {
     if (mbBusy_ || el('mbDup')) return;
-    if (!into) { info.title = (el('mbTi').value || '').trim() || info.title; info.author = (el('mbAu').value || '').trim(); if (!(await dupGate(info.title, info.author))) return; }
-    mbBusy_ = true; el('mbGo').disabled = true; sh.querySelector('[data-mbx]').disabled = true;
+    if (!into) { info.title = (el('mbTi').value || '').trim() || info.title; info.author = (el('mbAu').value || '').trim(); if (!(await dupGate(info.title, info.author))) return; info.kind = kind; }
+    mbBusy_ = true; el('mbGo').disabled = true; sh.querySelector('[data-mbx]').disabled = true; if (!into) el('mbKd').querySelectorAll('button').forEach(b => { b.disabled = true; });
     const r = await mbUpload_(f, fmt, info, (w, t) => { const b = el('mbPb'), x = el('mbPt'); if (b) b.style.width = w + '%'; if (x && t) x.textContent = t; }, join);
     mbBusy_ = false; sh.querySelector('[data-mbx]').disabled = false;
-    if (!r) { el('mbGo').disabled = false; el('mbGo').textContent = 'Try again'; return; }
+    if (!r) { el('mbGo').disabled = false; el('mbGo').textContent = 'Try again'; if (!into) el('mbKd').querySelectorAll('button').forEach(b => { b.disabled = false; }); return; }
     toast(join ? 'Joined to your notes on ' + (join.title || 'the book') : 'On the shelf'); if (cu) URL.revokeObjectURL(cu);
     setTimeout(() => { mbSheetClose_(); mbRefresh_(r); }, 450);
   });
 }
+// MB-34: the kind pills on the Add sheets. Nothing is on until the owner taps one (the app never guesses); a second tap on the same pill clears it.
+const mbKindBtns_ = short => '<button type="button" data-kind="n" aria-pressed="false"' + (short ? ' aria-label="Non-fiction"' : '') + '>' + (short ? 'N' : 'Non-fiction') + '</button><button type="button" class="f" data-kind="f" aria-pressed="false"' + (short ? ' aria-label="Fiction"' : '') + '>' + (short ? 'F' : 'Fiction') + '</button>';
+function mbKindPaint_(box, k) { if (box) box.querySelectorAll('[data-kind]').forEach(b => { const on = b.dataset.kind === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 function mbMany_(files) {
   const sh = mbSheet_('ADD BOOKS · ' + files.length + ' FILES', 'Each becomes its own book',
-    '<ul class="mb-ls">' + files.map((f, i) => { const k = mbFmt_(f), nm = mbName_(f.name); return '<li>' + mbCv_(nm, '', k, '') + '<div><b>' + escHtml(nm) + '</b><small>' + k.toUpperCase() + ' · ' + mbMB_(f.size) + '</small></div><em id="mbS' + i + '">WAITING</em></li>'; }).join('') + '</ul>'
-    + '<div class="mb-meta mb-mn">Title, author and cover are read from each file. A book you already have notes on gets its file joined to those notes. A book already in your library is left out.</div>'
+    '<div class="mb-ka" id="mbKa"><span>All of these are</span><span class="bkseg sm">' + mbKindBtns_(false) + '</span></div>'   // MB-34 (M1)
+    + '<ul class="mb-ls">' + files.map((f, i) => { const k = mbFmt_(f), nm = mbName_(f.name); return '<li>' + mbCv_(nm, '', k, '') + '<div><b>' + escHtml(nm) + '</b><small>' + k.toUpperCase() + ' · ' + mbMB_(f.size) + '</small></div><span class="bkseg sm mb-kr" data-i="' + i + '">' + mbKindBtns_(true) + '</span><em id="mbS' + i + '">WAITING</em></li>'; }).join('') + '</ul>'
+    + '<div class="mb-meta mb-mn">Title, author and cover are read from each file. A book you already have notes on gets its file joined to those notes and keeps its kind. A book already in your library is left out.</div>'
     + '<div class="mb-acts"><button type="button" class="mb-x" data-mbx>Cancel</button><button type="button" class="mb-ok" id="mbGo">Add ' + files.length + ' books</button></div>');
   sh.querySelector('[data-mbx]').addEventListener('click', () => { if (!mbBusy_) mbSheetClose_(); });
+  const kinds = files.map(() => '');   // MB-34: one per file, '' until tapped
+  const kPaint = () => { sh.querySelectorAll('.mb-kr').forEach(x => mbKindPaint_(x, kinds[+x.dataset.i])); mbKindPaint_(el('mbKa'), kinds.every(k => k && k === kinds[0]) ? kinds[0] : ''); };   // the "all" line is on only when every row agrees
   let fin = false;
+  const kTap = e => { const b = e.target.closest('[data-kind]'); if (!b || b.disabled || mbBusy_ || fin) return;
+    const row = b.closest('.mb-kr');
+    if (row) { const i = +row.dataset.i; kinds[i] = kinds[i] === b.dataset.kind ? '' : b.dataset.kind; }
+    else { const all = kinds.every(k => k === b.dataset.kind); kinds.fill(all ? '' : b.dataset.kind); }
+    kPaint(); };
+  el('mbKa').addEventListener('click', kTap); sh.querySelector('.mb-ls').addEventListener('click', kTap);   // on the parts of this sheet, not on the sheet itself, which is reused
   el('mbGo').addEventListener('click', async () => {
     if (fin) { mbSheetClose_(); return; }
     if (mbBusy_) return; mbBusy_ = true; el('mbGo').disabled = true; sh.querySelector('[data-mbx]').disabled = true; let kept = 0, joined = 0, had = 0;
+    sh.querySelectorAll('[data-kind]').forEach(b => { b.disabled = true; });
     for (let i = 0; i < files.length; i++) {
       const s = el('mbS' + i), f = files[i], k = mbFmt_(f), li = s.closest('li');
       s.className = 'on'; s.textContent = 'READING';
-      const info = await mbRead_(f, k), join = mbMatch_(info.title, info.author);
+      const info = await mbRead_(f, k), join = mbMatch_(info.title, info.author); info.kind = kinds[i];
       li.querySelector(':scope > div > b').textContent = info.title;
       li.querySelector('small').textContent = k.toUpperCase() + ' · ' + mbMB_(f.size) + (info.author ? ' · ' + info.author.toUpperCase() : '');
       if (info.cover) li.querySelector('.mb-fmt').insertAdjacentHTML('beforebegin', '<img src="' + URL.createObjectURL(info.cover) + '" alt="">');

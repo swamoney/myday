@@ -33,6 +33,21 @@ Written August 2026.
 
 
 
+## MB-34 · Books: the kind (Non-fiction / Fiction) chosen when a book is added (27 Dec 2026, favourites.html)
+
+Owner's picks K1, R3, D1, M1 from the mock (mock deleted after the build). Until now a new book arrived with no kind and sat in "Other" until it was set from Edit. No new table, column or read; the only write is the usual Add, whose new row now carries the kind.
+
+1. **K1 · One book.** The Add sheet has KIND under Author: the same two pills as on Edit (`.bkseg.sm`), a little taller. A tap turns one on; a second tap on the same pill clears it. The made cover beside them takes the kind's colour (teal / wine), as the book's page will.
+2. **D1 · Nothing is picked when the sheet opens**, and the last choice is not carried to the next book. The app never guesses (ND-147).
+3. **R3 · No kind is allowed, but never by oversight.** With no pill on, the button reads "Add without a kind"; with one on, "Add to shelf". One tap adds the book either way.
+4. **M1 · Several books.** An "All of these are" line with both pills sets every row; N / F on each row changes that book alone. The "all" line is lit only when every row agrees. The pills lock once adding starts.
+5. **Where it is saved.** Exactly where Edit saves it: the kind tag on the book's row (`bkWithKind_`), put on the row the Add already inserts (`mbUpload_`). Changing it later from the book's page works as before.
+6. **Not offered** when the file joins a book that already has notes (that book keeps its kind and tags; the choice hides as soon as the title matches), nor when a file is attached to a chosen book from its page.
+
+**Rule learnt in the build:** the Add sheet's box (`#mbSh`) is reused by every sheet. A listener for one sheet goes on that sheet's own parts, never on the box, or it lives on into the next sheet with stale values.
+
+Tested on a stand-in database with invented books: new `tkind` (23 checks), `tbooks` (51), `tshrink` (37), footer test (104). Not checked: a real phone, the live app, a real book with a cover picture inside it (the kind colour shows only on a made cover).
+
 ## MB-33 · Books: "Shrink it to fit" for an EPUB over the 50 MB limit (27 Dec 2026, favourites.html)
 
 Owner's picks F1, V1, Q1, P1 from the mock (mock deleted after the build). The storage plan's limit stays 50 MB a file; this does not get around it, it makes the book smaller. No new table, column or read. The only write is the usual Add (one file to storage, one book row), and it now carries the smaller file.
