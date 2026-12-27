@@ -33,6 +33,27 @@ Written August 2026.
 
 
 
+## AR-6 · The annual review: looking back, looking ahead (27 Dec 2026, review.html)
+
+Looks only: no read or write changed, no question's code or wording changed, and the count stays 48. Nine picks, built together: D1 · G1 · C4 · K2 · U3 · I2 · Q1 · W4 · E4.
+
+**The first page, top to bottom:** opening line · last year's promises line (AR-5) · **LOOKING BACK · year** · chapters 1 to 5, the optional chapter, the six sentences · **LOOKING AHEAD · next year** · the goals card · the page of the year (a sealed year has it at the top instead) · the seal box · Print / PDF.
+
+- **U3. The two parts are named** in navy capitals, each with a short gold dash under its start (`.sec8`).
+- **D1, G1. The optional chapter** sits after chapter 5 as an ordinary box with "+", and is called "Details and discoveries" (it was "Go deeper" at the end, dashed and full width). Its code stays `deep`, its twelve answers stay where they are, and it is still outside the 48.
+- **C4. The five chapters and the optional one** each carry a 1.5px line in a softened shade of their own colour and a faint tint of it inside (`.ch.c8`).
+- **K2. "The year in six sentences"** keeps its cream card and gold edge, full width.
+- **I2. Looking ahead is one green card**, "Three goals for [next year]", with "n / 3" or "✓ SET" (`.gl8`). Green (`--g`) belongs to looking ahead and is used nowhere in the review's own chapters.
+- **Q1. The goals page is goal setting, not review:** a green band, then three goal cards (Personal, Family, Work), each with its hint. A goal shows its first line only; its other lines open once any of its lines holds words, and never fold away again while they do. Same three answers (`g_personal`, `g_family`, `g_work`), same parts in the same places, saved the same way, still in the 48, still shown on the page of the year and returned next December as last year's promises.
+- **W4. The page of the year has no box and no cream:** a clear background with a 2px navy line above and below. The note that stands in its place before anything is written is drawn the same way.
+- **E4. The seal box is white with a dashed grey edge;** its button stays gold.
+
+**Order.** The chapters now run 1 to 5, optional, six sentences, goals: on the first page, in back and next, in print, and in the question list stored at sealing. A year sealed earlier keeps the names stored with it and is laid out in today's order.
+
+**Rule.** Cream and gold are for the six sentences card and for sealing (the button, the sealed chip). Green is for looking ahead. The chapter colours are for the chapters. A new part of this page takes one of these or plain white.
+
+**Tests** (stand-in database, invented answers): `tlook.py` 28 checks; `treview.py` 37; `tbuildc.py` 37; `trec.py` 37.
+
 ## AR-5 · The annual review: one name each, the page at the end, a quiet door to last year's promises (27 Dec 2026, review.html)
 
 Looks only: no read or write changed. Picks: N1 · P1 · Z2 · L5 · H1. These replace three picks of AR-4: the preview link (G1's second half), the promises as a first chapter card (O1's door), and the Print link at the top.
