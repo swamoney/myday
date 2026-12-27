@@ -1765,6 +1765,20 @@ body.fr-pod .bkp .bk1 .hero .q em{display:none}
   .mb-dup .o { margin-top:16px; border:0; background:#35624d; color:#fff; } .mb-dup .c { border:1px solid #d5dbe5; background:#fff; color:var(--ink,#14203a); }
   .mb-dup .a { border:0; background:none; color:#9a3a2a; text-decoration:underline; text-underline-offset:3px; }
   .mb-ls em.sk { color:#8a4f0c; }
+  /* MB-33: "Shrink it to fit" - the steps drawn inside the Add sheet */
+  .mb-sk .bk { display:flex; gap:12px; align-items:center; background:#f6f7fa; border:1px solid #dfe4ec; border-radius:12px; padding:10px 12px; }
+  .mb-sk .bk > .mb-cv { width:38px; padding:0; flex:none; border-radius:2px 4px 4px 2px; } .mb-sk .bk > .mb-cv s, .mb-sk .bk > .mb-cv b, .mb-sk .bk > .mb-cv .mb-fmt { display:none; }
+  .mb-sk .bk > div > b { display:block; font:600 1rem/1.3 'Fraunces',Georgia,serif; color:var(--ink,#14203a); } .mb-sk .bk span { display:block; font:600 .75rem/1.5 var(--mono); letter-spacing:.05em; color:#5a6478; margin-top:2px; }
+  .mb-sk .sz { display:flex; align-items:baseline; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:16px; font:700 1.6rem/1.2 var(--mono); }
+  .mb-sk .sz .o { color:#a3392a; } .mb-sk .sz s { color:#a3392a; font-size:1.15rem; font-weight:600; } .mb-sk .sz i { font-style:normal; color:#5a6478; font-size:1rem; } .mb-sk .sz b { color:#35624d; }
+  .mb-sk .lim { text-align:center; font:600 .75rem var(--mono); letter-spacing:.06em; color:#5a6478; margin-top:3px; }
+  .mb-sk p { font:.9rem/1.45 'IBM Plex Sans',system-ui,sans-serif; color:#3d4a63; margin:12px 0 0; }
+  .mb-sk .cmp { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; } .mb-sk .cmp figure { margin:0; min-width:0; }
+  .mb-sk .cmp img { display:block; width:100%; height:150px; object-fit:contain; background:#f1f3f6; border:1px solid #dfe4ec; border-radius:8px; }
+  .mb-sk .cmp figcaption { font:600 .75rem var(--mono); letter-spacing:.05em; color:#5a6478; text-align:center; margin-top:4px; }
+  .mb-sk button { display:block; width:100%; min-height:44px; margin-top:8px; border-radius:999px; font:600 .9rem 'IBM Plex Sans',system-ui,sans-serif; cursor:pointer; }
+  .mb-sk button:focus-visible { outline:2px solid #35624d; outline-offset:2px; }
+  .mb-sk .g { margin-top:16px; border:0; background:#35624d; color:#fff; } .mb-sk .c { border:1px solid #d5dbe5; background:#fff; color:var(--ink,#14203a); } .mb-sk .bk + .c, .mb-sk p + .c, .mb-sk .mb-bar + p + .c { margin-top:16px; }
   .mb-ls { list-style:none; margin:0; padding:0; }
   .mb-ls li { display:flex; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid #eef1f5; }
   .mb-ls li > .mb-cv { width:34px; padding:0; flex:none; border-radius:2px 4px 4px 2px; }
@@ -8906,11 +8920,93 @@ function mbAddOpen_() {
   drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); mbPicked_([...((e.dataTransfer && e.dataTransfer.files) || [])]); });
 }
 function mbPicked_(files) {
-  const ok = [], bad = [];
-  files.forEach(f => { const k = mbFmt_(f); if (!k) bad.push(f.name + ' is not an EPUB or a PDF'); else if (f.size > MB_MAX_) bad.push(f.name + ' is ' + Math.round(f.size / 1048576) + ' MB — the limit is 50 MB'); else ok.push(f); });
-  if (bad.length) toast(bad.length === 1 ? bad[0] : bad.length + ' files left out (not EPUB/PDF, or over 50 MB)');
+  const ok = [], bad = [], big = [];   // big: an EPUB over the limit that could be shrunk (MB-33)
+  files.forEach(f => { const k = mbFmt_(f); if (!k) bad.push(f.name + ' is not an EPUB or a PDF'); else if (f.size > MB_MAX_) { if (k === 'epub' && f.size <= MB_SHR_MAX_) big.push(f); bad.push(f.name + ' is ' + Math.round(f.size / 1048576) + ' MB — the limit is 50 MB'); } else ok.push(f); });
+  if (files.length === 1 && big.length === 1 && !mbTouch_()) { mbFit_(big[0]); return; }   // one oversized EPUB picked alone, on a computer: offer to shrink it
+  if (bad.length) toast(bad.length === 1 ? bad[0] + (big.length ? (mbTouch_() ? '. Open My Library on a computer to shrink it' : '. Pick it alone to shrink it') : '') : bad.length + ' files left out (not EPUB/PDF, or over 50 MB)');
   if (!ok.length) return;
   if (ok.length === 1) mbOne_(ok[0]); else mbMany_(ok);
+}
+// MB-33: "Shrink it to fit". An EPUB over the limit, picked alone on a computer, can have the pictures inside it made lighter so that it fits.
+// Everything happens on this device, on a copy in memory: the owner's file is never changed, and nothing is uploaded until the result has been seen and accepted.
+// The words, the layout and every file name stay as they are. A JPEG is re-saved lighter; a PNG is only ever made smaller in size (never turned into another kind).
+// A picture is replaced only when the new one is really smaller. The app presses only as hard as needed (three steps) and stops rather than spoil the pictures.
+const MB_SHR_MAX_ = 500 * 1024 * 1024;   // above this, even opening the book in the browser is not tried
+const MB_SHR_LV_ = [{ q: .85, edge: 0 }, { q: .7, edge: 0 }, { q: .7, edge: 1600 }];
+const mbTouch_ = () => { try { return matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (e) { return false; } };   // P1: a phone or tablet browser may not survive the work
+let mbShr_ = 0, mbShrU_ = [];   // the running shrink (a new number stops the old one); picture addresses to let go of
+async function mbFit_(f) {
+  const my = ++mbShr_, live = () => my === mbShr_ && !!el('mbSk') && el('mbOv').classList.contains('on');
+  const free = () => { mbShrU_.forEach(u => URL.revokeObjectURL(u)); mbShrU_ = []; }; free();
+  const draw = (kick, title, html) => { mbSheet_(kick, title, '<div class="mb-sk" id="mbSk">' + html + '</div>'); return el('mbSk'); };
+  const stop = (kick, title, why) => { const b = draw(kick, title, card('EPUB \u00b7 ' + mbMB_(f.size)) + '<p>' + why + ' Nothing was uploaded and your file is unchanged.</p><button type="button" class="c" data-k="x">Close</button>'); b.querySelector('[data-k="x"]').addEventListener('click', () => { free(); mbSheetClose_(); }); };
+  let info = { title: mbName_(f.name), author: '', cover: null }, cu = '';
+  const card = line => '<div class="bk">' + mbCv_(info.title, info.author, 'epub', '', cu) + '<div><b>' + escHtml(info.title) + '</b><span id="mbSkL">' + line + '</span></div></div>';
+  draw('TOO LARGE TO ADD', 'This book is over the limit', '<div class="mb-wait">Reading the book\u2026</div>');
+  let zip = null; try { if (!window.JSZip) throw new Error('no zip'); zip = await JSZip.loadAsync(await f.arrayBuffer()); } catch (e) {}
+  if (!live()) return;
+  if (!zip || !zip.file('META-INF/container.xml')) { stop('TOO LARGE TO ADD', 'This file could not be opened', 'It is ' + mbMB_(f.size) + ', over the 50 MB limit, and the app could not open it as an EPUB to make it smaller.'); return; }
+  info = await mbRead_(f, 'epub'); if (!live()) return; if (info.cover) { cu = URL.createObjectURL(info.cover); mbShrU_.push(cu); }
+  // a book locked by a store cannot be read, so it cannot be shrunk (fonts scrambled the ordinary way are not a lock)
+  const enc = zip.file('META-INF/encryption.xml');
+  if (enc) { let x = ''; try { x = await enc.async('string'); } catch (e) {} if (!live()) return;
+    const algs = (x.match(/Algorithm\s*=\s*["'][^"']+["']/g) || []);
+    if (!x || algs.some(a => !/idpf\.org\/2008\/embedding|ns\.adobe\.com\/pdf\/enc#RC/.test(a))) { stop('TOO LARGE TO ADD', 'This book is copy-protected', 'It is ' + mbMB_(f.size) + ', over the 50 MB limit. A copy-protected book cannot be opened, so the app cannot make it smaller.'); return; } }
+  const pics = Object.keys(zip.files).filter(n => !zip.files[n].dir && /\.(jpe?g|png)$/i.test(n));
+  if (!pics.length) { stop('TOO LARGE TO ADD', 'This book cannot be made to fit', 'It is ' + mbMB_(f.size) + ', over the 50 MB limit, and it has no pictures the app can make lighter.'); return; }
+  // already here? ask before the work, not after it
+  let asked = null; const d = mbDup_(info.title, info.author, 0, 'epub');
+  if (d) { const a = await mbDupAsk_(d); if (!live()) return; if (a !== 'add') { free(); mbSheetClose_(); if (a === 'open') openReader(d.r.id); return; } asked = String(d.r.id); }
+  // 1. the offer
+  const go = await new Promise(res => { const b = draw('TOO LARGE TO ADD', 'This book is over the limit', card('EPUB \u00b7 ' + pics.length + (pics.length === 1 ? ' PICTURE' : ' PICTURES'))
+      + '<div class="sz"><span class="o">' + mbMB_(f.size) + '</span></div><div class="lim">THE LIMIT IS 50 MB</div>'
+      + '<p>The app can make the pictures inside a little lighter so the book fits. Your file on this computer stays as it is.</p>'
+      + '<button type="button" class="g" data-k="go">Shrink it to fit</button><button type="button" class="c" data-k="x">Cancel</button>');
+    b.addEventListener('click', e => { const t = e.target.closest('[data-k]'); if (t) res(t.dataset.k === 'go'); }); });
+  if (!live()) return; if (!go) { free(); mbSheetClose_(); return; }
+  // 2. the work
+  const box = draw('SHRINKING', 'Making the pictures lighter\u2026', card('PICTURE 1 OF ' + pics.length) + '<div class="mb-bar"><i id="mbSkB"></i></div><p>Keep this page open. Nothing has been uploaded.</p><button type="button" class="c" data-k="x">Cancel</button>');
+  box.querySelector('[data-k="x"]').addEventListener('click', () => { mbShr_++; free(); mbSheetClose_(); });
+  const lighter = async (blob, png, L) => { let bm; try { bm = await createImageBitmap(blob); } catch (e) { return null; }
+    let w = bm.width, h = bm.height; const m = Math.max(w, h);
+    if (L.edge && m > L.edge) { w = Math.max(1, Math.round(w * L.edge / m)); h = Math.max(1, Math.round(h * L.edge / m)); } else if (png) { if (bm.close) bm.close(); return null; }
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const cx = c.getContext('2d'); if (!png) { cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); }
+    cx.drawImage(bm, 0, 0, w, h); if (bm.close) bm.close();
+    return await new Promise(r => c.toBlob(r, png ? 'image/png' : 'image/jpeg', L.q)); };
+  const build = async ch => { const z = await JSZip.loadAsync(await f.arrayBuffer());   // a fresh copy each time: the book as it came, with only the lighter pictures swapped in
+    if (z.file('mimetype')) z.file('mimetype', 'application/epub+zip', { compression: 'STORE', createFolders: false });   // an EPUB's first entry stays first and unpacked
+    Object.keys(ch).forEach(n => z.file(n, ch[n], { compression: 'STORE', createFolders: false }));   // createFolders off: no entry is added that the book did not have
+    return await z.generateAsync({ type: 'blob', mimeType: 'application/epub+zip', compression: 'DEFLATE', compressionOptions: { level: 6 } }); };
+  let best = null, out = null;
+  try {
+    for (let li = 0; li < MB_SHR_LV_.length && !out; li++) {
+      const ch = {}; let saved = 0, show = null;
+      for (let i = 0; i < pics.length; i++) {
+        if (!live()) return; el('mbSkL').textContent = 'PICTURE ' + (i + 1) + ' OF ' + pics.length + (li ? ' \u00b7 ' + (li === 1 ? 'SECOND' : 'THIRD') + ' PASS' : ''); el('mbSkB').style.width = Math.round((i + 1) / pics.length * 100) + '%';
+        const n = pics[i], png = /\.png$/i.test(n); let o = null; try { o = new Blob([await zip.file(n).async('blob')], { type: png ? 'image/png' : 'image/jpeg' }); } catch (e) {}
+        const nb = o ? await lighter(o, png, MB_SHR_LV_[li]) : null;
+        if (nb && nb.size < o.size * .97) { ch[n] = nb; saved += o.size - nb.size; if (!show || o.size > show.b0) show = { b0: o.size, b1: nb.size, before: o, after: nb }; }
+      }
+      if (!best || f.size - saved < best.size) best = { size: f.size - saved, n: Object.keys(ch).length, show };
+      if (f.size - saved > MB_MAX_ || !best.n) continue;   // by the sum it would still be over: press one step harder
+      if (!live()) return; el('mbSkL').textContent = 'PUTTING THE BOOK BACK TOGETHER'; const blob = await build(ch); if (!live()) return;
+      if (blob.size <= MB_MAX_) out = { blob, n: Object.keys(ch).length, show };
+    }
+  } catch (e) { if (live()) stop('TOO LARGE TO ADD', 'The book could not be made smaller', 'Something went wrong while making the pictures lighter (' + escHtml(String((e && e.message) || e)) + ').'); return; }
+  if (!live()) return;
+  if (!out) { const b = draw('STILL TOO LARGE', 'This book cannot be made to fit', card('EPUB \u00b7 ' + pics.length + (pics.length === 1 ? ' PICTURE' : ' PICTURES'))
+      + '<div class="sz"><s>' + mbMB_(f.size) + '</s><i>\u2192</i><span class="o">' + (best && best.n ? 'about ' + mbMB_(best.size) : mbMB_(f.size)) + '</span></div><div class="lim">THE LIMIT IS 50 MB</div>'
+      + '<p>Going further would spoil the pictures, so the app stopped. Nothing was uploaded and your file is unchanged.</p><button type="button" class="c" data-k="x">Close</button>');
+    b.querySelector('[data-k="x"]').addEventListener('click', () => { free(); mbSheetClose_(); }); return; }
+  // 3. the result - seen and accepted before anything is added
+  const u0 = URL.createObjectURL(out.show.before), u1 = URL.createObjectURL(out.show.after); mbShrU_.push(u0, u1);
+  const b = draw('IT FITS NOW', escHtml(info.title), '<div class="sz" style="margin-top:0"><s>' + mbMB_(f.size) + '</s><i>\u2192</i><b>' + mbMB_(out.blob.size) + '</b></div><div class="lim">LIMIT 50 MB \u00b7 ' + out.n + (out.n === 1 ? ' PICTURE' : ' PICTURES') + ' MADE LIGHTER</div>'
+    + '<div class="cmp"><figure><img src="' + u0 + '" alt="The book\u2019s largest picture, before"><figcaption>BEFORE \u00b7 ' + mbMB_(out.show.b0) + '</figcaption></figure><figure><img src="' + u1 + '" alt="The same picture, after"><figcaption>AFTER \u00b7 ' + mbMB_(out.show.b1) + '</figcaption></figure></div>'
+    + '<p>The words are untouched. Above is the book\u2019s largest picture, before and after. Keep your original file: the app cannot give it back.</p>'
+    + '<button type="button" class="g" data-k="go">Add the smaller book</button><button type="button" class="c" data-k="x">Cancel, add nothing</button>');
+  b.addEventListener('click', e => { const t = e.target.closest('[data-k]'); if (!t) return; free();
+    if (t.dataset.k !== 'go') { mbSheetClose_(); return; }
+    mbOne_(new File([out.blob], f.name, { type: 'application/epub+zip', lastModified: Date.now() }), null, asked); });   // on to the usual Add sheet: details, then "Add to shelf"
 }
 // Title, author, pages and a cover, read from the file itself.
 async function mbRead_(f, fmt) {
@@ -8969,7 +9065,7 @@ async function mbUpload_(f, fmt, info, st, join) {
     return data;
   } catch (err) { if (creep) clearInterval(creep); const m = mvUpErr_(err); st(0, '✕ ' + m); return null; }
 }
-async function mbOne_(f, into) {
+async function mbOne_(f, into, asked) {   // asked (MB-33): the book the owner already chose to add a second copy of
   const fmt = mbFmt_(f);
   const sh = mbSheet_(into ? 'ATTACH THE BOOK FILE' : 'ADD A BOOK · CHECK DETAILS', into ? escHtml(into.title || 'This book') : 'Read from the file', '<div class="mb-wait">Reading the book…</div>');
   const info = await mbRead_(f, fmt);
@@ -8983,7 +9079,7 @@ async function mbOne_(f, into) {
     + '<div class="mb-meta">' + meta + '</div></div></div><div id="mbJoin"></div>')
     + '<div class="mb-bar"><i id="mbPb"></i></div><div class="mb-meta" id="mbPt">READY</div>'
     + '<div class="mb-acts"><button type="button" class="mb-x" data-mbx>Cancel</button><button type="button" class="mb-ok" id="mbGo">' + (into ? 'Attach to this book' : 'Add to shelf') + '</button></div>';
-  let join = into || null, dupOk = null;   // dupOk: the book the owner chose to add a second copy of
+  let join = into || null, dupOk = asked || null;   // dupOk: the book the owner chose to add a second copy of
   const dupGate = async (ti, au) => {   // MB-32 (D2): true = go on
     const d = into ? null : mbDup_(ti, au, f.size, fmt); if (!d || dupOk === String(d.r.id)) return true;
     const a = await mbDupAsk_(d); if (a === 'add') { dupOk = String(d.r.id); return true; }

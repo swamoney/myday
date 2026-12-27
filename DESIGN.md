@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## MB-33 · Books: "Shrink it to fit" for an EPUB over the 50 MB limit (27 Dec 2026, favourites.html)
+
+Owner's picks F1, V1, Q1, P1 from the mock (mock deleted after the build). The storage plan's limit stays 50 MB a file; this does not get around it, it makes the book smaller. No new table, column or read. The only write is the usual Add (one file to storage, one book row), and it now carries the smaller file.
+
+1. **When.** One EPUB over the limit, picked alone, on a computer (`mbPicked_` → `mbFit_`). A PDF over the limit keeps the old message. Picked together with other files it is left out with "Pick it alone to shrink it". On a phone or tablet (no hover, coarse pointer) it is not offered: "Open My Library on a computer to shrink it" (P1: a phone browser can close the page halfway through the work). Above 500 MB it is not tried.
+2. **F1 · Ask, shrink, show, then add.** (a) "This book is over the limit": the book, its size, how many pictures; Shrink it to fit / Cancel. (b) "Making the pictures lighter…", picture N of M, Cancel stops it. (c) "It fits now": old size → new size, how many pictures were made lighter, and (V1) the book's largest changed picture before and after with both sizes; Add the smaller book / Cancel, add nothing. "Add the smaller book" goes on to the usual Add sheet (details, then "Add to shelf"). **Nothing is uploaded before that last tap.**
+3. **Q1 · Only as hard as needed** (`MB_SHR_LV_`): JPEGs re-saved at quality 0.85; only if still over, 0.7; only if still over, pictures longer than 1600px are also made 1600px. Then it stops: "This book cannot be made to fit", with the best it reached. It never goes below that floor to force a fit.
+4. **What is and is not touched.** All work is on this device, on a copy in memory; the owner's file is never changed. Words, layout, file names and the order of entries stay as they are; every entry that is not a picture stays the same byte for byte; "mimetype" stays first and unpacked. A JPEG stays a JPEG; a PNG stays a PNG and is only ever made smaller in pixels, never re-saved as another kind. A picture is swapped only when the new one is at least 3% smaller; one that cannot be read is left alone.
+5. **Refused honestly.** Copy-protected (an `encryption.xml` naming anything other than ordinary font scrambling): "This book is copy-protected". No JPEG or PNG inside: said at once. Not openable as an EPUB: said. In each case nothing is uploaded.
+6. **A book already in the library** (MB-32) is asked about before the work, not after it, and not a second time on the Add sheet (`mbOne_` takes the answer).
+
+**Rule learnt in the build:** when a zip is rebuilt, new entries are added with `createFolders: false`, or the library adds folder entries the book never had.
+
+**Known.** The before/after pictures are shown small (150px high), so fine softening cannot be judged there. The library copy has lighter pictures than the original and the app cannot give the original back.
+
+Tested on a stand-in database with invented books: new `tshrink` (37 checks; most on a test copy of the page with the limit set to 3 MB, one at the real limit with a 55 MB book of 22 pictures, which came out at 26 MB), `tbooks` (51), footer test (104). Not checked: a real book, a real phone or tablet, the live app, Safari or Firefox, a book of several hundred MB, how long a real book takes.
+
 ## MB-32 · Books: a book I already have, the contents list while reading, the reading shelf in words (26 Dec 2026, favourites.html)
 
 Owner's picks D2, M1, C1, G1, S1, R1, N1 from the mock (mock deleted after the build). No new table, no new column, no new read. The only writes are the ones that were already there (a book's own row when it goes on or off the shelf, or when the place read moves).
