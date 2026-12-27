@@ -33,6 +33,14 @@ Written August 2026.
 
 
 
+## AR-1b · The Hub kept using the old list of tables (27 Dec 2026, index.html)
+
+After `yr_setup.sql` was run on live, the audit read FAIL: `yr_reviews` and `yr_answers` "MISSING FROM BACKUP", every other table MATCH. Nothing was wrong with the data or the tables. The Hub loads the list as `tables.js?v=20261217b`; that address had not changed since 17 Dec, so the browser kept its saved copy with 34 tables and the backup left the two new ones out. The audit page loads `tables.js` without a version, got the new list of 36, and rightly said so.
+
+Fix: the Hub now loads `tables.js?v=20261227a`. Nothing else in `index.html` changed.
+
+**Rule:** whenever `tables.js` changes, change its `?v=` in `index.html` in the same delivery. A backup made with an old list looks healthy and is short.
+
 ## AR-1 · The annual review: decisions, the question set, and its two tables (27 Dec 2026)
 
 A new tool, built from the owner's own Annual Review Workbook (Jan–Dec 2025, 23 pages, about 100 things to fill in). This entry records what is decided and stage 3 (the tables). The review's page is not built yet.
