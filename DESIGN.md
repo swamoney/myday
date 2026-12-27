@@ -33,6 +33,37 @@ Written August 2026.
 
 
 
+## AR-3 · The annual review, Build B: "On record" beside the questions (27 Dec 2026, review.html)
+
+Picks: P1 a closed line under the question, opened by a tap · M1 all four chapters · Z1 frozen when the year is sealed · D1 a count and up to five names, then "Show all" · L1 no links out of the review.
+
+**What it does.** Ten questions carry a tinted line, "ON RECORD", with one line of summary. A tap opens what the app holds for that question. The app shows; it never fills in an answer. A question the app knows nothing about has no line. Where a room holds nothing for the year the line reads "Nothing on record for this in 2026"; it never shows a nought as if it were a fact.
+
+| Question | Shown | Read from | The rule |
+|---|---|---|---|
+| Top three wins | Decisions that happened; Bucket List items lived | `why_decisions` | On the trail, not walked away from, dated in the year by "happened" (else "decided") |
+| Meaningful moments | Bucket List items lived; trips of 3 nights or more | `why_decisions`, `nd_days` | Nights away in a row are one trip (as Summaries) |
+| Favourite books | Books read; books added | `bookmarks` (books) | Read = the month set on the book's page (READ). Added = the day added, India time |
+| Podcasts | Podcasts of the year | `bookmarks` (podcasts) | By its date, else the day added. Archived left out |
+| Skills | Learning Diary entries by quarter | `bookmarks` (learning) | By "learned on", else the day added. Archived left out |
+| Money goals | Expenses, net invested, each against last year | `nd_lines` | Exactly as Summaries → Year: `expense`; invested minus taken out; deleted lines out; a running year is "so far" and last year is cut at the same date |
+| Money this year | Five largest single expenses | `nd_lines`, `nd_types` | One line each, type and note |
+| Breaks | Nights away, cities, trips | `nd_days` | Days written but none away reads "No night away from home on record" |
+| Best break | Trips of 3 nights or more | `nd_days` | |
+| Places | Nights by city; Explore List visits | `nd_days`, `why_places`, `why_place_visits` | A visit whose place is gone is left out |
+
+**New reads** (once per visit, open years only): `nd_lines`, `nd_types`, `nd_days`, `bookmarks`, `why_decisions`, `why_places`, `why_place_visits`. A sealed year reads none of them. Not waited for: the answers open and save whether or not the records arrive; if they cannot be read the line says so and a tap tries again.
+
+**One new write, at sealing only (Z1).** The records as they stand that day are saved as one `yr_answers` row for the year under the code `_records` (no change to the database). It is written first; the year is marked sealed only after it is safely kept. If the rooms cannot be read, the year is not sealed. A sealed year shows that row, with the day it was frozen, and never changes. Reopening shows live records again; sealing again replaces the row. The row is not a question and is never counted as an answer. A year sealed before this build has no such row and shows no lines.
+
+**Rules.**
+- A code beginning with `_` in `yr_answers` is the page's own, never a question.
+- The money figures must stay equal to Summaries → Year. If a rule there changes, it changes here in the same delivery.
+- The records are left off paper.
+- Not shown because the app would be guessing: months inside budget, the longest stretch without a night away, books "finished" (only the month the owner sets is known).
+
+**Tests** (stand-in database, invented records): `trec.py` 37 checks; `treview.py` 37; on the shared seed the review's expenses and net invested equal the Summaries Year tab.
+
 ## AR-2 · The annual review, Build A: write, save and seal one year (27 Dec 2026, review.html new; summaries.html, tables.js, index.html)
 
 A new page, `review.html`, opened from Summaries → Year by a new card under the wrapped card ("Annual review · 2026"). Picks in force: F1 (chapters), C1 (one colour per score), and the AR-1 picks.

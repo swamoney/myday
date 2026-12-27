@@ -10,7 +10,10 @@
 <style>
   /* review.html (AR-2, Build A, 27 Dec 2026): the annual review. Write a year chapter by chapter, each answer saved on its own, then seal the year.
      READS   yr_reviews (this year), yr_answers (this year; and last year's seven scores, to show "last year you gave this"), why_pillars (the closing dots, as on every My Day page).
-     WRITES  yr_reviews (one row per year: made on the first answer; sealed; reopened), yr_answers (one row per answer). Nothing else, anywhere. */
+     WRITES  yr_reviews (one row per year: made on the first answer; sealed; reopened), yr_answers (one row per answer). Nothing else, anywhere.
+     AR-3 (Build B, 27 Dec 2026): "On record" under ten questions. It only READS, once per visit, the rooms the records live in:
+       nd_lines + nd_types (money), nd_days (nights away), bookmarks (books, podcasts, Learning Diary), why_decisions (decisions, Bucket List), why_places + why_place_visits (Explore List).
+     One more WRITE, at sealing only: the records as they stand that day, as one yr_answers row under the code _records. */
   :root { --serif:'Fraunces',Georgia,serif; --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
           --ink:#1b2540; --navy:#22315e; --mut:#55617b; --line:#dde3ee; --gold:#c9a227; --goldt:#fbf3d6; --ok:#1f6b45; --red:#8a2a1c;
           --c1:#d4675c; --c2:#d08a3c; --c3:#b8961f; --c4:#6fa44a; --c5:#3f9a91; --c6:#4f80c9; --c7:#9a6bbd; }      /* C1: one colour per score */
@@ -60,6 +63,15 @@
   .it { display:grid; grid-template-columns:26px 1fr; gap:8px; margin-bottom:8px; align-items:start; } .it > span { font-family:var(--mono); font-size:.9375rem; font-weight:600; color:#5a6580; padding-top:11px; text-align:center; } .it .two { display:grid; gap:6px; } .it input.why { font-size:.9375rem; background:#fafbfd; }
   .tri { border:1px solid #e3e8f0; border-radius:14px; padding:12px; margin-bottom:8px; display:grid; gap:6px; background:#fbfcfe; } .tri label { font-family:var(--mono); font-size:.75rem; font-weight:600; letter-spacing:.08em; color:var(--mut); margin-top:2px; }
   .pv2 { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:.875rem; color:#7a3048; } .sw { flex:none; width:48px; height:40px; position:relative; } .sw::before { content:''; position:absolute; left:4px; top:8px; width:40px; height:24px; border-radius:99px; background:#c9cfdb; } .sw::after { content:''; position:absolute; top:11px; left:7px; width:18px; height:18px; border-radius:50%; background:#fff; } .sw.on::before { background:#98455a; } .sw.on::after { left:23px; }
+  /* AR-3: "On record": a closed line under a question; a tap opens what the app has for it */
+  .rcw:empty { display:none; } .rc { margin-top:12px; border:1px solid color-mix(in srgb,var(--k) 26%,#fff); border-radius:12px; background:color-mix(in srgb,var(--t) 55%,#fff); overflow:hidden; } .rc.q8 { --k:#55617b; --t:#eef1f7; }
+  .rcb { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:6px 12px; } .rcb > i { flex:none; font-style:normal; font-family:var(--mono); font-size:.75rem; font-weight:600; letter-spacing:.08em; color:var(--k); }
+  .rcb > span { flex:1; min-width:0; font-size:.875rem; font-weight:600; color:#2c3654; } .rcb > em { flex:none; font-style:normal; font-size:1.125rem; color:var(--k); transition:transform .15s; } .rc.open .rcb > em { transform:rotate(90deg); }
+  .rcp { display:none; padding:2px 12px 12px; border-top:1px dashed color-mix(in srgb,var(--k) 30%,#fff); } .rc.open .rcp { display:block; }
+  .rg { margin-top:10px; } .rg h4 { font-family:var(--mono); font-size:.75rem; font-weight:600; letter-spacing:.08em; color:var(--mut); margin-bottom:2px; } .rg ul { list-style:none; }
+  .rg li { display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px solid rgba(20,30,60,.07); font-size:.9375rem; overflow-wrap:anywhere; } .rg li small { flex:none; color:var(--mut); font-size:.8125rem; white-space:nowrap; padding-top:2px; }
+  .rbig { display:flex; gap:8px 22px; flex-wrap:wrap; margin-top:10px; } .rbig b { display:block; font-family:var(--mono); font-size:1.25rem; font-weight:600; } .rbig small { display:block; font-size:.8125rem; color:var(--mut); }
+  .rfn { font-size:.8125rem; color:var(--mut); margin-top:8px; }
   .nav { display:flex; justify-content:space-between; gap:10px; margin-top:18px; padding-top:14px; border-top:1px solid #edf0f6; flex-wrap:wrap; }
   /* a sealed year is read, not typed */
   .ro { font-family:var(--serif); font-size:1.0625rem; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; } .ro.blank { font-family:var(--sans); font-size:.875rem; color:#5a6580; font-style:italic; }
@@ -73,7 +85,7 @@
   .sd8 { display:flex; justify-content:center; } .sd8 a { display:inline-flex; align-items:center; justify-content:center; width:25px; height:40px; }
   .sd8 i { width:16px; height:16px; border-radius:50%; box-shadow:0 1px 4px rgba(20,30,60,.16), inset 0 -2px 3px rgba(0,0,0,.12), inset 0 2px 3px rgba(255,255,255,.5); transition:transform .12s; } .sd8 a:hover i { transform:scale(1.15); }
   .ol8 { text-align:center; font-family:var(--mono); font-size:.5rem; letter-spacing:.16em; text-transform:uppercase; color:#b8c2d2; padding:5px 0 24px; }
-  @media print { body { background:#fff; padding:0; } #app { max-width:none; } .hdq, .yn, .nav, .crumb .lnk, .sv, .seal, .ft8, .sd8, .ol8, .pv2, .al-fab, .lnk { display:none !important; } .hd { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  @media print { body { background:#fff; padding:0; } #app { max-width:none; } .hdq, .yn, .nav, .crumb .lnk, .sv, .seal, .ft8, .sd8, .ol8, .pv2, .al-fab, .lnk, .rcw { display:none !important; } .hd { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     .q { break-inside:avoid; page-break-inside:avoid; } .q.np { display:none !important; } }      /* an answer marked "never print" stays off paper */
 </style>
 </head>
@@ -181,6 +193,7 @@ const askedY = +(new URLSearchParams(location.search).get('y') || 0);
 const Y = askedY >= FIRST_Y && askedY <= NOW_Y ? askedY : (NOW_M <= 3 && NOW_Y - 1 >= FIRST_Y ? NOW_Y - 1 : NOW_Y);      // January to March: last year is the one still being reviewed
 const ST = { uid: null, rv: null, A: {}, NP: {}, QT: {}, last: {}, ready: false, err: '' };
 const T = {}, DIRTY = new Set(), FAILED = new Set(); let BUSY = 0;
+const REC = { state: 'idle', by: {}, err: '' }, ROPEN = new Set(), RALL = new Set();      // AR-3: the records, which lines are open, which lists are shown in full
 const sealed = () => !!(ST.rv && ST.rv.status === 'sealed');
 const blank = v => v == null || (typeof v === 'string' ? v.trim() === '' : Array.isArray(v) ? v.every(blank) : false);
 const filled = q => !blank(ST.A[q.k]);
@@ -260,7 +273,7 @@ function qhtml(q) {
   const ro = sealed(), np = !!ST.NP[q.k];
   return '<div class="q' + (np ? ' np' : '') + '" data-q="' + esc(q.k) + '">' + (q.sp || q.pv ? '<div class="tags">' + (q.sp ? '<span>ASKED EVERY YEAR</span>' : '') + (q.pv ? '<span class="pv">PRIVATE</span>' : '') + '</div>' : '')
     + '<p class="ql">' + esc(ro && ST.QT[q.k] ? ST.QT[q.k] : q.l) + '</p>' + (q.h && !ro ? '<p class="qh">' + esc(q.h) + '</p>' : '') + '<div class="fld">' + (ro ? readOnly(q) : field(q)) + '</div>'
-    + (q.pv ? '<div class="pv2">' + (ro ? (np ? 'Marked \u201Cnever print\u201D.' : '') : '<button type="button" class="sw' + (np ? ' on' : '') + '" role="switch" aria-checked="' + np + '" data-act="np" data-k="' + esc(q.k) + '" aria-label="Never print this answer"></button><span>Never print this answer</span>') + '</div>' : '') + '</div>';
+    + (q.pv ? '<div class="pv2">' + (ro ? (np ? 'Marked \u201Cnever print\u201D.' : '') : '<button type="button" class="sw' + (np ? ' on' : '') + '" role="switch" aria-checked="' + np + '" data-act="np" data-k="' + esc(q.k) + '" aria-label="Never print this answer"></button><span>Never print this answer</span>') + '</div>' : '') + (REC_KEYS.indexOf(q.k) >= 0 ? '<div class="rcw" data-rk="' + esc(q.k) + '">' + recHtml(q.k) + '</div>' : '') + '</div>';
 }
 function chapter(id) {
   const C = chapters(), i = C.findIndex(c => c.id === id), c = C[i]; if (!c) return home();
@@ -275,6 +288,98 @@ function render() {
 }
 function note(cls, h, p, extra) { paintHead(); el('v').innerHTML = '<div class="msg ' + cls + '"><h3>' + h + '</h3><p>' + p + '</p>' + (extra || '') + '</div>'; }
 
+/* ================= on record (AR-3): what the app already knows, shown beside a question; it never answers =================
+   Every figure here is read, never typed: money as Summaries > Year adds it (counts_as 'expense'; net invested = invested - taken out; lines not deleted),
+   a book is "read" in the month set on its page (READ), a decision or Bucket List item counts in the year of its "happened" date (else its "decided" date) unless walked away from,
+   nights in a row away from home are one trip. Where a room holds nothing for the year the line says so; it never shows a nought as if it were a fact. */
+const REC_KEYS = ['wins', 'moments', 'books', 'pods', 'skills', 'moneygoals', 'money', 'breaks', 'bestbreak', 'places'];
+const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const PA = v => Math.round(Number(v) * 100), inr = p => (p < 0 ? '\u2212' : '') + '\u20b9' + Math.round(Math.abs(p) / 100).toLocaleString('en-IN');
+const monOf = d => MON3[+String(d).slice(5, 7) - 1] || '', plural = (n, w, ws) => n + ' ' + (n === 1 ? w : (ws || w + 's'));
+const istDay = ts => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts)); } catch (e) { return ''; } };
+async function readAll(table, cols, shape) {
+  let from = 0, out = [];
+  for (;;) { let q = supa.from(table).select(cols).eq('user_id', ST.uid); if (shape) q = shape(q);
+    const { data, error } = await q.order('id', { ascending: true }).range(from, from + 999); if (error) throw error;
+    out = out.concat(data || []); if (!data || data.length < 1000) return out; from += 1000; }
+}
+function buildRecords(D) {
+  const by = {}, yy = String(Y), inY = d => typeof d === 'string' && d.slice(0, 4) === yy, cur = Y === NOW_Y, asc = (a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0;
+  // ---- money
+  const L = D.lines.filter(l => inY(l.day)), cut = (Y - 1) + (cur ? todayIN().slice(4) : '-12-31'), PL = D.lines.filter(l => String(l.day).slice(0, 4) === String(Y - 1) && l.day <= cut);
+  const sum = (ls, ca) => ls.reduce((t, l) => t + (l.counts_as === ca ? PA(l.amount) : 0), 0), tname = id => { const t = D.types.find(x => x.id === id); return t ? String(t.name || '') : ''; };
+  if (L.length) {
+    const exp = sum(L, 'expense'), net = sum(L, 'investment') - sum(L, 'taken_out'), pexp = sum(PL, 'expense'), pnet = sum(PL, 'investment') - sum(PL, 'taken_out'), than = cur ? 'the same period last year' : String(Y - 1);
+    const cmp = (a, b) => PL.length ? ' \u00b7 ' + (a === b ? 'the same as ' : inr(Math.abs(a - b)) + (a > b ? ' more than ' : ' less than ')) + than : '';
+    by.moneygoals = { sum: 'Spent ' + inr(exp) + ' \u00b7 net invested ' + inr(net) + (cur ? ' \u00b7 so far' : ''), big: [[inr(exp), 'Expenses' + cmp(exp, pexp)], [inr(net), 'Net invested' + cmp(net, pnet)]],
+      fn: 'The same figures as Summaries \u2192 Year.' + (cur ? ' \u201CSo far\u201D until 31 Dec.' : '') };
+    const top = L.filter(l => l.counts_as === 'expense' && PA(l.amount) > 0).sort((a, b) => PA(b.amount) - PA(a.amount)).slice(0, 5);
+    if (top.length) by.money = { sum: 'Your ' + (top.length === 1 ? 'largest single expense' : top.length + ' largest single expenses') + ' of ' + Y, g: [{ h: 'LARGEST SINGLE EXPENSES', li: top.map(l => { const n = String(l.note || '').trim(), t = tname(l.type_id); return [(t || 'Expense') + (n ? ' \u00b7 ' + (n.length > 48 ? n.slice(0, 46) + '\u2026' : n) : ''), inr(PA(l.amount)) + ' \u00b7 ' + monOf(l.day)]; }) }],
+      fn: 'One line each, as entered in My Day.' };
+  }
+  // ---- nights away
+  const days = D.days.filter(d => inY(d.day)), trips = []; let c = null;
+  days.filter(d => d.away === true).sort((a, b) => a.day < b.day ? -1 : 1).forEach(d => {
+    const nx = c && (() => { const x = new Date(c.to + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); })();
+    if (c && nx === d.day) { c.to = d.day; c.n++; } else { c = { from: d.day, to: d.day, n: 1, city: [] }; trips.push(c); }
+    const ct = String(d.night_city || '').trim(); if (ct && !c.city.some(x => x.toLowerCase() === ct.toLowerCase())) c.city.push(ct); });
+  const nights = trips.reduce((t, x) => t + x.n, 0), cityN = {}; days.forEach(d => { if (d.away !== true) return; const ct = String(d.night_city || '').trim(); if (!ct) return; const k = Object.keys(cityN).find(x => x.toLowerCase() === ct.toLowerCase()) || ct; cityN[k] = (cityN[k] || 0) + 1; });
+  const cities = Object.keys(cityN).sort((a, b) => cityN[b] - cityN[a]), long = trips.filter(t => t.n >= 3), tripLi = long.map(t => [t.city.join(', ') || 'City not written', plural(t.n, 'night') + ' \u00b7 ' + monOf(t.from)]);
+  if (days.length) by.breaks = nights ? { sum: plural(nights, 'night') + ' away \u00b7 ' + plural(cities.length, 'city', 'cities'), big: [[String(nights), nights === 1 ? 'Night away from home' : 'Nights away from home'], [String(cities.length), cities.length === 1 ? 'City' : 'Cities'], [String(trips.length), trips.length === 1 ? 'Trip' : 'Trips']], fn: 'From Night stay in My Day. Nights in a row count as one trip.' }
+    : { sum: 'No night away from home on record', fn: 'From Night stay in My Day, on the ' + plural(days.length, 'day') + ' written in ' + Y + '.' };
+  if (long.length) by.bestbreak = { sum: plural(long.length, 'trip') + ' of 3 nights or more', g: [{ h: 'TRIPS OF 3 NIGHTS OR MORE', li: tripLi }], fn: 'From Night stay in My Day.' };
+  // ---- Explore List
+  const visits = D.visits.filter(v => inY(v.on_date)).map(v => { const p = D.places.find(x => String(x.id) === String(v.place_id)); return p && String(p.name || '').trim() ? { d: v.on_date, li: [String(p.name).trim() + (p.city ? ' \u00b7 ' + p.city : ''), monOf(v.on_date)] } : null; }).filter(Boolean).sort(asc);
+  { const g = []; if (cities.length) g.push({ h: 'NIGHTS AWAY, BY CITY', li: cities.map(k => [k, plural(cityN[k], 'night')]) }); if (visits.length) g.push({ h: 'EXPLORE LIST \u00b7 VISITED IN ' + Y, li: visits.map(v => v.li) });
+    if (g.length) by.places = { sum: [cities.length ? plural(cities.length, 'city', 'cities') + ' stayed in' : '', visits.length ? plural(visits.length, 'Explore List visit') : ''].filter(Boolean).join(' \u00b7 '), g }; }
+  // ---- My Library (an archived one is left out, as the rooms themselves leave it out)
+  const arch = r => Array.isArray(r.tags) && r.tags.indexOf('__arch') >= 0, made = r => istDay(r.created_at), who = r => String(r.title || '').trim() + (String(r.type || '').trim() ? ' \u00b7 ' + String(r.type).trim() : '');
+  const books = D.marks.filter(r => (r.section === 'books' || r.section === 'mybooks') && String(r.title || '').trim());
+  const read = books.filter(r => inY(r.learned_on)).map(r => ({ d: r.learned_on, li: [who(r), monOf(r.learned_on)] })).sort(asc), added = books.filter(r => inY(made(r))).map(r => ({ d: made(r), li: [who(r), monOf(made(r))] })).sort(asc);
+  { const g = []; if (read.length) g.push({ h: 'BOOKS READ IN ' + Y, li: read.map(x => x.li) }); if (added.length) g.push({ h: 'BOOKS ADDED IN ' + Y, li: added.map(x => x.li) });
+    if (g.length) by.books = { sum: [read.length ? plural(read.length, 'book') + ' marked as read' : '', added.length ? (read.length ? added.length : plural(added.length, 'book')) + ' added' : ''].filter(Boolean).join(' \u00b7 '), g, fn: 'A book counts as read in the month set on its page (READ). The app cannot know a book was read if no month is set.' }; }
+  const pods = D.marks.filter(r => r.section === 'podcasts' && !arch(r) && String(r.title || '').trim()).map(r => ({ d: r.learned_on || made(r), r })).filter(x => inY(x.d)).sort(asc);
+  if (pods.length) by.pods = { sum: plural(pods.length, 'podcast') + ' in My Library', g: [{ h: 'PODCASTS \u00b7 ' + Y, li: pods.map(x => [who(x.r), monOf(x.d)]) }] };
+  const learn = D.marks.filter(r => r.section === 'learning' && !arch(r)).map(r => r.learned_on || made(r)).filter(inY);
+  if (learn.length) { const qn = [0, 0, 0, 0]; learn.forEach(d => { qn[Math.floor((+d.slice(5, 7) - 1) / 3)]++; });
+    by.skills = { sum: plural(learn.length, 'Learning Diary entry', 'Learning Diary entries'), g: [{ h: 'LEARNING DIARY \u00b7 BY QUARTER', li: [['Jan to Mar', String(qn[0])], ['Apr to Jun', String(qn[1])], ['Jul to Sep', String(qn[2])], ['Oct to Dec', String(qn[3])]] }], fn: 'Archived entries are left out.' }; }
+  // ---- My Decisions and My Bucket List: on the trail, not walked away from, dated in the year
+  const done = D.decs.filter(d => d.status === 'trail' && d.made !== 'cancelled' && String(d.title || '').trim()).map(d => ({ d: String(d.happened_on || d.decided_on || '').slice(0, 10), r: d })).filter(x => inY(x.d)).sort(asc);
+  const dec = done.filter(x => x.r.kind !== 'dream').map(x => [String(x.r.title).trim(), monOf(x.d)]), lived = done.filter(x => x.r.kind === 'dream').map(x => [String(x.r.title).trim(), monOf(x.d)]);
+  { const g = []; if (dec.length) g.push({ h: 'DECISIONS THAT HAPPENED IN ' + Y, li: dec }); if (lived.length) g.push({ h: 'BUCKET LIST \u00b7 LIVED IN ' + Y, li: lived });
+    if (g.length) by.wins = { sum: [dec.length ? plural(dec.length, 'decision') + ' that happened' : '', lived.length ? plural(lived.length, 'Bucket List item') + ' lived' : ''].filter(Boolean).join(' \u00b7 '), g, fn: 'Only what you marked in My Decisions and My Bucket List.' }; }
+  { const g = []; if (lived.length) g.push({ h: 'BUCKET LIST \u00b7 LIVED IN ' + Y, li: lived }); if (long.length) g.push({ h: 'TRIPS OF 3 NIGHTS OR MORE', li: tripLi });
+    if (g.length) by.moments = { sum: [lived.length ? plural(lived.length, 'Bucket List item') + ' lived' : '', long.length ? plural(long.length, 'trip') : ''].filter(Boolean).join(' \u00b7 '), g }; }
+  return by;
+}
+async function loadRecords() {
+  if (REC.state === 'loading') return; REC.state = 'loading'; REC.err = ''; paintRecs();
+  try { const a = (Y - 1) + '-01-01', z = Y + '-12-31', r = await Promise.all([
+      readAll('nd_lines', 'id,day,type_id,amount,note,counts_as', q => q.gte('day', a).lte('day', z).is('deleted_at', null)), readAll('nd_types', 'id,name'),
+      readAll('nd_days', 'id,day,away,night_city', q => q.gte('day', Y + '-01-01').lte('day', z)),
+      readAll('bookmarks', 'id,title,type,section,tags,learned_on,created_at', q => q.in('section', ['books', 'mybooks', 'podcasts', 'learning'])),
+      readAll('why_decisions', 'id,title,kind,status,made,happened_on,decided_on'), readAll('why_places', 'id,name,city'), readAll('why_place_visits', 'id,place_id,on_date')]);
+    REC.by = buildRecords({ lines: r[0], types: r[1], days: r[2], marks: r[3], decs: r[4], places: r[5], visits: r[6] }); REC.state = 'ok';
+  } catch (e) { REC.state = 'bad'; REC.err = String(e && e.message || e); }
+  paintRecs();
+}
+function recHtml(k) {
+  const c = chapters().find(x => (x.q || []).some(q => q.k === k)) || {}, look = ' style="--k:' + (c.k || '#55617b') + ';--t:' + (c.tint || '#eef1f7') + '"', quiet = t => '<div class="rc q8"><div class="rcb"><i>ON RECORD</i><span>' + t + '</span></div></div>';
+  let r, froz = '';
+  if (sealed()) { const S = ST.A._records; r = S && S.by && S.by[k]; if (!S || !S.by) return ''; if (!r) return quiet('Nothing was on record for this when the year was sealed'); froz = '<p class="rfn"><b>As they stood on ' + esc(fmtDay(S.at)) + ', the day you sealed.</b> They do not change, even if the rooms do.</p>'; }
+  else { if (REC.state === 'idle' || REC.state === 'loading') return quiet('Reading your records\u2026');
+    if (REC.state === 'bad') return '<div class="rc q8"><button type="button" class="rcb" data-act="recretry"><i>ON RECORD</i><span>Your records could not be read \u00b7 tap to try again</span></button></div>';
+    r = REC.by[k]; if (!r) return quiet('Nothing on record for this in ' + Y); }
+  const body = (r.big ? '<div class="rbig">' + r.big.map(b => '<div><b>' + esc(b[0]) + '</b><small>' + esc(b[1]) + '</small></div>').join('') + '</div>' : '')
+    + (r.g || []).map((g, j) => { const all = RALL.has(k + ':' + j) || g.li.length <= 6, li = all ? g.li : g.li.slice(0, 5);      // D1: up to five names, then "Show all" (six are simply shown)
+        return '<div class="rg"><h4>' + esc(g.h) + '</h4><ul>' + li.map(l => '<li><span>' + esc(l[0]) + '</span><small>' + esc(l[1]) + '</small></li>').join('') + '</ul>' + (all ? '' : '<button type="button" class="lnk" data-act="recall" data-k="' + esc(k) + '" data-j="' + j + '">Show all ' + g.li.length + '</button>') + '</div>'; }).join('')
+    + (r.fn ? '<p class="rfn">' + esc(r.fn) + '</p>' : '') + (froz || '<p class="rfn">The app shows; you decide what counted.</p>');
+  const open = ROPEN.has(k);
+  return '<div class="rc' + (open ? ' open' : '') + '"' + look + '><button type="button" class="rcb" data-act="rec" data-k="' + esc(k) + '" aria-expanded="' + open + '"><i>ON RECORD</i><span>' + esc(r.sum) + '</span><em aria-hidden="true">\u203A</em></button><div class="rcp">' + body + '</div></div>';
+}
+// redraws only the records lines, so a box being typed in is never disturbed
+function paintRecs() { document.querySelectorAll('.rcw[data-rk]').forEach(w => { w.innerHTML = recHtml(w.dataset.rk); }); }
+
 /* ================= what a tap or a keystroke does ================= */
 document.addEventListener('input', ev => { const t = ev.target, k = t.dataset && t.dataset.k; if (!k || !QI[k] || sealed()) return; const q = QI[k];
   if (q.ty === 'list' || q.ty === 'sets') { rows(q)[+t.dataset.i][+t.dataset.j] = t.value; } else ST.A[k] = t.value;
@@ -285,6 +390,9 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-ac
     touch(k, true); const box = b.closest('.q'); box.querySelector('.fld').innerHTML = field(QI[k]); const f = box.querySelector('[data-v="' + (window.CSS && CSS.escape ? CSS.escape(String(v)) : v) + '"]'); if (f) f.focus(); }
   else if (act === 'np') { if (sealed()) return; ST.NP[k] = !ST.NP[k]; b.classList.toggle('on', ST.NP[k]); b.setAttribute('aria-checked', ST.NP[k]); b.closest('.q').classList.toggle('np', ST.NP[k]); touch(k, true); }
   else if (act === 'retry') { if (FAILED.size) retry(); }
+  else if (act === 'rec') { ROPEN.has(k) ? ROPEN.delete(k) : ROPEN.add(k); const w = b.closest('.rcw'); w.innerHTML = recHtml(k); const n = w.querySelector('.rcb'); if (n) n.focus(); }
+  else if (act === 'recall') { RALL.add(k + ':' + b.dataset.j); b.closest('.rcw').innerHTML = recHtml(k); }
+  else if (act === 'recretry') loadRecords();
   else if (act === 'seal') askSeal(); else if (act === 'reopen') askReopen(); });
 window.addEventListener('hashchange', async () => { await flushAll(); render(); window.scrollTo(0, 0); });
 
@@ -295,8 +403,12 @@ function dialog(h, p, yes, cls) { return new Promise(res => { const d = document
   d.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) fin(b.dataset.d === 'y'); }); document.addEventListener('keydown', key, true); document.body.appendChild(d); d.querySelector('[data-d="n"]').focus(); }); }
 async function askSeal() {
   await flushAll(); if (FAILED.size) { await dialog('Not everything is saved yet', 'Some answers could not be saved. Check the connection, tap \u201CNOT SAVED\u201D in the chapter to try again, then seal.', 'Close', 'o'); return; }
-  const t = total(); if (!(await dialog('Seal ' + Y + '?', 'You have answered ' + t[0] + ' of ' + t[1] + '. Sealing makes the year read-only. Its rules and goals will open your ' + (Y + 1) + ' review. You can reopen it later, on purpose.', 'Seal the year', 'g'))) return;
+  const t = total(); if (!(await dialog('Seal ' + Y + '?', 'You have answered ' + t[0] + ' of ' + t[1] + '. Sealing makes the year read-only, and keeps your records as they stand today. Its rules and goals will open your ' + (Y + 1) + ' review. You can reopen it later, on purpose.', 'Seal the year', 'g'))) return;
+  await loadRecords();      // Z1: read afresh, so what is kept is today's
+  if (REC.state !== 'ok') { await dialog('The year was not sealed', 'Your records could not be read just now, and sealing keeps them with the year. Nothing was changed. Check the connection and try again.', 'Close', 'o'); return; }
   try { await ensureReview();
+    { const at = new Date().toISOString(), snap = { v: 1, at, by: REC.by }, w = await supa.from('yr_answers').upsert({ user_id: ST.uid, year: Y, qkey: '_records', qtext: 'On record, as it stood when the year was sealed', value: snap, no_print: false, updated_at: at }, { onConflict: 'user_id,year,qkey' });
+      if (w.error) throw w.error; ST.A._records = snap; }      // the records first; the year is marked sealed only after they are safely kept
     const set = CH.map(c => ({ id: c.id, n: c.n, t: c.t, s: c.s, q: c.q.map(q => { const o = { k: q.k, ty: q.ty, l: q.l }; ['h', 'o', 'sp', 'n', 'w', 'f', 'ml', 'pv', 'max'].forEach(x => { if (q[x] != null) o[x] = q[x]; }); return o; }) }));
     const now = new Date().toISOString(), r = await supa.from('yr_reviews').update({ status: 'sealed', sealed_at: now, set_version: SET_VERSION, question_set: set, updated_at: now }).eq('user_id', ST.uid).eq('year', Y); if (r.error) throw r.error;
     Object.assign(ST.rv, { status: 'sealed', sealed_at: now, set_version: SET_VERSION, question_set: set });
@@ -306,7 +418,7 @@ async function askSeal() {
 async function askReopen() {
   if (!(await dialog('Reopen ' + Y + '?', 'The year becomes writable again, and every answer can be changed. It will count as reopened, and you seal it again when you are done.', 'Reopen the year', ''))) return;
   try { const now = new Date().toISOString(), n = (ST.rv.reopened || 0) + 1, r = await supa.from('yr_reviews').update({ status: 'open', sealed_at: null, reopened: n, updated_at: now }).eq('user_id', ST.uid).eq('year', Y); if (r.error) throw r.error;
-    Object.assign(ST.rv, { status: 'open', sealed_at: null, reopened: n }); render();
+    Object.assign(ST.rv, { status: 'open', sealed_at: null, reopened: n }); render(); loadRecords();      // an open year shows its records live again
   } catch (e) { await dialog('The year could not be reopened', 'Nothing was changed. Check the connection and try again. (' + esc(String(e && e.message || e)) + ')', 'Close', 'o'); }
 }
 
@@ -337,6 +449,7 @@ async function dots8() {
   try { const s = await supa.auth.getSession(), uid = s && s.data && s.data.session && s.data.session.user && s.data.session.user.id;
     if (!uid) { note('', 'Sign in first', 'Open the Hub and sign in on this device. Then come back to your review.', '<a class="btn" href="index.html">Open the Hub</a>'); return; }
     ST.uid = uid; dots8(); await load(); await loadLast(); ST.ready = true; document.title = 'MyDay \u00b7 Annual review ' + Y; render();
+    if (!sealed()) loadRecords();      // AR-3: not waited for; the answers never depend on it
   } catch (e) {
     if (tableMissing(e)) note('bad', 'The review\u2019s tables are not in the database', 'Nothing was changed. The two tables of the annual review (yr_reviews, yr_answers) could not be found. Tell Claude this message.');
     else note('bad', 'Your review could not be read', 'Nothing was changed. Check the connection and open the page again.<br><small>' + esc(String(e && e.message || e)) + '</small>');
