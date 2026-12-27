@@ -33,6 +33,21 @@ Written August 2026.
 
 
 
+## AR-5 · The annual review: one name each, the page at the end, a quiet door to last year's promises (27 Dec 2026, review.html)
+
+Looks only: no read or write changed. Picks: N1 · P1 · Z2 · L5 · H1. These replace three picks of AR-4: the preview link (G1's second half), the promises as a first chapter card (O1's door), and the Print link at the top.
+
+- **N1. Two things had one name.** The chapter where the six sentences are written is now "The year in six sentences". "The page of the year" means only the finished page. The chapter's code (`c6`) and every question code are unchanged, so every answer stays where it was.
+- **P1. The page of the year sits open at the end of an open year**: opening line, chapters, the page, the seal box, Print / PDF. There is no preview link. Before anything is written, a quiet dashed note stands in its place.
+- **Z2. A sealed year still opens on its page**, at the top, once only.
+- **Print / PDF** is one quiet centred link, the last thing on the page, in the form of the same link on Summaries. It is the only Print control.
+- **L5. Last year's promises are a small right-aligned line above the chapters** ("↺ 2025'S PROMISES · 1 / 5", then "✓ DONE"). The chapter it opens is unchanged.
+- **H1. The line is hidden when there is nothing to look back on**: no review for last year, last year not sealed, or sealed with no rule or goal written. Its address then opens the chapter list. One exception: if last year could not be read, the line says so, because hiding it would be a guess.
+
+**Removed with this:** the messages for "no sealed review" and "not sealed yet" inside the promises chapter (those states no longer open it), the preview mode of the page, the tools row.
+
+**Tests** (stand-in database, invented answers): `tbuildc.py` 37 checks; `treview.py` 37; `trec.py` 37.
+
 ## AR-4 · The annual review, Build C: last year's promises, the page of the year, print, the card's state (27 Dec 2026, review.html, summaries.html)
 
 Picks: O1 the loop is its own first chapter · A1 kept / partly / not kept, and one line why · G1 a sealed year opens on its page of the year; an open year has a preview · R3 print asks: the page, or the whole review · E1 whatever was left blank is left off the page · S3 the card's round symbol shows the review's state.
