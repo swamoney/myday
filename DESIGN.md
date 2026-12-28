@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## AR-10 · The annual review: your own words in a handwriting font (28 Dec 2026, review.html)
+
+Looks only: no read or write changed; a font is only how the words are drawn, and what is saved is the same text as before. Picks: F2 (Kalam) · W1.
+
+- **What you type is drawn in Kalam** (`--hand`): written answers, list lines, the lines of a set, a goal and its other lines, the "why" line of a promise. 18px, and a goal's headline larger and bold.
+- **Only where you type (W1).** Wherever your words are shown back they stay in the print font: a sealed year's answers, the page of the year, the printed review.
+- **Never handwritten:** questions, headings, part names, chips, scores, counts, the save status, and the grey hint inside an empty box (a hint is the app's words, not yours).
+- Kalam was chosen because it also writes Devanagari, so Marathi or Hindi words stay in the same hand.
+- The font is asked for from Google Fonts on the page's one font link, with the three the app already uses. If it cannot be fetched, the plain font (IBM Plex Sans) stands in and nothing else changes.
+
+**Checked (stand-in database, invented answers):** tchap 36, treview 37, trec 37, tbuildc 36, tlook 29, all pass. The tests confirm which font each part asks for; **the handwriting itself was not seen**, because the test workspace cannot fetch Google Fonts. Not checked: a real phone, live data, Safari or Firefox, a real printer.
+
 ## AR-9 · The annual review: questions on a line, goals as headlines, promises as a scorecard (28 Dec 2026, review.html)
 
 Looks only: no read or write changed, no question's code or wording changed, the count stays 48. Picks: V1 · S1 · G1 · L1. Where this entry and AR-8 differ on a chapter page's looks, this one stands.
