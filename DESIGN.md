@@ -33,6 +33,25 @@ Written August 2026.
 
 
 
+## AR-14 · The annual review: a letter for the six sentences, postcards for the goals (28 Dec 2026, review.html)
+
+Looks only: no read or write changed, no question's code or wording changed, the count stays 48; every answer saves in the same place as before. Picks: X1-A · Z2 · U4 · F4. **Neither page uses the chapter look** (no numeral heading, no part names, no line with rings); each has its own manner, and they do not look like each other. Both keep the slim bar.
+
+**The year in six sentences is one framed letter (`.x8`, X1-A).**
+- A double navy frame, the ✦, the title, "<year>, summed up".
+- **The word of the year comes first and is very large**, under "In one word, <year> was".
+- Then the six sentences. **A question is small, italic and grey-blue; your answer is large bold handwriting on a pale blue band with a blue edge**, so the two can never be mistaken for each other. 38px between sentences.
+- Then **"Three rules for <next year>"**. In each numbered group the rule is the large line, and its mistake → lesson is the small line under it, because the rule is what returns next December. Each part still saves in its own stored place (mistake, lesson, rule), and a sealed year and print still list them in that stored order. Groups open with "+ Add another" (O2, AR-13).
+- One soft blue only; no cream, no gold.
+
+**Three goals are three postcards to yourself (`.pc8`, Z2).** They are read again next December, so each is addressed there.
+- The message side says "By December <next year>," and holds the goal in large handwriting. **A goal now wraps onto several lines and its box grows with it** (it was one line that scrolled sideways).
+- The address side has a **solid stamp in the goal's own colour with an emblem and its name** (F4): green and a heart for personal, rose and a home for family, blue and a briefcase for work; then "To: me" and "Dec <next year>".
+- The plan is on the back of the card and opens once the goal has a first word. **Each plan line has a thin underline in the goal's colour under its words, and a fine rule to write on** (U4); no boxes.
+- This replaces the numerals, green lines and rings of AR-9's goals page. The faint hint of AR-11 is kept.
+
+**Checked (stand-in database, invented answers):** tchap 48, treview 37, trec 37, tbuildc 36, tlook 29, all pass, at 320, 390 and 1280px, open and sealed. Not checked: a real phone, live data, Safari or Firefox, a real printer.
+
 ## AR-13 · The annual review: grouped answers side by side, opening as you go (28 Dec 2026, review.html)
 
 Looks only: no read or write changed, no question's code changed, the count stays 48. Each part of a group saves in its own place exactly as before. Picks: D2 · O2, on all six.
