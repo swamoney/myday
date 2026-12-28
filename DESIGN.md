@@ -33,6 +33,28 @@ Written August 2026.
 
 
 
+## AR-13 · The annual review: grouped answers side by side, opening as you go (28 Dec 2026, review.html)
+
+Looks only: no read or write changed, no question's code changed, the count stays 48. Each part of a group saves in its own place exactly as before. Picks: D2 · O2, on all six.
+
+- **D2. In a grouped answer the two parts that belong together sit side by side (`.pr8`) and the third runs full width (`.fu8`).** What joins the pair says how they relate: an arrow for a step, "VS" for a contrast. A contrast has tones: the good side green, the bad side red (`--ok`, `--red`).
+
+| Question | Side by side | Full width |
+|---|---|---|
+| One habit I built, one habit I broke | built · broke | none |
+| What did I change my mind on? (up to 3) | from → to | why, under |
+| What did I avoid out of fear? | downside VS upside (red, green) | what I avoided, above |
+| Money this year | proud decision VS worst purchase (green, red) | its lesson, under |
+| My biggest personal "L" | what it taught me → what I will do differently | what happened, above |
+| Mistakes, lessons, rules (up to 3) | mistake → lesson | rule for next year, under |
+
+- On the fear question the pair's labels read "Downside" and "Upside" on screen, to fit a narrow half. The stored label, and what a sealed year and print show, stay "The realistic downside / upside".
+- **O2. A group opens as you go.** Its later parts (`.lt8`) are closed until the group has a first word. Where a question takes up to three groups they are numbered, and the second and third open with **"+ Add another"**. **A group that holds anything is always shown**, so nothing written is ever hidden; a group opened with the button stays open for that visit.
+- The pairing is one table in the page, `PAIR`, keyed by question code. A grouped question not named there is drawn stacked, one part under another, as before. The goals page has its own design (AR-9) and is not touched.
+- Trap, accepted: on a phone each half of a pair shows about a dozen letters; a longer answer scrolls inside its box. All of it is saved.
+
+**Checked (stand-in database, invented answers):** tchap 46, treview 37, trec 37, tbuildc 36, tlook 29, all pass, at 320, 390 and 1280px. Not checked: a real phone, live data, Safari or Firefox.
+
 ## AR-12 · The annual review: room to think, and the answer before its reason (28 Dec 2026, review.html)
 
 Looks only: no read or write changed, no question's code or wording changed, the count stays 48. Picks: T2 · A · R1 · O2 · C2, on all eight lists.

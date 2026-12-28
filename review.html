@@ -16,6 +16,7 @@
      One more WRITE, at sealing only: the records as they stand that day, as one yr_answers row under the code _records.
      AR-4 (Build C, 27 Dec 2026): "Last year's promises" (the loop) READS last year's yr_reviews row and five of its answers (the rules, the break rule, the three goals);
        its own answers are yr_answers rows like any other, under codes beginning l_. The page of the year and print read nothing new and write nothing.
+     AR-13 (28 Dec 2026): looks only. A grouped answer puts the two parts that belong together side by side and opens as you go. No read or write changed.
      AR-12 (28 Dec 2026): looks only. A pause between a question and its answer; on a list that asks for a reason, the answer comes first and the reason opens under it once the answer is typed. No read or write changed.
      AR-10 (28 Dec 2026): looks only. What you type is drawn in a handwriting font (Kalam). No read or write changed.
      AR-9 (28 Dec 2026): looks only. A chapter's questions hang on one line with a ring each, with more room between them; the goals page shows each goal as a headline;
@@ -104,6 +105,12 @@
   /* AR-12 (R1): a list's reason hangs under its answer behind a thin edge, led by its words in italics, on a dashed line and not in a box. --wc: green for a win, red for a miss, else the chapter's colour (C2) */
   .it .two { min-width:0; } .wr8 { display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; margin:0 0 6px 10px; padding-left:12px; border-left:2px solid var(--wc, var(--k)); } .wr8.off { display:none; }      /* O2: closed until its answer is typed */
   .wr8 label { font-family:var(--serif); font-style:italic; font-size:.9375rem; font-weight:500; color:var(--wc, var(--k)); } .blk8.write .wr8 input.why, .wr8 input.why { flex:1 1 150px; min-width:140px; width:0; background:none; border:0; border-bottom:1px dashed #b9c4da; border-radius:0; padding:6px 2px; }
+  /* AR-13 (D2, O2): a grouped answer. .pr8 is the pair side by side, .fu8 the part that runs full width, .lt8 a part that waits until the group has a first word */
+  .st8 { margin-bottom:26px; } .st8:last-of-type { margin-bottom:0; } .num8 { font-family:var(--serif); font-size:1.5rem; font-weight:700; line-height:1; color:var(--k); margin-bottom:8px; } .st8.blank8 .lt8 { display:none; }
+  .pr8 { display:grid; grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr); gap:4px; align-items:end; } .ar8 { font-family:var(--serif); font-size:1.125rem; font-weight:600; color:var(--k); text-align:center; padding-bottom:10px; } .pr8.vs .ar8 { font-family:var(--mono); font-size:.75rem; color:var(--mut); padding-bottom:14px; }
+  .ce8 label, .fu8 label { display:block; font-family:var(--mono); font-size:.75rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); margin-bottom:4px; }
+  .blk8.write .ce8 input[type=text], .ce8 input[type=text] { border:0; border-bottom:2px solid var(--k); border-radius:0; background:#fafbfd; } .ce8.dn label { color:var(--red); } .ce8.up label { color:var(--ok); } .blk8.write .ce8.dn input[type=text], .ce8.dn input[type=text] { border-bottom-color:var(--red); } .blk8.write .ce8.up input[type=text], .ce8.up input[type=text] { border-bottom-color:var(--ok); }
+  .fu8 + .pr8, .pr8 + .fu8 { margin-top:12px; } .blk8.write .fu8 input[type=text], .fu8 input[type=text] { border:0; border-bottom:1px dashed #b9c4da; border-radius:0; background:none; padding:6px 2px; } .more8 { margin-top:10px; text-decoration:none; }
   .tri { border:1px solid #e3e8f0; border-radius:14px; padding:12px; margin-bottom:8px; display:grid; gap:6px; background:#fbfcfe; } .tri label { font-family:var(--mono); font-size:.75rem; font-weight:600; letter-spacing:.08em; color:var(--mut); margin-top:2px; }
   .pv2 { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:.875rem; color:#7a3048; } .sw { flex:none; width:48px; height:40px; position:relative; } .sw::before { content:''; position:absolute; left:4px; top:8px; width:40px; height:24px; border-radius:99px; background:#c9cfdb; } .sw::after { content:''; position:absolute; top:11px; left:7px; width:18px; height:18px; border-radius:50%; background:#fff; } .sw.on::before { background:#98455a; } .sw.on::after { left:23px; }
   /* AR-3: "On record": a closed line under a question; a tap opens what the app has for it */
@@ -335,7 +342,12 @@ function home() {
       : '<div class="seal"><p><b>Seal ' + Y + '</b> when you are done. It becomes read-only, and its rules and goals return next December.' + (t[0] < t[1] ? ' You can seal with questions left blank.' : '') + '</p><button type="button" class="btn g" data-act="seal">Seal the year</button></div>')
     + '<div class="prf"><button type="button" data-act="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4M7 17H5a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>Print / PDF</button><small>The whole review</small></div></div>';
 }
-const WC = { wins: 'var(--ok)', misses: 'var(--red)' };      // AR-12 (C2): the colour of a reason's edge and lead-in
+const WC = { wins: 'var(--ok)', misses: 'var(--red)' };
+// AR-13 (D2): which two parts of a grouped answer sit side by side (p), what joins them (c: 'to' an arrow, 'vs', 'and' nothing), their tones, and shorter labels for a narrow pair.
+// A grouped question not named here is drawn stacked, one part under another, as before.
+const PAIR = { habits: { p: [0, 1], c: 'and' }, mind: { p: [0, 1], c: 'to' }, fear: { p: [1, 2], c: 'vs', tone: ['dn', 'up'], short: ['Downside', 'Upside'] }, money: { p: [0, 1], c: 'vs', tone: ['up', 'dn'] }, d_L: { p: [1, 2], c: 'to' }, mlr: { p: [0, 1], c: 'to' } };
+const OPEN = {};      // O2: how many groups of a question have been opened with "Add another" on this visit; a group that holds anything is always shown
+function shown(q) { const L = rows(q); let last = 0; L.forEach((r, i) => { if (!blank(r)) last = i + 1; }); return Math.min(L.length, Math.max(1, last, OPEN[q.k] || 0)); }      // AR-12 (C2): the colour of a reason's edge and lead-in
 function field(q) {
   const a = ST.A[q.k], k = esc(q.k);
   if (q.ty === 'choice') return '<div class="chips" role="group" aria-label="' + esc(q.l) + '">' + q.o.map(o => '<button type="button" class="chip' + (a === o ? ' on' : '') + '" aria-pressed="' + (a === o) + '" data-act="pick" data-k="' + k + '" data-v="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>';
@@ -345,7 +357,13 @@ function field(q) {
   if (q.ty === 'line') return '<input type="text" data-k="' + k + '" aria-label="' + esc(q.l) + '" maxlength="' + (q.max || 300) + '" value="' + esc(a || '') + '">';
   if (q.ty === 'list') { const L = rows(q); return L.map((r, i) => '<div class="it"><span>' + (i + 1) + '</span><div class="two"><input type="text" data-k="' + k + '" data-i="' + i + '" data-j="0" maxlength="300" aria-label="' + esc(q.l) + ', ' + (i + 1) + '" value="' + esc(r[0]) + '">'
     + (q.w ? '<div class="wr8' + (String(r[0]).trim() || String(r[1]).trim() ? '' : ' off') + '"' + (WC[q.k] ? ' style="--wc:' + WC[q.k] + '"' : '') + '><label for="w_' + k + '_' + i + '">' + esc(q.w.charAt(0).toLowerCase() + q.w.slice(1)) + '</label><input class="why" type="text" id="w_' + k + '_' + i + '" data-k="' + k + '" data-i="' + i + '" data-j="1" maxlength="400" value="' + esc(r[1]) + '"></div>' : '') + '</div></div>').join(''); }
-  if (q.ty === 'sets') { const L = rows(q); return L.map((r, i) => '<div class="tri">' + q.f.map((f, j) => { const id = 'f_' + q.k + '_' + i + '_' + j;
+  if (q.ty === 'sets') { const L = rows(q), P = PAIR[q.k], cell = (i, j, lab) => { const id = 'f_' + q.k + '_' + i + '_' + j; return '<label for="' + id + '">' + esc(lab || q.f[j]) + '</label><input type="text" id="' + id + '" data-k="' + k + '" data-i="' + i + '" data-j="' + j + '" maxlength="400" value="' + esc(L[i][j]) + '">'; };
+    if (P) { const n = shown(q), a = P.p[0], b2 = P.p[1], rest = q.f.map((f, j) => j).filter(j => j !== a && j !== b2), tone = P.tone || ['', ''], sh = P.short || [];      // AR-13
+      const set = i => { const first = rest.length && rest[0] < a, lt = x => (x ? ' lt8' : ''), full = (j, late) => '<div class="fu8' + lt(late) + '">' + cell(i, j) + '</div>';
+        const pair = late => '<div class="pr8' + (P.c === 'vs' ? ' vs' : '') + lt(late) + '"><div class="ce8' + (tone[0] ? ' ' + tone[0] : '') + '">' + cell(i, a, sh[0]) + '</div><span class="ar8" aria-hidden="true">' + (P.c === 'to' ? '\u2192' : P.c === 'vs' ? 'VS' : '') + '</span><div class="ce8' + (tone[1] ? ' ' + tone[1] : '') + '">' + cell(i, b2, sh[1]) + '</div></div>';
+        return '<div class="st8' + (blank(L[i]) ? ' blank8' : '') + '">' + (q.n > 1 ? '<div class="num8" aria-hidden="true">' + (i + 1) + '</div>' : '') + (first ? rest.map((j, x) => full(j, x > 0)).join('') + pair(true) : pair(false) + rest.map(j => full(j, true)).join('')) + '</div>'; };
+      return L.slice(0, n).map((r, i) => set(i)).join('') + (n < L.length ? '<button type="button" class="lnk more8" data-act="more" data-k="' + k + '">+ Add another</button>' : ''); }
+    return L.map((r, i) => '<div class="tri">' + q.f.map((f, j) => { const id = 'f_' + q.k + '_' + i + '_' + j;
     return '<label for="' + id + '">' + esc(f.toUpperCase()) + '</label>' + ((q.ml || []).indexOf(j) >= 0 ? '<textarea class="s" id="' + id + '" data-k="' + k + '" data-i="' + i + '" data-j="' + j + '">' + esc(r[j]) + '</textarea>' : '<input type="text" id="' + id + '" data-k="' + k + '" data-i="' + i + '" data-j="' + j + '" maxlength="400" value="' + esc(r[j]) + '">'); }).join('') + '</div>').join(''); }
   return '';
 }
@@ -543,6 +561,7 @@ window.addEventListener('afterprint', () => { PON = false; el('pr').innerHTML = 
 document.addEventListener('input', ev => { const t = ev.target, k = t.dataset && t.dataset.k; if (!k || !QI[k] || sealed()) return; const q = QI[k];
   if (q.ty === 'loop') { const it = PREV.items.find(i => i.k === k); if (!it) return; ST.A[k] = { v: (ST.A[k] && ST.A[k].v) || null, why: t.value, said: it.said }; touch(k); return; }      // the promise's own words are kept with its verdict
   if (q.ty === 'list' || q.ty === 'sets') { rows(q)[+t.dataset.i][+t.dataset.j] = t.value; const g = t.closest('.g8c'); if (g) g.classList.toggle('has', rows(q)[0].some(x => String(x).trim())); const s8 = t.closest('.g8s'); if (s8) s8.classList.toggle('d', !!t.value.trim());
+    const g8 = t.closest('.st8'); if (g8) g8.classList.toggle('blank8', blank(rows(q)[+t.dataset.i]));
     const w8 = q.w && t.closest('.two') && t.closest('.two').querySelector('.wr8'); if (w8) { const r = rows(q)[+t.dataset.i]; w8.classList.toggle('off', !String(r[0]).trim() && !String(r[1]).trim()); } } else ST.A[k] = t.value;
   touch(k); });
 document.addEventListener('change', ev => { const k = ev.target.dataset && ev.target.dataset.k; if (k && DIRTY.has(k)) save(k); });      // leaving a box saves it at once
@@ -552,6 +571,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-ac
   else if (act === 'np') { if (sealed()) return; ST.NP[k] = !ST.NP[k]; b.classList.toggle('on', ST.NP[k]); b.setAttribute('aria-checked', ST.NP[k]); b.closest('.q').classList.toggle('np', ST.NP[k]); touch(k, true); }
   else if (act === 'lpick') { if (sealed()) return; const it = PREV.items.find(i => i.k === k); if (!it) return; const v = b.dataset.v, a = ST.A[k] || {}; ST.A[k] = { v: a.v === v ? null : v, why: a.why || '', said: it.said };
     touch(k, true); const box = b.closest('.q'); box.querySelector('.fld').innerHTML = loopFld(k); const f = box.querySelector('[data-v="' + v + '"]'); if (f) f.focus(); }
+  else if (act === 'more') { if (sealed() || !QI[k]) return; OPEN[k] = shown(QI[k]) + 1; const box = b.closest('.q'); box.querySelector('.fld').innerHTML = field(QI[k]); const f = box.querySelector('[data-k="' + k + '"][data-i="' + (OPEN[k] - 1) + '"]'); if (f) f.focus(); }      // AR-13: open the next group
   else if (act === 'print') doPrint();
   else if (act === 'prevretry') { loadLast().then(render); }
   else if (act === 'retry') { if (FAILED.size) retry(); }
