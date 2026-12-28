@@ -33,6 +33,21 @@ Written August 2026.
 
 
 
+## AR-8 · The annual review: the chapter pages (28 Dec 2026, review.html)
+
+Looks and on-screen order only: no read or write changed, no question's code or wording changed, the count stays 48, and what a sealed year stores is unchanged. Picks: T2 · H1 · A1 · B1 · U1, print in the screen's order.
+
+- **T2. A chapter page has one slim bar, not the year heading** (`.hd.slim`): "← ALL CHAPTERS", the year and count, and the save status (SAVED, SAVING…, NOT SAVED · TAP TO TRY AGAIN; a sealed year shows the year and SEALED · READ ONLY). The save status lives in the bar now, not in the page. The full year heading is for the first page only. The goals page and last year's promises get the bar too and keep their own designs.
+- **H1. A chapter is headed as it is on the first page** (`.hh8`): its large numeral, its name, its 3px line in its own colour, and its own count ("4 / 9"), which moves as you answer. The yellow highlighter under the name is gone, and with it `--goldt`.
+- **B1. A chapter's questions are gathered into three kinds, in this order:** quick answers (pick one), scores (0 to 10), in your words (text, lists, sets). Within a kind the chapter's own order holds. This changes the on-screen order in chapters 4 and 5 and the optional chapter only. **The printed review follows the same order.** The order kept in a sealed year's stored question list is the chapter's own, as before.
+- **U1. Each part is named** in small navy capitals with a 3px gold line under the words and a count at the right (`.pt8`); no grey line after it. A chapter holding one kind only (the six sentences) shows no part name.
+- **The three looks** (`.blk8`): quick answers in plain lettering with smaller chips; scores together in one soft grey panel, each with its number at the right of its question (`.qn8`); writing in serif with the most room, its boxes replaced by a 3px left edge in the chapter's tint. Score buttons keep one colour per score (C1).
+- **A1. "↻ asked every year" and "Private" are a small grey line under the question** (`.tg8`). The gold and pink pills are gone.
+- **The chapter page keeps the first page's 640px centred column** (`.cp8`).
+- "The year in six sentences" is navy on its own page too (it was gold-brown there), in line with AR-7's rule of no cream or gold fill.
+
+**Checked (stand-in database, invented answers):** tchap 24 (new), treview 37, trec 37, tbuildc 36, tlook 29, all pass, at 320, 390 and 1280px. Not checked: a real phone, live data, Safari or Firefox, a real printer.
+
 ## AR-7 · The annual review: a plain index in three parts (28 Dec 2026, review.html)
 
 Looks only: no read or write changed, no question's code or wording changed, and the count stays 48. Picks: P4 (after R2) · S2 · Y1, with four small changes. Where this entry and AR-6 differ on how the first page looks, this one stands.
