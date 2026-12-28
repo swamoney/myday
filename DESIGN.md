@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## AR-7 · The annual review: a plain index in three parts (28 Dec 2026, review.html)
+
+Looks only: no read or write changed, no question's code or wording changed, and the count stays 48. Picks: P4 (after R2) · S2 · Y1, with four small changes. Where this entry and AR-6 differ on how the first page looks, this one stands.
+
+**The first page, top to bottom:** opening line · last year's promises line · **Looking back** · chapters 1 to 5 and the optional one · **Summing up** · the six sentences card · **Looking ahead** · the goals card · the page of the year (a sealed year has it at the top instead) · the seal box · Print / PDF.
+
+- **The heading is light and centred**, in the manner of the Bucket List's: "← SUMMARIES" as a soft pill, the count as a white pill, ANNUAL REVIEW, the year large and dark, the italic line, the seven score strips as a short rule, faint rings behind (`.rg8`). It is the same heading on every chapter page.
+- **No arrows to another year.** `.yn` is gone. Another year is opened from Summaries → Year → that year's "Annual review" card (`review.html?y=` still works).
+- **One column on every screen (`.hm8`).** A computer shows the phone's layout: 640px wide, centred, one chapter under another. The opening sentence runs the column's width, centred (it used to wrap early at 62 characters).
+- **P4. A chapter is a large numeral in its own colour, its name, and one 3px line of that colour under it.** No box, no fill, no progress bar; the count ("2 / 4") sits at the right in the chapter's colour and becomes a filled "✓ DONE" pill. This replaces C4's tinted boxes.
+- **S2. Three parts, not two.** "The year in six sentences" leaves looking back and stands alone under **Summing up**. Each part is named in serif with a 3px gold line under the words, a hairline, and its year at the far end (`.sec8`).
+- **Y1. The six sentences card is navy** (`.sx8`), built like the green goals card. This replaces K2's cream card: **no cream or gold fill anywhere on the first page.** Gold is left to three small marks only: the line under a part's name, the "Seal the year" button, and the SEALED pill.
+- **Print / PDF prints the whole review and asks nothing.** The "What to print?" box is gone, and with it the page of the year printed alone. The page of the year is still the printed review's first sheet; the chapters start on the next.
+- The chapter marked as the summing-up card is flagged `six` in the page's chapter list (it was `gold`). Flags are read from the page by chapter code, never from a sealed year's stored list, so a year sealed earlier reads the same.
+
+**Checked (stand-in database, invented answers):** tlook 29, treview 37, tbuildc 36, trec 37, all pass, at 320, 390 and 1280px. Not checked: a real phone, live data, Safari or Firefox, a real printer.
+
 ## AR-6 · The annual review: looking back, looking ahead (27 Dec 2026, review.html)
 
 Looks only: no read or write changed, no question's code or wording changed, and the count stays 48. Nine picks, built together: D1 · G1 · C4 · K2 · U3 · I2 · Q1 · W4 · E4.
