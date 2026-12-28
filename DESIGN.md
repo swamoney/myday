@@ -33,6 +33,16 @@ Written August 2026.
 
 
 
+## AR-15 · The annual review: the two cards on the first page lose their fill (28 Dec 2026, review.html)
+
+Looks only; nothing else changed. Pick: N2.
+
+- **"The year in six sentences" and "Three goals" on the first page are white cards with no fill** (`.sx8`, `.gl8`). Each stands off the page by **a 7px strip of its colour along the top (navy, green) and a soft shadow**; its symbol and count are in that colour, its title in dark ink, its second line in grey. This replaces the filled navy and green cards of AR-7 (Y1) and AR-6 (I2).
+- These two are the only shadowed things on the first page; that is what sets them apart from the chapter rows, which have a numeral and a line.
+- With this, **nothing on the first page has a fill colour** apart from small marks: the "✓ DONE" pill, the SEALED pill and the "Seal the year" button.
+
+**Checked (stand-in database):** tlook 29, treview 37, tbuildc 36, all pass. Not checked: a real phone, where a shadow can look heavier or lighter than on a computer.
+
 ## AR-14 · The annual review: a letter for the six sentences, postcards for the goals (28 Dec 2026, review.html)
 
 Looks only: no read or write changed, no question's code or wording changed, the count stays 48; every answer saves in the same place as before. Picks: X1-A · Z2 · U4 · F4. **Neither page uses the chapter look** (no numeral heading, no part names, no line with rings); each has its own manner, and they do not look like each other. Both keep the slim bar.
