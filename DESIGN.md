@@ -33,6 +33,15 @@ Written August 2026.
 
 
 
+## AR-11 · The annual review: a fainter hint in an empty goal (28 Dec 2026, review.html)
+
+One colour changed; nothing else. Pick: P3.
+
+- **The hint in an empty goal headline ("The goal, in one line") is a faint grey, `#c2c9d8`** (it was `#6f7a92`), so that it is never taken for a typed answer. Its contrast on white is 1.7 to 1. **This is a stated exception to the 4.5 contrast rule,** chosen by the owner: the hint is large (24px), disappears as soon as a letter is typed, and the goal's name and numeral above it say what belongs there. Typed words stay in full ink.
+- The smaller hints in other boxes keep their grey.
+
+**Checked (stand-in database):** tchap 37 and tlook 29 pass. Not checked: a real phone in daylight.
+
 ## AR-10 · The annual review: your own words in a handwriting font (28 Dec 2026, review.html)
 
 Looks only: no read or write changed; a font is only how the words are drawn, and what is saved is the same text as before. Picks: F2 (Kalam) · W1.
