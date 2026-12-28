@@ -33,6 +33,19 @@ Written August 2026.
 
 
 
+## AR-9 · The annual review: questions on a line, goals as headlines, promises as a scorecard (28 Dec 2026, review.html)
+
+Looks only: no read or write changed, no question's code or wording changed, the count stays 48. Picks: V1 · S1 · G1 · L1. Where this entry and AR-8 differ on a chapter page's looks, this one stands.
+
+- **V1. The questions of a part hang on one thin grey line** (`.ln8`), each with a 12px ring in the chapter's colour. **The ring is filled where the question has an answer and empty where it has none**, and follows at once when an answer is given or cleared. The grey panel behind the scores and the tinted edge on writing boxes (AR-8) are gone, so there is one line on the left.
+- **S1. Space, not rules, keeps questions apart:** 26px between one question and the next; the thin grey rules between questions are gone.
+- **No number beside a part's name.** QUICK ANSWERS, SCORES and IN YOUR WORDS keep the gold underline only. The chapter's own count, the count in the bar and a score's number stay.
+- **G1. On the goals page the goal is the headline:** a centred heading on white ("LOOKING AHEAD" in green, the title large), then each goal headed like a chapter (large green numeral 1 to 3, its name, a 3px green line, its hint) with its first line typed in large serif lettering and no box. Its other lines open on a green line with rings (`.g8p`, `.g8s`) once the first line is typed; a ring fills when its line is written. The green band and bordered cards of AR-6 are gone. Same three answers, same parts in the same places.
+- **L1. Last year's promises is a scorecard:** a tally at the top (`.tal8`: kept, partly, not kept, to judge), then each promise in large lettering with three wide verdict buttons. **A verdict has a colour: green kept, amber partly, red not kept** (`--ok`, `--am`, `--red`); the chosen button and the promise's left edge take it, and the tally moves at once. With no verdict the edge is grey. A sealed year shows the same colours, read-only.
+- On a phone narrower than 360px the slim bar drops the year so that it stays on one line.
+
+**Checked (stand-in database, invented answers):** tchap 32, treview 37, trec 37, tbuildc 36, tlook 29, all pass, at 320, 390 and 1280px. Not checked: a real phone, live data, Safari or Firefox, a real printer.
+
 ## AR-8 · The annual review: the chapter pages (28 Dec 2026, review.html)
 
 Looks and on-screen order only: no read or write changed, no question's code or wording changed, the count stays 48, and what a sealed year stores is unchanged. Picks: T2 · H1 · A1 · B1 · U1, print in the screen's order.
