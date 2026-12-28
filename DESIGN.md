@@ -33,6 +33,19 @@ Written August 2026.
 
 
 
+## AR-12 · The annual review: room to think, and the answer before its reason (28 Dec 2026, review.html)
+
+Looks only: no read or write changed, no question's code or wording changed, the count stays 48. Picks: T2 · A · R1 · O2 · C2, on all eight lists.
+
+- **T2, A. A pause before every answer.** On a chapter page there is 30px between a question (and its hint) and its answer, for every kind of question. The space between one question and the next goes from 26px to 40px, so that a question and its answer still read as one unit. (This replaces S1's 26px in AR-9.) The goals page and last year's promises are unchanged.
+- **R1. On a list that asks for a second line, the answer is the main line and the second line hangs under it** (`.wr8`): indented behind a thin coloured edge, led by its own words in italics ("why it worked"), on a dashed line and not in a box. The lead-in is a real label; the box has no grey hint any more.
+- **O2. A reason's line is closed until its answer is typed**, and opens without moving the cursor. A line that already holds a reason stays open even if its answer is cleared, so nothing written is ever hidden.
+- **C2. The edge and lead-in are green for a win and red for a miss** (`--ok`, `--red`, as in last year's promises); on the other six lists they are the chapter's colour.
+- **The eight lists:** top three wins · worst misses · skills gained · favourite books · podcasts or ideas · places that stayed with me · people I started following · tools worth it. A list with no second line (for one, the three meaningful moments) is unchanged.
+- Each line still saves its answer and its reason together, as before. A sealed year and the printed review already show the reason as a smaller line under the answer and are unchanged.
+
+**Checked (stand-in database, invented answers):** tchap 40, treview 37, trec 37, tbuildc 36, tlook 29, all pass, at 320, 390 and 1280px. Not checked: a real phone, live data, Safari or Firefox.
+
 ## AR-11 · The annual review: a fainter hint in an empty goal (28 Dec 2026, review.html)
 
 One colour changed; nothing else. Pick: P3.
