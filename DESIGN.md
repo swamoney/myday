@@ -33,6 +33,24 @@ Written August 2026.
 
 
 
+## AR-16 · The annual review: the seal joins the page of the year; sealing takes three steps (28 Dec 2026, review.html)
+
+Picks: J1, M2, U1. **What sealing reads and writes is unchanged**: the same fresh read of the records, then the same two writes (`yr_answers` row `_records`, then `yr_reviews` marked sealed), and only after the third step. Nothing new is read or written.
+
+- **J1: on an open year the seal is the last row of the page of the year** (`.seal` inside `.yp`, or inside `.ype` before anything is written), under a fine line and above the block's closing navy line. The dashed box of AR-4 is gone. The button stays gold.
+- **A sealed year's "Sealed on … · Reopen this year" line** stays at the end of the first page, built the same way: a fine line above, no box. (A sealed year's page of the year is at the top of the page; the reopen link is kept away from it on purpose.)
+- **M2: "Seal the year" asks in three steps** (`sealSteps`), each its own window marked STEP 1/2/3 OF 3:
+  1. "Seal Y?": how many are answered and how many are blank. "Go on" is asleep until the tick "I have seen what is blank." With nothing blank it reads "You have answered all N." and the tick is "I have read my answers, and they are as I want them."
+  2. "It becomes read-only": no answer can be changed, the records are kept as they stand today. "Go on" is asleep until the tick "I know Y becomes read-only."
+  3. "Type Y to seal": a box for the year. The gold "Seal Y now" wakes only when the box holds exactly that year. It says the year can be reopened later.
+- **"Not yet" or Escape at any step ends it with nothing changed**; asking again starts from step 1. There is no "Back".
+- **U1: each step's heading carries a short gold bar** (44 by 3px, `.dh8`), the mark of the first page's part names. Only these three windows have it.
+- On a screen up to 700px wide, step 3 sits at the top of the screen (`.ov.top8`) so the phone keyboard does not cover the box and the buttons.
+- **Reopening is unchanged: it asks once.** Reopening loses nothing, so it does not need three steps.
+- New class names: `stp8`, `dh8`, `tk8`, `yr8`, `top8`. (`ck8` belongs to statement.html and was not used.)
+
+**Checked (stand-in database, invented answers, 320 / 390 / 1280px):** treview 40 (six new: each step's words, the sleeping buttons, wrong years 2025 and 202, the gold bar, and that "Not yet" and Escape at every step leave the year open with not one write), trec 37, tbuildc 36, tlook 29, tchap 48, all pass. Not checked: a real phone's keyboard over step 3, Safari, Firefox.
+
 ## AR-15 · The annual review: the two cards on the first page lose their fill (28 Dec 2026, review.html)
 
 Looks only; nothing else changed. Pick: N2.
