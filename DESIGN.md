@@ -33,6 +33,21 @@ Written August 2026.
 
 
 
+## AR-19 · The annual review: the favourites move into chapter 5; the break rule gets its own part (29 Dec 2026, review.html, summaries.html)
+
+Picks: W2, H1, D1, R1. **59 core questions (was 56), 8 optional (was 11).** `SET_VERSION` stays `2026.2`: no year has been sealed under it. Nothing new is read or written.
+
+**Chapter 5, "Rest and joy", now has ten questions, in this order:** planning breaks; the score; my best break; places that stayed with me; **one trip or outing I wish I had made** (moved up, to sit with the travel questions); **live events I loved most**; **theatre and plays I loved most**; **films on the big screen I loved most**; **movies, series and shows I loved at home**; and last the break rule.
+
+- **W2: the three favourites of AR-18 are core questions in chapter 5** (`d_events`, `d_stage`, `d_cinema`). They keep their codes and their answers, so they join `d_track` and `d_plan` as core questions whose codes begin `d_`.
+- **H1:** "Live events I loved most" carries the hint "Music concerts, stand-up, festivals, sport, talks."
+- **"Films and shows I loved" (`watch`) is reworded "Movies, series and shows I loved at home"**, so it no longer overlaps the films question. Same code, so its answers stay. It holds up to five (was three) and has no second line.
+- **D1: the three outings open with three lines, the at-home list with one** (`show: 3`, `show: 1`); "+ Add another" opens the rest, up to five. A list always shows every line it already holds.
+- **R1: the break rule has its own part, "For next year"**, a fourth part name with the same gold underline, after "In your words". Under the question, in place of the grey hint: "↺ returns next December, with your three rules". It is the only promise in chapters 1 to 5, and a part of its own says so. In code: `nx: 1` on the question, which `kindOf` reads as a fourth kind; print follows the same order. `nx` and `show` are now kept with a sealed year's stored questions.
+- **summaries.html:** `AR_CORE = 59`; `AR_IN` names the five core codes that begin `d_`. The rule of AR-17 stands: whenever a question moves between core and optional, change these with it.
+
+**Checked (stand-in database, invented answers, 320 / 390 / 1280px):** tset2 30 (new: chapter 5's order, the fourth part and its line, the at-home list opening with one line and growing to five with its old answers kept, Summaries in step at 59), treview 40, trec 37, tbuildc 36, tlook 29, tchap 48, all pass. Not checked: a real phone, live data, Safari, Firefox.
+
 ## AR-18 · The annual review: favourites in three kinds (29 Dec 2026, review.html)
 
 Picks: F2 for the wording, C1 for the split. He goes to many live events, plays and films, so each kind needs room for three to five favourites.

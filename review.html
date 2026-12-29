@@ -16,6 +16,7 @@
      One more WRITE, at sealing only: the records as they stand that day, as one yr_answers row under the code _records.
      AR-4 (Build C, 27 Dec 2026): "Last year's promises" (the loop) READS last year's yr_reviews row and five of its answers (the rules, the break rule, the three goals);
        its own answers are yr_answers rows like any other, under codes beginning l_. The page of the year and print read nothing new and write nothing.
+     AR-19 (29 Dec 2026): the three favourites are core questions in chapter 5, with the at-home list beside them: 59 core questions (was 56), 8 optional (was 11). The break rule has its own part, "For next year". Nothing new is read or written.
      AR-18 (29 Dec 2026): the optional page asks for favourites in three kinds (live events, theatre, cinema), up to five each: 11 optional questions (was 9). Nothing new is read or written.
      AR-17 (29 Dec 2026): question set 2026.2. 56 core questions (was 48), 9 optional (was 12), eight scores (was seven). No table, read or write is new: every answer is a yr_answers row as before.
      AR-16 (28 Dec 2026): the seal is the last row of the page of the year; sealing asks in three steps (a tick, a tick, the year typed). What sealing reads and writes is unchanged.
@@ -222,8 +223,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 /* ================= the question set, version 2026.2 (AR-1; AR-17) =================
    k is the question's fixed code: it is what an answer is saved under, so it is NEVER changed or reused.
    sp:1 = the spine: wording and choices locked for good (eight scores, four choices, six sentences, one word).
-   AR-17 (2026.2): d_track and d_plan moved from the optional chapter into chapters 2 and 5 and KEEP their codes, so they are core questions whose codes begin d_ (summaries.html counts them by name).
+   AR-17 (2026.2): d_track and d_plan moved from the optional chapter into chapters 2 and 5 and KEEP their codes, so they are core questions whose codes begin d_ (summaries.html counts them by name). AR-19: so do d_events, d_stage and d_cinema.
    Retired codes, never to be used again: breaks, d_live, d_theatre, d_shows.
+   nx:1 = a promise for next year that returns the following December (AR-19): it is set apart in its own part, "For next year".
    show:n on a list = how many of its lines are on the page before "Add another" (AR-18); without it every line is shown.
    To change a question that is not spine in a later year: give the set a new version below and edit the wording; every answered row keeps the wording it was answered under (qtext). */
 const SET_VERSION = '2026.2';
@@ -276,9 +278,12 @@ const CH = [
   { k: 'd_plan', ty: 'choice', l: 'Did I plan breaks in advance?', o: ['Yes', 'Sometimes', 'No'] },
   { k: 'bestbreak', ty: 'text', l: 'My best break of the year' },
   { k: 'places', ty: 'list', n: 3, l: 'Places that stayed with me', w: 'Why it stands out' },
-  { k: 'watch', ty: 'list', n: 3, l: 'Films and shows I loved' },
   { k: 'wish', ty: 'text', l: 'One trip or outing I wish I had made' },
-  { k: 'breakrule', ty: 'line', l: 'One rule to protect my breaks next year', h: 'It returns next December with the other rules.' }] },
+  { k: 'd_events', ty: 'list', n: 5, show: 3, l: 'Live events I loved most', h: 'Music concerts, stand-up, festivals, sport, talks.', w: 'What made it special' },
+  { k: 'd_stage', ty: 'list', n: 5, show: 3, l: 'Theatre and plays I loved most', w: 'What made it special' },
+  { k: 'd_cinema', ty: 'list', n: 5, show: 3, l: 'Films on the big screen I loved most', w: 'What made it special' },
+  { k: 'watch', ty: 'list', n: 5, show: 1, l: 'Movies, series and shows I loved at home' },
+  { k: 'breakrule', ty: 'line', l: 'One rule to protect my breaks next year', nx: 1 }] },
  { id: 'deep', n: '+', t: 'Details and discoveries', s: 'People, tools, places and tastes I found \u00b7 optional', k: '#44506c', tint: '#eef1f7', deep: 1, q: [
   { k: 'd_L', ty: 'sets', n: 1, l: 'My most awkward or foolish moment of the year', h: 'The kind you can smile at now. Not the same as a miss.', f: ['What happened', 'What it taught me', 'What I will do differently'] },
   { k: 'd_people', ty: 'list', n: 3, l: 'People I started following who added value', w: 'What I applied' },
@@ -286,9 +291,6 @@ const CH = [
   { k: 'd_recharge', ty: 'choice', l: 'Did entertainment recharge me or only distract me?', o: ['Mostly recharge', 'Mixed', 'Mostly distract'] },
   { k: 'd_travel', ty: 'choice', l: 'Was my travel restful or exhausting?', o: ['Restful', 'Balanced', 'Exhausting', 'Did not travel'] },
   { k: 'd_city', ty: 'text', l: 'New places I explored in my own city' },
-  { k: 'd_events', ty: 'list', n: 5, show: 3, l: 'Live events I loved most', w: 'What made it special' },
-  { k: 'd_stage', ty: 'list', n: 5, show: 3, l: 'Theatre and plays I loved most', w: 'What made it special' },
-  { k: 'd_cinema', ty: 'list', n: 5, show: 3, l: 'Films on the big screen I loved most', w: 'What made it special' },
   { k: 'd_food', ty: 'text', l: 'The best food, culture or experience I discovered' },
   { k: 'd_notes', ty: 'text', l: 'Anything else about this year' }] },
  { id: 'c6', n: '\u2726', t: 'The year in six sentences', s: 'Then one word, and three rules for next year', k: '#22315e', tint: '#e3e8f3', six: 1, q: [
@@ -356,8 +358,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ================= drawing ================= */
 function curCh() { const id = location.hash.replace(/^#/, ''); return (ST.ready && id && chapters().filter(showCh).find(c => c.id === id)) || null; }      // the chapter the address names, if it is one that is shown
 // AR-8 (B1): a chapter's questions in three kinds, in this order on screen and on paper: pick one, score, write. Within a kind the order is the chapter's own.
-function kindOf(q) { return q.ty === 'choice' ? 0 : q.ty === 'score' ? 1 : 2; }
-function byKind(qs) { return [0, 1, 2].flatMap(i => qs.filter(q => kindOf(q) === i)); }
+function kindOf(q) { return q.nx ? 3 : q.ty === 'choice' ? 0 : q.ty === 'score' ? 1 : 2; }      // 3 (AR-19): a promise for next year, last and apart
+function byKind(qs) { return [0, 1, 2, 3].flatMap(i => qs.filter(q => kindOf(q) === i)); }
 function paintHead() {
   const t = total(), c = curCh(), hd = el('hd'); hd.classList.toggle('slim', !!c);
   if (c) {      // T2: a chapter page
@@ -421,7 +423,7 @@ function qhtml(q) {
   const ro = sealed(), np = !!ST.NP[q.k];
   return '<div class="q' + (np ? ' np' : '') + (blank(ST.A[q.k]) ? '' : ' done8') + '" data-q="' + esc(q.k) + '">'
     + '<p class="ql"><span>' + esc(ro && ST.QT[q.k] ? ST.QT[q.k] : q.l) + '</span>' + (q.ty === 'score' && !ro ? '<span class="qn8" aria-hidden="true">' + (typeof ST.A[q.k] === 'number' ? ST.A[q.k] : '\u00b7') + '</span>' : '') + '</p>'
-    + (q.sp || q.pv ? '<span class="tg8">' + [q.sp ? '\u21bb asked every year' : '', q.pv ? 'Private' : ''].filter(Boolean).join(' \u00b7 ') + '</span>' : '') + (q.h && !ro ? '<p class="qh">' + esc(q.h) + '</p>' : '') + '<div class="fld">' + (ro ? readOnly(q) : field(q)) + '</div>'
+    + (q.sp || q.pv || q.nx ? '<span class="tg8">' + [q.sp ? '\u21bb asked every year' : '', q.pv ? 'Private' : '', q.nx ? '\u21ba returns next December, with your three rules' : ''].filter(Boolean).join(' \u00b7 ') + '</span>' : '') + (q.h && !ro ? '<p class="qh">' + esc(q.h) + '</p>' : '') + '<div class="fld">' + (ro ? readOnly(q) : field(q)) + '</div>'
     + (q.pv ? '<div class="pv2">' + (ro ? (np ? 'Marked \u201Cnever print\u201D.' : '') : '<button type="button" class="sw' + (np ? ' on' : '') + '" role="switch" aria-checked="' + np + '" data-act="np" data-k="' + esc(q.k) + '" aria-label="Never print this answer"></button><span>Never print this answer</span>') + '</div>' : '') + (REC_KEYS.indexOf(q.k) >= 0 ? '<div class="rcw" data-rk="' + esc(q.k) + '">' + recHtml(q.k) + '</div>' : '') + '</div>';
 }
 // H1: last year's promises are on show only when there is something to look back on: last year sealed with a rule or a goal written (or, in a sealed year, its own answers to them).
@@ -486,9 +488,9 @@ function chapter(id) {
   if (c.six) return wrap(sixBody(c) + '<div class="nav">' + (prev ? '<a class="btn o" href="#' + prev.id + '">\u2190 ' + esc(chTitle(prev)) + '</a>' : '<span></span>') + (next ? '<a class="btn" href="#' + next.id + '">' + esc(chTitle(next)) + ' \u2192</a>' : '<a class="btn" href="#">Back to the review</a>') + '</div>');
   if (c.next) return wrap(goalsBody(c)
     + '<div class="nav">' + (prev ? '<a class="btn o" href="#' + prev.id + '">\u2190 ' + esc(chTitle(prev)) + '</a>' : '<span></span>') + '<a class="btn" href="#">Back to the review</a></div>');
-  const Q = byKind(c.q), kinds = [0, 1, 2].filter(k => Q.some(q => kindOf(q) === k));      // the part names are shown only when the chapter has more than one kind
+  const Q = byKind(c.q), kinds = [0, 1, 2, 3].filter(k => Q.some(q => kindOf(q) === k));      // the part names are shown only when the chapter has more than one kind
   return wrap(head(esc(c.s))
-    + kinds.map(k => { const L = Q.filter(q => kindOf(q) === k); return (kinds.length > 1 ? '<div class="pt8"><b>' + ['Quick answers', 'Scores \u00b7 0 to 10', 'In your words'][k] + '</b></div>' : '') + '<div class="blk8 ln8 ' + ['pick', 'rate', 'write'][k] + '">' + L.map(qhtml).join('') + '</div>'; }).join('')
+    + kinds.map(k => { const L = Q.filter(q => kindOf(q) === k); return (kinds.length > 1 ? '<div class="pt8"><b>' + ['Quick answers', 'Scores \u00b7 0 to 10', 'In your words', 'For next year'][k] + '</b></div>' : '') + '<div class="blk8 ln8 ' + ['pick', 'rate', 'write', 'write'][k] + '">' + L.map(qhtml).join('') + '</div>'; }).join('')
     + '<div class="nav">' + (prev ? '<a class="btn o" href="#' + prev.id + '">\u2190 ' + esc(chTitle(prev)) + '</a>' : '<span></span>') + (next ? '<a class="btn" href="#' + next.id + '">' + esc(chTitle(next)) + ' \u2192</a>' : '<a class="btn" href="#">Back to the review</a>') + '</div>');
 }
 function render() {
@@ -672,7 +674,7 @@ async function askSeal() {
   try { await ensureReview();
     { const at = new Date().toISOString(), snap = { v: 1, at, by: REC.by }, w = await supa.from('yr_answers').upsert({ user_id: ST.uid, year: Y, qkey: '_records', qtext: 'On record, as it stood when the year was sealed', value: snap, no_print: false, updated_at: at }, { onConflict: 'user_id,year,qkey' });
       if (w.error) throw w.error; ST.A._records = snap; }      // the records first; the year is marked sealed only after they are safely kept
-    const set = CH.map(c => ({ id: c.id, n: c.n, t: c.t, s: c.s, q: c.q.map(q => { const o = { k: q.k, ty: q.ty, l: q.l }; ['h', 'o', 'sp', 'n', 'w', 'f', 'ml', 'pv', 'max'].forEach(x => { if (q[x] != null) o[x] = q[x]; }); return o; }) }));
+    const set = CH.map(c => ({ id: c.id, n: c.n, t: c.t, s: c.s, q: c.q.map(q => { const o = { k: q.k, ty: q.ty, l: q.l }; ['h', 'o', 'sp', 'n', 'w', 'f', 'ml', 'pv', 'max', 'nx', 'show'].forEach(x => { if (q[x] != null) o[x] = q[x]; }); return o; }) }));
     const now = new Date().toISOString(), r = await supa.from('yr_reviews').update({ status: 'sealed', sealed_at: now, set_version: SET_VERSION, question_set: set, updated_at: now }).eq('user_id', ST.uid).eq('year', Y); if (r.error) throw r.error;
     Object.assign(ST.rv, { status: 'sealed', sealed_at: now, set_version: SET_VERSION, question_set: set });
     if (location.hash) location.hash = ''; else { render(); window.scrollTo(0, 0); }
