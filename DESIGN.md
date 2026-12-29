@@ -33,6 +33,34 @@ Written August 2026.
 
 
 
+## AR-17 · The annual review: question set 2026.2 (29 Dec 2026, review.html, summaries.html)
+
+Picks: A1 to A6, R1 (W2), R3, R4, R6; R2 and R5 kept as they were. **56 core questions (was 48), 9 optional (was 12), eight scores (was seven).** `SET_VERSION` is `2026.2`. **No table, read or write is new**: every answer is a `yr_answers` row saved as before. One existing read is wider by one code: last year's scores are read by their codes, and `body` is now among them.
+
+**Added**
+- **A1, chapter 4:** the score **"Health and energy"** (`body`, asked every year, spine) and **"What did my body tell me this year?"** (`bodysay`, Private).
+- **A2, chapter 2:** **"My work this year"** (`work`): the work I am proudest of, the work I should stop doing; side by side.
+- **A3, chapter 4:** **"People this year"** (`people`, Private): who mattered most, who I neglected; side by side.
+- **A4, chapter 4:** **"Who am I grateful to, and have I told them?"** (`thanks`): up to three, each with a "for what" line.
+- **A5, six sentences page:** **"What am I carrying that I will put down before January?"** (`carry`, Private), in its own block "Before January" after the six sentences and before the rules (`.x8c`). It is not on the page of the year.
+- **A6, goals page:** **"One word for next year"** (`nword`), shown as "In one word, Y+1 will be" above the three postcards (`.nw8`), and on the page of the year under INTO Y+1 (`.ypn`). It does not yet return the following December; that is left for the mid-year look's roadmap.
+
+**Changed**
+- **R6:** "Did I track my goals?" (`d_track`) moved from the optional page into chapter 2. **R3:** "Did I plan breaks in advance?" (`d_plan`) moved into chapter 5, in place of "Did I take breaks in time, without guilt?", and the "On record" line (nights away) now sits under it. **Both keep their codes, so answers already typed stay**; they are core questions whose codes begin `d_`.
+- **R1:** `d_L` is reworded "My most awkward or foolish moment of the year", with the hint "The kind you can smile at now. Not the same as a miss." Same code, same three parts.
+- **R4:** "Live events, theatre, cinema and plays I went to" (`d_shows`): one list of six lines, each with "what made it special". It replaces the two written questions.
+- **Private means what it meant:** a small "Private" line and a "Never print this answer" switch that is off until you turn it on.
+
+**Retired codes, never to be used again:** `breaks`, `d_live`, `d_theatre`. **Nothing is deleted or rewritten.** An answer already saved under a retired code stays in the database; the page no longer shows, counts or prints it.
+
+**Scores and colours.** Health and energy is the seventh bar, before Rest and joy, in rose (`--c8: #c9588e`). A score's colour is now named in `SCORES` where it is not its place in the list, so Rest and joy keeps its purple. A year with no health score simply has no bar for it.
+
+**Counting, the two pages in step.** review.html counts every question outside the optional chapter and last year's promises. summaries.html has no question list, so it names the exceptions: `AR_CORE = 56`, `AR_IN` (the two core codes that begin `d_`), `AR_OUT` (retired codes). **Whenever a question moves between core and optional, or is retired, change these three with it.** The goals card on the first page now reads out of 4 (the word and three goals).
+
+**A year sealed before this** would keep its own stored wording, as always; none exists yet.
+
+**Checked (stand-in database, invented answers, 320 / 390 / 1280px):** tset2 24 (new: old answers carried or left out and nothing deleted, each new question's place, wording and saving, the rose score, print honouring "never print", Summaries showing the review's own count, sealing storing 72 questions under 2026.2), treview 40, trec 37, tbuildc 36, tlook 29, tchap 48, all pass. Not checked: a real phone, live data, Safari, Firefox.
+
 ## AR-16 · The annual review: the seal joins the page of the year; sealing takes three steps (28 Dec 2026, review.html)
 
 Picks: J1, M2, U1. **What sealing reads and writes is unchanged**: the same fresh read of the records, then the same two writes (`yr_answers` row `_records`, then `yr_reviews` marked sealed), and only after the third step. Nothing new is read or written.

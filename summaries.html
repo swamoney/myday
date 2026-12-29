@@ -733,7 +733,7 @@ const dayHas = d => !!(d.no_money || nightAny(d) || slotsOf(d).some(Boolean));
 let userId = null, TYPES = [], REPEATS = [], PAID = [], PEOPLE = [], OWED = [], listsOk = false, firstYear = null;
 const MON = {}, DUE = {};                    // month -> its lines and days; its repeating items still due (with how many)
 let ARS = {};                                // AR-4: the annual review's state per year, for its card on the Year tab: { status, sealed_at, n }. A year missing here could not be read: the card keeps its plain wording.
-const AR_CORE = 48;                          // the review's core questions (review.html, set 2026.1). The test treview keeps the two in step.
+const AR_CORE = 56, AR_IN = ['d_track', 'd_plan'], AR_OUT = ['breaks'];      // AR-17: the review's core questions (review.html, set 2026.2): 56; two of them have codes beginning d_; one code is retired. The test treview keeps the two pages in step.
 let BROWS = [];                              // every budget row (a few per month at most)
 let PLAN = {};                               // the People plan: month it was set -> amount in rupees (0 = no plan). Kept in nd_settings, key people_plan.
 // What you expect to give or lend in month m: the latest amount set in or before m (it carries forward). For planning only; never part of the budget.
@@ -1824,12 +1824,12 @@ function wrCard() {          // D1: the gold card at the top of the Year tab; on
   if (UI.tab !== 'year' || !wrBuild(yr)) return '';
   return '<button type="button" class="wrc" data-act="wropen"><i aria-hidden="true">' + String(yr).slice(2) + '</i><span><b>Your ' + yr + ', wrapped</b><small>The year in a few facts, on one page' + (yr === +todayStr().slice(0, 4) ? ' \u00b7 so far' : '') + '</small></span>' + svg(IC.right) + '</button>';
 }
-// AR-4: reads the year's review row and which questions are answered. Counted as review.html counts them: an answer that is not empty, leaving out the page's own rows (_), "Go deeper" (d_) and last year's promises (l_).
+// AR-4: reads the year's review row and which questions are answered. Counted as review.html counts them: an answer that is not empty, leaving out the page's own rows (_), "Details and discoveries" (d_, but for the two core questions in AR_IN), last year's promises (l_) and retired questions (AR_OUT).
 async function arRead(y) {
   delete ARS[y]; if (y < 2025 || y > +todayStr().slice(0, 4)) return;
   try { const a = await ask(supa.from('yr_reviews').select('status,sealed_at').eq('user_id', userId).eq('year', y).maybeSingle()); if (a.error) throw a.error;
     const b = await ask(supa.from('yr_answers').select('qkey,value').eq('user_id', userId).eq('year', y)); if (b.error) throw b.error;
-    ARS[y] = { status: a.data ? a.data.status : '', sealed_at: a.data ? a.data.sealed_at : null, n: Math.min(AR_CORE, (b.data || []).filter(r => r.value !== null && r.value !== undefined && !/^(_|d_|l_)/.test(String(r.qkey))).length) };
+    ARS[y] = { status: a.data ? a.data.status : '', sealed_at: a.data ? a.data.sealed_at : null, n: Math.min(AR_CORE, (b.data || []).filter(r => r.value !== null && r.value !== undefined && (AR_IN.indexOf(r.qkey) >= 0 || (!/^(_|d_|l_)/.test(String(r.qkey)) && AR_OUT.indexOf(r.qkey) < 0))).length) };
   } catch (e) {}
 }
 function arCard() {          // AR-2: the door to the annual review (review.html). From 2025, the first year that can be reviewed, to this year. AR-4: it reads the review's state (arRead) and writes nothing.
