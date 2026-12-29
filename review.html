@@ -16,6 +16,7 @@
      One more WRITE, at sealing only: the records as they stand that day, as one yr_answers row under the code _records.
      AR-4 (Build C, 27 Dec 2026): "Last year's promises" (the loop) READS last year's yr_reviews row and five of its answers (the rules, the break rule, the three goals);
        its own answers are yr_answers rows like any other, under codes beginning l_. The page of the year and print read nothing new and write nothing.
+     AR-18 (29 Dec 2026): the optional page asks for favourites in three kinds (live events, theatre, cinema), up to five each: 11 optional questions (was 9). Nothing new is read or written.
      AR-17 (29 Dec 2026): question set 2026.2. 56 core questions (was 48), 9 optional (was 12), eight scores (was seven). No table, read or write is new: every answer is a yr_answers row as before.
      AR-16 (28 Dec 2026): the seal is the last row of the page of the year; sealing asks in three steps (a tick, a tick, the year typed). What sealing reads and writes is unchanged.
      AR-15 (28 Dec 2026): looks only. The two cards on the first page are white with a coloured strip along the top and a soft shadow; no fill.
@@ -222,7 +223,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
    k is the question's fixed code: it is what an answer is saved under, so it is NEVER changed or reused.
    sp:1 = the spine: wording and choices locked for good (eight scores, four choices, six sentences, one word).
    AR-17 (2026.2): d_track and d_plan moved from the optional chapter into chapters 2 and 5 and KEEP their codes, so they are core questions whose codes begin d_ (summaries.html counts them by name).
-   Retired codes, never to be used again: breaks, d_live, d_theatre.
+   Retired codes, never to be used again: breaks, d_live, d_theatre, d_shows.
+   show:n on a list = how many of its lines are on the page before "Add another" (AR-18); without it every line is shown.
    To change a question that is not spine in a later year: give the set a new version below and edit the wording; every answered row keeps the wording it was answered under (qtext). */
 const SET_VERSION = '2026.2';
 const SCORES = [['hap', 'Happiness'], ['peace', 'Inner peace'], ['self', 'Self-respect'], ['exec', 'Execution'], ['learn', 'Learning'], ['rel', 'Relationships'], ['body', 'Health and energy', 8], ['fun', 'Rest and joy', 7]];      // the third item is the score's colour (--c1 to --c8) where it is not its place in the list: Rest and joy keeps its purple
@@ -284,7 +286,9 @@ const CH = [
   { k: 'd_recharge', ty: 'choice', l: 'Did entertainment recharge me or only distract me?', o: ['Mostly recharge', 'Mixed', 'Mostly distract'] },
   { k: 'd_travel', ty: 'choice', l: 'Was my travel restful or exhausting?', o: ['Restful', 'Balanced', 'Exhausting', 'Did not travel'] },
   { k: 'd_city', ty: 'text', l: 'New places I explored in my own city' },
-  { k: 'd_shows', ty: 'list', n: 6, l: 'Live events, theatre, cinema and plays I went to', h: 'Start with your highlight.', w: 'What made it special' },
+  { k: 'd_events', ty: 'list', n: 5, show: 3, l: 'Live events I loved most', w: 'What made it special' },
+  { k: 'd_stage', ty: 'list', n: 5, show: 3, l: 'Theatre and plays I loved most', w: 'What made it special' },
+  { k: 'd_cinema', ty: 'list', n: 5, show: 3, l: 'Films on the big screen I loved most', w: 'What made it special' },
   { k: 'd_food', ty: 'text', l: 'The best food, culture or experience I discovered' },
   { k: 'd_notes', ty: 'text', l: 'Anything else about this year' }] },
  { id: 'c6', n: '\u2726', t: 'The year in six sentences', s: 'Then one word, and three rules for next year', k: '#22315e', tint: '#e3e8f3', six: 1, q: [
@@ -383,7 +387,7 @@ const WC = { wins: 'var(--ok)', misses: 'var(--red)' };
 // A grouped question not named here is drawn stacked, one part under another, as before.
 const PAIR = { habits: { p: [0, 1], c: 'and' }, mind: { p: [0, 1], c: 'to' }, fear: { p: [1, 2], c: 'vs', tone: ['dn', 'up'], short: ['Downside', 'Upside'] }, money: { p: [0, 1], c: 'vs', tone: ['up', 'dn'] }, work: { p: [0, 1], c: 'and', tone: ['up', 'dn'] }, people: { p: [0, 1], c: 'and' }, d_L: { p: [1, 2], c: 'to' }, mlr: { p: [0, 1], c: 'to' } };
 const OPEN = {};      // O2: how many groups of a question have been opened with "Add another" on this visit; a group that holds anything is always shown
-function shown(q) { const L = rows(q); let last = 0; L.forEach((r, i) => { if (!blank(r)) last = i + 1; }); return Math.min(L.length, Math.max(1, last, OPEN[q.k] || 0)); }      // AR-12 (C2): the colour of a reason's edge and lead-in
+function shown(q) { const L = rows(q); let last = 0; L.forEach((r, i) => { if (!blank(r)) last = i + 1; }); return Math.min(L.length, Math.max(q.show || 1, last, OPEN[q.k] || 0)); }      // AR-12 (C2): the colour of a reason's edge and lead-in
 function field(q) {
   const a = ST.A[q.k], k = esc(q.k);
   if (q.ty === 'choice') return '<div class="chips" role="group" aria-label="' + esc(q.l) + '">' + q.o.map(o => '<button type="button" class="chip' + (a === o ? ' on' : '') + '" aria-pressed="' + (a === o) + '" data-act="pick" data-k="' + k + '" data-v="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>';
@@ -391,8 +395,8 @@ function field(q) {
     + (typeof ST.last[q.k] === 'number' ? '<div class="was">Last year you gave this <b>' + ST.last[q.k] + '</b>.</div>' : '');
   if (q.ty === 'text') return '<textarea data-k="' + k + '" aria-label="' + esc(q.l) + '" placeholder="Write the first thing that comes to mind, then refine.">' + esc(a || '') + '</textarea>';
   if (q.ty === 'line') return '<input type="text" data-k="' + k + '" aria-label="' + esc(q.l) + '" maxlength="' + (q.max || 300) + '" value="' + esc(a || '') + '">';
-  if (q.ty === 'list') { const L = rows(q); return L.map((r, i) => '<div class="it"><span>' + (i + 1) + '</span><div class="two"><input type="text" data-k="' + k + '" data-i="' + i + '" data-j="0" maxlength="300" aria-label="' + esc(q.l) + ', ' + (i + 1) + '" value="' + esc(r[0]) + '">'
-    + (q.w ? '<div class="wr8' + (String(r[0]).trim() || String(r[1]).trim() ? '' : ' off') + '"' + (WC[q.k] ? ' style="--wc:' + WC[q.k] + '"' : '') + '><label for="w_' + k + '_' + i + '">' + esc(q.w.charAt(0).toLowerCase() + q.w.slice(1)) + '</label><input class="why" type="text" id="w_' + k + '_' + i + '" data-k="' + k + '" data-i="' + i + '" data-j="1" maxlength="400" value="' + esc(r[1]) + '"></div>' : '') + '</div></div>').join(''); }
+  if (q.ty === 'list') { const L = rows(q), n = q.show ? shown(q) : L.length; return L.slice(0, n).map((r, i) => '<div class="it"><span>' + (i + 1) + '</span><div class="two"><input type="text" data-k="' + k + '" data-i="' + i + '" data-j="0" maxlength="300" aria-label="' + esc(q.l) + ', ' + (i + 1) + '" value="' + esc(r[0]) + '">'
+    + (q.w ? '<div class="wr8' + (String(r[0]).trim() || String(r[1]).trim() ? '' : ' off') + '"' + (WC[q.k] ? ' style="--wc:' + WC[q.k] + '"' : '') + '><label for="w_' + k + '_' + i + '">' + esc(q.w.charAt(0).toLowerCase() + q.w.slice(1)) + '</label><input class="why" type="text" id="w_' + k + '_' + i + '" data-k="' + k + '" data-i="' + i + '" data-j="1" maxlength="400" value="' + esc(r[1]) + '"></div>' : '') + '</div></div>').join('') + (n < L.length ? '<button type="button" class="lnk more8" data-act="more" data-k="' + k + '">+ Add another</button>' : ''); }
   if (q.ty === 'sets') { const L = rows(q), P = PAIR[q.k], cell = (i, j, lab) => { const id = 'f_' + q.k + '_' + i + '_' + j; return '<label for="' + id + '">' + esc(lab || q.f[j]) + '</label><input type="text" id="' + id + '" data-k="' + k + '" data-i="' + i + '" data-j="' + j + '" maxlength="400" value="' + esc(L[i][j]) + '">'; };
     if (P) { const n = shown(q), a = P.p[0], b2 = P.p[1], rest = q.f.map((f, j) => j).filter(j => j !== a && j !== b2), tone = P.tone || ['', ''], sh = P.short || [];      // AR-13
       const set = i => { const first = rest.length && rest[0] < a, lt = x => (x ? ' lt8' : ''), full = (j, late) => '<div class="fu8' + lt(late) + '">' + cell(i, j) + '</div>';

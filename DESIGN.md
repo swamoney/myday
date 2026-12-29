@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## AR-18 · The annual review: favourites in three kinds (29 Dec 2026, review.html)
+
+Picks: F2 for the wording, C1 for the split. He goes to many live events, plays and films, so each kind needs room for three to five favourites.
+
+- **The merged list of AR-17 (`d_shows`) is replaced by three questions on the optional page**, in this order after "New places I explored in my own city": **"Live events I loved most"** (`d_events`), **"Theatre and plays I loved most"** (`d_stage`), **"Films on the big screen I loved most"** (`d_cinema`). Each is a list of up to five, each line with its own "what made it special".
+- **Three lines are on the page; "+ Add another" opens the fourth and the fifth** (`show: 3` on the question). A list that already holds a fourth or fifth line shows them without being asked. This is the same link the grouped answers use; lists without `show` are unchanged and show every line.
+- "Films on the big screen" is worded to stay apart from chapter 5's "Films and shows I loved", which is kept.
+- **The optional page has 11 questions (was 9). The core is unchanged at 56**, so summaries.html is untouched. `SET_VERSION` stays `2026.2`: no year has been sealed under it.
+- **`d_shows` is retired**, with `breaks`, `d_live` and `d_theatre`: never to be used again. Nothing is deleted; an answer saved under it stays in the database and is no longer shown, counted or printed.
+
+**Checked (stand-in database, invented answers, 320 / 390 / 1280px):** tset2 26 (two new: "Add another" to the fifth line and saving there; a list holding five shows five on return), treview 40, trec 37, tbuildc 36, tlook 29, tchap 48, all pass. Not checked: a real phone, live data, Safari, Firefox.
+
 ## AR-17 · The annual review: question set 2026.2 (29 Dec 2026, review.html, summaries.html)
 
 Picks: A1 to A6, R1 (W2), R3, R4, R6; R2 and R5 kept as they were. **56 core questions (was 48), 9 optional (was 12), eight scores (was seven).** `SET_VERSION` is `2026.2`. **No table, read or write is new**: every answer is a `yr_answers` row saved as before. One existing read is wider by one code: last year's scores are read by their codes, and `body` is now among them.
