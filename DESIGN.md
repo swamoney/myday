@@ -33,6 +33,37 @@ Written August 2026.
 
 
 
+## AR-21 · The annual review: record lines that open; a link for each podcast (31 Dec 2026, review.html)
+
+Picks: K2, U2a. **This reverses "no links out of the review" (AR-3, L1).** No table is new and nothing more is read. Two things are written differently, both inside rows that were already written: a podcast's link sits inside the podcast's own answer; and at sealing the `_records` row also keeps where each line points.
+
+**K2: a line of an "On record" list ends in "Open ↗"**, which opens that item in its own room **in a new tab**, so the review stays where it is.
+
+| Record line | Opens |
+|---|---|
+| A book, a podcast | that item in My Library (`favourites.html?open=<id>`) |
+| A decision that happened | My Decisions (`why.html?sec=decisions&open=<id>`) |
+| A Bucket List item lived | My Bucket List (`why.html?sec=dreams&open=<id>`; that key is the room's own, in the address only, never on the screen) |
+| An Explore List visit | that place (`why.html?sec=explore&open=<id>`) |
+| A large single expense | its day in My Day (`myday.html?day=<date>`) |
+| A trip of 3 nights or more | its first night in My Day (`...&sec=night`) |
+
+- **A record of counts or totals has no single item**, so its lines have no "Open"; one line at its foot opens the room: the Learning Diary, My Day (nights away), Summaries (money totals). Nights by city have neither.
+- **The links are made in `buildRecords`** (`FAV`, `WHY`, `DAY`) as a third item of a line, and a `foot` on the record. They need no new read: the ids and dates were already read.
+- **A sealed year keeps them**, because the frozen records are stored with the lines as built. If the item is later deleted, the link opens the room without it.
+- **`okPage` checks every pointer before it becomes a link**: only a page of this app by name (`favourites`, `why`, `myday`, `summaries`), nothing else. A sealed year reads its pointers back from the database, so a stored value is never trusted as it stands.
+- **`rel="opener"` on these links, on purpose.** The app lock remembers "unlocked" for one tab. A new tab opened with `opener` starts with a copy of that memory, so the lock does not ask again. This is safe only because the target is this app's own page; `okPage` guarantees that.
+
+**U2a: each podcast may hold one web link** (`lk: 1` on the question).
+- **A quiet ring at the end of the name** (`.lb8`): dashed grey with "+" while there is no link; a thin ring in the chapter's colour with "↗" once set. It shows only when the line has a name.
+- **"+" opens a small box** (`linkBox`): the address, Save, Cancel, and Remove when there is one. Enter saves; Escape closes.
+- **Once set, the ring opens the link in a new tab** (`rel="noopener noreferrer"`: another site gets no way back to the app). **"edit link"** on the "what I took from it" line reopens the box.
+- **Only a web address is taken** (`okUrl`): http or https, with a real site name. An address typed without "https://" is completed. Anything else is refused with "That does not look like a web address. It should start with https://". The same check runs again whenever a stored link is shown.
+- **How it is saved: as a third item of that podcast's line, and only when there is one.** A podcast without a link is saved exactly as before (two items).
+- **Read back and sealed:** a small "↗" after the name opens the link; nothing to edit. **Print leaves the link off paper.**
+
+**Checked (stand-in database, invented data, 320 / 390 / 1280px):** tlinks 23 (new: every record's pointers; that each room really shows the item at the address linked; the new tab carrying the session memory; the box, its refusals, save, change, remove; sealed years; stored pointers that are a script or another site making no link), tpods 17, treview 40, trec 37, tbuildc 36, tlook 29, tchap 48, tset2 30, all pass. Not checked: a real phone, live data, Safari, Firefox; above all whether the app lock stays quiet in the new tab on his phone.
+
 ## AR-20 · The annual review: podcasts, five favourites with separate learnings (30 Dec 2026, review.html)
 
 Picks: P1, N2, L2. He listens to many podcasts and takes more than one thing from each; one line could not hold it. The counts are unchanged (59 core, 8 optional), so summaries.html is untouched. Nothing new is read or written.
