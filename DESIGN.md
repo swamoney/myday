@@ -33,6 +33,22 @@ Written August 2026.
 
 
 
+## AR-22 · The annual review: a one-line answer wraps and its box grows (31 Dec 2026, review.html)
+
+Picks: W1, A1. A long answer on one line ran out of sight behind the edge of its box (he met it on a podcast name beside the link ring). **Looks and typing only: the same text is saved in the same place; nothing new is read or written.**
+
+- **Every one-line answer in the review is now a box of one row that wraps and grows** as you type, so all of it stays in view: list names, the reason lines under them, a podcast's learnings, both halves of a side-by-side answer, single-line questions, the six sentences, the rules, a goal's plan lines, and the "why" beside a promise. In code each is a `textarea.t8` where it was an `input`.
+- **The two single words stay plain lines**: "One word for this year" and "One word for next year".
+- **It never takes a line break.** Enter does nothing in these boxes, and a pasted line break becomes a space. (The long written questions are untouched and still take line breaks.)
+- **Length limits are as they were**: 300 for a name, 400 for a reason or a learning.
+- **The link ring and a learning's number stay at the top** of a box that has grown.
+- **How it grows** (`grow`, `growAll`): the box is sized to its text on drawing the page, on every keystroke, when a hidden line appears, when the window changes width, and once the handwriting font has arrived (the wrap points move with it).
+- **Every style rule written for a one-line box was given a twin for the growing box**, so nothing else about its look changed.
+
+**How this was checked, since it touches every chapter.** A new test (tgrow) opens the build before and this one on the same data and compares every answer box on all eight pages, 178 boxes at each of 320, 390 and 1280px: place, size, lettering, colours, edges and padding are the same with short answers. Then it checks the growing: long names, reasons, learnings and paired answers all in view; Enter and pasted line breaks; a narrower screen; nothing under 40px.
+
+**Checked (stand-in database, invented answers):** tgrow 11 (new), tlinks 23, tpods 17, treview 40, trec 37, tbuildc 36, tlook 29, tchap 48, tset2 30, all pass. Not checked: a real phone, live data, Safari, Firefox; and the exact wrap points in the handwriting font, which the test browser cannot load.
+
 ## AR-21 · The annual review: record lines that open; a link for each podcast (31 Dec 2026, review.html)
 
 Picks: K2, U2a. **This reverses "no links out of the review" (AR-3, L1).** No table is new and nothing more is read. Two things are written differently, both inside rows that were already written: a podcast's link sits inside the podcast's own answer; and at sealing the `_records` row also keeps where each line points.
