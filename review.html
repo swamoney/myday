@@ -16,6 +16,7 @@
      One more WRITE, at sealing only: the records as they stand that day, as one yr_answers row under the code _records.
      AR-4 (Build C, 27 Dec 2026): "Last year's promises" (the loop) READS last year's yr_reviews row and five of its answers (the rules, the break rule, the three goals);
        its own answers are yr_answers rows like any other, under codes beginning l_. The page of the year and print read nothing new and write nothing.
+     AR-20 (30 Dec 2026): podcasts: five favourites, each with up to five separate learnings. Nothing new is read or written; a podcast's learnings are saved in the same place as before, one under another.
      AR-19 (29 Dec 2026): the three favourites are core questions in chapter 5, with the at-home list beside them: 59 core questions (was 56), 8 optional (was 11). The break rule has its own part, "For next year". Nothing new is read or written.
      AR-18 (29 Dec 2026): the optional page asks for favourites in three kinds (live events, theatre, cinema), up to five each: 11 optional questions (was 9). Nothing new is read or written.
      AR-17 (29 Dec 2026): question set 2026.2. 56 core questions (was 48), 9 optional (was 12), eight scores (was seven). No table, read or write is new: every answer is a yr_answers row as before.
@@ -135,6 +136,9 @@
   .it { display:grid; grid-template-columns:26px 1fr; gap:8px; margin-bottom:8px; align-items:start; } .it > span { font-family:var(--mono); font-size:.9375rem; font-weight:600; color:#5a6580; padding-top:11px; text-align:center; } .it .two { display:grid; gap:6px; } .it input.why { font-size:1rem; background:#fafbfd; }
   /* AR-12 (R1): a list's reason hangs under its answer behind a thin edge, led by its words in italics, on a dashed line and not in a box. --wc: green for a win, red for a miss, else the chapter's colour (C2) */
   .it .two { min-width:0; } .wr8 { display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; margin:0 0 6px 10px; padding-left:12px; border-left:2px solid var(--wc, var(--k)); } .wr8.off { display:none; }      /* O2: closed until its answer is typed */
+  /* AR-20 (L2): a line's learnings as separate numbered points, one under another; and how they read back and print */
+  .wr8.col8:not(.off) { display:block; } .wr8.col8 label { display:block; margin-bottom:2px; } .lp8 { display:flex; gap:8px; align-items:baseline; } .lp8 i { flex:none; font-family:var(--mono); font-style:normal; font-size:.8125rem; font-weight:600; color:var(--mut); } .blk8.write .wr8 .lp8 input.why, .wr8 .lp8 input.why { flex:1 1 0; width:0; min-width:0; } .wr8.col8 .more8 { margin-top:2px; }
+  .lps8 span { display:flex; gap:8px; } .lps8 i { flex:none; font-family:var(--mono); font-style:normal; font-size:.75rem; font-weight:600; color:var(--mut); padding-top:.15em; }
   .wr8 label { font-family:var(--serif); font-style:italic; font-size:.9375rem; font-weight:500; color:var(--wc, var(--k)); } .blk8.write .wr8 input.why, .wr8 input.why { flex:1 1 150px; min-width:140px; width:0; background:none; border:0; border-bottom:1px dashed #b9c4da; border-radius:0; padding:6px 2px; }
   /* AR-13 (D2, O2): a grouped answer. .pr8 is the pair side by side, .fu8 the part that runs full width, .lt8 a part that waits until the group has a first word */
   .st8 { margin-bottom:26px; } .st8:last-of-type { margin-bottom:0; } .num8 { font-family:var(--serif); font-size:1.5rem; font-weight:700; line-height:1; color:var(--k); margin-bottom:8px; } .st8.blank8 .lt8 { display:none; }
@@ -226,6 +230,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
    AR-17 (2026.2): d_track and d_plan moved from the optional chapter into chapters 2 and 5 and KEEP their codes, so they are core questions whose codes begin d_ (summaries.html counts them by name). AR-19: so do d_events, d_stage and d_cinema.
    Retired codes, never to be used again: breaks, d_live, d_theatre, d_shows.
    nx:1 = a promise for next year that returns the following December (AR-19): it is set apart in its own part, "For next year".
+   pts:n on a list with a second line (AR-20) = that second line is up to n separate points, each its own numbered line. They are saved as ONE text, the points one under another (a line break between them), in the same place the single line was saved.
    show:n on a list = how many of its lines are on the page before "Add another" (AR-18); without it every line is shown.
    To change a question that is not spine in a later year: give the set a new version below and edit the wording; every answered row keeps the wording it was answered under (qtext). */
 const SET_VERSION = '2026.2';
@@ -258,7 +263,7 @@ const CH = [
   { k: 'learn', ty: 'score', l: 'Learning and growth', sp: 1 },
   { k: 'skills', ty: 'list', n: 3, l: 'Skills I gained or sharpened', w: 'The proof, or before and after' },
   { k: 'books', ty: 'list', n: 3, l: 'My three favourite books of the year', w: 'Why' },
-  { k: 'pods', ty: 'list', n: 3, l: 'Podcasts or ideas that stayed with me', w: 'What I took from it' }] },
+  { k: 'pods', ty: 'list', n: 5, l: 'Podcasts I loved most', w: 'What I took from it', pts: 5 }] },
  { id: 'c4', n: '4', t: 'Energy, people, money', s: 'What fed me, what drained me', k: '#236c65', tint: '#dcf0ee', q: [
   { k: 'rel', ty: 'score', l: 'Relationships and life balance', sp: 1 },
   { k: 'body', ty: 'score', l: 'Health and energy', sp: 1 },
@@ -388,6 +393,9 @@ const WC = { wins: 'var(--ok)', misses: 'var(--red)' };
 // AR-13 (D2): which two parts of a grouped answer sit side by side (p), what joins them (c: 'to' an arrow, 'vs', 'and' nothing), their tones, and shorter labels for a narrow pair.
 // A grouped question not named here is drawn stacked, one part under another, as before.
 const PAIR = { habits: { p: [0, 1], c: 'and' }, mind: { p: [0, 1], c: 'to' }, fear: { p: [1, 2], c: 'vs', tone: ['dn', 'up'], short: ['Downside', 'Upside'] }, money: { p: [0, 1], c: 'vs', tone: ['up', 'dn'] }, work: { p: [0, 1], c: 'and', tone: ['up', 'dn'] }, people: { p: [0, 1], c: 'and' }, d_L: { p: [1, 2], c: 'to' }, mlr: { p: [0, 1], c: 'to' } };
+const OPENP = {};      // AR-20: how many points of one list line have been opened with "Add a learning" on this visit; a point that holds anything is always shown
+function pts(r) { return String(r[1] == null ? '' : r[1]).split('\n'); }
+function ptsShown(q, i) { const P = pts(rows(q)[i]), last = P.reduce((m, x, j) => x.trim() ? j + 1 : m, 0); return Math.min(q.pts, Math.max(1, last, OPENP[q.k + '_' + i] || 0)); }
 const OPEN = {};      // O2: how many groups of a question have been opened with "Add another" on this visit; a group that holds anything is always shown
 function shown(q) { const L = rows(q); let last = 0; L.forEach((r, i) => { if (!blank(r)) last = i + 1; }); return Math.min(L.length, Math.max(q.show || 1, last, OPEN[q.k] || 0)); }      // AR-12 (C2): the colour of a reason's edge and lead-in
 function field(q) {
@@ -398,7 +406,9 @@ function field(q) {
   if (q.ty === 'text') return '<textarea data-k="' + k + '" aria-label="' + esc(q.l) + '" placeholder="Write the first thing that comes to mind, then refine.">' + esc(a || '') + '</textarea>';
   if (q.ty === 'line') return '<input type="text" data-k="' + k + '" aria-label="' + esc(q.l) + '" maxlength="' + (q.max || 300) + '" value="' + esc(a || '') + '">';
   if (q.ty === 'list') { const L = rows(q), n = q.show ? shown(q) : L.length; return L.slice(0, n).map((r, i) => '<div class="it"><span>' + (i + 1) + '</span><div class="two"><input type="text" data-k="' + k + '" data-i="' + i + '" data-j="0" maxlength="300" aria-label="' + esc(q.l) + ', ' + (i + 1) + '" value="' + esc(r[0]) + '">'
-    + (q.w ? '<div class="wr8' + (String(r[0]).trim() || String(r[1]).trim() ? '' : ' off') + '"' + (WC[q.k] ? ' style="--wc:' + WC[q.k] + '"' : '') + '><label for="w_' + k + '_' + i + '">' + esc(q.w.charAt(0).toLowerCase() + q.w.slice(1)) + '</label><input class="why" type="text" id="w_' + k + '_' + i + '" data-k="' + k + '" data-i="' + i + '" data-j="1" maxlength="400" value="' + esc(r[1]) + '"></div>' : '') + '</div></div>').join('') + (n < L.length ? '<button type="button" class="lnk more8" data-act="more" data-k="' + k + '">+ Add another</button>' : ''); }
+    + (q.w ? '<div class="wr8' + (q.pts ? ' col8' : '') + (String(r[0]).trim() || String(r[1]).trim() ? '' : ' off') + '"' + (WC[q.k] ? ' style="--wc:' + WC[q.k] + '"' : '') + '><label for="w_' + k + '_' + i + '">' + esc(q.w.charAt(0).toLowerCase() + q.w.slice(1)) + '</label>'
+        + (q.pts ? (P => { const m = ptsShown(q, i); return P.slice(0, m).concat(Array(Math.max(0, m - P.length)).fill('')).map((p, j) => '<div class="lp8"><i>' + (j + 1) + '</i><input class="why" type="text"' + (j ? '' : ' id="w_' + k + '_' + i + '"') + ' data-k="' + k + '" data-i="' + i + '" data-j="1" data-p="' + j + '" maxlength="400" aria-label="' + esc(q.w) + ', ' + (j + 1) + '" value="' + esc(p) + '"></div>').join('') + (m < q.pts ? '<button type="button" class="lnk more8" data-act="pt" data-k="' + k + '" data-i="' + i + '">+ Add a learning</button>' : ''); })(pts(r))
+          : '<input class="why" type="text" id="w_' + k + '_' + i + '" data-k="' + k + '" data-i="' + i + '" data-j="1" maxlength="400" value="' + esc(r[1]) + '">') + '</div>' : '') + '</div></div>').join('') + (n < L.length ? '<button type="button" class="lnk more8" data-act="more" data-k="' + k + '">+ Add another</button>' : ''); }
   if (q.ty === 'sets') { const L = rows(q), P = PAIR[q.k], cell = (i, j, lab) => { const id = 'f_' + q.k + '_' + i + '_' + j; return '<label for="' + id + '">' + esc(lab || q.f[j]) + '</label><input type="text" id="' + id + '" data-k="' + k + '" data-i="' + i + '" data-j="' + j + '" maxlength="400" value="' + esc(L[i][j]) + '">'; };
     if (P) { const n = shown(q), a = P.p[0], b2 = P.p[1], rest = q.f.map((f, j) => j).filter(j => j !== a && j !== b2), tone = P.tone || ['', ''], sh = P.short || [];      // AR-13
       const set = i => { const first = rest.length && rest[0] < a, lt = x => (x ? ' lt8' : ''), full = (j, late) => '<div class="fu8' + lt(late) + '">' + cell(i, j) + '</div>';
@@ -415,7 +425,7 @@ function rows(q) { const w = q.ty === 'sets' ? q.f.length : 2, a = Array.isArray
 function readOnly(q) {
   const a = ST.A[q.k]; if (blank(a)) return '<div class="ro blank">Left blank</div>';
   if (q.ty === 'score') return '<span class="rsc" style="--c:var(--c' + (SCI[q.k] || 6) + ')">' + esc(a) + '</span>';
-  if (q.ty === 'list') return '<ol class="rol">' + a.map((r, i) => blank(r) ? '' : '<li data-n="' + (i + 1) + '">' + esc(r[0]) + (r[1] ? '<small>' + esc(r[1]) + '</small>' : '') + '</li>').join('') + '</ol>';
+  if (q.ty === 'list') return '<ol class="rol">' + a.map((r, i) => blank(r) ? '' : '<li data-n="' + (i + 1) + '">' + esc(r[0]) + (r[1] ? (q.pts && pts(r).filter(x => x.trim()).length > 1 ? '<small class="lps8">' + pts(r).filter(x => x.trim()).map((x, j) => '<span><i>' + (j + 1) + '</i>' + esc(x) + '</span>').join('') + '</small>' : '<small>' + esc(String(r[1]).trim()) + '</small>') : '') + '</li>').join('') + '</ol>';
   if (q.ty === 'sets') return a.map(r => blank(r) ? '' : '<div class="rot">' + (q.f || []).map((f, j) => blank(r[j]) ? '' : '<small>' + esc(String(f).toUpperCase()) + '</small><span>' + esc(r[j]) + '</span>').join('') + '</div>').join('');
   return '<div class="ro">' + esc(a) + '</div>';
 }
@@ -625,7 +635,8 @@ window.addEventListener('afterprint', () => { PON = false; el('pr').innerHTML = 
 /* ================= what a tap or a keystroke does ================= */
 document.addEventListener('input', ev => { const t = ev.target, k = t.dataset && t.dataset.k; if (!k || !QI[k] || sealed()) return; const q = QI[k];
   if (q.ty === 'loop') { const it = PREV.items.find(i => i.k === k); if (!it) return; ST.A[k] = { v: (ST.A[k] && ST.A[k].v) || null, why: t.value, said: it.said }; touch(k); return; }      // the promise's own words are kept with its verdict
-  if (q.ty === 'list' || q.ty === 'sets') { rows(q)[+t.dataset.i][+t.dataset.j] = t.value; const g = t.closest('.g8c'); if (g) g.classList.toggle('has', rows(q)[0].some(x => String(x).trim())); if (t.classList.contains('goal8')) grow(t);
+  if (q.ty === 'list' && t.dataset.p != null) { const r = rows(q)[+t.dataset.i], P = pts(r); P[+t.dataset.p] = t.value.replace(/\n/g, ' '); while (P.length > 1 && !String(P[P.length - 1] || '').trim()) P.pop(); r[1] = Array.from(P, x => x || '').join('\n'); }      // AR-20: one point of a line's learnings; empty points at the end are not kept
+  else if (q.ty === 'list' || q.ty === 'sets') { rows(q)[+t.dataset.i][+t.dataset.j] = t.value; const g = t.closest('.g8c'); if (g) g.classList.toggle('has', rows(q)[0].some(x => String(x).trim())); if (t.classList.contains('goal8')) grow(t);
     const g8 = t.closest('.st8'); if (g8) g8.classList.toggle('blank8', blank(rows(q)[+t.dataset.i]));
     const w8 = q.w && t.closest('.two') && t.closest('.two').querySelector('.wr8'); if (w8) { const r = rows(q)[+t.dataset.i]; w8.classList.toggle('off', !String(r[0]).trim() && !String(r[1]).trim()); } } else ST.A[k] = t.value;
   touch(k); });
@@ -636,6 +647,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-ac
   else if (act === 'np') { if (sealed()) return; ST.NP[k] = !ST.NP[k]; b.classList.toggle('on', ST.NP[k]); b.setAttribute('aria-checked', ST.NP[k]); b.closest('.q').classList.toggle('np', ST.NP[k]); touch(k, true); }
   else if (act === 'lpick') { if (sealed()) return; const it = PREV.items.find(i => i.k === k); if (!it) return; const v = b.dataset.v, a = ST.A[k] || {}; ST.A[k] = { v: a.v === v ? null : v, why: a.why || '', said: it.said };
     touch(k, true); const box = b.closest('.q'); box.querySelector('.fld').innerHTML = loopFld(k); const f = box.querySelector('[data-v="' + v + '"]'); if (f) f.focus(); }
+  else if (act === 'pt') { const q = QI[k], i = +b.dataset.i; if (sealed() || !q) return; const n = ptsShown(q, i) + 1; OPENP[k + '_' + i] = n; const box = b.closest('.q'); box.querySelector('.fld').innerHTML = field(q); const f = box.querySelector('[data-k="' + k + '"][data-i="' + i + '"][data-p="' + (n - 1) + '"]'); if (f) f.focus(); }      // AR-20: open the next learning of this line
   else if (act === 'more') { if (sealed() || !QI[k]) return; OPEN[k] = shown(QI[k]) + 1; const box = b.closest('.q'); box.querySelector('.fld').innerHTML = box.classList.contains('x8r') ? rulesFld(QI[k]) : field(QI[k]); const f = box.querySelector('[data-k="' + k + '"][data-i="' + (OPEN[k] - 1) + '"]'); if (f) f.focus(); }      // AR-13: open the next group
   else if (act === 'print') doPrint();
   else if (act === 'prevretry') { loadLast().then(render); }
@@ -674,7 +686,7 @@ async function askSeal() {
   try { await ensureReview();
     { const at = new Date().toISOString(), snap = { v: 1, at, by: REC.by }, w = await supa.from('yr_answers').upsert({ user_id: ST.uid, year: Y, qkey: '_records', qtext: 'On record, as it stood when the year was sealed', value: snap, no_print: false, updated_at: at }, { onConflict: 'user_id,year,qkey' });
       if (w.error) throw w.error; ST.A._records = snap; }      // the records first; the year is marked sealed only after they are safely kept
-    const set = CH.map(c => ({ id: c.id, n: c.n, t: c.t, s: c.s, q: c.q.map(q => { const o = { k: q.k, ty: q.ty, l: q.l }; ['h', 'o', 'sp', 'n', 'w', 'f', 'ml', 'pv', 'max', 'nx', 'show'].forEach(x => { if (q[x] != null) o[x] = q[x]; }); return o; }) }));
+    const set = CH.map(c => ({ id: c.id, n: c.n, t: c.t, s: c.s, q: c.q.map(q => { const o = { k: q.k, ty: q.ty, l: q.l }; ['h', 'o', 'sp', 'n', 'w', 'f', 'ml', 'pv', 'max', 'nx', 'show', 'pts'].forEach(x => { if (q[x] != null) o[x] = q[x]; }); return o; }) }));
     const now = new Date().toISOString(), r = await supa.from('yr_reviews').update({ status: 'sealed', sealed_at: now, set_version: SET_VERSION, question_set: set, updated_at: now }).eq('user_id', ST.uid).eq('year', Y); if (r.error) throw r.error;
     Object.assign(ST.rv, { status: 'sealed', sealed_at: now, set_version: SET_VERSION, question_set: set });
     if (location.hash) location.hash = ''; else { render(); window.scrollTo(0, 0); }

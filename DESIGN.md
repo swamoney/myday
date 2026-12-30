@@ -33,6 +33,22 @@ Written August 2026.
 
 
 
+## AR-20 · The annual review: podcasts, five favourites with separate learnings (30 Dec 2026, review.html)
+
+Picks: P1, N2, L2. He listens to many podcasts and takes more than one thing from each; one line could not hold it. The counts are unchanged (59 core, 8 optional), so summaries.html is untouched. Nothing new is read or written.
+
+- **N2: the question in chapter 3 is reworded "Podcasts I loved most"** (`pods`; it was "Podcasts or ideas that stayed with me"). Same code, so answers stay.
+- **P1: five lines, all on the page** (it was three). No "Add another" for the lines. It is never compulsory to fill five; no question is.
+- **L2: "what I took from it" is up to five separate learnings for each podcast**, each on its own numbered line. A named podcast shows one learning line; **"+ Add a learning"** opens the next, and at five the link goes. An empty podcast line shows no learning lines.
+- **How it is saved: as one text, in the same place the single line was saved**, the learnings one under another (a line break between them). So an answer typed before this build simply becomes learning 1. Clearing a learning in the middle leaves the later ones where they are; empty ones at the end are not kept.
+- **Read back and print:** a podcast with more than one learning shows them numbered under its name; with one, a plain line as before. A sealed year stores `pts` with the question.
+- In code: `pts: 5` on the question; `pts()`, `ptsShown()`, `OPENP`; the click act `pt`; classes `col8`, `lp8`, `lps8`. Other lists are unchanged: books, skills and the rest keep one second line.
+- Each learning is still one line of up to 400 characters; a long one scrolls sideways inside its line while typing and shows in full when read back or printed.
+
+**A test that was tied to the calendar** (trec, the money comparison "cut at today's date") expected the figure for any day before 30 December; from 30 December its sample line is inside the period. The test now follows the date. The page was right all along.
+
+**Checked (stand-in database, invented answers, 320 / 390 / 1280px):** tpods 17 (new), treview 40, trec 37, tbuildc 36, tlook 29, tchap 48, tset2 30, all pass. Not checked: a real phone, live data, Safari, Firefox.
+
 ## AR-19 · The annual review: the favourites move into chapter 5; the break rule gets its own part (29 Dec 2026, review.html, summaries.html)
 
 Picks: W2, H1, D1, R1. **59 core questions (was 56), 8 optional (was 11).** `SET_VERSION` stays `2026.2`: no year has been sealed under it. Nothing new is read or written.
