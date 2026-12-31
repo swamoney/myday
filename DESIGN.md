@@ -33,6 +33,33 @@ Written August 2026.
 
 
 
+## AR-24 · The annual review: the mid-year look (31 Dec 2026, review.html + summaries.html)
+
+Picks: M1-B, with D1 to D6 as proposed. A look in July at the promises last year made, so December is not the first time they are read. **No new table. One new kind of row in `yr_answers`, one more key read from last year, and nothing else read or written.**
+
+- **D1 · When.** Open from 1 July of the year (India time) until that year's review is sealed, and only if last year is sealed with a rule or a goal written: the same condition as "Last year's promises".
+- **D2 · What.** Last year's three rules, its break rule and its three goals, in December's order, under the word last year chose for this year ("YOUR WORD FOR 2027").
+- **D3 · The answer.** On track, Slipping or Dropped, and one line "where it stands". A choice tapped again is taken off.
+- **D4 · Changing it.** One note per promise, changed freely until the year is sealed. A later change replaces the note; it is not a log.
+- **D5 · Where it is kept.** A `yr_answers` row of this year under the promise's code with `m_` in place of `l_` (`l_r1` → `m_r1`; also `m_r2 m_r3 m_break m_gp m_gf m_gw`). The value holds the choice, the line, the promise's own words, and the day the note was last changed (`at`). The row's question text is the promise's label with "· mid-year".
+- **D6 · December.** On "Last year's promises" the word returns at the top, and each promise shows its note above the final verdict: "IN JULY · SLIPPING" and the line. **The month is the month the note was last changed, never assumed** (ND-147): a note changed in September says IN SEPTEMBER. A promise with no note shows none.
+
+**The door.** The small line on the first page reads "2026's promises · mid-year look · n / 7" and opens the mid-year page from 1 July to 30 November, as long as no final verdict has been given. From 1 December, or once a verdict is given, it is the usual door to the final verdicts. The two pages lead to each other at their feet ("Final verdicts →", "← Mid-year look"), so the mid-year page can still be reached until sealing.
+
+**A mid-year note is not a question.**
+
+- The `m_` codes are **not in the question set**: they are not counted in "n of 59", and they are not in the question set kept at sealing (still 74 questions in 9 chapters).
+- **Summaries counts the same way**: its review card now leaves out codes beginning `m_`, as it does `l_`. Without this the card would have counted each note as an answered question.
+- **"Dropped" in July is not final.** December's verdict is its own answer (`l_` code); the note is left as it was.
+- **A sealed year** shows the notes read-only above its verdicts and has no mid-year page. **On paper** a promise that prints (one with a verdict) prints with its note.
+- **No reminder.** Nothing asks for the look; a year without it reads in December as it always did.
+
+**Reads and writes, in full.** One more key is read from last year's sealed review: `nword`, its word for this year (the same read that already fetched its rules and goals). Writes: `yr_answers` rows under `m_` codes, saved like any answer; the year's own `yr_reviews` row is made with the first note if it does not exist yet, as with a first answer. **Codes beginning `m_` are now taken**: no question may ever be given one.
+
+**In code.** `MIDK` (the code of a promise's note), `MC` (the three choices and their colours), `midOpen`, `midDoor`, `isMid`, `midProg`, `midTally`, `midFld`, `midNote`, `midPage`, `wordBack`; act `mpick`; classes `mw8` (the word) and `lj8` (a note above a verdict); the address `#mid`.
+
+**Checked** on a stand-in database with invented promises, the page's clock set to 30 June, 1 July, September, December and the January after: a new test (tmid, 31 checks) and the thirteen older ones. Where the look does not apply (before 1 July, no last year, a sealed year) every page is drawn exactly as in the build before. **Not checked:** a real phone, live data, Safari and Firefox. It cannot be tried on live until July 2027, since it needs 2026 sealed.
+
 ## AR-23 · The annual review on paper: one set of sheets for Print / PDF and for the Year book (31 Dec 2026, review.html + summaries.html)
 
 Picks: P2, S1, R1, B1, G3, H1, T2, C1, and "Print / PDF prints the same". **Reads only. Nothing new is written anywhere, no table changed, and the screen pages of the review are drawn exactly as before** (checked mark for mark against the build before, sealed and open).
