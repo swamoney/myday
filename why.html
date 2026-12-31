@@ -5644,6 +5644,23 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   .md-seat { all:unset; position:absolute; box-sizing:border-box; border-radius:50%; display:grid; place-items:center; color:#fff; font:600 .9375rem var(--serif); cursor:pointer; box-shadow:0 0 0 3px #fbfcfe; transition:transform .15s; }
   .md-seat:hover { transform:scale(1.1); }
   .md-seat.more { background:#fff; border:1.5px dashed #9c93c9; color:#3b4a8c; font:600 .625rem var(--mono); cursor:default; }
+  /* ===== MG-1 (1 Jan 2027): the owner's own groups for Minds I follow - a table for each group with the seats he set (G1), the Groups pop-up, the group picker in Add mind / Edit details ===== */
+  .md-seat.free { background:#fff; border:1.5px dashed #a9b3d6; box-shadow:none; cursor:default; } .md-seat.free:hover { transform:none; }
+  .md-far.md-gb + .md-far.md-gb { margin-top:30px; } .md-gnone { font:italic 400 .875rem var(--serif); color:#6b7689; }
+  .md-card > small.full { color:#98455a; }
+  html body .md-grp { all:unset; cursor:pointer; box-sizing:border-box; min-height:30px; padding:0 12px; border-radius:8px; border:1px solid #c5cde6; background:#fff; color:#2c3a78; font:600 .75rem var(--sans); display:inline-flex; align-items:center; white-space:nowrap; } html body .md-grp:hover { border-color:#3b4a8c; }
+  .mg-sub { font:400 .8125rem var(--sans); color:#6b7689; margin:0 0 14px; }
+  .mg-row { display:flex; align-items:center; gap:6px; border:1px solid #d6dcee; border-radius:10px; padding:8px 8px 8px 10px; margin-bottom:8px; }
+  .mg-row .nm { flex:1; min-width:0; } .mg-row .nm input { all:unset; box-sizing:border-box; width:100%; font:600 .9375rem var(--sans); color:#16213a; border-bottom:1px solid #c5cde6; padding:5px 0; } .mg-row .nm input:focus { border-bottom-color:#3b4a8c; }
+  .mg-row .nm small { display:block; margin-top:5px; font:600 .5625rem var(--mono); letter-spacing:.14em; color:#3b4a8c; } .mg-row .nm small.full { color:#98455a; }
+  .mg-st { flex:none; display:flex; align-items:center; border:1px solid #c5cde6; border-radius:9px; overflow:hidden; } .mg-st b { width:30px; text-align:center; font:600 .9375rem var(--mono); color:#16213a; }
+  .mg-row button { all:unset; cursor:pointer; box-sizing:border-box; flex:none; width:36px; height:40px; display:grid; place-items:center; font:600 1.0625rem var(--sans); color:#2c3a78; border-radius:8px; } .mg-row button:hover { background:#eef0fa; } .mg-row button:disabled { color:#c3c9da; cursor:default; background:none; } .mg-row button.x { color:#a23c33; }
+  .mg-add { all:unset; cursor:pointer; box-sizing:border-box; width:100%; min-height:44px; display:grid; place-items:center; border:1.5px dashed #a9b3d6; border-radius:10px; font:600 .875rem var(--sans); color:#2c3a78; } .mg-add:hover { border-color:#3b4a8c; }
+  .mg-err { min-height:1.2em; margin:10px 0 0; font:600 .8125rem var(--sans); color:#98455a; }
+  #mdGroupBox .md-pa button { min-height:40px; } #mdGroupBox .md-pa .go { padding:0 22px; display:inline-flex; align-items:center; }
+  .mg-chs { display:flex; flex-wrap:wrap; gap:8px; } .mg-ch { all:unset; cursor:pointer; box-sizing:border-box; min-height:40px; padding:0 14px; border-radius:999px; border:1px solid #c5cde6; background:#fff; display:inline-flex; align-items:center; gap:6px; font:600 .8125rem var(--sans); color:#2c3a78; }
+  .mg-ch small { font:600 .625rem var(--mono); } .mg-ch.on { background:#3b4a8c; border-color:#3b4a8c; color:#fff; } .mg-ch.full { border-style:dashed; border-color:#d9c2c8; background:#faf5f6; color:#8a6670; }
+  @media (max-width:640px) { .mg-row { flex-wrap:wrap; } .mg-row .nm { flex-basis:100%; } .mg-st { margin-right:auto; } }
   .md-card { flex:1; min-width:0; background:#eff5f8; border:1px solid #d0e0e8; border-radius:12px; padding:18px 20px; box-shadow:0 6px 16px rgba(30,40,60,.08); }
   .md-card > small { font:600 .5625rem var(--mono); letter-spacing:.18em; color:#3b4a8c; }
   .md-card h4 { margin:2px 0 0; font:600 1.125rem var(--serif); color:#16213a; }
@@ -7236,6 +7253,7 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
 <div class="modal-overlay hidden" id="mdPersonModal"><div class="modal md-modal" id="mdPersonBox"></div></div>
 <div id="mdWrite" aria-label="Write"></div>
 <div class="modal-overlay hidden" id="mdItemModal"><div class="modal md-modal" id="mdItemBox"></div></div>
+<div class="modal-overlay hidden" id="mdGroupModal"><div class="modal md-modal md-pop" id="mdGroupBox" role="dialog" aria-modal="true" aria-label="Groups"></div></div>      <!-- MG-1 -->
 
 <div class="pw" id="personWin" aria-hidden="true">
   <div class="pbar">
@@ -10441,31 +10459,120 @@ function mdIndex_(wrap) {
   // MF-3 (6 Dec 2026): the same tool row as My circle - the divider, a search, the pencil, a solid "+ Add mind"
   wrap.innerHTML = '<div class="ci-head md-head">' + MD_ORB_IDX + '<small>PEOPLE &amp; PLACES</small><b>Minds I follow</b><i>people I admire and have never met</i><span class="ci-rule"></span></div>'
     + '<div class="md-tools"><input type="search" id="mdSearch" class="dc-search" placeholder="search minds&hellip;" aria-label="Search minds" value="' + escHtml(mdQ_) + '">'
+    + '<button type="button" class="md-grp" data-mdgroups="1">Groups</button>'      // MG-1
     + '<button type="button" class="md-pen' + (mdListEdit_ ? ' on' : '') + '" data-mdlist="1" title="' + (mdListEdit_ ? 'Done' : 'Edit') + '" aria-label="' + (mdListEdit_ ? 'Done' : 'Edit') + '">'
     + (mdListEdit_ ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>') + '</button>'
     + '<button type="button" class="md-add" data-mdadd="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>Add mind</span></button></div>'
     + '<div id="mdFarBox"></div>';
   mdFar_(); mdSwitch_(wrap);
 }
+/* ===== MG-1 (1 Jan 2027): groups for Minds I follow =====
+   The owner names his own groups and sets how many seats each has. Nothing here is a new table:
+   - the groups are kept with his settings, user_prefs.prefs.mind_groups = [{ id, n (name), cap (seats) }], in his order, read-merge-written as every setting is;
+   - a person's group is the id kept in their own page (page JSON, key grp). One group at most (D1). A grp that names no living group reads as "no group".
+   With no group made, this view is drawn exactly as before. Deleting a group writes to no person: their grp simply stops meaning anything.
+   C1: a full group takes no one more. E1: a group's seats cannot go below the people seated. */
+let mdGroups_ = [], mdGroupsOk_ = false, mdGw_ = null;
+const MD_GSEATS = 50, MD_GMANY = 24;
+function mdGroupsClean_(a) { const seen = {}; return (Array.isArray(a) ? a : []).map(g => ({ id: String((g && g.id) || ''), n: String((g && g.n) || '').replace(/\s+/g, ' ').trim().slice(0, 40), cap: Math.max(1, Math.min(MD_GSEATS, parseInt(g && g.cap, 10) || 1)) }))
+  .filter(g => /^[A-Za-z0-9_-]{1,40}$/.test(g.id) && g.n && !seen[g.id] && (seen[g.id] = 1)).slice(0, MD_GMANY); }
+async function mdGroupsLoad_() {
+  try { const { data: rows, error } = await supa.from('user_prefs').select('prefs').eq('user_id', userId).limit(1); if (error) throw error;
+    const pr = rows && rows.length ? rows[0].prefs : null; mdGroups_ = mdGroupsClean_(pr && pr.mind_groups); mdGroupsOk_ = true;
+  } catch (e) { console.error('mind groups:', e); mdGroupsOk_ = false; }      // not loaded: the Groups pop-up will not open, so an unread list is never saved over the real one
+}
+async function mdGroupsSave_(list) {      // read - merge - write, so nothing else kept in the settings is lost; throws if it could not be saved
+  const { data: rows, error } = await supa.from('user_prefs').select('prefs').eq('user_id', userId).limit(1); if (error) throw error;
+  const have = rows && rows.length ? rows[0] : null, prefs = Object.assign({}, (have && have.prefs) || {}, { mind_groups: list }), stamp = new Date().toISOString();
+  const r = have ? await supa.from('user_prefs').update({ prefs, updated_at: stamp }).eq('user_id', userId) : await supa.from('user_prefs').insert({ user_id: userId, prefs, updated_at: stamp });
+  if (r.error) throw r.error;
+}
+function mdGrp_(p) { const g = mdParse_(p).grp; return g && mdGroups_.some(x => x.id === g) ? g : ''; }
+function mdGrpN_(id, but) { return minds.filter(p => p !== but && mdGrp_(p) === id).length; }
+// a table: the people seated, then the free seats, then "+n" when there are more people than the table can show
+function mdSeats_(ps, cap) {
+  const MAX = 14, n = ps.length, shown = n > MAX ? ps.slice(0, MAX - 1) : ps, extra = n - shown.length, free = extra ? 0 : Math.min(Math.max(0, (cap || 0) - n), MAX - n), S = shown.length + free + (extra ? 1 : 0);
+  const sz = S <= 8 ? 38 : S <= 11 ? 32 : 28; let seats = '';
+  for (let k = 0; k < S; k++) { const a = -Math.PI / 2 + 2 * Math.PI * k / S, x = 105 + 86 * Math.cos(a) - sz / 2, y = 105 + 86 * Math.sin(a) - sz / 2, p = shown[k], at = 'left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + sz + 'px;height:' + sz + 'px';
+    seats += p ? '<button type="button" class="md-seat" data-mdopen="' + p.id + '" title="' + escHtml(p.name || '') + '" style="' + at + ';background:' + mdAv_(p) + '">' + mdIni_(p) + '</button>'
+      : k < shown.length + free ? '<span class="md-seat free" aria-hidden="true" style="' + at + '"></span>'
+      : '<span class="md-seat more" style="' + at + '">+' + extra + '</span>'; }
+  return seats; }
+function mdTile_(p) { const d = mdParse_(p); return '<div class="md-tile"><button type="button" class="nm" data-mdopen="' + p.id + '"><span class="av" style="background:' + mdAv_(p) + '">' + mdIni_(p) + '</span><span class="t">' + escHtml(p.name || '') + (d.role ? '<small>' + escHtml(d.role) + '</small>' : '') + '</span></button>'
+  + (mdListEdit_ ? '<span class="ax"><button type="button" data-mdled="' + p.id + '">Edit details</button><button type="button" class="rm" data-mdlrm="' + p.id + '">Remove</button></span>' : '') + '</div>'; }
 // the table and the names; redrawn alone while you type in the search, so the box keeps its cursor
 function mdFar_() {
   const box = el('mdFarBox'); if (!box) return;
   const q = mdQ_.trim().toLowerCase(), all = minds.length;
   const list = q ? minds.filter(p => [p.name, p.note, mdParse_(p).role].join(' ').toLowerCase().indexOf(q) > -1) : minds, n = list.length;
-  if (!all) { box.innerHTML = '<div class="c-empty">No one here yet — tap + Add mind to name the first mind you follow.</div>'; return; }
-  if (!n) { box.innerHTML = '<div class="c-empty">No one matches.</div>'; return; }
-  const MAX = 14, shown = n > MAX ? list.slice(0, MAX - 1) : list, extra = n - shown.length, S = shown.length + (extra ? 1 : 0);
-  const sz = S <= 8 ? 38 : S <= 11 ? 32 : 28;
-  let seats = '';
-  for (let k = 0; k < S; k++) { const a = -Math.PI / 2 + 2 * Math.PI * k / S, x = 105 + 86 * Math.cos(a) - sz / 2, y = 105 + 86 * Math.sin(a) - sz / 2, p = shown[k];
-    seats += p ? '<button type="button" class="md-seat" data-mdopen="' + p.id + '" title="' + escHtml(p.name || '') + '" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + sz + 'px;height:' + sz + 'px;background:' + mdAv_(p) + '">' + mdIni_(p) + '</button>'
-      : '<span class="md-seat more" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + sz + 'px;height:' + sz + 'px">+' + extra + '</span>'; }
-  box.innerHTML = '<div class="md-far"><div class="md-ring"><div class="ct"><div>Minds I follow<small>' + (q ? n + ' of ' + all : all + (all === 1 ? ' person' : ' people')) + '</small></div></div>' + seats + '</div>'
-    + '<div class="md-card"><small>NEVER MET</small><h4>People I admire</h4><p>I have never met them. They shape how I think anyway.</p><div class="md-mini' + (mdListEdit_ ? ' ed' : '') + '">'
-    + list.map(p => { const d = mdParse_(p); return '<div class="md-tile"><button type="button" class="nm" data-mdopen="' + p.id + '"><span class="av" style="background:' + mdAv_(p) + '">' + mdIni_(p) + '</span><span class="t">' + escHtml(p.name || '') + (d.role ? '<small>' + escHtml(d.role) + '</small>' : '') + '</span></button>'
-      + (mdListEdit_ ? '<span class="ax"><button type="button" data-mdled="' + p.id + '">Edit details</button><button type="button" class="rm" data-mdlrm="' + p.id + '">Remove</button></span>' : '') + '</div>'; }).join('')
-    + '</div></div></div>';
+  if (!all && !mdGroups_.length) { box.innerHTML = '<div class="c-empty">No one here yet — tap + Add mind to name the first mind you follow.</div>'; return; }
+  if (!n && (q || !mdGroups_.length)) { box.innerHTML = '<div class="c-empty">No one matches.</div>'; return; }
+  const mini = ps => '<div class="md-mini' + (mdListEdit_ ? ' ed' : '') + '">' + ps.map(mdTile_).join('') + '</div>';
+  if (!mdGroups_.length) {      // no groups made: one table of everyone, as it has always been
+    box.innerHTML = '<div class="md-far"><div class="md-ring"><div class="ct"><div>Minds I follow<small>' + (q ? n + ' of ' + all : all + (all === 1 ? ' person' : ' people')) + '</small></div></div>' + mdSeats_(list, 0) + '</div>'
+      + '<div class="md-card"><small>NEVER MET</small><h4>People I admire</h4><p>I have never met them. They shape how I think anyway.</p>' + mini(list) + '</div></div>';
+    return; }
+  // MG-1 (G1): a table for each group, in the owner's order, with the seats he set; then the people in no group
+  let h = '';
+  mdGroups_.forEach(g => { const every = minds.filter(p => mdGrp_(p) === g.id), ps = q ? every.filter(p => list.indexOf(p) > -1) : every, m = every.length, free = Math.max(0, g.cap - m);
+    if (q && !ps.length) return;
+    h += '<div class="md-far md-gb" data-mdg="' + g.id + '"><div class="md-ring"><div class="ct"><div>' + escHtml(g.n) + '<small>' + (q ? ps.length + ' of ' + m : m + ' OF ' + g.cap + ' SEATS') + '</small></div></div>' + mdSeats_(ps, q ? 0 : g.cap) + '</div>'
+      + '<div class="md-card"><small' + (!q && !free ? ' class="full"' : '') + '>' + (q ? 'IN THIS GROUP' : !free ? 'TABLE FULL' : free + (free === 1 ? ' SEAT FREE' : ' SEATS FREE')) + '</small><h4>' + escHtml(g.n) + '</h4><p></p>'
+      + (ps.length ? mini(ps) : '<div class="md-gnone">No one here yet. Give someone this group from Add mind or Edit details.</div>') + '</div></div>'; });
+  const loose = list.filter(p => !mdGrp_(p));
+  if (loose.length) h += '<div class="md-far md-gb" data-mdg=""><div class="md-ring"><div class="ct"><div>No group yet<small>' + loose.length + (loose.length === 1 ? ' PERSON' : ' PEOPLE') + '</small></div></div>' + mdSeats_(loose, 0) + '</div>'
+    + '<div class="md-card"><small>NOT SORTED</small><h4>No group yet</h4><p>Give them a group from Edit details.</p>' + mini(loose) + '</div></div>';
+  box.innerHTML = h || '<div class="c-empty">No one matches.</div>';
 }
+// ----- MG-1: the Groups pop-up. It works on a copy; nothing is saved until Done, and Cancel leaves everything as it was.
+function mdGroupsOpen_() {
+  if (!mdGroupsOk_) { toast('Your groups could not be read just now. Reload the page and try again.'); return; }
+  mdGw_ = { list: mdGroups_.map(g => ({ id: g.id, n: g.n, cap: g.cap })), err: '', busy: false }; mdGroupsDraw_(); el('mdGroupModal').classList.remove('hidden');
+}
+function mdGroupsKeep_() { if (!mdGw_) return; el('mdGroupBox').querySelectorAll('.mg-row').forEach((r, i) => { if (mdGw_.list[i]) mdGw_.list[i].n = r.querySelector('input').value; }); }      // what is typed, before any redraw
+function mdGroupsDraw_() {
+  const w = mdGw_; if (!w) return;
+  el('mdGroupBox').innerHTML = '<div class="md-ey">GROUPS</div><p class="mg-sub">Your own groups for Minds I follow. You set the name and how many seats each has.</p>'
+    + w.list.map((g, i) => { const m = mdGrpN_(g.id), full = m >= g.cap;
+        return '<div class="mg-row" data-i="' + i + '"><div class="nm"><input maxlength="40" placeholder="Name this group" aria-label="Group name" value="' + escHtml(g.n) + '"><small' + (full && m ? ' class="full"' : '') + '>' + m + ' OF ' + g.cap + (g.cap === 1 ? ' SEAT' : ' SEATS') + ' TAKEN' + (full && m ? ' \u00B7 FULL' : '') + '</small></div>'
+          + '<div class="mg-st"><button type="button" data-mdgw="less" aria-label="One seat fewer"' + (g.cap <= Math.max(1, m) ? ' disabled' : '') + '>\u2212</button><b>' + g.cap + '</b><button type="button" data-mdgw="more" aria-label="One seat more"' + (g.cap >= MD_GSEATS ? ' disabled' : '') + '>+</button></div>'
+          + '<button type="button" data-mdgw="up" aria-label="Move up"' + (i ? '' : ' disabled') + '>\u2191</button><button type="button" data-mdgw="down" aria-label="Move down"' + (i < w.list.length - 1 ? '' : ' disabled') + '>\u2193</button>'
+          + '<button type="button" class="x" data-mdgw="del" aria-label="Delete this group">\u2715</button></div>'; }).join('')
+    + (w.list.length < MD_GMANY ? '<button type="button" class="mg-add" data-mdgw="add">+ Add a group</button>' : '')
+    + '<p class="mg-err" role="alert">' + escHtml(w.err) + '</p>'
+    + '<div class="md-pa"><button type="button" class="lk" data-mdgw="cancel">Cancel</button><button type="button" class="go" data-mdgw="done"' + (w.busy ? ' disabled' : '') + '>Done</button></div>';
+}
+el('mdGroupModal').addEventListener('click', async e => {
+  const w = mdGw_; if (!w || w.busy) return;
+  if (e.target === el('mdGroupModal')) return;      // a tap outside does nothing: only Cancel and Done leave, so typed names are never lost by a stray tap
+  const a = e.target.closest('[data-mdgw]'); if (!a) return; const act = a.dataset.mdgw, row = a.closest('.mg-row'), i = row ? +row.dataset.i : -1, g = w.list[i];
+  mdGroupsKeep_(); w.err = '';
+  if (act === 'cancel') { mdGw_ = null; el('mdGroupModal').classList.add('hidden'); return; }
+  if (act === 'add') { w.list.push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), n: '', cap: 5 }); mdGroupsDraw_(); const f = el('mdGroupBox').querySelectorAll('.mg-row input'); if (f.length) f[f.length - 1].focus(); return; }
+  if (g && act === 'more') { if (g.cap < MD_GSEATS) g.cap++; mdGroupsDraw_(); return; }
+  if (g && act === 'less') { if (g.cap > Math.max(1, mdGrpN_(g.id))) g.cap--; mdGroupsDraw_(); return; }      // E1: never below the people seated
+  if (g && act === 'up' && i > 0) { w.list.splice(i - 1, 0, w.list.splice(i, 1)[0]); mdGroupsDraw_(); return; }
+  if (g && act === 'down' && i < w.list.length - 1) { w.list.splice(i + 1, 0, w.list.splice(i, 1)[0]); mdGroupsDraw_(); return; }
+  if (g && act === 'del') { const m = mdGrpN_(g.id);
+    if (m && !confirm('Delete the group "' + (g.n.trim() || 'unnamed') + '"?\n\n' + (m === 1 ? 'The 1 person in it is' : 'The ' + m + ' people in it are') + ' not deleted. ' + (m === 1 ? 'They go' : 'They go') + ' to "No group yet".')) return;
+    w.list.splice(i, 1); mdGroupsDraw_(); return; }
+  if (act !== 'done') return;
+  const clean = w.list.map(x => ({ id: x.id, n: String(x.n || '').replace(/\s+/g, ' ').trim().slice(0, 40), cap: x.cap }));
+  if (clean.some(x => !x.n)) { w.err = 'Give every group a name, or delete the one without.'; mdGroupsDraw_(); return; }
+  const low = clean.map(x => x.n.toLowerCase()); if (low.some((x, k) => low.indexOf(x) !== k)) { w.err = 'Two groups have the same name.'; mdGroupsDraw_(); return; }
+  const over = clean.find(x => mdGrpN_(x.id) > x.cap); if (over) { w.err = '"' + over.n + '" has more people than seats. Give it more seats.'; mdGroupsDraw_(); return; }
+  w.busy = true; mdGroupsDraw_();
+  try { await mdGroupsSave_(clean); } catch (err) { console.error(err); w.busy = false; w.err = 'Could not save the groups' + mdErr_(err) + '. Nothing was changed; try Done again.'; mdGroupsDraw_(); return; }
+  mdGroups_ = mdGroupsClean_(clean); mdGw_ = null; el('mdGroupModal').classList.add('hidden'); toast('Groups saved');
+  try { renderCircle(); } catch (err) { console.error(err); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && mdGw_ && !mdGw_.busy && !el('mdGroupModal').classList.contains('hidden')) { e.stopPropagation(); mdGw_ = null; el('mdGroupModal').classList.add('hidden'); } }, true);
+// the group picker in Add mind and Edit details: shown only once a group exists
+function mdGrpPick_(p) { if (!mdGroups_.length) return '';
+  const cur = mdPm_.grp;
+  return '<div class="md-fl col"><label>Group</label><div class="mg-chs" id="mdFGrp">' + mdGroups_.map(g => { const m = mdGrpN_(g.id, p), full = m >= g.cap && cur !== g.id;
+      return '<button type="button" class="mg-ch' + (cur === g.id ? ' on' : full ? ' full' : '') + '" data-mdpm="grp" data-g="' + g.id + '" aria-pressed="' + (cur === g.id) + '">' + escHtml(g.n) + '<small>' + (m + (cur === g.id ? 1 : 0)) + '/' + g.cap + (full ? ' \u00B7 FULL' : '') + '</small></button>'; }).join('')
+    + '<button type="button" class="mg-ch' + (!cur ? ' on' : '') + '" data-mdpm="grp" data-g="" aria-pressed="' + (!cur) + '">No group</button></div></div>'; }
 el('circleList').addEventListener('input', e => { if (e.target && e.target.id === 'mdSearch') { mdQ_ = e.target.value; mdFar_(); } });
 async function mdRemove_(p) {
   if (!p || !confirm('Remove ' + (p.name || 'this person') + ' and their whole page from Minds I follow?\n\nIt goes to the Bin for 30 days.')) return false;
@@ -10477,6 +10584,7 @@ async function mdRemove_(p) {
 el('circleList').addEventListener('click', e => {
   const v = e.target.closest('[data-mdview]'); if (v) { if (v.dataset.mdview !== ciView) { ciView = v.dataset.mdview; renderCircle(); } return; }
   if (e.target.closest('[data-mdadd]')) { mdPersonOpen_(null); return; }
+  if (e.target.closest('[data-mdgroups]')) { mdGroupsOpen_(); return; }      // MG-1
   if (e.target.closest('[data-mdlist]')) { mdListEdit_ = !mdListEdit_; renderCircle(); return; }
   const le = e.target.closest('[data-mdled]'); if (le) { mdPersonOpen_(le.dataset.mdled); return; }
   const lr = e.target.closest('[data-mdlrm]'); if (lr) { mdRemove_(minds.find(x => String(x.id) === String(lr.dataset.mdlrm))).then(ok => { if (ok) renderCircle(); }); return; }
@@ -10747,11 +10855,12 @@ function mdStepBar_(n) { return '<div class="md-stp"><i class="on"></i><i' + (n 
 function mdHandlesRead_() { return [...el('mdFHandles').querySelectorAll('.md-hr')].map(r => ({ p: r.querySelector('select').value, h: r.querySelector('input').value.trim() })).filter(x => x.h); }
 function mdPersonOpen_(id) {
   const p = id != null ? minds.find(x => String(x.id) === String(id)) : null, d = p ? mdParse_(p) : mdParse_(null);
-  mdPm_ = { id: p ? p.id : null, step: p ? 0 : 1 };
+  mdPm_ = { id: p ? p.id : null, step: p ? 0 : 1, grp: p ? mdGrp_(p) : '' };      // MG-1: grp is the group picked in this form
   const fl = (l, i) => '<div class="md-fl"><label>' + l + '</label>' + i + '</div>';
   const fields = fl('What they do · where', '<input id="mdFRole" maxlength="160" placeholder="e.g. Investor and writer · Mumbai" value="' + escHtml(d.role || '') + '">')
     + fl('Following since', '<input id="mdFSince" maxlength="40" placeholder="e.g. 2021" value="' + escHtml(d.since || '') + '">')
-    + fl('Why, in one line', '<input id="mdFWhy" maxlength="200" placeholder="e.g. Thinks in decades and writes it plainly" value="' + escHtml((p && p.note) || '') + '">');
+    + fl('Why, in one line', '<input id="mdFWhy" maxlength="200" placeholder="e.g. Thinks in decades and writes it plainly" value="' + escHtml((p && p.note) || '') + '">')
+    + mdGrpPick_(p);      // MG-1
   const name = '<div class="md-nmr"><u>' + (p ? mdIni_(p) : '+') + '</u><input id="mdFName" maxlength="120" placeholder="Their name" value="' + escHtml((p && p.name) || '') + '"></div>';
   el('mdPersonBox').className = 'modal md-modal md-pop';
   el('mdPersonBox').innerHTML = p
@@ -10778,6 +10887,10 @@ el('mdPersonModal').addEventListener('click', async e => {
   if (act === 'cancel') { el('mdPersonModal').classList.add('hidden'); return; }
   if (act === 'hadd') { el('mdFHandles').insertAdjacentHTML('beforeend', mdHandleRow_({ p:'youtube', h:'' })); return; }
   if (act === 'hx') { a.closest('.md-hr').remove(); return; }
+  if (act === 'grp') {      // MG-1 (C1): a full group cannot be picked
+    const gid = a.dataset.g || '', g = mdGroups_.find(x => x.id === gid), who = mdPm_.id != null ? minds.find(x => String(x.id) === String(mdPm_.id)) : null;
+    if (g && gid !== mdPm_.grp && mdGrpN_(gid, who) >= g.cap) { toast('"' + g.n + '" is full. Open Groups to give it more seats, or move someone out first.'); return; }
+    mdPm_.grp = g ? gid : ''; const box = el('mdFGrp'); if (box) box.closest('.md-fl').outerHTML = mdGrpPick_(who); return; }
   if (act === 'skip') { mdLand_(mdPm_.id); return; }
   if (act === 'open') {   // step 2: keep the handles, then their page
     const p = minds.find(x => String(x.id) === String(mdPm_.id)); if (!p) { el('mdPersonModal').classList.add('hidden'); return; }
@@ -10794,6 +10907,10 @@ el('mdPersonModal').addEventListener('click', async e => {
   d.role = el('mdFRole').value.trim(); d.since = el('mdFSince').value.trim();
   if (cur) d.handles = mdHandlesRead_();
   d.kind = 'mind';
+  if (mdGroups_.length) {      // MG-1: the group picked, checked once more at the moment of saving (C1)
+    const g = mdGroups_.find(x => x.id === mdPm_.grp);
+    if (g && mdGrp_(cur) !== g.id && mdGrpN_(g.id, cur) >= g.cap) { toast('"' + g.n + '" is full. Open Groups to give it more seats, or move someone out first.'); return; }
+    if (g) d.grp = g.id; else delete d.grp; }
   const rec = { name, note: el('mdFWhy').value.trim(), page: JSON.stringify(d) };
   a.disabled = true; let made = null;
   try {
@@ -10843,6 +10960,7 @@ async function loadCircle() {
   if (error) { console.error(error); loadFail_('My Circle', loadCircle); return; }
   loadOk_('My Circle');
   if (!loadCircle._tp) { loadCircle._tp = 1; await loadTagPicks_(); }   // CP-1
+  if (!mdGroupsOk_) await mdGroupsLoad_();   // MG-1: until they are read, the Groups pop-up stays shut
   minds = (data || []).filter(mdIs_);   // MF-1: Minds I follow share the table, never the tables
   minds.sort((x, y) => String(x.name || '').localeCompare(String(y.name || '')));
   circle = (data || []).filter(p => !mdIs_(p));

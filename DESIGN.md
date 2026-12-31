@@ -33,6 +33,41 @@ Written August 2026.
 
 
 
+## MG-1 · Minds I follow: the owner's own groups, each with the seats he sets (1 Jan 2027, why.html)
+
+The owner asked for groups in Minds I follow like My circle's Close and Confidants, but named by him, with the number in each decided by him. Picks: G1 (a table for each group), C1 (a full group takes no one more), D1 (one group for a person), E1 (seats never below the people seated).
+
+**No table is new, and with no group made the view is drawn exactly as before** (checked mark for mark). The only new thing then is a "Groups" button beside the pencil.
+
+**Where it is kept**
+- **The groups:** with the owner's settings, `user_prefs.prefs.mind_groups = [{ id, n, cap }]`, in his order. `n` is the name (40 letters at most), `cap` the seats (1 to 50). Up to 24 groups. Saved read-merge-write, as every setting is, so no other setting is lost.
+- **A person's group:** the group's `id`, kept inside their own page (`why_circle.page`, key `grp`). **A group is known by its id, never its name**, so renaming a group moves nobody.
+- A `grp` that names no living group reads as "no group". **Deleting a group therefore writes to no person**: nobody is deleted or changed, they stand under "No group yet".
+
+**New places this page reads and writes** (the owner asked to be told of each):
+- READS `user_prefs` once more when My circle loads, for `mind_groups`.
+- WRITES `user_prefs` (the key `mind_groups` only) on Done in the Groups pop-up; and the key `grp` inside a person's `page` when Add mind or Edit details is saved.
+
+**Rules**
+- **G1:** a table for each group in the owner's order, with exactly the seats set: people seated, then free seats (dashed), "n OF cap SEATS" at its centre, and "n SEATS FREE" or "TABLE FULL" on its card. Then "No group yet" for everyone unplaced. A table draws 14 seats at most; beyond that the count is in the words.
+- **C1:** in Add mind and Edit details a full group is marked "n/n · FULL" and cannot be picked; Save checks again and refuses. Someone already seated at a full table can still be edited there.
+- **D1:** one group or none. Picking another group leaves the first.
+- **E1:** in the Groups pop-up the minus stops at the number of people seated.
+- **The Groups pop-up works on a copy:** nothing is saved until Done; Cancel and Escape leave everything as it was; a tap outside does nothing, so typed names are not lost. A group with no name, or two with the same name, is refused in words. If saving fails the pop-up stays open, says nothing was changed, and Done can be pressed again.
+- **If the settings cannot be read** when the page loads, everyone is shown as one table (nobody is hidden) and "Groups" says so and does not open: an unread list can never be saved over the real one.
+- **Search** narrows inside the groups and hides a group with no match. **The pencil** still gives every person "Edit details" and "Remove".
+
+**Left as it was, on purpose:** the printed and exported "Minds I follow" are not split by group (the owner was asked and has not chosen); a person's own page does not show their group; My circle's own tables are untouched.
+
+**Known limit:** the Hub keeps the settings it read when it opened. If the Hub is left open in another tab while groups are changed here, and the Hub then saves a setting of its own, it can put back the older list of groups. The same was already true of every other setting kept there.
+
+**Differences from the mock:** the tables are the size of today's single table (the mock drew them smaller); groups are moved with up and down arrows, not by dragging.
+
+**Code:** `mdGroups_`, `mdGroupsOk_`, `mdGw_`, `mdGroupsClean_`, `mdGroupsLoad_`, `mdGroupsSave_`, `mdGrp_`, `mdGrpN_`, `mdSeats_`, `mdTile_`, `mdGroupsOpen_`, `mdGroupsKeep_`, `mdGroupsDraw_`, `mdGrpPick_`; `#mdGroupModal`, `#mdGroupBox`, `#mdFGrp`; attributes `data-mdgroups`, `data-mdgw`, `data-mdg`; act `grp` in the person form; classes `md-grp`, `md-gb`, `md-gnone`, `md-seat.free`, `mg-sub mg-row mg-st mg-add mg-err mg-chs mg-ch`.
+
+**Checked** on a stand-in database with invented people and groups (twhygrp, 32 checks; 320, 390, 1100px): with no group, the table, list and My circle's view identical to the build before and nothing new written; making groups with the other settings untouched; the refusals; Cancel; placing people with only `grp` changing in their row; the tables, seats and "TABLE FULL"; C1 by button and behind it; moving and "No group"; E1 by button and behind it; rename, seats and order saved together with no person's row written; a person's own page keeping their group; search; the pencil; Add mind into a group; deleting a group (asked first; no person's row written); a failed save and the retry; opened again; the settings unreadable. **Every room of My Why (pillars, mantra, circle, explore, priority, decisions, mind) was opened before and after at 390 and 1100px with the same content and no error.**
+**Not checked:** live; a real phone; Safari and Firefox; print and export of Minds I follow (unchanged code, not re-run); the Bin's restore of a removed mind with a group (its page is kept whole, so the group should return with it).
+
 ## AR-30 · The year in pictures: a wide photo takes two columns (1 Jan 2027, review.html)
 
 The owner found wide photos too small on the wall (half the screen's width, so short). Pick W3. **Looks only: nothing is read or written differently, and the saved order is unchanged.**
