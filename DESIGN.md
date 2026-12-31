@@ -33,6 +33,35 @@ Written August 2026.
 
 
 
+## AR-23 · The annual review on paper: one set of sheets for Print / PDF and for the Year book (31 Dec 2026, review.html + summaries.html)
+
+Picks: P2, S1, R1, B1, G3, H1, T2, C1, and "Print / PDF prints the same". **Reads only. Nothing new is written anywhere, no table changed, and the screen pages of the review are drawn exactly as before** (checked mark for mark against the build before, sealed and open).
+
+**What prints, sheet by sheet** (each sheet starts a new page):
+
+1. **The word and the eight scores** (R1), with "Sealed on" and the date, or for an open year "Draft, not sealed · printed on" and the date.
+2. **The six sentences as a framed letter** (B1): each lead-in in italics over its sentence, then the rules for next year, then "INTO next year" in green with a green underline (H1), the word for next year, and the three goals as a small table (G3).
+3. **Last year's promises**, when there are any: only the promises given a verdict or a line.
+4. **Chapters 1 to 5, then Details and discoveries**, as they look on screen (S1).
+5. **"Before January" and the rules in full** (T2). The word and the six sentences are not printed a second time. If neither was written, this sheet is left out.
+6. **The three goals**: the word for next year and the three postcards.
+
+**Always left off paper:** a question left blank (and a blank part of a goal), an answer marked "never print", every link, button and box to type in. "Left blank" is never written on paper. **"On record" prints as one closed line** (C1): the summary alone, and only where something was on record. In a sealed year that is the record frozen at sealing; in a draft, the record as it stands that day.
+
+**One design, two places.**
+
+- **In the review**, "Print / PDF · The whole review" prints these sheets. The older print view (plain headings and lists) is gone.
+- **In Summaries, the calendar Year book ends with the same sheets**, only when that year's review is sealed. The financial-year book does not carry it: a review is of a calendar year. A year with no review, or one not sealed, adds nothing and says nothing.
+- **How the design stays in one place:** the sheets are drawn only by `review.html` (`sheets()`, using the same code that draws the screen: `chWrap`, `chHead`, `chParts`, `qhtml`, `loopBody`, `sixBody`, `goalsBody`). The Year book opens `review.html?y=<year>&book=1` out of sight, and that page hands back the finished sheets and its own styles, to this same site only (when the app is opened as files from a folder rather than from the site, to the page that opened it). Summaries sets them inside a closed-off box (a shadow root, `.ybar`), so the two pages' styles never meet. **No third file was added**: the roadmap named a shared file, and this does the same job with nothing extra to upload.
+- **If the review cannot be read** (no answer in 25 seconds, or a failed read), the book says so in words, in its top bar and on a last sheet. It is never passed over in silence (ND-147).
+- **While the review is being fetched, the book's Print button is off** and reads "Reading the review…".
+
+**Reads.** Summaries has no new read of its own. Opened for the book, `review.html` makes only its two usual reads of that year (`yr_reviews`, `yr_answers`) and skips the rest (last year, the records, the closing dots). `?book=1` typed by hand into the address bar does nothing.
+
+**In code.** `PRT` is on only while the sheets are drawn, and `RO()` (sealed, or `PRT`) is what makes an answer draw as read; so a draft prints without its boxes and the page is for writing again the moment the sheets are built. New names: `sht8` (a sheet), `tsh8` and `tys8` (sheet 1 and its date line), `le8f le8x le8s le8t le8r le8i le8l le8g` (the letter), `bok8` (the sheets when shown in the Year book), `css8` (the review's style block, by which it is handed over); in Summaries `ybar`, `ybaf`, `YBR`, `ybRvAsk`, `ybRvStop`, `ybRvBtn`.
+
+**Checked** on a stand-in database with invented answers: two new tests (tsheets 21 checks, tybrev 18) and the eleven older ones. They cover the order and content of the sheets, what is left off, a real PDF of the review (the word alone on page 1, the whole letter on page 2), a real PDF of a 400-page Year book (the review on a fresh page after the last day, the book's footer and page numbers running on through it), the review's styles not touching the book's own pages, phone widths 320 and 390, an open year, a year with no review, closing while it reads, and a failed read. **Not checked:** a real printer, Safari and Firefox, live data, and how real answers of real length fall across pages.
+
 ## AR-22 · The annual review: a one-line answer wraps and its box grows (31 Dec 2026, review.html)
 
 Picks: W1, A1. A long answer on one line ran out of sight behind the edge of its box (he met it on a podcast name beside the link ring). **Looks and typing only: the same text is saved in the same place; nothing new is read or written.**

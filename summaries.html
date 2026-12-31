@@ -330,6 +330,10 @@
   @media print { .wrc { display:none !important; } body.wrp, body.wrp #ybk { background:#101a3a !important; } .wpg { max-width:none; -webkit-print-color-adjust:exact; print-color-adjust:exact; } .wpg section { break-inside:avoid; page-break-inside:avoid; padding:26px 34px; } .wpg .wra { display:none !important; } }
   /* ND-255 (H1): each Export section opens with a navy band (symbol + name), the two stand further apart, and the one main button of each is gold so it does not melt into the band */
   #ybk { display:none; } body.ybp #ybk { display:block; padding-bottom:40px; } body.ybp #app { display:none !important; }
+  /* AR-23: the sealed annual review closes the calendar Year book. Its sheets are drawn by review.html and set here inside a closed-off box (.ybar), so the two pages' styles never meet. .ybaf is that page, opened out of sight. */
+  .ybar { display:block; break-before:page; page-break-before:always; } .ybar.w, .ybar.bad { max-width:794px; margin:14px auto 0; padding:14px 16px; background:#fff; font-size:.875rem; color:#44506c; box-shadow:0 4px 16px rgba(24,34,51,.14); } .ybar.bad { color:#a02c22; font-weight:600; }
+  .ybaf { position:fixed; left:0; top:0; width:0; height:0; border:0; visibility:hidden; } .ybbar button:disabled { opacity:.65; cursor:default; }
+  @media print { .ybar.w, .ybaf { display:none !important; } .ybar.bad { max-width:none; margin:0; padding:0; box-shadow:none; } }
   .ybbar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; padding:10px 12px; background:#22315e; color:#fff; }
   .ybbar span { flex:1; min-width:0; } .ybbar b { display:block; font-size:.9375rem; font-weight:700; } .ybbar small { display:block; font-size:.75rem; color:#d6def0; }
   .ybbar button { flex:none; min-height:44px; padding:0 14px; border-radius:999px; font-size:.8125rem; font-weight:700; border:1px solid rgba(255,255,255,.45); color:#fff; } .ybbar button.go { background:var(--gold); border-color:var(--gold); color:#22315e; }
@@ -1876,9 +1880,27 @@ function ybOpen() {
   st.textContent = '@media print { @page { size:A4; margin:16mm 16mm 18mm; @bottom-left { content:' + q('My Day \u00b7 ' + B.S.title) + '; font:9pt sans-serif; color:#44506c; } @bottom-right { content:counter(page); font:9pt sans-serif; color:#44506c; } } @page :first { @bottom-left { content:none; } @bottom-right { content:none; } } }';      // F1: the book's name and the page number; none on the cover
   YB.on = true; YB.top = window.scrollY; YB.title = document.title; document.title = 'My Day \u00b7 ' + B.S.title;      // the name a saved PDF gets
   document.body.classList.add('ybp'); window.scrollTo(0, 0);
+  if (B.S.kind === 'cal') ybRvAsk(B.S.y);      // AR-23: the review is of a calendar year, so only that book carries it
+}
+// AR-23: the sealed annual review closes the calendar Year book. review.html draws its own sheets (opened out of sight with ?book=1) and hands them over, so the design lives in one place;
+// here they are only shown, inside a shadow root. Reads only. A year with no sealed review adds nothing. A failed read is said in words, in the bar and on the last sheet, never passed over in silence.
+const YBR = { n: 0, f: null, on: null, t: 0, wait: false };
+function ybRvStop() { YBR.n++; YBR.wait = false; clearTimeout(YBR.t); if (YBR.on) window.removeEventListener('message', YBR.on); if (YBR.f) YBR.f.remove(); YBR.on = YBR.f = null; }
+function ybRvBtn(more) { const b = document.querySelector('#ybk [data-act=ybprint]'), sm = document.querySelector('#ybk .ybbar small'); if (b) { b.disabled = YBR.wait; b.textContent = YBR.wait ? 'Reading the review\u2026' : 'Print / Save as PDF'; } if (sm && more) sm.textContent += ' \u00b7 ' + more; }
+function ybRvAsk(y) {
+  ybRvStop(); const n = YBR.n, host = document.createElement('div'), f = document.createElement('iframe'); host.className = 'ybar w'; host.textContent = 'Reading the annual review for ' + y + '\u2026'; el('ybk').appendChild(host);
+  f.className = 'ybaf'; f.title = 'Annual review ' + y; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+  const end = d => { if (n !== YBR.n) return; ybRvStop();
+    if (d && d.ok && d.sealed && typeof d.html === 'string' && d.html) { host.className = 'ybar'; host.textContent = ''; const r = host.attachShadow({ mode: 'open' }), st = document.createElement('style'), box = document.createElement('div');
+      st.textContent = String(d.css || '').replace(/:root\b/g, ':host').replace(/@page\s*\{[^}]*\}/g, ''); box.id = 'pr'; box.className = 'bok8'; box.innerHTML = d.html; r.appendChild(st); r.appendChild(box); ybRvBtn('the annual review at the end'); }
+    else if (d && d.ok) { host.remove(); ybRvBtn(); }      // no review for this year, or one not sealed: the book is the days alone
+    else { host.className = 'ybar bad'; host.setAttribute('role', 'alert'); host.textContent = 'The annual review for ' + y + ' could not be read, so it is not in this book. Close the book and make it again to try once more.'; ybRvBtn('the annual review could not be read'); } };
+  YBR.on = e => { const d = e.data; if (e.source !== f.contentWindow || e.origin !== location.origin || !d || d.t !== 'myday-review-book' || d.y !== y) return; end(d); };
+  window.addEventListener('message', YBR.on); YBR.f = f; YBR.wait = true; YBR.t = setTimeout(() => end(null), 25000); ybRvBtn();
+  f.src = 'review.html?y=' + y + '&book=1'; document.body.appendChild(f);
 }
 function ybClose() {
-  if (!YB.on) return; YB.on = false; document.body.classList.remove('ybp'); el('ybk').innerHTML = ''; document.title = YB.title; const st = el('prs'); if (st) st.textContent = ''; window.scrollTo(0, YB.top);
+  if (!YB.on) return; ybRvStop(); YB.on = false; document.body.classList.remove('ybp'); el('ybk').innerHTML = ''; document.title = YB.title; const st = el('prs'); if (st) st.textContent = ''; window.scrollTo(0, YB.top);
 }
 function renderPer() {
   if (EX.on) { el('per').innerHTML = ''; return; }
@@ -2024,7 +2046,7 @@ document.addEventListener('click', ev => {
     case 'exdl': exDownload(b.dataset.k); break;
     case 'ybkind': YB.kind = b.dataset.k === 'fy' ? 'fy' : 'cal'; renderExport(); break;      // ND-250
     case 'ybmake': ybOpen(); break;
-    case 'ybprint': window.print(); break;
+    case 'ybprint': if (!YBR.wait) window.print(); break;
     case 'ybclose': ybClose(); break;
     case 'wropen': wrOpen(); break;      // ND-256
     case 'wrclose': wrClose(); break;
