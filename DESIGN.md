@@ -33,6 +33,39 @@ Written August 2026.
 
 
 
+## AR-26 · The annual review: "The year in pictures" (31 Dec 2026, review.html)
+
+Picks: L1 (a wall of prints), the line under a picture optional, N1 (up to six), P1 (its own page, not counted), R1 (a picture sheet on paper), W1 (the name), S1 (cut to a square), F1 (its card last in the chapter list), O1 (move earlier, move later). Photos only, no video.
+
+**What it is.** A page of the review at the address `#pics`: up to six photos of the year, each with an optional line of up to 80 letters. It is a keepsake, not a question: it is not in `CH`, **never counted** ("n OF 60" is unchanged, sealing never calls it blank, Summaries does not count it) and not in a sealed year's `question_set`. An open year always has the page; a sealed year has it only if it holds a picture, so every year sealed before this build is unchanged.
+
+**Where things are kept. No table is new.**
+- **The photo:** the album, as for every room: a row in `attachments` (room `review`, `entry_id` the year, kind `photo`) and two files in the album's storage, shrunk on the device by `attachments.js` (`MyAlbum.addBlob`). review.html now loads `attachments.js` (unchanged, same `?v=`).
+- **The list:** one `yr_answers` row of the year, code `_pics`, qtext "The year in pictures", value `{ v:1, items:[{ id, c }], tok }`. `id` is the photo's `attachments` id, `c` its line, and the order of `items` is the order on screen and on paper. When the last picture is removed the value is saved as nothing.
+- **`tok` is what protects the photos.** It names every picture as `<figure data-at="id">`, the form the Hub's orphan sweep reads in the backup pack. **Never drop `tok`: without it the sweep would list every review picture as "on no page" and offer to clear it.**
+- Codes beginning `_` are the review's own rows (`_records`, now `_pics`); no question may take one.
+
+**New places this page reads and writes** (the owner asked to be told of each):
+- READS `attachments` (this year's rows of room `review`) and asks the album's storage for the pictures' addresses, which last an hour and are asked for again after 50 minutes.
+- WRITES `attachments` and the album's storage when a picture is added (through `attachments.js`) and when the owner removes one (here); and the `_pics` row.
+
+**Rules**
+- **Adding:** the photo is kept first, its place in the list is saved straight after. A file that is not a picture, or one that cannot be read, is refused in words and nothing is kept.
+- **Removing asks first** and deletes the photo from the album for good. **The list is saved first; the photo is deleted only once that save has succeeded.** If the save fails, the photo stays and the Hub's sweep names it later: nothing is lost silently, and nothing still on the list is ever deleted.
+- **A picture that cannot be loaded** (its photo gone, or the album unreachable) is drawn as the words "This picture could not be loaded", on screen and on paper, never as an empty square. "Try loading the pictures again" asks once more. It can still be removed from the list.
+- **Sealed is read-only:** no adding, no line to type, no moving, no removing; a tap shows the whole photo and its line. The page's own functions refuse as well as its buttons.
+- **S1:** a print is cut to a square from the middle (`object-fit:cover`); the tap shows the whole photo (`contain`). The stored photo is never cut.
+- **Paper:** one sheet, "The year in pictures", three across, before the six sentences; a line only where one was written; no pictures, no sheet. `doPrint` fetches and draws the pictures before the printer is called.
+- **Year book:** the review page, opened with `?book=1`, puts each picture inside the sheet itself (a `data:` address), so Summaries needs nothing from the album and no address can expire. summaries.html is unchanged.
+- **The way through the review:** "Details and discoveries" leads on to the pictures, and "The year in six sentences" leads back to them.
+
+**Code:** `PK`, `PQ`, `PCH`, `PICS`, `picItems`, `picsShown`, `isPics`, `picSet`, `picsNeed`, `picsLoad`, `picsPrep`, `picsDrawn`, `picsBook`, `picsCard`, `picTile`, `picsPage`, `picsSheet`, `picPick`, `picAdd`, `picRemove`, `picBox`; acts `pic`, `picadd`, `picretry`; classes `wl9 po9 pm9 c9 up9 ad9 em9 nt9 er9 pd9 pc9 rm9 pg9`; the file picker `#pf9`. `save()` now saves `_pics` under its own name.
+
+**Differences from the mock:** the paper sheet has no page-number line at its foot (the real sheets have none); the page's small hint under its title wraps to two lines on a phone.
+
+**Checked** on a stand-in database and stand-in storage, with invented pictures (tpics, 40 checks; 320, 390, 1280px): the card and the count; empty page; a non-picture and an unreadable picture refused; one picture kept (album row, two files, the `_pics` row, the token); square print and whole photo; the line typed, tidied, cleared, with < > " shown as typed; six and no seventh; **the Hub's real sweep rule lists none of the six, and all six once the `_pics` row is taken away**; moving; Remove with "Not yet" and confirmed (row and both files deleted, the others untouched); **Remove with the save failing (the photo is not deleted, and after the retry the sweep names exactly that one)**; opened again from the album; a missing photo and an unreachable album as words, and the retry; the back and next links; Print / PDF with the pictures loaded before the printer is called; Summaries' count; sealing (75 stored questions, none of them the pictures), sealed read-only by button and by function; the sheets handed to the Year book with the pictures inside them; a year sealed with no pictures. The older sets pass after their expected values were moved to the new card and links: treview 40, trec 37, tbuildc 36, tlook 29, tchap 48, tset2 30, tpods 17, tlinks 23, tmusic 22, tgrow 11, tsheets 21, tmid 31, tybrev 18.
+**Not checked:** the live app; a real phone's photo picker and camera; iPhone HEIC photos; Safari and Firefox; a real printer; that the live storage's rules accept the folder `review` (they are keyed on the owner's own folder, as for every room, but only live can show it); two devices adding at the same moment (the later save wins, and a picture left off the list is named by the sweep).
+
 ## CG-24 · Audit for dead code: a small clean-up, and the list of what was left (31 Dec 2026; myday.html, statement.html, favourites.html)
 
 The owner asked for it and chose option B: clean the small cases, leave My Why alone, record the rest here. **Nothing on screen changes; nothing is read or written differently.**
