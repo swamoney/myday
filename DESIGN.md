@@ -33,6 +33,31 @@ Written August 2026.
 
 
 
+## AR-28 · The year in pictures: twelve, and several picked at once (31 Dec 2026, review.html)
+
+The owner asked for both. **Nothing new is read or written; no table is new.** This replaces "up to six" (N1) in AR-26; the rest of AR-26 and AR-27 stands.
+
+- **Twelve at most** (`PMAX = 12`). The words on the page and its card say "Up to twelve". A year that already holds pictures keeps them as they are.
+- **Several at once.** The file picker allows more than one (`multiple`); the add square reads "Add pictures". They are kept **one after another, in the order picked: each photo is stored, its place in the list is saved, and only then does the next begin** (`await save(PK)` inside the loop). The saved list therefore never runs ahead of the album or behind it, and two saves can never land in the wrong order. While a batch is being kept (`PICS.adding`) the add square is not shown and no second batch can start; the print being kept reads "SAVING… n of N".
+- **What is left out is said in words, once, after the batch:** files that are not pictures; pictures that could not be read; pictures that could not be kept (connection); and, when more were picked than there was room for, how many were added and how many left out. A picture that cannot be read does not use up a place: the next one takes it.
+- **Paper:** still three across, each photo whole. Twelve can run onto a second sheet; a photo is never split across two (`break-inside:avoid`).
+- **Year book:** the pictures still travel inside the sheets; the wait for them is 20 seconds at most (was 15), inside the 25 seconds Summaries allows. With twelve, the hand-over carries about twice the weight of six.
+- **Album space:** about 3 to 4 MB a year at twelve.
+
+**Checked** on a stand-in database and storage with invented pictures (tpics, 45 checks): five picked together kept in order with the "n of 5" note and no add square meanwhile; thirteen files at once, with a text file and a broken picture among them, giving eleven kept and both reasons in words; eleven saves of the list for eleven photos; three picked with room for one; no thirteenth; the Hub's real sweep rule listing none of the twelve; Print / PDF with all twelve loaded before the printer is called. All thirteen older review sets pass (treview 40, tbuildc 36, tlook 29, tchap 48, tset2 30, trec 37, tpods 17, tlinks 23, tmusic 22, tsheets 21, tmid 31, tybrev 18, tgrow 11).
+**Not checked:** live; a real phone's picker (whether it offers several at once is the phone's own doing); HEIC photos; a real printer with twelve; the Year book with twelve real photos on a slow connection.
+
+## AR-27 · The year in pictures: each photo whole, in its own shape (31 Dec 2026, review.html)
+
+The owner asked for it after AR-26 was uploaded: the square cut was taking parts of the pictures away. **S2 replaces S1.** Looks only: nothing is read or written differently, and no stored photo was ever cut, so every picture already added shows whole at once.
+
+- **On the wall:** a print is as wide as before and as tall as its photo needs (`height:auto`, no `object-fit:cover`). The prints of a row line up at their tops (`align-items:start`), so a row with a tall and a wide photo leaves empty space under the shorter one. That is the trade the owner chose.
+- **On paper and in the Year book:** the same, three across. A very tall photo is held to 92mm high and shown whole inside that (`object-fit:contain`), so six photos stay on one sheet: six of mixed shapes, two of them twice as tall as wide, measured 779px of the roughly 1,000px one A4 sheet holds.
+- **The words that stand in for a missing photo** stay a square.
+- This replaces the "S1" line of AR-26. Everything else in AR-26 stands.
+
+**Checked** on a stand-in database and storage with invented pictures: tpics 40 (now asserting each print's shape equals its photo's own shape, tall, wide and square ones together; rows aligned at the top; paper and Year book whole); tsheets 21, treview 40, tlook 29, tybrev 18. **Not checked:** live, a real phone, Safari and Firefox, a real printer.
+
 ## AR-26 · The annual review: "The year in pictures" (31 Dec 2026, review.html)
 
 Picks: L1 (a wall of prints), the line under a picture optional, N1 (up to six), P1 (its own page, not counted), R1 (a picture sheet on paper), W1 (the name), S1 (cut to a square), F1 (its card last in the chapter list), O1 (move earlier, move later). Photos only, no video.
