@@ -33,6 +33,18 @@ Written August 2026.
 
 
 
+## CG-23 · Audit of the GitHub folder: three files deleted, one put back, stale words corrected (31 Dec 2026; README.md, sql/readme.txt, two sql comments, one comment in favourites.html, icon.svg)
+
+All 51 files were checked against what the pages load and name. **No page behaves differently; nothing is read or written differently.**
+
+- **Deleted by the owner:** `sql/nd_undo_if_empty.sql` and `sql/yr_undo_if_empty.sql`. The first could do nothing, since the new My Day's tables hold records. The second would only have worked while the review's two tables were empty. **There is no undo file now: the way back from a database change is a backup.** `sql/readme.txt` and the comment in `sql/nd_setup.sql` and `sql/yr_setup.sql` say so; the SQL itself is unchanged in both. Older entries here that name the two files (CG-22, AR-1, ND-197) describe the day they were written.
+- **`icon.svg` was deleted and put back the same day, unchanged.** Claude called it unused because no page loads it, and missed that it is the mark's master drawing ("The mark", Aug 2026: regenerate `icon-180.png`, the icons in `hub.webmanifest` and the inline icons from it). **Lesson: a file no page loads can still be a source file; search DESIGN.md for the name before calling it unused.**
+- **README.md:** Setup said "run the migrations in `sql/` in order", which is wrong and unsafe; it now says to run only `sql/myday_setup.sql`. The list of shared files is complete (it left out `tables.js`, `attachments.js`, `recall.js`, `stickies.js`, `foot.js`, `lib/`, `docs/`). "anon key" is now "publishable key", and the key never to be stored is named as the secret key.
+- **favourites.html:** one comment pointed to `sql/verify_wisdom_migration.sql`, which does not exist, and spoke of an old `wisdom` table. The comment now says that table is no part of the app. **Open question for the owner:** whether a table named `wisdom` still exists in Supabase; the app, the backup and the audit do not know it.
+- **Kept on purpose:** the 13 old step files in `sql/` (history; every table and column they add was found in `sql/myday_setup.sql`), `lib/591.supabase.js` (the Supabase library can ask for it by itself), `docs/new-my-day/` (the mapping file is history).
+
+**Checked:** every shared script, library and icon is loaded by at least one page; no page links to a missing file or to a retired page; no test, mock or stray file; favourites.html parses and its divs balance; the two setup files are the same outside their comments. **Not checked:** the hosting's own folder, the live database.
+
 ## AR-25 · The annual review: "Music I loved most" (31 Dec 2026, review.html, summaries.html)
 
 Picks: M2, P1, W1. **60 core questions (was 59), 8 optional.** `SET_VERSION` stays `2026.2`: no year has been sealed under it. **No table, read or write is new**: the answer is one `yr_answers` row under the new code `music`, saved as every list is.
