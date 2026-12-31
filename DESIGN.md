@@ -33,6 +33,33 @@ Written August 2026.
 
 
 
+## CG-22 · Audit of the whole app after stage 7: the lock on two more pages, three version labels, one connection (31 Dec 2026; restore.html, audit.html, review.html, six label-only pages, README.md)
+
+A full audit of everything on GitHub, at the owner's request, after the old My Day was retired. **No record is read or written differently. No table changed.**
+
+**What the audit covered.** All 10 pages and 7 shared scripts read without error; every page and section opened at 320, 390 and 1280px on a stand-in database (75 openings: no error, no missing file, no sideways scroll, the forbidden word never on screen); every table a page names is in `tables.js` (36), and each is created somewhere in `sql/`; the complete backup and restore; no secret key anywhere; no link to a removed page; the new My Day test set and the annual review test set.
+
+**Put right in this build:**
+
+- **`restore.html` and `audit.html` now carry the app lock**, copied unchanged from `statement.html` (WL-1: every page carries it). Before, on a signed-in device with a PIN set, both opened with no PIN asked, and restore can write over records. With no PIN set, both open exactly as before.
+- **The footer's version label is moved** on the seven pages that load it (`foot.js?v=20261231a`). The footer changed on 27 Dec (FT-2) and the label was left at 25 Dec, so a device holding the older copy could have gone on showing seven symbols. Claude's miss.
+- **Two more labels brought into step** (CG-14): `note-editor.js` on My Why and My Library now carries the Hub's label (`20261217a`); `stickies.js` on My Why carries the date the file last changed (`20261205a`).
+- **`review.html` hands the app lock its connection** (`window.__supa`), as every other page does. Without it, "Sign out all devices" pressed from the review signed out only that device while saying "all". `restore.html` and `audit.html` hand it over too.
+- **`README.md`**: the complete backup is made from the Hub only; it said "from any room".
+
+**Looked at and left, on purpose:**
+
+- The lock's ring on My Library and its small note on the Hub each differ by one colour from the other pages. Looks only.
+- `money_decisions` is still in the backup list though no page uses it. Harmless, and a backup should err on the side of holding more.
+- The Hub, My Why, My Library and My Wealth have lettering under 12px and controls under 40px. The 12px and 40px rules were written for the new My Day; the owner has declined this kind of change before.
+- `restore.html`, `audit.html` and `note-editor.js` each keep a built-in list of the 23 older tables. It is used only if `tables.js` fails to load, and each then says so in words.
+
+**Still open from the audit of 7 Dec 2026, not re-checked here:** no offline safety net; deletes are permanent outside My Why's bin; some My Why parts are not protected against a second device saving over them.
+
+**Rule restated (CG-14):** when a shared script changes, its `?v=` label moves on every page that loads it, in the same build.
+
+**Checked** on a stand-in database: a new test (tlock137, 14 checks) with a PIN set and without; the backup and restore test; the new My Day and annual review sets. **Not checked:** the live app, a real phone, Safari and Firefox, and the lock's "Wrong PIN" words on these two pages (they need a secure address; the code is the same as on every other page). The four older rooms were opened section by section but have no current behaviour test set.
+
 ## ND-285 · Stage 7: the old My Day is retired (31 Dec 2026; five pages removed, index.html, README.md)
 
 Picks: A1, B1. The last stage of the new My Day roadmap (ND-0). **No record is changed or deleted. Nothing in the database is touched.**

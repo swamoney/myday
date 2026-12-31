@@ -37,8 +37,8 @@ and the `sql/` folder — every migration ever run, the schema's own history.
 
 ## Backups
 
-Every room can export, and the full-app backup (from any room's backup button)
-zips every table. `restore.html` reads a backup back in, table by table.
+Every room can export its own pages. The full-app backup is made from the Hub only
+(its Keep strip) and holds every table. `restore.html` reads a backup back in, table by table.
 Rule of the house: any new table joins the backup and restore lists the same
 day it is born.
 
