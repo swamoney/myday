@@ -33,6 +33,31 @@ Written August 2026.
 
 
 
+## ND-285 · Stage 7: the old My Day is retired (31 Dec 2026; five pages removed, index.html, README.md)
+
+Picks: A1, B1. The last stage of the new My Day roadmap (ND-0). **No record is changed or deleted. Nothing in the database is touched.**
+
+**Removed from GitHub, by the owner:**
+
+- `daily.html`, the old My Day page. It was unlinked since 19 Dec 2026 (ND-211) but still opened by its address and could still save into the old records. That is why it is removed and not merely left: a stray visit could no longer write there.
+- The four one-time pages, each of which has done its job: `copy.html` (the history copy, which must never run again on live), `count.html` (the count before the copy), `clear.html` (the clear before the switch), `spell.html` (the home-address spelling correction).
+
+**What stays, for good:**
+
+- **The old records.** The tables `entries` and `day_budgets` are never changed or deleted. They stay in every backup, in restore and in the Hub's audit (`tables.js` is unchanged and still names them "My Day (old)").
+- **The copied history** in the new tables, marked `source = 'old'`.
+- **The written record** of how the copy was made and proved: `docs/new-my-day/` and the entries from ND-197 onward.
+
+**The gate, passed on the owner's word (31 Dec 2026):** a fresh backup, the Hub audit reading PASS, and the old page's Annual PDF made for every old year and opened. Walk, reading, meals and feelings of the years to October 2026 are not in the new records (ND-250). They live only in the old records and, in readable form, only in those PDFs, which the owner keeps outside the app. Claude has not seen the PDFs or the backup.
+
+**The way back.** GitHub keeps every earlier version of the five pages. To make an old Annual PDF again, put `daily.html` back, make the PDF, and remove it again. The old page fetches its PDF maker from the internet when the button is pressed.
+
+**Left alone on purpose:** the `sql/` folder, the schema's own history, including `nd_undo_if_empty.sql` and `yr_undo_if_empty.sql`. **Neither is to be run on live** except on Claude's word. `sql/myday_setup.sql` is not to be run on live either.
+
+**Other changes in this entry:** one comment line in `index.html` (no code changed), and `README.md` now lists the pages that exist.
+
+**Checked before removal:** no page, script or the home-screen file links to any of the five pages; no other page uses any part of them; no page but backup, restore and the audit reads the old tables. **Not checkable by Claude:** the live app, and a saved bookmark or home-screen shortcut to the old page, which will read "not found".
+
 ## AR-24 · The annual review: the mid-year look (31 Dec 2026, review.html + summaries.html)
 
 Picks: M1-B, with D1 to D6 as proposed. A look in July at the promises last year made, so December is not the first time they are read. **No new table. One new kind of row in `yr_answers`, one more key read from last year, and nothing else read or written.**

@@ -10,12 +10,18 @@ live in `DESIGN.md`, the project's constitution.
 | File | Room |
 |---|---|
 | `index.html` | The Hub — the way in (installable via `hub.webmanifest`) |
-| `daily.html` | My Day — daily log, spending, almanac |
+| `myday.html` | My Day — today: money, the hours, night stay |
+| `summaries.html` | My Day — summaries, search, export, the Year book |
+| `statement.html` | My Day — the statement check |
+| `review.html` | My Day — the annual review |
 | `why.html` | My Why — pillars & journey pages, circle, priority, mantras, bucket list |
 | `wealth.html` | My Wealth — investments, snapshots, Before-I-spend |
 | `favourites.html` | My Library — music, podcasts, books, wisdom & more |
-| `introspection.html` | My Inner Life — private entries |
 | `restore.html` | Restore — reading a backup back in |
+| `audit.html` | The Hub's audit of the records |
+
+The old My Day page (`daily.html`) was retired on 31 Dec 2026 (DESIGN.md, ND-285). Its records
+stay in the database and in every backup.
 
 Shared machinery: `note-editor.js` (rich text, backup/export for all rooms),
 `config.js` (your Supabase credentials), `icon-180.png` (iOS home-screen icon),
@@ -32,7 +38,7 @@ and the `sql/` folder — every migration ever run, the schema's own history.
 ## Backups
 
 Every room can export, and the full-app backup (from any room's backup button)
-zips all 18 tables. `restore.html` reads a backup back in, table by table.
+zips every table. `restore.html` reads a backup back in, table by table.
 Rule of the house: any new table joins the backup and restore lists the same
 day it is born.
 
