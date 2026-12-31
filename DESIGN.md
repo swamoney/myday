@@ -33,6 +33,19 @@ Written August 2026.
 
 
 
+## AR-30 · The year in pictures: a wide photo takes two columns (1 Jan 2027, review.html)
+
+The owner found wide photos too small on the wall (half the screen's width, so short). Pick W3. **Looks only: nothing is read or written differently, and the saved order is unchanged.**
+
+- **A wide photo** (wider than tall by more than 15%, `picWide`) takes two columns: the full width on a phone, two of the three on a computer and on paper (class `wd9`). Tall and square photos are as before.
+- **A later print moves up to fill an empty place** (`grid-auto-flow: row dense`). **So the wall does not always follow the saved order**, and "Move earlier" / "Move later" change the saved order but may not move a print on screen. The owner chose this for a tidier, shorter wall. The saved order still decides which print fills a place first.
+- **A photo's shape is known only once it has loaded.** Its print is drawn narrow for an instant on the first visit, then wide; after that (`PICS.wide`) it is drawn wide from the start. For paper the shape is measured when the pictures are fetched, and for the Year book when they are put inside the sheets.
+- **The add square** is now a full-width row of its own, always below every print, so it can never be moved up into a gap; it is lower than before (96px).
+- **Paper:** with wide photos taking two columns, twelve pictures are more likely to need a second sheet. Seven of mixed shapes, two of them wide, filled about one sheet.
+- This replaces "the prints of a row line up" in AR-27 as far as wide photos go; the rest of AR-26 to AR-29 stands.
+
+**Checked** on a stand-in database and storage with invented pictures: tpics 45 (wide is exactly the photos wider than tall; they take the full width and the others half; the add square full-width and last; a later print fills a place; three widths; paper and the Year book hand-over mark the same photos wide); tsheets 21, treview 40, tlook 29, tybrev 18. **Two older tests were tied to the calendar and failed when the date became 2027**, on the previous build as well: treview expected "2026" in a seal's date, and tybrev opened the current year's Year book. Both now fix what they need; neither was an app fault. **Not checked:** live, a real phone, Safari and Firefox, a real printer.
+
 ## AR-29 · The year in pictures: nothing under a picture that has no line (31 Dec 2026, review.html)
 
 The owner asked for it: most pictures have no line, and "Add a line" repeated under each looked poor. Pick H1. **Looks only: nothing is read or written differently.**
