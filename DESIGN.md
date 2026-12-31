@@ -33,6 +33,17 @@ Written August 2026.
 
 
 
+## AR-29 · The year in pictures: nothing under a picture that has no line (31 Dec 2026, review.html)
+
+The owner asked for it: most pictures have no line, and "Add a line" repeated under each looked poor. Pick H1. **Looks only: nothing is read or written differently.**
+
+- **A picture with no line** is the photo in the same white edge on every side (8px). No words, no mark, no empty strip.
+- **A picture with a line** keeps its strip of handwriting under the photo.
+- **Adding a line is unchanged:** tap the picture and type it in the sheet ("A line under it (optional)"). The hint at the foot of the page still says so, and that hint is now the only sign on the page that a line can be added.
+- The class `.c9.e` and its words are removed. This replaces the "Add a line" detail of AR-26.
+
+**Checked** on a stand-in database and storage with invented pictures: tpics 45 (no "Add a line" anywhere on the page; a print without a line has no strip and an even edge; a line typed gives the strip, and clearing it removes the strip again); tsheets 21, treview 40, tlook 29, tybrev 18. **Not checked:** live, a real phone, Safari and Firefox.
+
 ## AR-28 · The year in pictures: twelve, and several picked at once (31 Dec 2026, review.html)
 
 The owner asked for both. **Nothing new is read or written; no table is new.** This replaces "up to six" (N1) in AR-26; the rest of AR-26 and AR-27 stands.
