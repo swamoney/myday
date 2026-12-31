@@ -33,6 +33,32 @@ Written August 2026.
 
 
 
+## AR-25 · The annual review: "Music I loved most" (31 Dec 2026, review.html, summaries.html)
+
+Picks: M2, P1, W1. **60 core questions (was 59), 8 optional.** `SET_VERSION` stays `2026.2`: no year has been sealed under it. **No table, read or write is new**: the answer is one `yr_answers` row under the new code `music`, saved as every list is.
+
+- **Where:** chapter 5, "Rest and joy", after "Movies, series and shows I loved at home" and before the break rule.
+- **Shape (M2):** a name and a link on each line, nothing else. Three lines are open; "+ Add another" opens a fourth and a fifth (`n: 5, show: 3, lk: 1`, no `w`).
+- **The link** works as on podcasts (AR-21): a "+" beside the line once it has a name, a dialog to paste a web address, an arrow that opens it in a new tab. Only an `http` or `https` address is kept.
+- **New in the page:** a list with links and no second box had nowhere to put "edit link" (podcasts carry it beside their second box). Such a list now shows "edit link" under the name, at the right, once the line has a link (class `elr8`). Podcasts are unchanged.
+- **On paper** (Print / PDF and the Year book) the names print and the web addresses do not, as for podcasts.
+- **It counts.** Every question in chapters 1 to 7 is a core question, so the heading reads "n OF 60" and the sealing dialog counts it when blank. The mock said it would not count; that was wrong, because the other favourites in chapter 5 count too, and one question that did not would need its own rule.
+- **summaries.html:** `AR_CORE = 60`. The code `music` needs no entry in `AR_IN` (it does not begin `d_`).
+- **Earlier sealed years are untouched:** a sealed year draws from the question set stored with it, which has no music question.
+- The code `music` is now taken and, like every code, is never changed or reused.
+
+**Checked** on a stand-in database with invented answers: tmusic 22 (place, three lines open, five at most, saving as one row, the link refused when it is not a web address, edit and remove, reopening, Summaries at "1 of 60", sealing with 75 stored questions, paper without addresses, a year sealed earlier unchanged; 320, 390, 1280px); treview 40, trec 37, tbuildc 36, tlook 29, tchap 48, tset2 30, tpods 17, tlinks 23, tgrow 11, tsheets 21, tmid 31, tybrev 18; the Summaries set, 687. The older tests were moved from 59 to 60 and from 74 to 75 stored questions. **Not checked:** live, a real phone, Safari and Firefox, a real printer.
+
+## HB-4 · The Hub: the "Keep · words & album" row leaves the doors (31 Dec 2026, index.html)
+
+The owner asked for it. The fourth row among the section doors is removed, with its style and the code that filled it (`pulseKeep`, `.keeprow`). The doors are My Why, My Library and My Wealth. **Nothing is read or written differently.**
+
+- **Gone with the row:** "BACKED UP nD AGO" and the monthly "ALBUM COPY DUE" / "ALBUM COPIED" words. **Nothing else on the Hub says the album copy is due each month.**
+- **Still there:** the Keep line at the foot (HB-3, K5), whose album note turns amber when the album was never copied or the copy is over 40 days old; the "BACK UP · nD" knock at the top from the seventh day (BKP-1), which still leads to the Keep line.
+- This replaces the last line of HB-3 about "other reminders", as far as it names the row.
+
+**Checked** on a stand-in database with invented data (thub139, 9 checks): three doors where they stood, leading where they did; the Keep line, its warnings and its three actions the same as before with a backup 3 days old, 50 days old and none; the knock; 320, 390, 1280px; no page error. **Not checked:** the live Hub, a real phone, Safari and Firefox.
+
 ## HB-3 · The Hub: Today's five below the doors and open; My Why's figures in plum; the Keep strip as one pale line (31 Dec 2026, index.html)
 
 Picks: F1, C1, K5. Looks and placement only. **Nothing is read or written differently.**
