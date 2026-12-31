@@ -33,6 +33,33 @@ Written August 2026.
 
 
 
+## CG-24 · Audit for dead code: a small clean-up, and the list of what was left (31 Dec 2026; myday.html, statement.html, favourites.html)
+
+The owner asked for it and chose option B: clean the small cases, leave My Why alone, record the rest here. **Nothing on screen changes; nothing is read or written differently.**
+
+**How it was checked.** A JavaScript parser read every script on the ten pages and seven shared files (about 5,800 declared names, 4,000 style classes) and listed each name nothing refers to: not in code, not in any text the code builds, not in the page's markup. My Why was read as two pages, since Inner Life is a whole page carried inside it (`iwSrc`). Style names built on the fly (a prefix plus a value, such as `'n' + i`) were set aside as in use, and the doubtful ones read by eye. The Hub, audit, restore, review, Summaries, My Wealth and all seven shared scripts had nothing unused.
+
+**Removed in this build**
+- **myday.html:** the helper `minDay` (its twin `maxDay` is used and stays); `.top .stb` from one selector.
+- **statement.html:** the style rules `.wb`, `.wb.on`, `.wb.q`. (The `wb` in the code is the workbook reader's own variable, not this class.)
+- **favourites.html:** the chat-bubble look of the podcast Replay, `.rc-chat` and `.rc-b` with their variants (nine lines and their comment), replaced long ago by the card stack (C2, 12 Nov 2026).
+
+**Left in place: my-why (why.html), by the owner's choice.** It is the largest and oldest page and its tests are the thinnest; code that never runs is not a risk, and editing a 2 MB page to remove it is. Before removing any of these, run the same check again, since the page will have moved.
+- *Main page, 12 unused names:* `standsCls`, `stColor`, `stTxt` (three leftovers inside one function), `RM_ICON`, `MS_CHK`, `editingMantra`, `MD_GRP`, `MD_FORM`, `pEd2Nk_`, `EW_WK`, `MM_CHECK_ANS`, `PL_NEUTRAL`.
+- *Main page, 3 unused style classes:* `.bd`, `.pl-tb`, `.lib-body`.
+- *Inner Life, 12 unused names:* `STAR_ON`, `STAR_OFF`, `WRITING_KINDS`, `TL_SHADES`, `TRIP_PAL`, `TK_ADD`, `prune` (an empty function kept as a placeholder), `share`, `rn`, `yl`, and its own copies of `ymdLocal_` and `openModal` (the main page's copies are used). **`TL_SHADES` carries a comment that the timeline once broke without it; look at that first.**
+- *Inner Life, 16 style classes with no user inside Inner Life,* copied from the main page for parts Inner Life never shows: `.btn-primary`, `.hint`, `.pchip`, `.pessay`, `.pp-pgbody`, `.rm-essay`, `.rmw`, `.s-stands`, `.smark`, `.snode`, `.syears`, `.todays`, `.why-head`, `.xs-bar`, and the rules under `html.iw-on` and `html.rp-home`. **The last two may be switched on from the main page; confirm before touching them.**
+
+**Not to be removed without the owner's data: the photo and picture-frame styles.** `.at-add`, `.at-alink`, `.at-cap`, `.at-capin`, `.at-err`, `.at-meter`, `.at-q`, `.at-vframe`, `.at-vlen`, `.at-vload`, `.mdf-capin`, `.mdf-handle`, `.mdf-im`, `.mdf-still`, repeated in favourites.html and both halves of why.html. No code writes these names today, but notes saved earlier may carry them, and a saved note is drawn with whatever classes it was saved with. **Lesson: a style class no code uses can still be used by saved content; the database is the only place that can say.**
+
+**Harmless leftovers, left alone:** three lines that look for a part of the page that is no longer made (`ltGhost`, `mmQ` in why.html; the first `fvEdOv` line in favourites.html); each checks first and does nothing when it is missing. In review.html `#pr.bok8` has no user inside that page: it is used by summaries.html, which sets the review's sheets under that class (AR-23). Keep it.
+
+**What this check cannot see:** code that is referred to but can never be reached; whether every button still does its job; unused columns or tables in the database (`money_decisions` is on record, CG-22).
+
+**Closed from CG-23:** the owner looked in Supabase on 31 Dec 2026 and there is no table named `wisdom`. Nothing in the database sits outside the backup and the audit on that account.
+
+**Checked** on a stand-in database with invented data: each of the three pages parses, its divs and style braces balance; the full My Day set (269 checks) and the full statement-check set (528 checks) pass; My Library opened at 320, 390 and 1280px on its front page and its books, podcasts and music sections, before and after, with the same text, the same number of parts, the same height and no error. **Not checked:** live, a real phone, Safari and Firefox; the podcast Replay with real saved snips.
+
 ## CG-23 · Audit of the GitHub folder: three files deleted, one put back, stale words corrected (31 Dec 2026; README.md, sql/readme.txt, two sql comments, one comment in favourites.html, icon.svg)
 
 All 51 files were checked against what the pages load and name. **No page behaves differently; nothing is read or written differently.**
