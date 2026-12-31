@@ -33,6 +33,22 @@ Written August 2026.
 
 
 
+## HB-3 · The Hub: Today's five below the doors and open; My Why's figures in plum; the Keep strip as one pale line (31 Dec 2026, index.html)
+
+Picks: F1, C1, K5. Looks and placement only. **Nothing is read or written differently.**
+
+- **F1 · Today's five** stands after the four section doors and before the closing lines, and is **open on arrival**. Opening or closing it can no longer move a door. "Shuffle" and "Close" stay; Close folds it to its slim line until the next visit. On a phone the five stand one under another after the doors. (It was folded above the doors, T5-TW1; that placement is replaced.)
+- **C1 · My Why's figures** ("In progress", "Pending", and "For today" when it shows) are plum `#7a3f8f`, taken from the purple half of My Why's own dot. They were mustard `#8a6d1f`.
+- **K5 · The Keep strip is one slim line**: "KEEP · words <size> <backup note> · album <size> <copy note> · backup words · album zip · sign out", in a 9px light letter, pale grey `#a3abbb`. It replaces the heading, the two bars, the pill of three buttons and the two notes under it (GD-1, B1). **Only the two bars are gone**; every figure, note and action is still there. An action turns blue under the pointer (Sign out, red).
+  - **The pale grey is below reading contrast on purpose**: the owner asked for it to be nearly out of sight and chose it knowing that. **A note that needs attention is never pale**: "no backup yet", a backup or album copy over 40 days old, and a nearly full store stay amber or red.
+  - The album's "about n photos left" moved to the hover note on its size. Before the first backup the words' size reads "size at your next backup".
+  - On a phone the line wraps to two or three short rows, each 36px to tap.
+  - The orphan-file sweep notice is unchanged, on its own line under the strip when there is one.
+
+**Other reminders are untouched:** the "BACK UP · nD" knock at the top from the seventh day (BKP-1) and the "Keep · words & album" row among the doors.
+
+**Checked** on a stand-in database with invented data (thub138, 14 checks): the five open after the doors at 320, 390 and 1280px; the doors lead where they did and do not move when the five are closed; Shuffle; the plum; the Keep line with no backup, a backup 3 days old and one 50 days old; no sideways scroll; no page error. **Not checked:** the live Hub, a real phone, Safari and Firefox; pressing Backup words and Album zip (their code is unchanged, only their look).
+
 ## CG-22 · Audit of the whole app after stage 7: the lock on two more pages, three version labels, one connection (31 Dec 2026; restore.html, audit.html, review.html, six label-only pages, README.md)
 
 A full audit of everything on GitHub, at the owner's request, after the old My Day was retired. **No record is read or written differently. No table changed.**
