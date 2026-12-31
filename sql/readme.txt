@@ -8,11 +8,11 @@ FOR DISASTER RECOVERY (a new, empty Supabase project):
 
 nd_setup.sql (17 Dec 2026, version 2, ND-197) added the eleven tables of the new My Day to the live database (stage 2A).
   The same text is inside myday_setup.sql, so on a NEW project you do not run nd_setup.sql separately.
-nd_undo_if_empty.sql removes those eleven tables again, and ONLY if every one of them is empty. Use it only on Claude's word.
+nd_undo_if_empty.sql (it removed those tables only while all were empty) was deleted on 31 Dec 2026: the tables hold records, so it could do nothing.
 
 yr_setup.sql (27 Dec 2026, AR-1) adds the annual review's two tables, yr_reviews and yr_answers, to the live database.
   The same text is inside myday_setup.sql, so on a NEW project you do not run yr_setup.sql separately.
-yr_undo_if_empty.sql removes those two tables again, and ONLY if both are empty. Use it only on Claude's word.
+yr_undo_if_empty.sql (it removed those two tables only while both were empty) was deleted on 31 Dec 2026. There is no undo file now: the way back is a backup.
 
 17 Dec 2026: myday_setup.sql and nd_setup.sql now end with their own grants (who may reach the tables),
   so a rebuild no longer depends on the "Grant API access to new tables automatically" box when a project is created.

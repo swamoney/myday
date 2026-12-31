@@ -13,7 +13,7 @@
 --   2. Supabase > SQL Editor > New query > paste this whole file > Run.
 --   3. Run audit.html again: all 34 tables must say MATCH.
 -- Running it twice is safe: nothing is dropped, existing tables are left as they are.
--- To take the eleven tables away again while they are still EMPTY: sql/nd_undo_if_empty.sql.
+-- (The undo file, sql/nd_undo_if_empty.sql, was deleted on 31 Dec 2026: the tables hold records.)
 --
 -- EVERY table here has: id (never repeats, so reading in pages of 1,000 is safe),
 -- user_id (the owner), created_at, updated_at, and a row rule so that only the
