@@ -33,6 +33,21 @@ Written August 2026.
 
 
 
+## CM-3 · My circle: a gold heart for each moment, the love-to-do road upright, 30px between two entries; the same 30px in Minds I follow (2 Jan 2027, why.html)
+
+Three picks, each mocked with options first: the heart (B, gold), the road (D), the room between entries (R2), and "the same gap in Minds".
+
+- **Our moments:** each moment has a gold heart where its number was, while reading and in Edit. The other lists keep their numbers.
+- **Things I'd love to do:** the long sideways road with three large dots is replaced by a quiet upright one - Soon, Next, Someday one under the other on a dotted line with small dots, the same on a phone and a desktop. No numbers. In Edit each item keeps its tick box, each lane its "+ Add" (now 40px tall; it was shorter), and Parked stays below. This replaces what CM-1 kept of the road under pick B.
+- **Room:** 30px between two entries in their words, lessons, moments, their people and love-to-do (it was 14px). The gap between parts is unchanged.
+- **Minds I follow:** the same 30px. Its rows already stood about that far apart (27 to 37px, depending on the list); they are now set alike: 15px above and below the words, a one-line row 57px tall. Edit rows keep their own height for the 40px buttons.
+
+**Writes.** None. Styles only; no markup, no script changed.
+
+**Checked** on a stand-in database with invented people: `tcm.py` 60 (two new, at 390 and 1100px: the four gaps are 30px, the heart and its colour in reading and Edit, the other lists still numbered, the three stops one under the other at one left edge, dots 18px, labels 12px, "+ Add" 40px, nothing wider than the screen); `tml.py` 53 (one new: the Minds rows set for 30px); `tmwork.py` 41; `tpage3.py` 16; `tone.py` 46; the Groups set as before (29, the same three baseline failures); every other My Why room identical before and after.
+
+**Not checked:** the live app; Safari older than 15.4, where the smaller gap above "+ Add" in Edit does not apply (it uses `:has`; the button is simply a little further down); print by eye.
+
 ## CM-2 · My circle: the page back to its full desktop width; NK-E1 · a one-line note no longer shows "&nbsp;" (2 Jan 2027, why.html, note-editor.js; labels on favourites.html, index.html)
 
 Two faults reported after CM-1, both fixed here.
