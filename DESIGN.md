@@ -33,6 +33,26 @@ Written August 2026.
 
 
 
+## MP-1 · Minds I follow: a person's page has four parts in place of six (1 Jan 2027, why.html)
+
+The owner asked for three things on a person's page: remove "Why I admire them" (he will write that in the long note), join "In their words" to "Their work I keep" under a new name, and word the learning part as My circle does, since these are people he only observes. Picks: W1, Q2, N1, L1, X1. He said no page has any entry yet; the build is safe either way.
+
+**The parts now, in order:** If we ever met · Their work and words · What I learnt from them · Their people. The long note stays where it is.
+
+- **"Why I admire them" is gone (W1).** Nothing stored is deleted. A page that holds reasons from the old part shows, in Edit only, one box with one button, "Move them into my long note". The tap puts them at the end of that person's long note, one to a line, empties the old list and saves once. Until then they are not shown when reading; Copy and .md still write them under their old heading. The app never moves them by itself.
+- **"Their work and words" (Q2, N1).** The work cards as before, then the quotes under a small heading "IN THEIR WORDS · n", drawn as they were. In Edit: the work rows and their add line, then the quote rows and "＋ Write what … said…". **Quotes stay in `words`; no stored quote is moved or rewritten.** The part shows when there is work or a quote, and says "n kept · n quotes · n starred". A quote cannot be starred; "If we meet" still shows the first quote.
+- **"What I learnt from them" (L1)**, with the small line "indirect learning · and introspection". The add line reads "Something watching … taught me…" and the writing page asks "What did watching … teach you?".
+- **Introspection (X1).** A lesson may carry `me`, an optional line shown under it in his hand. A lesson saved without one stores no empty line; old lessons are unchanged.
+- **Copy, Download .md and the whole-room export** follow the page: the quotes are written under "Their work and words" after the work, and a lesson's introspection line under its lesson.
+
+**Writes.** `why_circle.page` as before. New: the one save made by "Move them into my long note". No new read, no table, no SQL.
+
+**Code.** New: `mdPartN_ mdExp_ mdWhyMove_`; `data-mdwhy`; classes `mw-old md-me mw-q`. `MD_PARTS` has four entries (`ask liked learn people`); `why` and `words` remain page fields. Removed: the `why` part, its writing page and its styles (`.md-why`). This replaces the part names given in MW-1 and MF-5.
+
+**Checked** on a stand-in database with invented people (`tparts.py`, 19 checks at 320, 390 and 1100px): the four parts and their numbering; the questions, people, work card, quotes and old lessons drawn mark for mark as the previous build drew them; the box and the move; a quote added and an old quote saved unchanged; pages with only a quote and with nothing; the lesson with and without introspection; Copy and .md; "If we meet". The earlier sets were run again (`tmwork.py` 47, `tone.py` 46). Every My Why room opened before and after with identical content.
+
+**Not checked:** the live app; a real phone; print of the new page on a real printer; the move when the page cannot be saved (the words then sit in the note on screen and the save is retried, as any save is).
+
 ## OP-1 · A person's heading: the photo shows once, and "Edit details" sits at the bottom right (1 Jan 2027, why.html; My circle and Minds I follow)
 
 The owner saw the photo twice in a person's heading and asked for one view, uploaded directly on the picture as My Library's movie page does, with "Edit details" at the bottom right. The photo showed twice only in Edit: the small frame, and a second large copy that carried the tools. Picks: P2 (a camera on the frame, a short list of tools), N1 (the empty frame is the add button), H1 ("+ Add a handle" removed), S1 (the Size tool removed), R1 (reading, a tap shows the photo large).
