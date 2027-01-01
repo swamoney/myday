@@ -33,6 +33,42 @@ Written August 2026.
 
 
 
+## OP-1 · A person's heading: the photo shows once, and "Edit details" sits at the bottom right (1 Jan 2027, why.html; My circle and Minds I follow)
+
+The owner saw the photo twice in a person's heading and asked for one view, uploaded directly on the picture as My Library's movie page does, with "Edit details" at the bottom right. The photo showed twice only in Edit: the small frame, and a second large copy that carried the tools. Picks: P2 (a camera on the frame, a short list of tools), N1 (the empty frame is the add button), H1 ("+ Add a handle" removed), S1 (the Size tool removed), R1 (reading, a tap shows the photo large).
+
+- **One photo.** The second, large copy is gone from both pages (`.md-pic`, `.md-addp` in Minds I follow; `#pCover`, `.p-cover`, `.p-pic` in My circle). No stored photo, caption or setting is changed, and nothing is uploaded again.
+- **Edit.** The frame is the button and carries a small camera. With no photo, a tap opens the picker (in Minds I follow the frame reads "Add a photo"). With a photo, a tap opens a short list: Change the picture, Show the whole picture / Fill the frame, Set where it centres (only while it fills the frame), Caption, Remove, Cancel. In My circle the camera moved to the frame's bottom left, clear of the pencil.
+- **Set where it centres** shows the photo large with a dot on the present point; a tap moves the dot and saves at once; Done shuts it.
+- **Reading (R1).** A tap on a frame that holds a photo shows it large with its caption. Until now a caption in Minds I follow showed only in Edit. A frame with no photo is not a button.
+- **Fill / fit and the centre now act on the frame itself.** In My circle they used to act only on the large copy, so a frame may now sit differently from before: it follows the centre and the fill / fit already saved for that photo. Said to the owner.
+- **Size (S1).** The m / l / xl setting sized only the large copy. The tool is gone; the stored value is carried along unread and is not removed.
+- **Edit details.** Minds I follow now has My circle's round pencil at the bottom right of the heading card (40px), in place of the "Edit details" and "+ Add a handle" chips beside the handles. It opens the same form, where handles are added. My circle's pencil is unchanged.
+- **Escape** shuts the large view or the list first and nothing behind it.
+
+**Writes.** The same as before (the photo's own `attachments` record and its files, through `MyAlbum`): change, caption, remove, and `cover_cfg` for fill / fit and the centre. No new read.
+
+**Code.** New: `mdPol_ pCamPaint_ pCovAct_ pPhotoTap_ phSheet_ phSheetHide_ phView_ phViewHide_`; `#phSheet #phBox #phView`; `data-mdpic data-phs`; classes `md-cam md-dpen phs-vw phs-im phs-dot phs-hint phs-cap phs-x`, `tap` and `add` on a frame. Removed: `mdCovEdit_`, the `size` and in-place `centre` branches, `.md-hbtn`, `#pPicView`, and the styles named above. Inner Life's own page photo (`tp-cover`) is not touched.
+
+**Checked** on a stand-in database and store with invented people and a drawn photo (`tone.py`, 46 checks at 320, 390 and 1100px): one photo reading and in Edit on both pages; the pencil's place and size; the list; each tool saving to the photo's record; the old size value kept; the picker from the empty frame; people with no photo; Escape; print. Every My Why room opened before and after with identical content.
+
+**Not checked:** the live app; a real phone's picker and camera; a very wide or very tall photo in the large view on a small phone; Safari and Firefox; the printed page on a real printer.
+
+## MW-2 · Minds I follow: the page for adding their work made clean (1 Jan 2027, why.html)
+
+After using MW-1 the owner found the adding page too busy and asked for link or PDF, note, star. Pick B: those, plus one short optional title.
+
+- **The page** has "What it is… (optional)", Link, Or a PDF, My note, Star. Gone from the page: the hint box, Where, Picture, Saved on. This replaces what MW-1 says about those rows.
+- **Where** is worked out from the link at Save (YouTube, X, Instagram, LinkedIn, otherwise Other; Other with no link). An old entry keeps its place unless its link is changed.
+- **Saved on** is the day an entry is first saved. An old entry's date never moves.
+- **Picture.** A PDF's first page and a YouTube video's own still are still shown by themselves. His own picture can no longer be added on this page. A picture added under MW-1 is kept, still shown, and never touched by a later save; it goes only when its entry is deleted.
+- **With no title** the card's bold line is the PDF's file name, else the note, else the site's name. The note shows as a second line only under a title or a file name.
+- Nothing already saved is changed. Stored fields are as in MW-1.
+
+**Code.** Removed: the Where buttons and their handler, the picture row and its code (`mwPic`, `mwPicIn`, `pic` / `picUrl` / `picGone` / `p` / `pSet` on the writing page), the link listener, and the styles `.md-wf .md-seg`, `.mw-fl img`. `mdWkWhere_` now runs at Save.
+
+**Checked** on a stand-in database and store, invented data (`tmwork.py`, 47 checks, brought in line with this page): the page's rows; refusal when empty; Where and the day by themselves; old entries keeping theirs; a picture from MW-1 kept through a save; and all of MW-1's file, star, "If we meet", zip and Restore checks again. **Not checked:** the live app; a real phone.
+
 ## MW-1 · Minds I follow: "Their work I keep" - links, PDFs and pictures as bookmark cards, starred first, and an "If we meet" screen (1 Jan 2027; why.html, attachments.js, restore.html; the label on favourites.html, index.html, review.html)
 
 The owner wanted each person's work kept to hand, as links or PDFs, for the day he meets them by chance. He then asked for it to be merged with "What I liked most", with stars, and shown the way Notion shows a bookmark. Picks: B1 (bookmark card, picture at the side), V1 (nothing is fetched from another website), N1 (the name), O1 (newest first inside each group), H2 (an "If we meet" screen), P1 (PDFs in his own private store).
