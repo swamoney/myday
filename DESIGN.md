@@ -33,6 +33,30 @@ Written August 2026.
 
 
 
+## MQ-1 · Minds I follow: a person's page has three parts; work and words are one list (1 Jan 2027, why.html)
+
+After MP-1 the owner simplified further, in four steps, each mocked first: quotes nearly always have a link, so they belong in the same list as the work (U2: a quote is an ordinary card); no "My note" on the adding page; the star and the PDF made quiet (A); "What I learnt from them" removed, to be written freely in the long note; the long note stays at the end (K1). He said no page has any entry yet.
+
+**The parts now:** If we ever met · Their work and words · Their people, and then the long note. This replaces the part list in MP-1.
+
+- **One list.** "Their work and words" is the list `liked`. There is no "IN THEIR WORDS" sub-heading and no separate list of quotes. A quote is an entry like any other: he types their words in the big line, with the link to where they said it. Starred first, then the rest in stored order.
+- **Quotes kept earlier (`words`).** When a page is read, each becomes an entry of `liked`: the words in quote marks, its topic and date as its note, place "Other", its own id (a fresh one if that id is already used). Empty quotes are skipped. **It is stored that way the next time the page is saved**, by any save; until then the stored page is untouched. Nothing is dropped.
+- **The adding page** has the big line "What it is, or what they said…" (up to 600 letters), Link, and one quiet line "or attach a PDF · up to 20 MB". The star is a pale outline in the top bar beside Save, gold when on. No note, no Star row. This replaces the rows given in MW-2.
+- **Notes already stored** stay and still show under their titles. There is no box for new ones. A card shows up to five lines of its title, so a quote can be read.
+- **"What I learnt from them" is gone**, with its introspection line (MP-1, X1). Lessons already stored wait with old reasons in the one Edit-only box, "n lines written earlier under …", and one tap moves them to the end of the long note: a lesson keeps its source "(from …)" and its introspection after a dash. Until moved, Copy and .md write them under their old headings. The app never moves them by itself.
+- **"If we meet"** shows the questions and everything starred, under "THEIR WORK AND WORDS I WOULD BRING UP". The separate first-quote line is gone. The button shows when there is a question or an entry.
+- **Copy, Download .md and the whole-room export** follow the page.
+
+**Writes.** `why_circle.page` as before. No new read, no table, no SQL.
+
+**Code.** `MD_PARTS` has three entries (`ask liked people`). Removed: `mdPartN_`, the `learn` and `words` parts with their writing pages and read views, the first-quote line of "If we meet", and the styles `.md-col .md-qt .md-ls .md-me .mw-q .mw-fl .mw-stb`. New: classes `mw-st2` (the star in the bar) and `mw-pl` (the PDF line). `mdExp_` lists `why ask liked learn people`. `mdWhyMove_` moves reasons and lessons.
+
+**Two lessons for the builder.** The code first chosen for this entry was already in DESIGN for something else; it was caught before hand-over and changed to MQ-1 (rule: search DESIGN before using a code). And a cut between two markers took two constants (`MD_ORB_IDX`, `MD_ORB_PG`) with it; the syntax check passed and only the tests caught it. The build now asserts both are present, and each build compares the top-level names before and after.
+
+**Checked** on a stand-in database with invented people (`tpage3.py`, 17 checks at 320, 390 and 1100px): the three parts and the long note's place; old quotes shown as cards and stored on the first save with nothing else changed; a clashing id; an empty quote; a save through Edit details; the box and the move of reasons and lessons; a long quote added with its link and star; "If we meet"; Copy and .md; an empty page. Run again: `tmwork.py` 47 (brought in line with this page), `tone.py` 46. Every My Why room opened before and after with identical content.
+
+**Not checked:** the live app; a real phone; print of the page on a real printer. `tparts.py` (MP-1) is retired: it tested parts this build removed.
+
 ## MP-1 · Minds I follow: a person's page has four parts in place of six (1 Jan 2027, why.html)
 
 The owner asked for three things on a person's page: remove "Why I admire them" (he will write that in the long note), join "In their words" to "Their work I keep" under a new name, and word the learning part as My circle does, since these are people he only observes. Picks: W1, Q2, N1, L1, X1. He said no page has any entry yet; the build is safe either way.
