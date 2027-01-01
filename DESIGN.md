@@ -33,6 +33,24 @@ Written August 2026.
 
 
 
+## ML-7 · Minds I follow: Kalam while typing; the dark band on Edit details and on the Their people pop-up (1 Jan 2027, why.html)
+
+Three picks built together: EA (type an entry in the hand it shows in), H1 (Edit details made to look like the heading it edits) and Q1 (the Their people pop-up made its pair). Each was mocked with options first.
+
+- **EA: Kalam while typing.** The big box on an adding page (`.md-big`) is the lined page for both kinds of entry now: Kalam 18px on 34px ruled lines, the size and hand the entry shows in, five lines tall (170px) and growing with the words (`mdWrGrow_`). This replaces ML-4's Caveat on the work-or-words page and the bold serif box on the discussion-point page. The special class `mz-hw` and the `hw` flag are gone. The discussion-point page keeps its heading and hint; the work-or-words page still has none (N1). The long note already typed in Kalam (ML-6). The heading's "their line" note stays in Caveat, as My circle shows it.
+- **H1: Edit details** (`#mdPersonBox`) opens with the heading's dark indigo band (`.mh-band`): the small label "MINDS I FOLLOW · EDIT DETAILS", then the name (`#mdFName`) and what they do (`#mdFRole`) typed onto it in white, beside a small taped polaroid with their initial. Below, on the page's cream (`.mh-body`): the group row when there are groups, where I follow them, Cancel and one wide dark Save. The band stays put and the body scrolls if the form is tall. The two fields on the band have no printed labels; each has a placeholder and an `aria-label`.
+  - **A new person** uses the same band: step 1 "SOMEONE I ADMIRE FROM AFAR" with the two fields empty; step 2 says "{first name} is in Minds I follow" on the band, with the handles below.
+- **Q1: the Their people pop-up** (`#mdItemBox`) has the same band, "SOMEONE CLOSE TO {FIRST NAME}", with the person's name typed onto it in white Kalam. Below: who they are (the buttons are now 40px tall with 12px letters), the one line typed in Kalam on a ruled line, then Cancel, Delete and one wide dark Save.
+- In both pop-ups every letter is at least 12px and everything to tap at least 40px (labels, "+ Add another", the handle rows and their remove button were smaller).
+
+**Writes.** None new. The same fields are read from the same ids and `data-mdf` names and saved as before.
+
+**Code.** New classes `mh-band mh-tx mh-n mh-r mh-t mh-pol mh-body`. Removed: `mz-hw`, `MD_WR.liked.hw`, the `.md-nmr` block, `.md-fl > input`, `.md-modal .md-del`, `.md-modal .btn-primary`, and the `modal-title` / `modal-actions` markup of the people pop-up. No function added or removed.
+
+**Checked** on a stand-in database with invented people: `tml.py` 52 (eight new at 320, 390 and 1100px: both pop-ups' band, colours, fit, letter and tap sizes; saving and deleting one of their people; the two steps for a new person; the adding-page checks now expect Kalam on both pages); `tmwork.py` 41; `tpage3.py` 16; `tone.py` 46; the Groups set as before (29, the same three baseline failures); every other My Why room identical before and after.
+
+**Not checked:** the live app; Edit details with a group row by eye (the Groups set passes); a real phone's keyboard over the pop-ups; Safari or Firefox.
+
 ## ML-6 · Minds I follow: every list numbered in Kalam; the long note always open and in Kalam (1 Jan 2027, why.html)
 
 The owner asked for the "Open the note" line to go and the long note to be open by default; for Their work and words and Their people to be numbered as Discussion points is; for all the numbers to be in the entries' handwriting; and, after one mock, for the long note itself to be in that handwriting.
