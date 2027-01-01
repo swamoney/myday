@@ -33,6 +33,41 @@ Written August 2026.
 
 
 
+## ML-1 · Minds I follow: a person's page redrawn as plain lists; no "If we meet"; no "Following since" or one line (1 Jan 2027, why.html)
+
+The owner asked for the whole page under the heading to be made new, simple and clean, with no background anywhere. Mocked in steps and locked as L1 (plain lists), C1, G2, T1, then: wording B for the add line, N1 (no heading text on the adding page for work and words), "Following since" and "Why, in one line" removed, My circle's row of buttons under the heading, and M2 ("If we meet" removed altogether; the builder had recommended keeping it as a button in the row).
+
+**The page now, top to bottom.**
+
+- **Heading.** The same layout with a dark indigo fill (`#16224a` to `#3b4a8c`), white letters, as on a My circle page. It holds the small label, the name, what they do, the handles and the one photo (OP-1), and in Edit the Edit details pen. It no longer shows "following since …" or the one line, and has no button.
+- **A row of buttons** (`.md-jump`), drawn like My circle's: one for each part that has something, with its count, and one for the long note when it has words. In Edit all four show. A tap brings that part into view; the long note's button also opens the note.
+- **Three parts and the long note**, each a heading, its count and a thin line (`section.md-part` > `h3.md-pt` + `.mz-b`). No panel, wash, card, shadow or "PART I" label. From 900px wide the heading sits in a 200px column at the left of its list.
+  - *If we ever met*: a numbered list (`ol.mz-q`).
+  - *Their work and words*: plain rows (`ul.mz-w` > `.mz-r`): what it is, then one small line saying where it is from (and a note kept earlier, if any), a small picture (64 by 40) when there is one, and its star. Starred first; the count reads "5 · 2 starred". There are no "Starred / The rest" sub-headings. A row shows the whole of a long quote. A tap opens the link or the kept file, exactly as the card did (`data-mwf`, `data-mwoff`, `mdWkTap_`).
+  - *Their people*: one line of names, each with who they are (`p.mz-pp`). A name that is also in Minds I follow is underlined and opens that page.
+  - *The long note*: folded to one line, "Open the note" / "Close the note", with its word count beside the heading.
+- **In Edit**: every row has a pencil and opens on a tap (or Enter from the keyboard, which rows did not answer to before); each work row has its star; the small pictures are not drawn; each part ends with a plain line: "＋ Add a question", "＋ Keep something of {first name}’s…" (wording B), "＋ Add someone", and, while the note is empty, "＋ Write the long note".
+- **Unfilled, reading**: only "Nothing written yet. Press Edit to start." No row of buttons. The line naming the parts not yet written is gone.
+
+**Removed.**
+
+- **"If we meet"** (MW-1): its button, its screen (`#mdMeet`), its history step and its code. Nothing is stored for it, so nothing is lost; stars stay and still sort the list.
+- **"Following since" and "Why, in one line"** from Edit details and from the form for a new person. **Values already stored are left exactly as they are** (`page.since`, `why_circle.note`): the form no longer reads or writes them, so a save through Edit details cannot blank them. A new person's `note` is stored blank, as a blank form stored it before. They are no longer shown on the page. Copy, Download .md and the whole-room export still write a stored year; the search in Minds I follow still looks inside a stored one line.
+- **The adding page for work and words** has no heading text (N1); its bar still says "THEIR WORK AND WORDS · NAME". The page for a question keeps its heading.
+- The bookmark cards of MW-1 and everything that drew them.
+
+**Also put right on this page:** the foot's Copy / Download .md / Print letters are 12px (were 11px) and 40px tall to tap; the handle in the heading is 40px tall to tap while looking the same size.
+
+**On paper** the heading prints light with dark letters, the row of buttons and the fold line are left out, and the long note prints open.
+
+**Writes.** None new. `why_circle.page` and, for Edit details, `why_circle.name` + `page` (no longer `note`, except blank on a new row). No new read, no table, no SQL.
+
+**Code.** New: `mdAsk_`, `mdWkRow_`; classes `mz-q mz-w mz-r mz-pe mz-pp mz-b`; id `mdLnLbl`. `MD_PARTS` entries are now `{ k, t, j, ic }`. `MD_WK` is `{ pdf, img }` as plain words. Removed: `mdItem_`, `mdWkCard_`, `mdWkList_`, `mdMeetDraw_`, `mdMeetOpen_`, `mdMeetHide_`, `mdMeetClose_`, `MD_ROMAN`, `MD_WASH`, `#mdMeet`, `#mdFSince`, `#mdFWhy`, and the styles `.mw-l .mw-h .mw-c .mw-meet .mw-mt .mw-bar .md-ask .md-tp .md-tpw .md-it .md-its .md-hero .one` with the washes `.md-part.g0`–`.g3`. `mdWkLabel_` stays: the exports use it (the build's before-and-after list of names caught its removal).
+
+**Checked** on a stand-in database with invented people: `tml.py` (27 checks at 320, 390 and 1100px: the heading and its contrast, the row of buttons, the plain parts with no fill or shadow, what each part holds, no letter under 12px and nothing to tap under 40px reading or in Edit, taps and the keyboard, the long note, a person opened from "Their people", the unfilled page, Edit details and a new person with the stored year and one line untouched, print); `tmwork.py` 41 and `tpage3.py` 16, both rewritten for the rows (the seven "If we meet" checks are retired); `tone.py` 46; every other My Why room identical before and after.
+
+**Not checked:** the live app; a real phone or printer; Safari or Firefox; how the emoji on the "Their people" button looks on each phone.
+
 ## MQ-1 · Minds I follow: a person's page has three parts; work and words are one list (1 Jan 2027, why.html)
 
 After MP-1 the owner simplified further, in four steps, each mocked first: quotes nearly always have a link, so they belong in the same list as the work (U2: a quote is an ordinary card); no "My note" on the adding page; the star and the PDF made quiet (A); "What I learnt from them" removed, to be written freely in the long note; the long note stays at the end (K1). He said no page has any entry yet.
