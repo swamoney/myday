@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## ML-5 · Minds I follow: the Learning Diary's paper behind the page; what was typed is in Kalam (1 Jan 2027, why.html, styles and one font link)
+
+The owner asked for a person's page to have the background of My Library's Learning Diary page, then for his entries to be in the font of the annual review tool's answers. Mocked as P1 (one sheet of that paper), P2 (the sheet, cream only) and P3 (the whole window); he locked P3, against the builder's pick of P1. This reverses ML-1's "no background anywhere" for this page, at his request.
+
+- **The paper (P3).** The page's scroller (`#mindWin .pscroll`) is the diary's paper, copied from `favourites.html`: cream `#fffdf7` with a pale ruled line (`#e6ebf3`) every 34px, moving with the page (`background-attachment:local`), edge to edge, behind the heading, the row of boxes, the parts and the footer. The thread's rings and the boxes under the heading are filled with the same cream. The top bar stays white. The words do not sit on the ruled lines; the owner was told and chose it.
+- **Kalam for what was typed.** The annual review tool (`review.html`) writes answers in `--hand`, the face Kalam, 18px, normal weight, ink `#1b2540`. The same is now used for each work-or-words entry, each discussion point, and each person's name (their note beside it is Kalam at 16px, grey). The app's own words keep their type: part names, the small "where it is from" lines, who-they-are, the add lines, the boxes.
+- **One new outside request.** My Why did not load Kalam; `family=Kalam:wght@400` is added to the page's existing Google Fonts link. Nothing else new is fetched.
+- The page now carries two handwritings: Caveat in the heading's note and on the adding page (ML-4, copied from My circle), Kalam in the lists. The owner was told.
+- The long note keeps its own type.
+- **On paper** the ruled cream is left out.
+
+**Writes.** None. No script line changed (the build asserts it).
+
+**Checked** on a stand-in database with invented people: `tml.py` 43 (three new at 320, 390 and 1100px for the paper, the faces and the font link; print now also checks the paper is dropped); `tmwork.py` 41; `tpage3.py` 16; `tone.py` 46; every other My Why room identical before and after.
+
+**Not checked:** the live app; whether Kalam arrives from Google Fonts on his devices (on the test pages the face was loaded by hand for the pictures only); a real phone or printer; Safari or Firefox.
+
 ## ML-4 · Minds I follow: a lined handwritten page for adding work or words; "their line" in the heading (1 Jan 2027, why.html)
 
 The owner showed the adding page for "Their work and words" (a small box that scrolled inside itself) beside My circle's "In their words" page and asked for it to be made the same; and for an entry to be markable as "their line", shown in the heading as My circle shows it. Mocked as W1 (the lined page alone) and W2 (with My circle's hint strip); he chose W1.
