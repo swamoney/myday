@@ -33,6 +33,24 @@ Written August 2026.
 
 
 
+## CM-2 · My circle: the page back to its full desktop width; NK-E1 · a one-line note no longer shows "&nbsp;" (2 Jan 2027, why.html, note-editor.js; labels on favourites.html, index.html)
+
+Two faults reported after CM-1, both fixed here.
+
+- **CM-2, width.** CM-1 narrowed a My circle person's page to one 640px column on every screen; on a desktop it looked shrunk. The page has its old width back (up to 1000px; the heading and every part 940px wide on a desktop). Phones are unchanged. This sets aside CM-1's "one column, at most 640px". Minds I follow keeps its 640px column.
+  - A moment's date and "x years ago" now sit under its words at the left (they were centred and pale).
+- **NK-E1, the long note.** A note typed as one plain line (no bold, no new line) is stored by the browser without any tag but with its own codes: a space at the end as `&nbsp;`, "&" as `&amp;`. The shared editor took such a note for old plain text and showed the codes as letters ("Testing;&nbsp;"). `looksHtml` in `note-editor.js` now also recognises those codes, and `toHtml` wraps such a note in a paragraph. Reading, previews, search text and the .md export all read it correctly.
+  - Nothing stored is changed: notes already saved this way simply show correctly now.
+  - The fault was in the shared editor, so it was in every room's notes, and older than CM-1. CM-1 made it easy to meet by opening the long note at once.
+  - A note that is old plain text and has a bare "&" is still treated as plain text, as before.
+- **CG-14.** `note-editor.js` label `20261217a` to `20270102a` on why.html (both places, the Inner Life page inside it too), favourites.html and index.html. That label is the only change inside the Inner Life block and the only change in the other two pages.
+
+**Writes.** None new.
+
+**Checked** on a stand-in database with invented people: `tcm.py` 58 (one new: a one-line note with "&" and a space at the end reads back as typed; the width check now expects 940px on a desktop); `tml.py` 52; `tmwork.py` 41; `tpage3.py` 16; `tone.py` 46; the Groups set as before (29, the same three baseline failures); every other My Why room identical before and after; the editor's `toHtml` and `toPlain` compared old against new on eight kinds of note (only the coded one-line notes differ); favourites.html and index.html open with no error and load the new label.
+
+**Not checked:** the live app; Safari or Firefox (they may store a one-line note differently); My Library's and the Hub's notes by hand.
+
 ## CM-1 · My circle: a person's page and its pop-ups in the Minds I follow theme; ML-8 · the gold line in the two Minds pop-ups (1 Jan 2027, why.html)
 
 Five locked mocks built together: the page (B, the special pieces stay; G1, the green heading stays), its seven pop-ups, the Edit view, desktop and print, and the gold line in the Minds pop-ups.

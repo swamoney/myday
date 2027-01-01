@@ -57,14 +57,15 @@
       .replace(/"/g, '&quot;');
   }
   function looksHtml(s) {
-    return /<(p|br|b|i|u|h3|ul|ol|li|blockquote|strong|em|img|div|hr|a|span)\b/i.test(s || '');
+    // NK-E1 (2 Jan 2027): a note typed as one plain line is stored with no tag, but with the browser's own codes ("&nbsp;", "&amp;") - that is still the editor's HTML
+    return /<(p|br|b|i|u|h3|ul|ol|li|blockquote|strong|em|img|div|hr|a|span)\b/i.test(s || '') || /&(nbsp|amp|lt|gt|quot|#\d+);/.test(s || '');
   }
 
   /* ---------- format conversions ---------- */
   function toHtml(v) {
     v = String(v || '');
     if (!v.trim()) return '';
-    if (looksHtml(v)) return v;
+    if (looksHtml(v)) return /<[a-z]/i.test(v) ? v : '<p>' + v + '</p>';
     return '<p>' + esc(v).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>') + '</p>';
   }
 
