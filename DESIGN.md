@@ -33,6 +33,20 @@ Written August 2026.
 
 
 
+## ML-3 · Minds I follow: upright type again, a roomier page, smaller boxes under the heading (1 Jan 2027, why.html, styles only)
+
+After seeing ML-2 live the owner asked for the earlier type back and a little more room (mocked as R1 and R2; he locked R2, the roomier), then for the boxes under the heading to be the same boxes, a little smaller. This replaces ML-2 only where the two differ.
+
+- **Type.** Part names are upright bold serif (1.25rem) again, not italic. The points are numbered in small plain figures. The add lines and "＋ Write the long note" are plain sans; "Open the note" is upright. Colours stay black and grey.
+- **Room (R2).** About twice the space of ML-2: 60px under each part, 16px between a name's gold line and its list, 16 to 17px above and below each row, 54px for each of their people, 48px between the row of boxes and the first part.
+- **The boxes under the heading** keep their signs and counts. Each is 32px tall to the eye and 40px tall to tap (a clear 4px band above and below), with lighter, closer letters and less padding. The letters stay 12px, the minimum.
+
+**Writes.** None. No script line changed (the build asserts it).
+
+**Checked** on a stand-in database with invented people: `tml.py` 31 (now expects upright names), `tmwork.py` 41, `tpage3.py` 16, `tone.py` 46; every other My Why room identical before and after.
+
+**Not checked:** the live app; a real phone or printer; Safari or Firefox.
+
 ## ML-2 · Minds I follow: the thread down a person's page; "Discussion points"; new order (1 Jan 2027, why.html)
 
 The owner found ML-1 a little bland. Three richer looks were mocked (accents, a thread, editorial); he chose the thread and shaped it over six mocks. This entry replaces ML-1 wherever the two differ; the heading, the row of buttons, Edit details and what each tap does are as ML-1 left them.
