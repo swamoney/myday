@@ -33,6 +33,46 @@ Written August 2026.
 
 
 
+## CM-1 · My circle: a person's page and its pop-ups in the Minds I follow theme; ML-8 · the gold line in the two Minds pop-ups (1 Jan 2027, why.html)
+
+Five locked mocks built together: the page (B, the special pieces stay; G1, the green heading stays), its seven pop-ups, the Edit view, desktop and print, and the gold line in the Minds pop-ups.
+
+**ML-8.** In Minds I follow's Edit details and Their people pop-ups, each label on the cream part carries the page's short gold line (44 by 3).
+
+**CM-1, the page** (`#personWin`).
+- The whole window is the lined Learning Diary paper. One column, at most 640px, on every screen.
+- Eight parts in the old order: Key facts, In their words, What I learnt from them, Our moments, Who they are & how to deal, Their people, Things I'd love to do, The long note. No boxes, no "PART I-VI": each has the thread, a gold ring, and its name in upright serif with the short gold line.
+- **Key facts** is a part with a name now (`#psFacts`). In Edit it always shows, with a pen (`#pFactsPen`) that opens Edit details on "My read & key facts".
+- Everything typed shows in Kalam. Their words, lessons, moments and their people are numbered by the page (CSS counter `cz`). A small grey line under an entry carries its topic, month, story.
+- **In their words:** their line is first, marked, and says "their line". The flip-through stack of quote cards is removed (the list was already the default).
+- **Their people:** one list. A key person has a star and comes first, then family, then the wider circle (the old order rules). The "Inner circle / Family / Wider circle" boxes are gone. In Edit each row has the arrows and a pencil; the cross is gone - Delete is inside the pop-up.
+- **Kept as My circle's own (B):** the green and red taped Do / Don't notes, the trait / behaviour / bias chips, the Soon / Next / Someday road. Their words are in Kalam. On a wide screen these three still lay out as before (notes side by side, chips three across, the road sideways).
+- My read shows once while reading, in the heading. In Edit its card stays in "Who they are".
+- **The long note** is always open; the fold and its arrow are removed.
+- The row of boxes is a sign and a count (32px tall, 40px tap area); each is named in `aria-label`.
+- While reading there are no add buttons; adding needs Edit (the "+ Add their words / a lesson" rows under the reading lists are removed).
+- Small labels that stay (heading label, photo caption, "MY READ OF THEM", "x years ago", DO / DON'T, Traits, SOON...) are raised to 12px.
+
+**CM-1, the pop-ups.** Each opens with the heading's green band; what is typed shows in Kalam on ruled lines; each label has the short gold line; Cancel, Delete, then one wide green Save.
+- The entry form (`#pnOv`: a moment, how to deal, a trait / behaviour / bias; also words and lessons if ever opened): the band carries a small label (`data-ey`) and a title. Save no longer changes colour by kind.
+- Someone close to them (`#pplOv`): "SOMEONE CLOSE TO {FIRST NAME}" and the name (`#pplN`) typed on the band.
+- Something I'd love to do (`#pIntModal`) and How did this end (`#pIntCloseModal`): rebuilt with the band. The two drop-downs are shown as tap-buttons (`czSeg_`); the hidden drop-down still holds the value and fires its `change`.
+- Edit details and the two steps for a new person (`#circleModal`): the name and the one-line note (`#fRel`, its label replaced by a placeholder and `aria-label`) are typed on the band; the tabs are two buttons.
+
+**Print.** White paper, no ruled lines, no row of boxes; the heading white with a green edge and dark letters (it used to print green); thread, rings, gold lines, Kalam and the Do / Don't colours print; a part's name is not left alone at the foot of a sheet.
+
+**Writes.** None new. Every field is read from the same ids and saved by the same functions. No table, no SQL.
+
+**Not changed.** The writing room (`#ewRoom`, where words, lessons and moments are written in Edit), the "Remove from my circle" card, the photo sheet, Copy and Download .md, the ledger of closed things.
+
+**Code.** New: `czSeg_`, ids `psFacts` `pFactsPen`, classes `cz-band cz-bx cz-ey cz-bn cz-bt cz-br cz-body cz-seg cz-pa cz-lk cz-go cz-pop cz-pen cz-pe cz-st cz-hn`. Removed: `pIw_`, `pIwGo_`, the stack's tap and swipe handlers, `pNoteOpen`, `pNoteFold_`, `pplDelUndo_` and the `data-ppldel` handler, the `.nt-cv` rules.
+
+**Left underneath (to clear in a later build).** The page's older style layers are still in the file; CM-1's rules win over them by carrying the window's id three times and `!important` (generated from `scripts/b335_*.dsl`). About 87 style lines for things that no longer draw (`.iw-`, `.lt-`, `.ad-band`, `.ad-who`, `.ad-hello`, `.pp-x`, `.tp-undo`, `.pn-addrow`, `.pj-br`, `.w-read`) are dead and harmless. The hidden counts beside part names are still written by the page. This is against "no dead code" and was left so that the redesign and a large deletion were not in one build.
+
+**Checked** on a stand-in database with invented people: `tcm.py` 57 (new: reading, Edit, each pop-up at 320, 390 and 1100px with letter and tap sizes and fit; saving a moment, a person, a love-to-do, a close-as-delegated, Edit details with a fact, a new person in two steps; delete a person from the pop-up; arrows; the writing room still opens; print; nothing written on opening; every stored value kept through Edit and back, unknown fields included); `tml.py` 52 (gold line added to two checks); `tmwork.py` 41; `tpage3.py` 16; `tone.py` 46; the Groups set as before (29, the same three baseline failures); every other My Why room identical before and after.
+
+**Not checked:** the live app and real entries; a real phone's keyboard over the pop-ups; a real printer; Safari or Firefox; very long lists; a person with a photo in the Edit details band; the three kept pieces at tablet widths.
+
 ## ML-7 · Minds I follow: Kalam while typing; the dark band on Edit details and on the Their people pop-up (1 Jan 2027, why.html)
 
 Three picks built together: EA (type an entry in the hand it shows in), H1 (Edit details made to look like the heading it edits) and Q1 (the Their people pop-up made its pair). Each was mocked with options first.
