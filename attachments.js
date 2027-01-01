@@ -586,11 +586,11 @@
     const manifest = { app: 'MyDay', kind: 'album', exported: new Date().toISOString(), count: rows.length, items: [] };
     let md = '# MyDay album \u2014 ' + day + '\n\nEvery photo and link kept in MyDay, tied to its page by token id.\n\n';
     md += '| id | room | page | kind | file | caption | date | size |\n|---|---|---|---|---|---|---|---|\n';
-    const photos = rows.filter(r => r.kind === 'photo' && r.path);
+    const photos = rows.filter(r => (r.kind === 'photo' || r.kind === 'file') && r.path);   // MW-1: a kept file (a PDF) rides the zip as a photo does
     let done = 0, failed = 0;
     for (const r of rows) {
       let file = '';
-      if (r.kind === 'photo' && r.path) {
+      if ((r.kind === 'photo' || r.kind === 'file') && r.path) {
         try {
           const { data, error } = await supa.storage.from(BUCKET).download(r.path);
           if (error || !data) throw error || new Error('no data');
@@ -792,6 +792,36 @@
         sort_order: 0, bytes: (big.size || 0) + (th.size || 0) };
       const { data, error } = await supa.from('attachments').insert(rec).select(); if (error) throw error;
       return data[0].id;
+    },
+    // MW-1 (1 Jan 2027): keep a file that is not a picture (a PDF) as it is - one record of kind 'file', no small preview. Returns its id for a <figure data-at> token.
+    async addFile(room, entryId, file, ext, type) {
+      const p = newPath({ room: room, entryId: String(entryId) }, ext);
+      const up = await supa.storage.from(BUCKET).upload(p, file, { contentType: type }); if (up.error) throw up.error;
+      const rec = { user_id: userId, room: room, entry_id: String(entryId), day_index: null, kind: 'file', path: p, thumb_path: null, caption: '', quiet: false,
+        sort_order: 0, bytes: file.size || 0 };
+      const { data, error } = await supa.from('attachments').insert(rec).select();
+      if (error) { try { await supa.storage.from(BUCKET).remove([p]); } catch (e) {} throw error; }
+      return data[0].id;
+    },
+    // MW-1: the signed addresses of everything kept for one page, by record id: { id: { kind, url, thumb, bytes } }. A kept file has no thumb.
+    async links(room, entryId) {
+      const { data, error } = await supa.from('attachments').select('id, kind, path, thumb_path, bytes, is_cover').eq('user_id', userId).eq('room', room).eq('entry_id', String(entryId));
+      if (error) throw error;
+      const rows = (data || []).filter(r => !r.is_cover), paths = [], map = {}, out = {};
+      rows.forEach(r => { if (r.path) paths.push(r.path); if (r.thumb_path) paths.push(r.thumb_path); });
+      if (paths.length) { const su = await supa.storage.from(BUCKET).createSignedUrls(paths, SIGN_TTL); if (su.error) throw su.error;
+        (su.data || []).forEach(d => { if (d && d.path && d.signedUrl) map[d.path] = d.signedUrl; }); }
+      rows.forEach(r => { out[String(r.id)] = { kind: r.kind, url: map[r.path] || '', thumb: r.kind === 'file' ? '' : (map[r.thumb_path] || map[r.path] || ''), bytes: r.bytes || 0 }; });
+      return out;
+    },
+    // MW-1: delete these records and their files (a page took them off itself)
+    async removeIds(ids) {
+      ids = (ids || []).map(String); if (!ids.length) return 0;
+      const { data, error } = await supa.from('attachments').select('id, path, thumb_path').eq('user_id', userId).in('id', ids); if (error) throw error;
+      const paths = []; (data || []).forEach(r => { if (r.path) paths.push(r.path); if (r.thumb_path) paths.push(r.thumb_path); });
+      if (paths.length) await supa.storage.from(BUCKET).remove(paths);
+      const del = await supa.from('attachments').delete().eq('user_id', userId).in('id', ids); if (del.error) throw del.error;
+      return (data || []).length;
     },
     async deleteAll(room, entryId) {
       try {

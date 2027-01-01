@@ -33,6 +33,41 @@ Written August 2026.
 
 
 
+## MW-1 · Minds I follow: "Their work I keep" - links, PDFs and pictures as bookmark cards, starred first, and an "If we meet" screen (1 Jan 2027; why.html, attachments.js, restore.html; the label on favourites.html, index.html, review.html)
+
+The owner wanted each person's work kept to hand, as links or PDFs, for the day he meets them by chance. He then asked for it to be merged with "What I liked most", with stars, and shown the way Notion shows a bookmark. Picks: B1 (bookmark card, picture at the side), V1 (nothing is fetched from another website), N1 (the name), O1 (newest first inside each group), H2 (an "If we meet" screen), P1 (PDFs in his own private store).
+
+**Nothing already saved changes.** The part is the same list (`liked` in the person's page); its old entries appear as cards with the same titles and links, in the same order. Saving an old entry unchanged stores the page letter for letter as the previous build did (checked).
+
+- **The part** is headed "Their work I keep" ("n kept · m starred"); the jump button reads "Their work". Code name `liked` is unchanged.
+- **An entry may now also carry**: `star` (1), `at` (the record of a kept PDF), `fn` / `sz` / `pg` (its name, bytes, pages), `im` (the record of the card's picture), `ia` (1 when that picture was made from the PDF's first page). All optional; an entry with none of them is stored exactly as before.
+- **The card (B1)**: title (two lines at most), his line, a foot that says where it is from ("YOUTUBE · youtube.com", "PDF · 3 pages · 1.8 MB", "PICTURE"), and a picture at the right when there is one. The whole card is the link. If an entry has both a link and a PDF, the card opens the PDF.
+- **The picture on a card** is one of three things and nothing else: his own picture; the first page of his PDF, drawn on his device when he attaches it (pdf.js, the reader My Library uses, with the copy in `lib/` as the fallback); or a YouTube video's own still (an address built from the video's id, as the album already does). **V1: the page never asks another website for a link's title, description or picture.** A browser page cannot, and an outside preview service would be sent every link he saves.
+- **Stars (O1)**: starred entries stand first under "★ STARRED · n", the others under "THE REST · n", each in its stored order (newest first). With nothing starred there are no headings. In Edit each entry has a star to tap (40px) that saves at once; the writing page has a Star row too.
+- **"If we meet" (H2)**: a button in the heading card when reading (not in Edit, not on paper, and not when the page has no question, no work and no quote). It opens one read-only screen: every question, the starred work only, and the first quote on the page. It writes nothing. Escape, Back and Close shut it and leave the page open.
+- **A new entry's "Where"** follows the pasted link (YouTube, X, Instagram, LinkedIn, otherwise Other) until he taps a place himself. An existing entry's "Where" is never moved.
+
+**Files.** A PDF is kept whole, up to 20 MB, in the album store (bucket `myday-album`) under room `minds`, the person's id, as one `attachments` record of the new kind **`file`** (no small preview). Pictures are ordinary photo records in the same room. Rules:
+- Nothing is uploaded until Save. If a file cannot be kept, he is told, his words stay on the writing page, and nothing is written. If only the first-page picture fails, the PDF is still kept.
+- **A file is deleted only after the page that named it has been saved without it** (replace, remove, delete the entry). If the page does not save, the file stays. A file left behind by any failure has no token and is listed by the Hub's sweep.
+- **Tokens.** The page keeps `tok`, one `<figure data-at="id">` for every kept record, rebuilt at each save and absent when there is none. That is what the Hub's sweep reads, so a kept file is never called an orphan (checked both ways).
+- **The Bin.** Removing the person names both stores (`circle` for their photo, `minds` for their kept files), so the files go only when the Bin empties them.
+- **Addresses** to open a file are signed for an hour, read once when the page opens and only when the page has a file. A tap on a stale one fetches a fresh one instead of opening a dead address. With no connection the cards still show their words and say the file opens only online.
+
+**The album kit (`attachments.js`, label `20270101a` on every page that loads it, CG-14).** New: `MyAlbum.addFile` (keep a file as it is), `MyAlbum.links` (the signed addresses for one page), `MyAlbum.removeIds`. Changed: the album zip now carries records of kind `file` beside photos. Nothing else in the kit changed; an album of photos only is zipped exactly as before (checked).
+
+**Restore (`restore.html`).** A kept file in the album zip is put back at its own place as `application/pdf`, and is not copied into a preview. Photos are put back exactly as before (checked with a photo-only zip against the previous page).
+
+**Reads and writes.** New read: `attachments` for room `minds` when a person's page with a kept file opens. New writes: `attachments` insert and delete, and the store, when he saves or removes a file; `why_circle.page` as before. No new table, no SQL.
+
+**Code.** `MD_WK MD_WK_MAX mdFiles_ mdFilesAt_ mdFilesSt_ mdPdfLib_ mdWkHost_ mdWkSize_ mdWkLabel_ mdWkWhere_ mdWkSort_ mdWkTok_ mdWkPic_ mdWkCard_ mdWkList_ mdFilesLoad_ mdWkTap_ mdWkDrop_ mdWkStar_ mdWkPdfJs_ mdWkPdfFirst_ mdWkPaint_ mdWkAct_ mdWkFiles_ mdMeetDraw_ mdMeetOpen_ mdMeetHide_ mdMeetClose_`; `#mdMeet #mwPdf #mwPdfIn #mwPic #mwPicIn #mwStar`; `data-mdstar data-mdmeet data-mdwk data-mwf data-mwoff`; classes `mw-l mw-h mw-c mw-sb mw-fl mw-stb mw-meet mw-bar mw-mt`. Removed: the old small card and its styles (`md-lk`, `md-lk1`).
+
+**Checked** on a stand-in database and a stand-in store, with invented people and files (`tmwork.py`, 47 checks, at 320, 390 and 1100px): old pages unchanged; stars; the refused files; keeping, replacing and removing a PDF and a picture; each failure; deleting; "If we meet"; no connection; a stale address; the Bin; Copy and .md; the album zip; Restore. Every My Why room opened before and after with identical content. The Hub, My Library, the review and Restore open as before with the new label. Letters 12px or more, buttons 40px, contrast 4.5 or more.
+
+**Not checked:** the live app and live store; a real phone's file picker; a scanned or password-protected PDF; a PDF near 20 MB on a slow connection; how a phone's browser shows a PDF in a new tab; Safari and Firefox; print of a page with cards on a real printer; leaving the writing page while a file is on its way up (the code then deletes what went up; not exercised).
+
+**Left as it is, on purpose:** entries are not re-ordered by hand (O1); the date an entry was saved shows in Edit and in Copy / .md, not on the card; `MD_FORM` (unused since MF-5, on the CG-24 list) still names the part by its old words.
+
 ## MG-1 · Minds I follow: the owner's own groups, each with the seats he sets (1 Jan 2027, why.html)
 
 The owner asked for groups in Minds I follow like My circle's Close and Confidants, but named by him, with the number in each decided by him. Picks: G1 (a table for each group), C1 (a full group takes no one more), D1 (one group for a person), E1 (seats never below the people seated).

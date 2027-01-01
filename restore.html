@@ -291,8 +291,9 @@ el('pInput').addEventListener('change', async () => {
   let zip, man;
   try { zip = await JSZip.loadAsync(f); man = JSON.parse(await zip.file('manifest.json').async('string')); if (!man || man.kind !== 'album' || !Array.isArray(man.items)) throw new Error('x'); }
   catch (e) { plog('This does not look like a MyDay album zip (myday-album-….zip).', 'bad'); return; }
-  const items = man.items.filter(x => x.kind === 'photo' && x.path && x.file && zip.file(x.file));
-  plog('Album of ' + String(man.exported || '').slice(0, 10) + ': ' + items.length + ' photo files to put back.');
+  const items = man.items.filter(x => (x.kind === 'photo' || x.kind === 'file') && x.path && x.file && zip.file(x.file));   // MW-1: a kept file (a PDF) is put back too
+  const nFile = items.filter(x => x.kind === 'file').length;
+  plog('Album of ' + String(man.exported || '').slice(0, 10) + ': ' + items.length + ' photo files to put back' + (nFile ? ', ' + nFile + ' of them kept files (PDF)' : '') + '.');
   let ok = 0, there = 0, bad = 0, first = '';
   const put = async (path, blob) => {
     const up = await supa.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || 'image/webp' });
@@ -305,10 +306,10 @@ el('pInput').addEventListener('change', async () => {
     try {
       const raw = await zip.file(x.file).async('blob');
       const ext = (x.file.split('.').pop() || 'webp').toLowerCase();
-      const blob = new Blob([raw], { type: ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'png' ? 'image/png' : 'image/webp' });
+      const blob = new Blob([raw], { type: ext === 'pdf' ? 'application/pdf' : ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'png' ? 'image/png' : 'image/webp' });
       const a = await put(rePath_(x.path), blob);
       // the album zip keeps the full picture only; the small preview is put back as a copy of it
-      if (x.thumb_path && x.thumb_path !== x.path) await put(rePath_(x.thumb_path), blob);
+      if (x.kind !== 'file' && x.thumb_path && x.thumb_path !== x.path) await put(rePath_(x.thumb_path), blob);
       if (a === 'ok') ok++; else there++;
     } catch (e) { bad++; if (!first) first = String(e.message || e); }
     if ((i + 1) % 20 === 0 || i === items.length - 1) el('pdrop').textContent = 'Putting photos back… ' + (i + 1) + ' of ' + items.length;
