@@ -5702,6 +5702,18 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   .md-miss { margin:34px 0 0; text-align:center; font:italic 400 1rem var(--serif); color:#4a4f5a; }
   .md-ln .h { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; } .md-ln .h:focus-visible { outline:2px solid #3b4a8c; outline-offset:2px; }
   .md-ln .h b { font:400 1rem var(--serif); color:#16181d; } .md-ln .h.add b { font:500 .9375rem var(--sans); } .md-ln .h.add u { display:none; }
+  /* ===== ML-4 (1 Jan 2027): the page for adding work or words is My circle's lined page in handwriting, and grows as it is typed in; one entry can be
+     "their line", shown in the heading as My circle shows it - a taped cream note, signed with their first name. ===== */
+  .md-big.mz-hw { min-height:212px; resize:none; overflow:hidden; border-left:2px solid #b9c0e6; padding:0 10px 0 18px; font:600 1.75rem/42px 'Caveat',cursive; color:#26324e; background:repeating-linear-gradient(transparent 0 41px,#e3e8f0 41px 42px); }
+  .md-big.mz-hw::placeholder { color:#aab3c3; }
+  .mz-tl { all:unset; cursor:pointer; box-sizing:border-box; min-height:40px; display:inline-flex; align-items:center; border:solid transparent; border-width:6px 0; background:#fff padding-box; box-shadow:inset 0 0 0 1px #dfe4ee; border-radius:999px; padding:0 12px; font:600 .75rem var(--sans); color:#4a556c; }
+  .mz-tl.on { background:#eef0fa padding-box; box-shadow:inset 0 0 0 1px #2c3a78; color:#2c3a78; } .mz-tl:focus-visible { outline:2px solid #3b4a8c; outline-offset:2px; }
+  .mz-note { position:relative; display:block; width:fit-content; max-width:100%; box-sizing:border-box; margin:18px 0 4px; background:#fbf5e3; border-radius:2px; padding:16px 22px 12px; transform:rotate(-1deg); box-shadow:0 6px 16px rgba(0,0,0,.28); }
+  .mz-note::before { content:''; position:absolute; top:-9px; left:42%; width:64px; height:18px; background:rgba(255,255,255,.75); }
+  .mz-note q { display:block; quotes:none; font:600 1.35rem/1.25 'Caveat',cursive; color:#2a3246; overflow-wrap:anywhere; } .mz-note q::before, .mz-note q::after { content:none; }
+  .mz-note span { display:block; margin-top:4px; font:600 1.35rem 'Caveat',cursive; color:#2c3a78; }
+  @media (min-width:641px) { .mz-note { margin-right:190px; } }   /* it stops before the photo */
+  @media print { body.sx-pg .sx-target .mz-note { box-shadow:none !important; border:1px solid #e6dcb8; } }
   @media print { body.sx-pg .sx-target .md-hero { background:#fff !important; border:1px solid #dfe3ee !important; border-left:6px solid #3b4a8c !important; box-shadow:none !important; }
     body.sx-pg .sx-target .md-hero h2 { color:#0f1a30 !important; } body.sx-pg .sx-target .md-hero .who { color:#5f6a80 !important; } body.sx-pg .sx-target .md-hero .m > small { color:#3b4a8c !important; } body.sx-pg .sx-target .md-hero .ul { background:#3b4a8c !important; }
     body.sx-pg .sx-target .md-hero .md-chip { background:#eef0fa !important; color:#3b4a8c !important; } body.sx-pg .sx-target .md-hero .md-orb g { stroke:#3b4a8c !important; } body.sx-pg .sx-target .md-hero .md-orb g + g { fill:#3b4a8c !important; stroke:none !important; }
@@ -5814,7 +5826,6 @@ body:not(.editing) #mantraList .mcard.mt-jr::after{left:-1px;right:-1px}
   .md-wp h3 { margin:0 0 12px; font:700 1.4375rem/1.25 var(--serif); color:#16213a; }
   .md-whint { margin:0 0 14px; background:#eef0fa; border-left:3px solid #3b4a8c; border-radius:0 8px 8px 0; padding:9px 12px; font:italic 400 .84375rem var(--serif); color:#2c3a78; }
   .md-big { display:block; box-sizing:border-box; width:100%; min-height:160px; resize:vertical; border:0; border-left:2px solid #c9cdea; border-radius:0; outline:0; padding:0 0 0 12px; font:600 1.25rem/2rem var(--serif); color:#16213a; background:repeating-linear-gradient(transparent 0 calc(2rem - 1px), #e6eaf1 calc(2rem - 1px) 2rem); }
-  .md-big.s { min-height:64px; }
   .md-big::placeholder { color:#b3bac6; }
   .md-wf { display:flex; gap:16px; align-items:baseline; padding:16px 0 0; }
   .md-wf label { flex:none; width:92px; font:600 .53125rem var(--mono); letter-spacing:.18em; color:#3b4a8c; }
@@ -10612,10 +10623,11 @@ function mdRender_() {
   el('mdEditLabel').textContent = mdEditing ? 'Done' : 'Edit'; el('mdEdit').classList.toggle('hot', mdEditing);
   el('mindWin').classList.toggle('md-editing', mdEditing);
   const first = mdFirst_(p), who = d.role || '', nw = mdLnWords_();
+  const tl = String((d.liked.find(x => x.pin && String(x.t || '').trim()) || {}).t || '').trim().replace(/^[\u201C"]+|[\u201D"]+$/g, '');   // ML-4: their line, without its quote marks
   const chips = d.handles.filter(x => String(x.h || '').trim()).map(x => { const pl = MD_PL[x.p] || MD_PL.other, url = mdUrl_(x.p, x.h), tx = escHtml(pl[0] + ' · ' + String(x.h).trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''));
     return url ? '<a class="md-chip" href="' + escHtml(url) + '" target="_blank" rel="noopener noreferrer">' + tx + '</a>' : '<span class="md-chip">' + tx + '</span>'; }).join('');
   let h = '<div class="md-hero">' + MD_ORB_PG + '<div class="m"><small>MINDS I FOLLOW · NEVER MET</small><h2>' + escHtml(p.name || '') + '</h2>'
-    + (who ? '<div class="who">' + escHtml(who) + '</div>' : '') + '<div class="ul"></div>' + (chips ? '<div class="md-chips">' + chips + '</div>' : '') + '</div>'
+    + (who ? '<div class="who">' + escHtml(who) + '</div>' : '') + '<div class="ul"></div>' + (chips ? '<div class="md-chips">' + chips + '</div>' : '') + (tl ? '<div class="mz-note"><q>' + escHtml(tl) + '</q><span>\u2014 ' + escHtml(first) + '</span></div>' : '') + '</div>'
     + mdPol_(p, first) + (mdEditing ? '<button type="button" class="md-dpen" data-mddetails="1" aria-label="Edit details" title="Edit details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>' : '') + '</div>';   // MF-7: the print carries the photo. OP-1: the one photo, and the pen at the bottom right
   const has = MD_PARTS.filter(x => d[x.k].length), jl = (mdEditing ? MD_PARTS : has).map(x => ({ k: x.k, j: x.j, ic: x.ic, n: d[x.k].length }));
   if (mdEditing || nw) jl.push({ k:'ln', j:'The long note', ic:'\u270E', n: 0 });
@@ -10736,7 +10748,7 @@ function mdWkRow_(x) {   // ML-1: one entry as a plain row - what it is, where i
   const url = mdUrl_('other', x.url), kd = x.at ? 'pdf' : url ? 'link' : x.im ? 'img' : 'note', id = escHtml(String(x.id));
   const fl = kd === 'pdf' ? mdFiles_[x.at] : kd === 'img' ? mdFiles_[x.im] : null, open = kd === 'link' ? url : (fl && fl.url) || '', pic = mdEditing ? '' : mdWkPic_(x);
   const src = (kd === 'pdf' ? [MD_WK.pdf, x.pg ? x.pg + (x.pg === 1 ? ' page' : ' pages') : '', x.sz ? mdWkSize_(x.sz) : ''] : kd === 'link' ? [(MD_PL[x.p] || MD_PL.other)[0], mdWkHost_(url)] : kd === 'img' ? [MD_WK.img] : [])
-    .concat(x.note && (x.t || x.fn) ? [x.note] : []).filter(Boolean).join(' · ');   // MW-2: with no title the note is the bold line
+    .concat(x.note && (x.t || x.fn) ? [x.note] : [], mdEditing && x.pin ? ['\u2726 their line'] : []).filter(Boolean).join(' · ');   // MW-2: with no title the note is the bold line. ML-4: in Edit, which one is their line
   const inner = '<span class="t"><b>' + (x.star && !mdEditing ? '<span class="st" role="img" aria-label="Starred">\u2605</span>' : '') + escHtml(x.t || x.fn || x.note || (kd === 'link' ? mdWkHost_(url) : '') || 'Untitled') + '</b>' + (src ? '<small>' + escHtml(src) + '</small>' : '') + '</span>';
   if (mdEditing) return '<li><div class="mz-r" data-mditem="liked:' + id + '" role="button" tabindex="0">'
     + '<button type="button" class="mw-sb' + (x.star ? ' on' : '') + '" data-mdstar="' + id + '" aria-pressed="' + (x.star ? 'true' : 'false') + '" aria-label="' + (x.star ? 'Remove the star' : 'Star this') + '">' + (x.star ? '\u2605' : '\u2606') + '</button>' + inner + '<u class="mz-pe" aria-hidden="true">\u270E</u></div></li>';
@@ -10785,10 +10797,14 @@ function mdWkPaint_() {
   a.innerHTML = mdWr_.pdf ? '<span class="nm">' + escHtml(mdWr_.pdf.name || 'PDF') + ' · ' + mdWkSize_(mdWr_.pdf.size) + '</span>' + lk('pdfx', 'remove', 1)
     : oldPdf ? '<span class="nm">' + escHtml(cur.fn || 'PDF') + (cur.sz ? ' · ' + mdWkSize_(cur.sz) : '') + '</span>' + lk('pdf', 'replace', 1) + lk('pdfx', 'remove', 1)
     : '<span>or</span>' + lk('pdf', 'attach a PDF') + '<span>up to 20 MB</span>';
-  s.classList.toggle('on', !!mdWr_.star); s.setAttribute('aria-pressed', mdWr_.star ? 'true' : 'false'); s.setAttribute('aria-label', mdWr_.star ? 'Starred. Tap to take the star off' : 'Star this'); s.textContent = mdWr_.star ? '★' : '☆'; }
+  s.classList.toggle('on', !!mdWr_.star); s.setAttribute('aria-pressed', mdWr_.star ? 'true' : 'false'); s.setAttribute('aria-label', mdWr_.star ? 'Starred. Tap to take the star off' : 'Star this'); s.textContent = mdWr_.star ? '★' : '☆';
+  const l = el('mwLine'); if (l) { l.classList.toggle('on', !!mdWr_.pin); l.setAttribute('aria-pressed', mdWr_.pin ? 'true' : 'false'); } }
+function mdWrGrow_() { const t = el('mdWrite').querySelector('.mz-hw'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.max(212, t.scrollHeight) + 'px'; }   // ML-4: the lined page grows with the words; nothing scrolls inside it
+el('mdWrite').addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('mz-hw')) mdWrGrow_(); });
 function mdWkAct_(k) {
   if (!mdWr_ || mdWr_.busy) return;
   if (k === 'star') mdWr_.star = !mdWr_.star;
+  else if (k === 'line') mdWr_.pin = !mdWr_.pin;
   else if (k === 'pdf') { el('mwPdfIn').click(); return; }
   else if (k === 'pdfx') { if (mdWr_.pdf) mdWr_.pdf = null; else mdWr_.pdfGone = true; }
   mdWkPaint_(); }
@@ -10820,22 +10836,23 @@ el('mdWrite').addEventListener('change', e => {
 // ----- the writing page: one entry, one page (Close · Save), as My circle writes
 const MD_WR = {
   ask:   { c:'DISCUSSION POINTS',  q: f => 'What would you discuss with ' + f + '?',     hint:'One point at a time.', ph:'A point to discuss…' },   // ML-2
-  liked: { c:'THEIR WORK AND WORDS', hint:'', ph:'What it is, or what they said…', small:true } };   // MW-2, MQ-1. ML-1 (N1): no heading text on this one; the bar names it
+  liked: { c:'THEIR WORK AND WORDS', hint:'', ph:'What it is, or what they said…', hw:true } };   // MW-2, MQ-1. ML-1 (N1): no heading text on this one; the bar names it
 let mdWr_ = null;
 function mdWrOpen_(k, id) {
   const W = MD_WR[k], p = mdRow_(); if (!W || !p || !mdData) return;
   const cur = id ? mdData[k].find(x => String(x.id) === String(id)) : null, f = mdFirst_(p), v = n => escHtml(cur && cur[n] != null ? String(cur[n]) : '');
-  mdWr_ = { k, id: cur ? cur.id : null, star: !!(cur && cur.star), pdf: null, pdfGone: false, busy: false };   // MW-1 / MW-2: the star and the PDF chosen on this page
+  mdWr_ = { k, id: cur ? cur.id : null, star: !!(cur && cur.star), pin: !!(cur && cur.pin), pdf: null, pdfGone: false, busy: false };   // MW-1 / MW-2: the star and the PDF chosen on this page. ML-4: and whether this is their line
   const row = (l, inner) => '<div class="md-wf"><label>' + l + '</label>' + inner + '</div>';
   let extra = '';
   if (k === 'liked') extra = row('LINK', '<input data-mdf="url" maxlength="600" placeholder="paste the link" value="' + v('url') + '">')   // MQ-1: the big line, a link, and one quiet line for a PDF. Where it is from and the day are worked out at Save.
-    + '<div class="mw-pl" id="mwPdf"></div><input type="file" id="mwPdfIn" accept="application/pdf,.pdf" hidden>';
+    + '<div class="mw-pl" id="mwPdf"></div><input type="file" id="mwPdfIn" accept="application/pdf,.pdf" hidden>'
+    + row('THEIR LINE', '<div><button type="button" class="mz-tl" id="mwLine" data-mdwk="line" aria-pressed="false">\u2726 Show under ' + escHtml(f) + '\u2019s name</button></div>');   // ML-4: as on a My circle page
   el('mdWrite').innerHTML = '<div class="md-wbar"><button type="button" data-mdwr="close">× Close</button><span>' + escHtml(W.c + ' · ' + f.toUpperCase()) + '</span>' + (k === 'liked' ? '<button type="button" class="mw-st2" id="mwStar" data-mdwk="star" aria-pressed="false" aria-label="Star this">☆</button>' : '') + '<button type="button" class="sv" data-mdwr="save">Save</button></div>'
     + '<div class="md-wsc"><div class="md-wp">' + (W.q ? '<h3>' + escHtml(W.q(f)) + '</h3>' : '') + (W.hint ? '<div class="md-whint">✦ ' + escHtml(W.hint) + '</div>' : '')
-    + '<textarea class="md-big' + (W.small ? ' s' : '') + '" data-mdf="t" maxlength="600" placeholder="' + escHtml(W.ph) + '">' + v('t') + '</textarea>' + extra
+    + '<textarea class="md-big' + (W.hw ? ' mz-hw' : '') + '" data-mdf="t" rows="5" maxlength="600" placeholder="' + escHtml(W.ph) + '">' + v('t') + '</textarea>' + extra
     + (cur ? '<button type="button" class="md-wdel" data-mdwr="del">Delete this</button>' : '') + '</div></div>';
   if (k === 'liked') mdWkPaint_();
-  el('mdWrite').classList.add('show');
+  el('mdWrite').classList.add('show'); mdWrGrow_();
   if (!(history.state && history.state.mdwr)) { try { history.pushState(Object.assign({}, history.state || {}, { mdwr: 1 }), ''); } catch (e) {} }
   const t = el('mdWrite').querySelector('.md-big'); if (t) setTimeout(() => { t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} }, 40);
 }
@@ -10854,7 +10871,7 @@ el('mdWrite').addEventListener('click', async e => {
   else {
     const rec = {}; el('mdWrite').querySelectorAll('[data-mdf]').forEach(i => { rec[i.dataset.mdf] = i.value.trim(); });
     const cur = mdWr_.id ? list.find(x => String(x.id) === String(mdWr_.id)) : null;
-    if (k === 'liked') { rec.star = mdWr_.star ? 1 : undefined; const u = mdUrl_('other', rec.url);   // MW-2: where it is from follows the link; the day is the day it is first saved
+    if (k === 'liked') { rec.star = mdWr_.star ? 1 : undefined; rec.pin = mdWr_.pin && rec.t ? 1 : undefined; const u = mdUrl_('other', rec.url);   // ML-4: their line needs words   // MW-2: where it is from follows the link; the day is the day it is first saved
       if (!cur) { rec.p = u ? mdWkWhere_(u) : 'other'; rec.on = istToday(); } else if (rec.url !== (cur.url || '')) rec.p = u ? mdWkWhere_(u) : (cur.p || 'other'); }
     const file = k === 'liked' && !!(mdWr_.pdf || (cur && ((cur.at && !mdWr_.pdfGone) || cur.im)));
     if (!(k === 'liked' ? (rec.t || rec.url || file) : rec.t)) { toast(k === 'liked' ? 'Paste a link, attach a PDF, or say what it is' : 'Write something first'); return; }
@@ -10862,6 +10879,7 @@ el('mdWrite').addEventListener('click', async e => {
     if (k === 'liked') { const r = await mdWkFiles_(cur, rec); if (!r) return;
       if (mdWr_ !== W0) { mdWkDrop_(r.made); return; }   // the page was left while a file went up: nothing is kept
       drop = r.drop; made = r.made; }
+    if (k === 'liked' && rec.pin) list.forEach(x => { if (x !== cur) delete x.pin; });   // one line at a time: choosing this one takes it from any other
     if (mdWr_.id) { if (cur) { Object.assign(cur, rec); Object.keys(cur).forEach(n => { if (cur[n] === undefined) delete cur[n]; }); } } else { rec.id = mdUid_(); if (k === 'liked') list.unshift(rec); else list.push(rec); }
   }
   mdWrClose_(); mdRender_(); const ok = await mdSavePage_();

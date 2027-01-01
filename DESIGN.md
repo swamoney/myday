@@ -33,6 +33,25 @@ Written August 2026.
 
 
 
+## ML-4 · Minds I follow: a lined handwritten page for adding work or words; "their line" in the heading (1 Jan 2027, why.html)
+
+The owner showed the adding page for "Their work and words" (a small box that scrolled inside itself) beside My circle's "In their words" page and asked for it to be made the same; and for an entry to be markable as "their line", shown in the heading as My circle shows it. Mocked as W1 (the lined page alone) and W2 (with My circle's hint strip); he chose W1.
+
+- **The adding page for work or words.** The big box is My circle's lined page (`.md-big.mz-hw`): Caveat handwriting, 42px ruled lines, a coloured left edge. It starts five lines tall (212px) and grows with the words (`mdWrGrow_`, on open and on every input), so nothing scrolls inside it and it has no resize handle. No heading and no hint strip (N1 stands). The 600-letter limit stays. The adding page for a discussion point is unchanged.
+- **Their line.** Under the link and the PDF line the page has a row "THEIR LINE" with the button "✦ Show under {first name}’s name" (`#mwLine`, `data-mdwk="line"`), as on a My circle page. It was put there, not in the top bar beside the star, because the bar has no room on a phone.
+  - Stored as `pin: 1` on the entry in `liked`, saved with the page as the star is. **One at a time:** saving an entry as their line removes `pin` from every other entry. An entry with no words cannot be their line (nothing is stored).
+  - **In the heading:** a taped cream note (`.mz-note`), tilted a little, the words in handwriting without their quote marks, signed "— {first name}". From 641px it stops 190px short of the right edge, clear of the photo.
+  - In Edit the entry's small line ends "✦ their line". Reading, the row looks as before.
+  - Copy, Download .md and the export do not mark which entry is their line.
+
+**Writes.** None new: `why_circle.page` as before, now carrying `pin` on at most one `liked` entry. No new read, no table, no SQL.
+
+**Code.** New: `mdWrGrow_`; classes `mz-hw mz-tl mz-note`; id `mwLine`; `mdWr_.pin`. `MD_WR.liked.small` became `hw`; the style `.md-big.s` is gone.
+
+**Checked** on a stand-in database with invented people: `tml.py` 40 (nine new: the lined page at 320, 390 and 1100px; setting, moving and removing their line; an entry with no words; a quote's marks dropped in the heading); `tmwork.py` 41 (one expectation updated for the new row); `tpage3.py` 16; `tone.py` 46; every other My Why room identical before and after.
+
+**Not checked:** the live app; a real phone or printer; Safari or Firefox; the Caveat face itself on the test pages was the page's own web font only in the pictures, where it was loaded by hand.
+
 ## ML-3 · Minds I follow: upright type again, a roomier page, smaller boxes under the heading (1 Jan 2027, why.html, styles only)
 
 After seeing ML-2 live the owner asked for the earlier type back and a little more room (mocked as R1 and R2; he locked R2, the roomier), then for the boxes under the heading to be the same boxes, a little smaller. This replaces ML-2 only where the two differ.
