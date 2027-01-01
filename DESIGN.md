@@ -33,6 +33,23 @@ Written August 2026.
 
 
 
+## ML-6 · Minds I follow: every list numbered in Kalam; the long note always open and in Kalam (1 Jan 2027, why.html)
+
+The owner asked for the "Open the note" line to go and the long note to be open by default; for Their work and words and Their people to be numbered as Discussion points is; for all the numbers to be in the entries' handwriting; and, after one mock, for the long note itself to be in that handwriting.
+
+- **Numbers.** All three lists are numbered by the page (CSS counters `mzw`, `mzp`, `mzq`), in Kalam 18px, ink `#1b2540`. Work and words are numbered in the order shown, starred first, so starring an entry changes its number. The number stands before the star. Nothing is stored for a number.
+- **The long note is always open.** The fold line (`#mdLnHead`, `#mdLnLbl`), its "Open / Close the note" and "＋ Write the long note" wording, and the state behind it (`mdLnOpen_`, `mdLnSum_`) are removed. Reading, the note shows whenever it has words; in Edit its tools and writing box are always there. The part is still hidden, reading, when the note is empty. The box under the heading still brings it into view.
+- **The long note is in Kalam** (`#mdLnRO`, `#mdLnEd`, and the paragraphs, lists, headings and bold inside them), 18px, the same ink. Bold and headings use Kalam bold, so the Google Fonts request is now `Kalam:wght@400;700`. Kalam has no italic; an italic word is the same hand, slanted by the browser. Only this page changes: Copy, Download .md and the export are text and carry no face.
+- **On paper** the note prints as before, now in Kalam.
+
+**Writes.** None new. No new read beyond the bold weight of a font already asked for.
+
+**Code.** Removed: `mdLnOpen_`, `mdLnSum_`, `#mdLnHead`, `#mdLnLbl`, the `.b` wrapper in `#mdLn`, and the styles `.md-ln .h`, `.md-ln .b`, `.md-ln.open`. Nothing added but style rules.
+
+**Checked** on a stand-in database with invented people: `tml.py` 44 (the long-note and numbering checks rewritten; one new for a paragraph, a bold word, a heading and a list inside the note); `tmwork.py` 41; `tpage3.py` 16; `tone.py` 46; every other My Why room identical before and after.
+
+**Not checked:** the live app; whether Kalam bold arrives from Google Fonts on his devices; a real phone or printer; Safari or Firefox.
+
 ## ML-5 · Minds I follow: the Learning Diary's paper behind the page; what was typed is in Kalam (1 Jan 2027, why.html, styles and one font link)
 
 The owner asked for a person's page to have the background of My Library's Learning Diary page, then for his entries to be in the font of the annual review tool's answers. Mocked as P1 (one sheet of that paper), P2 (the sheet, cream only) and P3 (the whole window); he locked P3, against the builder's pick of P1. This reverses ML-1's "no background anywhere" for this page, at his request.
