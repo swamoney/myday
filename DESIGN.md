@@ -33,6 +33,28 @@ Written August 2026.
 
 
 
+## ML-2 · Minds I follow: the thread down a person's page; "Discussion points"; new order (1 Jan 2027, why.html)
+
+The owner found ML-1 a little bland. Three richer looks were mocked (accents, a thread, editorial); he chose the thread and shaped it over six mocks. This entry replaces ML-1 wherever the two differ; the heading, the row of buttons, Edit details and what each tap does are as ML-1 left them.
+
+- **One layout at every width.** The parts are one column, 640px at most, with each part's name above its list. ML-1's two-column layout on a computer is gone.
+- **The thread (T1).** A hairline (`#cfd3dc`) runs down the left of the parts with a hollow gold ring (`#c9a227`) at each part. It stops at the last part that shows: at the long note, or, when no note shows, at the last part (`#mdBody.mz-end`, set in `mdLnPaint_`).
+- **Part names** are in italics (serif, 1.5rem) over a short gold line. **No count beside any name**, and the long note no longer shows its word count (`#mdLnSum` is gone). The row of buttons under the heading keeps its counts.
+- **Black and grey letters only** under the heading (`#16181d`, `#4a4f5a`); the one other letter colour is the gold of a star. The add lines are black italics. The dark heading keeps its white letters. The adding pages were left as they were.
+- **Order:** Their work and words · Their people · Discussion points · The long note. The row of buttons, Copy, Download .md and the whole-room export follow the same order (old reasons and lessons not yet moved keep their places before and after the work).
+- **"If we ever met" is now "Discussion points"** on the part, its button and its adding page: bar "DISCUSSION POINTS · NAME", heading "What would you discuss with {first name}?", hint "One point at a time.", pale words "A point to discuss…", add line "＋ Add a point". The list is still `ask` in the page's JSON; nothing stored changes. The points are numbered in large italics.
+- **The star stands before the words.** Reading: a starred entry carries its gold star at the start of its title. Edit: the star to tap is the first thing in every row, the pencil the last.
+- **Their people: one person to a row.**
+- The thin lines between rows are gone; the thread and the spacing carry the page.
+
+**Writes.** None new. No new read, no table, no SQL.
+
+**Code.** `MD_PARTS` is in the new order; `mdExp_` follows it. New class `mz-end`. Removed: `#mdLnSum`, the counts in the part headings, ML-1's `@media (min-width:900px)` block. No function added or removed.
+
+**Checked** on a stand-in database with invented people: `tml.py` 31 checks at 320, 390 and 1100px (adds the thread, the rings, the gold lines, one column at every width, the letter colours, where the thread ends); `tmwork.py` 41, `tpage3.py` 16, `tone.py` 46, each updated for the order, the names and the star; every other My Why room identical before and after.
+
+**Not checked:** the live app; a real phone or printer; Safari or Firefox. The gold was chosen by eye; the builder could not find one "section gold" in the code to copy.
+
 ## ML-1 · Minds I follow: a person's page redrawn as plain lists; no "If we meet"; no "Following since" or one line (1 Jan 2027, why.html)
 
 The owner asked for the whole page under the heading to be made new, simple and clean, with no background anywhere. Mocked in steps and locked as L1 (plain lists), C1, G2, T1, then: wording B for the add line, N1 (no heading text on the adding page for work and words), "Following since" and "Why, in one line" removed, My circle's row of buttons under the heading, and M2 ("If we meet" removed altogether; the builder had recommended keeping it as a button in the row).
