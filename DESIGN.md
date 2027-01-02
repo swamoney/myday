@@ -33,6 +33,19 @@ Written August 2026.
 
 
 
+## TP-S1 (2 Jan 2027): My circle's "Their people" pop-up, simpler (why.html)
+
+His ask: "we dont requried date of birth in their pepole ... seems little crowdy whole pop up, make it clean and very simple". His picks from the mock: S6 (the Minds I follow format), K1, M3, D1.
+
+- **S6 - what the pop-up holds now:** the band ("SOMEONE CLOSE TO <NAME>" and the name typed on it), "WHO THEY ARE TO <NAME> · TAP ONE" with the relation buttons and "+ other", "ONE LINE (OPTIONAL)", then Cancel, Delete, Save. Nothing else.
+- **No date of birth.** The three boxes (day, month, year) and the age line are gone from the pop-up. Their people rows no longer show an age or the birthday note, and Copy / .md / print lines no longer carry the age.
+- **D1 - nothing is deleted.** A date of birth saved earlier stays in the record (`b`) exactly as it was. Saving a person no longer writes `b` at all; that is the rule that protects it. **Never add `b` back to the save without a field for it on the form** - it would blank every saved date on the next save.
+- **K1 - Key person** is a quiet line under the name on the band: hollow star in soft white when off, filled star in gold when on. Same meaning as before (who shows on the Their people jump button). Hidden for someone in memory, as before.
+- **M3 - In memory** is not shown when adding someone new. On a saved person it is a small grey underlined line, "Mark as in memory"; tapped, it reads "In memory" in dark and shows the year box (filled with this year, to be corrected). Tapped again, it goes back.
+- New names: classes `cz-kp`, `cz-mem`; ids `pplRl`, `pplMem`; function `pplPaint_` (draws both marks). Removed with their last use: `pplDob_`, `pplAge_`, `pplBdaySoon_`, `pplAgeLn_`, ids `pplD`, `pplM`, `pplB`, `pplAgeLn`, classes `pp-dob`, `pp-ageln`, `pp-age`, `pp-bd`.
+- Writes: none new. The one write is the same as before (Save or Delete in the pop-up saves the person's page, table `why_circle`). No new reads, no outside requests.
+- Checked on a stand-in database with invented people, phone and desktop: 21 new checks, and the older My Why sets. Not checked: the live app and his real people.
+
 ## HW-1 · Paper in the hand: a diary page, a Life Timeline chapter, a trip and a journey page's story print as they look; LN-1b · the folded long note on a book or film page (2 Jan 2027, why.html incl. Inner Life, favourites.html)
 
 After LN-1 he asked for print "in the same font for all", mocked in one sheet and approved. Two groups were found:
