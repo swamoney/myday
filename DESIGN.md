@@ -33,6 +33,29 @@ Written August 2026.
 
 
 
+## HW-1 · Paper in the hand: a diary page, a Life Timeline chapter, a trip and a journey page's story print as they look; LN-1b · the folded long note on a book or film page (2 Jan 2027, why.html incl. Inner Life, favourites.html)
+
+After LN-1 he asked for print "in the same font for all", mocked in one sheet and approved. Two groups were found:
+
+- **Already in the hand on paper, nothing built:** the pages whose Print / PDF prints the page as it looks (a why's roadmap, a line's page, a decision or Bucket List item, every My Library page). LN-1's styles are not tied to the screen, so their paper changed with LN-1. Checked by printing to PDF: roadmap long note, Why it matters, The story, a Learning Diary page, a book's note. Checked in the print layout: a podcast's note, a film's note, a typed chapter.
+- **Built here (HW-1):** the four sheets that are drawn separately for paper.
+  - Inner Life, `prPr2Html_`: a Life Timeline chapter (`.bd`) and a diary page (`.ruled`) now carry the class `hw`. **My Writings (`dk === 'writing'`) is untouched**: no class, no extra styles, no font request; its sheet is byte for byte as before.
+  - Inner Life, the plain sheet (`exportEntryPrint`): only a trip (`r.kind === 'trip'`) gets `hw`; every other kind that uses that sheet is byte for byte as before.
+  - My Why, `ppPrintStory_`: the story is wrapped in `<div class="hw">`.
+  - Each document has its own copy of three helpers (Inner Life is a separate page): `hwCss_(X)` (the sheet's styles for the box: Kalam 19px on 32px lines, each top-level paragraph with its own ruled lines and `print-color-adjust:exact`, headings 22px bold, no first-letter, a divider as one empty line), `hwBody_(html)` (words standing loose at the top level are set in a paragraph, for the sheet only), `HW_HEAD` (the Kalam font link, and a small script that makes the sheet's `window.print` wait for the font, four seconds at most, and fire once).
+  - The headings of the sheets are as they were. The diary sheet's left rule and cream lines are replaced by the common lines.
+- **LN-1b, a miss in LN-1 put right:** on a book or film page that has parts (`bk-struct`), the long note is read in the folded box `#bkS_nt .nt`, not in `#frBody`. That box now has the same look, on screen and on paper.
+
+**Reads and outside requests.** Nothing new is read from the database. The four print sheets now ask Google Fonts for Kalam as well as their own fonts.
+
+**Writes.** None.
+
+**Not included (his call pending):** the whole-room prints (the PRINT button at the foot of a room, the My Why book export), My Writings, English and Marathi article pages, Copy and Download .md (plain text).
+
+**Checked** on a stand-in database with invented words: for each of the four sheets: Kalam 19px on 32px lines, every paragraph with its own lines, no loose words, no big first letter, the same words in the same order as the old sheet, the printer called once after the font wait, the album kit's print step leaving that wait in place, nothing written, no page error; the My Writings sheet and a musing's sheet identical to before (14 checks). The film page's folded note on screen and paper at 390 and 1100px. `tcm.py` 72, `tml.py` 57, `tmwork.py` 41, `tpage3.py` 16, `tone.py` 46; `tshrink.py` 37; the LN-1 look checks again (My Library 18). Script parse including Inner Life's own script (it is stored as text and was parsed separately): 0 bad.
+
+**Not checked:** a real printer and the browser's own print dialog (whether it keeps the ruled lines; Safari and Firefox); the font arriving late on a slow connection (after four seconds the sheet prints in the plain font); a trip told day by day (its day notes keep the book type; only the essay is in the hand); real entries with pictures, tables or checklists on these sheets.
+
 ## LN-1 · The annual review's long note look on the other free-writing pages; AR-32 · the review's long note read back and printed in the hand (2 Jan 2027, why.html incl. Inner Life, favourites.html, review.html, summaries.html)
 
 Asked for after AR-31: "the same page, font, background, everything" on the pages where he writes freely, apart from each page's heading. Mocked first with today's real pages beside the new look. Picks: K1 (the hand on ruled paper always, reading and editing), B2 (each page keeps its own full bar), the pages below, P1 (the review's note prints in the hand on ruled paper), Z2 (a sealed year shows it the same way).
