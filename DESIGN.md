@@ -33,6 +33,29 @@ Written August 2026.
 
 
 
+## CM-4 · Parked and The ledger on the road; a flag for love-to-do; a small close cross on nine pop-ups; the writing page with a filled band, in My circle and Minds I follow (2 Jan 2027, why.html)
+
+Four picks, each mocked with options first: the road (A), the sign (S2), the cross (T2, on the corner, Cancel kept), the writing page (W3, "always the room's colour"), and "the same in Minds wherever it applies".
+
+- **Things I'd love to do.**
+  - **Parked** is the fourth stop on the road, drawn like Soon / Next / Someday, while reading and in Edit. The pale centred "parked · ..." line and the separate Parked row are gone.
+  - **The ledger** is the last stop, with a hollow dot: "THE LEDGER  2 closed", folded until tapped, at the same left edge as the stops. The line of the road runs down to it.
+  - A closed thing is its words in Kalam and one small line: how it ended (done, delegated, let go), who, when, and what happened. The coloured Q1 / Q2 chips, the round mark and the COMPLETED / DELEGATED badge are no longer drawn. Nothing stored changes. Years still fold as before.
+  - The box for this part in the row of boxes shows a flag; it was an outline heart, too close to the heart of Our moments.
+- **The close cross** (`.cz-x`): a small cream button (24px, its cross 12px, tap area 40px, named "Close") centred on the upper right corner of nine pop-ups. My circle: a moment / how to deal / a trait (`#pnOv`), someone close (`#pplOv`), love-to-do, how did this end, Edit details and a new person. Minds I follow: Edit details and a new person, Their people. It does what Cancel does; in step 2 of a new person, what "Skip for now" does. Cancel stays at the bottom.
+  - Where Edit details fills the screen (640px and narrower) the cross sits inside the corner in a soft ring, and the small photo moves down for it.
+  - For this the boxes no longer clip at their edge: the band and the body carry the rounded corners, and the two small forms sit in a wrapper (`.cz-box`).
+- **The writing page** (My circle's `#ewRoom`, for words, a lesson, a moment, a love-to-do item): the Close / Save row and, under it, the small label and the question are one filled band; Save is cream on it. Below is the pop-ups' cream page: Kalam 18px on 34px lines (it was the large Caveat hand), a plain small hint, the short gold line under each label. The band is always My circle's green; it no longer changes colour with the kind of entry. `czRoom_` moves the label and the question onto the band after the page is built. "My read" is not written here: its pencil opens Edit details, as before.
+- **Minds I follow's adding page** (`#mdWrite`): the same, in indigo - Close, the star and Save on the band, then the small label (`.md-wbi`) and the question where there is one. The work-and-words page still has no question (N1), only its label. The page is the same cream; the star turns gold on the band.
+
+**Writes.** None new. No field, id or save path changed.
+
+**Code.** New: `czRoom_`, the `data-czx` click handler, classes `cz-x cz-box cz-wi md-wbi`, a `stop` helper inside `renderIntents`. Removed from the markup: `.rd-fade`, `.rd-park`, `.pr-os`, `.pr-od`, `.pr-chip` in the ledger rows, the label `span` text in `.md-wbar`. Their old style lines join the layers still underneath (see CM-1).
+
+**Checked** on a stand-in database with invented people: `tcm.py` 72 (twelve new, at 390 and 1100px: the five stops at one edge, Parked's words, the ledger folded and open with its rows, the flag, the cross on each My circle pop-up and that it closes, Edit details closed by the cross saving nothing, the writing page band and a lesson saved through it, the band for new words, a moment and a love-to-do item); `tml.py` 57 (four new: the cross on both Minds pop-ups closing without saving, the band on the adding page); `tmwork.py` 41 and `tpage3.py` 16 (two expectations moved: the label is on the band, the star's gold); `tone.py` 46; the Groups set as before (29, the same three baseline failures); every other My Why room identical before and after.
+
+**Not checked:** the live app; a ledger with many years; the cross against a real phone's edge (it overhangs the box by 12px); the writing page with the phone keyboard up; Safari older than 15.4, where the road's line does not run on to the ledger (it uses `:has`).
+
 ## CM-3 · My circle: a gold heart for each moment, the love-to-do road upright, 30px between two entries; the same 30px in Minds I follow (2 Jan 2027, why.html)
 
 Three picks, each mocked with options first: the heart (B, gold), the road (D), the room between entries (R2), and "the same gap in Minds".
